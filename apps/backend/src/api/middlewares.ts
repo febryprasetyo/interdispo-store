@@ -1,0 +1,209 @@
+import { defineMiddlewares } from "@medusajs/framework/http"
+import {
+  guardUserAccessMutation,
+  requireAnyPermission,
+  requirePermission,
+} from "./rbac-middleware"
+
+const READ_METHODS = ["GET", "HEAD"]
+const WRITE_METHODS = ["POST", "PATCH", "PUT", "DELETE"]
+
+export default defineMiddlewares({
+  routes: [
+    // Custom RBAC management endpoints (/admin/rbac/me remains open to any authenticated admin)
+    {
+      matcher: "/admin/rbac/users",
+      middlewares: [requirePermission("module.team_access")],
+    },
+    {
+      matcher: "/admin/rbac/users/*",
+      middlewares: [requirePermission("module.team_access")],
+    },
+    {
+      matcher: "/admin/rbac/audit-logs",
+      middlewares: [requirePermission("module.team_access")],
+    },
+
+    // Orders & Draft Orders (GET -> module.orders; cancel/refund -> action.approve_refund)
+    {
+      matcher: "/admin/orders/*/refunds",
+      middlewares: [requirePermission("action.approve_refund", WRITE_METHODS)],
+    },
+    {
+      matcher: "/admin/orders/*/cancel",
+      middlewares: [requirePermission("action.approve_refund", WRITE_METHODS)],
+    },
+    {
+      matcher: "/admin/orders/*/fulfillments*",
+      middlewares: [
+        requirePermission("module.shipping", READ_METHODS),
+        requirePermission("action.dispatch_pickup", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/orders*",
+      middlewares: [requirePermission("module.orders")],
+    },
+    {
+      matcher: "/admin/draft-orders*",
+      middlewares: [requirePermission("module.orders")],
+    },
+    {
+      matcher: "/admin/returns*",
+      middlewares: [
+        requirePermission("module.returns", READ_METHODS),
+        requirePermission("action.approve_refund", WRITE_METHODS),
+      ],
+    },
+
+    // Fulfillment & Shipping
+    {
+      matcher: "/admin/fulfillments*",
+      middlewares: [
+        requirePermission("module.shipping", READ_METHODS),
+        requirePermission("action.dispatch_pickup", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/shipping*",
+      middlewares: [
+        requirePermission("module.shipping", READ_METHODS),
+        requirePermission("action.dispatch_pickup", WRITE_METHODS),
+      ],
+    },
+
+    // Inventory & Stock Locations
+    {
+      matcher: "/admin/inventory-items*",
+      middlewares: [
+        requirePermission("module.inventory", READ_METHODS),
+        requirePermission("action.adjust_inventory", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/reservations*",
+      middlewares: [
+        requirePermission("module.inventory", READ_METHODS),
+        requirePermission("action.adjust_inventory", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/stock-locations*",
+      middlewares: [
+        requireAnyPermission(
+          ["module.inventory", "module.store_settings", "module.shipping"],
+          READ_METHODS
+        ),
+        requirePermission("action.manage_store_config", WRITE_METHODS),
+      ],
+    },
+
+    // Products, Categories, Collections & Master Izin Edar
+    {
+      matcher: "/admin/products*",
+      middlewares: [
+        requirePermission("module.products", READ_METHODS),
+        requireAnyPermission(
+          ["action.manage_pricing_promo", "module.products"],
+          WRITE_METHODS
+        ),
+      ],
+    },
+    {
+      matcher: "/admin/product-categories*",
+      middlewares: [requirePermission("module.products")],
+    },
+    {
+      matcher: "/admin/collections*",
+      middlewares: [requirePermission("module.products")],
+    },
+    {
+      matcher: "/admin/product-types*",
+      middlewares: [requirePermission("module.products")],
+    },
+    {
+      matcher: "/admin/master-akd*",
+      middlewares: [
+        requirePermission("module.products", READ_METHODS),
+        requirePermission("action.manage_master_akd", WRITE_METHODS),
+      ],
+    },
+
+    // Customers & Groups
+    {
+      matcher: "/admin/customers*",
+      middlewares: [requirePermission("module.customers")],
+    },
+    {
+      matcher: "/admin/customer-groups*",
+      middlewares: [requirePermission("module.customers")],
+    },
+
+    // Promotions, Campaigns & Price Lists
+    {
+      matcher: "/admin/promotions*",
+      middlewares: [
+        requirePermission("module.promotions", READ_METHODS),
+        requirePermission("action.manage_pricing_promo", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/campaigns*",
+      middlewares: [
+        requirePermission("module.promotions", READ_METHODS),
+        requirePermission("action.manage_pricing_promo", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/price-lists*",
+      middlewares: [
+        requirePermission("module.promotions", READ_METHODS),
+        requirePermission("action.manage_pricing_promo", WRITE_METHODS),
+      ],
+    },
+
+    // Store Configuration & Payment/Shipping Providers (GET /admin/stores preserved for shell boot)
+    {
+      matcher: "/admin/payment-providers*",
+      middlewares: [
+        requirePermission("module.store_settings", READ_METHODS),
+        requirePermission("action.manage_store_config", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/shipping-options*",
+      middlewares: [
+        requirePermission("module.store_settings", READ_METHODS),
+        requirePermission("action.manage_store_config", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/stores*",
+      middlewares: [requirePermission("action.manage_store_config", WRITE_METHODS)],
+    },
+
+    // User Management (exempt GET /admin/users/me for Medusa Admin shell session boot)
+    {
+      matcher: "/admin/users",
+      middlewares: [
+        requirePermission("module.team_access", undefined, {
+          exemptUsersMe: true,
+        }),
+        guardUserAccessMutation,
+      ],
+    },
+    {
+      matcher: "/admin/users/:id",
+      middlewares: [
+        requirePermission("module.team_access", undefined, {
+          exemptUsersMe: true,
+        }),
+        guardUserAccessMutation,
+      ],
+    },
+    {
+      matcher: "/admin/invites*",
+      middlewares: [requirePermission("module.team_access")],
+    },
+  ],
+})

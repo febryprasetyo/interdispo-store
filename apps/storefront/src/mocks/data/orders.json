@@ -1,0 +1,110 @@
+[
+  {
+    "displayId": "IDP-20261126-8842",
+    "customerName": "dr. Nadya Kusuma",
+    "customerPhone": "081288004422",
+    "customerEmail": "nadya.kusuma@kliniksehat.id",
+    "courierName": "JNE Express",
+    "serviceName": "JNE Reguler (2-3 Hari)",
+    "waybillId": "JNE-IDP-9928471022",
+    "grossAmount": 149500,
+    "shippingAddress": "Jl. Kemang Raya No. 48, Mampang Prapatan, Jakarta Selatan 12730",
+    "statusLabel": "Sedang Dikirim Kurir",
+    "statusTone": "info",
+    "isUnpaid": false,
+    "items": [
+      {
+        "title": "Disposable Syringe 3-Part Luer Lock 3 ml (Box 100 pcs)",
+        "sku": "IDP-SYR-003",
+        "qty": 2,
+        "subtotal": 84000
+      },
+      {
+        "title": "PU Transparent Wound Dressing 10×12 cm Steril",
+        "sku": "IDP-WND-001",
+        "qty": 1,
+        "subtotal": 50000
+      }
+    ],
+    "timeline": [
+      {
+        "title": "Pesanan Dibuat",
+        "subtitle": "Pesanan diterima dan stok produk medis berhasil diamankan.",
+        "timestamp": "26 Nov 2026, 09:14 WIB",
+        "status": "completed"
+      },
+      {
+        "title": "Pembayaran Terverifikasi & Diproses Gudang",
+        "subtitle": "Pembayaran lunas via BCA Virtual Account. Paket dikemas steril dengan bubble wrap medis di Gudang Pusat Interdispo.",
+        "timestamp": "26 Nov 2026, 09:22 WIB",
+        "status": "completed"
+      },
+      {
+        "title": "Dikirim Kurir Ekspedisi (JNE Reguler)",
+        "subtitle": "Paket telah diserahkan ke kurir JNE Express dan sedang dalam perjalanan menuju alamat tujuan.",
+        "timestamp": "26 Nov 2026, 15:40 WIB",
+        "status": "current"
+      },
+      {
+        "title": "Pesanan Selesai",
+        "subtitle": "Menunggu konfirmasi penerimaan paket di alamat tujuan.",
+        "timestamp": "Estimasi 27–28 Nov 2026",
+        "status": "upcoming"
+      }
+    ]
+  },
+  {
+    "displayId": "IDP-20261127-8842",
+    "customerName": "dr. Nadya Kusuma",
+    "customerPhone": "081288004422",
+    "customerEmail": "nadya.kusuma@kliniksehat.id",
+    "courierName": "JNE Express",
+    "serviceName": "JNE Reguler (2-3 Hari)",
+    "waybillId": "JNE-IDP-9928471022",
+    "grossAmount": 149500,
+    "shippingAddress": "Jl. Kemang Raya No. 48, Mampang Prapatan, Jakarta Selatan 12730",
+    "statusLabel": "Sedang Dikirim Kurir",
+    "statusTone": "info",
+    "isUnpaid": false,
+    "items": [
+      {
+        "title": "Disposable Syringe 3-Part Luer Lock 3 ml (Box 100 pcs)",
+        "sku": "IDP-SYR-003",
+        "qty": 2,
+        "subtotal": 84000
+      },
+      {
+        "title": "PU Transparent Wound Dressing 10×12 cm Steril",
+        "sku": "IDP-WND-001",
+        "qty": 1,
+        "subtotal": 50000
+      }
+    ],
+    "timeline": [
+      {
+        "title": "Pesanan Dibuat",
+        "subtitle": "Pesanan diterima dan stok produk medis berhasil diamankan.",
+        "timestamp": "27 Nov 2026, 09:14 WIB",
+        "status": "completed"
+      },
+      {
+        "title": "Pembayaran Terverifikasi & Diproses Gudang",
+        "subtitle": "Pembayaran lunas via BCA Virtual Account. Paket dikemas steril dengan bubble wrap medis di Gudang Pusat Interdispo.",
+        "timestamp": "27 Nov 2026, 09:22 WIB",
+        "status": "completed"
+      },
+      {
+        "title": "Dikirim Kurir Ekspedisi (JNE Reguler)",
+        "subtitle": "Paket telah diserahkan ke kurir JNE Express dan sedang dalam perjalanan menuju alamat tujuan.",
+        "timestamp": "27 Nov 2026, 15:40 WIB",
+        "status": "current"
+      },
+      {
+        "title": "Pesanan Selesai",
+        "subtitle": "Menunggu konfirmasi penerimaan paket di alamat tujuan.",
+        "timestamp": "Estimasi 28–29 Nov 2026",
+        "status": "upcoming"
+      }
+    ]
+  }
+]

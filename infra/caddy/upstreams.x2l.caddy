@@ -1,0 +1,13 @@
+# Caddy Upstream Snippet — Scale-Up Profile: VPS Rumahweb X2L (8 vCPU, 16 GB RAM)
+# Load Balanced across Medusa Server #1 & #2 (least_conn + active healthchecks)
+
+(medusa_upstream) {
+	reverse_proxy medusa-server-1:9000 medusa-server-2:9000 {
+		lb_policy least_conn
+		lb_try_duration 3s
+		health_uri /health
+		health_interval 15s
+		health_timeout 5s
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+	}
+}

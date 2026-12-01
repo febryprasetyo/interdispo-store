@@ -1,0 +1,11 @@
+# Caddy Upstream Snippet — Default Profile: VPS Rumahweb XL (4 vCPU, 8 GB RAM)
+# Single Medusa HTTP Server (medusa-server-1) + Dedicated Medusa Worker
+
+(medusa_upstream) {
+	reverse_proxy medusa-server-1:9000 {
+		health_uri /health
+		health_interval 15s
+		health_timeout 5s
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+	}
+}

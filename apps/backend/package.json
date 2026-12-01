@@ -1,0 +1,50 @@
+{
+  "name": "@interdispo/backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interdispo BMHP E-Commerce Backend (Medusa.js v2)",
+  "scripts": {
+    "build": "medusa build",
+    "seed": "medusa exec ./src/scripts/seed.ts",
+    "start": "medusa start",
+    "dev": "medusa develop",
+    "test:db-constraints": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/db-constraints --runInBand --forceExit",
+    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit"
+  },
+  "dependencies": {
+    "@interdispo/shared-types": "*",
+    "@medusajs/admin-sdk": "2.18.0",
+    "@medusajs/auth-emailpass": "^2.18.0",
+    "@medusajs/cli": "2.18.0",
+    "@medusajs/file-local": "^2.18.0",
+    "@medusajs/framework": "2.18.0",
+    "@medusajs/fulfillment-manual": "^2.18.0",
+    "@medusajs/medusa": "^2.18.0",
+    "@medusajs/notification-local": "^2.18.0",
+    "@medusajs/ui": "4.2.0",
+    "dotenv": "^16.4.7",
+    "ioredis": "^5.4.2",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@medusajs/test-utils": "2.18.0",
+    "@swc/core": "^1.7.28",
+    "@swc/jest": "^0.2.36",
+    "@types/jest": "^29.5.13",
+    "@types/node": "^20.12.11",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^18.3.2",
+    "@types/react-dom": "^18.2.25",
+    "jest": "^29.7.0",
+    "prop-types": "^15.8.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.14"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

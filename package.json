@@ -1,0 +1,32 @@
+{
+  "name": "interdispo-bmhp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BMHP High-Concurrency B2C E-Commerce Platform (Medusa.js v2 + Next.js 15)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "infra:up": "docker compose up -d postgres pgbouncer redis-core redis-cache meilisearch",
+    "infra:down": "docker compose down",
+    "infra:ps": "docker compose ps",
+    "infra:config": "docker compose config",
+    "infra:config:prod": "docker compose -f docker-compose.prod.yml config",
+    "typecheck:shared": "npm --workspace=@interdispo/shared-types run typecheck",
+    "storefront:dev": "npm --workspace=@interdispo/storefront run dev",
+    "storefront:build": "npm --workspace=@interdispo/storefront run build",
+    "check:lines": "node scripts/check-file-lines.mjs",
+    "test:concurrency": "echo \"Concurrency tests will be implemented in Phase 4\""
+  },
+  "overrides": {
+    "magic-string": "^0.30.17"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2"
+  }
+}

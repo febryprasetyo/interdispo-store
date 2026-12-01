@@ -1,0 +1,105 @@
+import Link from "next/link"
+import type { Product } from "@/lib/data/types"
+import { ProductCard } from "@/components/product/ProductCard"
+
+export interface CategoryShowcaseProps {
+  sectionTitle: string
+  kiker: string
+  bannerTitle: string
+  bannerImage: string
+  categorySlug: string
+  products: Product[]
+  variant: "blue" | "teal" | "navy"
+}
+
+const BANNER_STYLES = {
+  blue: {
+    border: "border-transparent",
+    titleColor: "text-white",
+    subColor: "text-white/95",
+    btnClass: "bg-white hover:bg-slate-50 text-[#048987]",
+  },
+  teal: {
+    border: "border-[#E2E8F0]",
+    titleColor: "text-[#014EA2]",
+    subColor: "text-[#0F172A]",
+    btnClass: "bg-[#014EA2] hover:bg-[#01346E] text-white",
+  },
+  navy: {
+    border: "border-transparent",
+    titleColor: "text-white",
+    subColor: "text-white/95",
+    btnClass: "bg-white hover:bg-slate-50 text-[#014EA2]",
+  },
+}
+
+export function CategoryShowcase({
+  sectionTitle,
+  kiker,
+  bannerTitle,
+  bannerImage,
+  categorySlug,
+  products,
+  variant,
+}: CategoryShowcaseProps) {
+  const st = BANNER_STYLES[variant]
+  const showcaseProducts = products.slice(0, 4)
+
+  if (showcaseProducts.length === 0) return null
+
+  return (
+    <section aria-label={sectionTitle} className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-[17px] font-bold text-[#0F172A]">{sectionTitle}</h2>
+        <Link
+          href={`/katalog?kategori=${categorySlug}`}
+          className="text-xs font-semibold text-[#014EA2] hover:text-[#01244D] transition-colors"
+        >
+          Lihat Semua →
+        </Link>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-3.5 items-stretch">
+        {/* Studio Image Banner (404x232 on desktop) */}
+        <div
+          className={`w-full lg:w-[404px] h-[232px] shrink-0 relative rounded-2xl overflow-hidden border ${st.border}`}
+        >
+          <img
+            src={bannerImage}
+            alt={sectionTitle}
+            width={404}
+            height={232}
+            className="absolute inset-0 w-full h-full object-cover object-right"
+          />
+          <div className="relative z-10 h-full px-6 py-6 flex items-center">
+            <div className="flex flex-col items-start gap-3.5 max-w-[54%]">
+              <div>
+                <div className={`text-[15px] font-medium leading-tight ${st.subColor}`}>
+                  {kiker}
+                </div>
+                <h3
+                  className={`text-[23px] font-extrabold leading-tight tracking-tight mt-0.5 ${st.titleColor}`}
+                >
+                  {bannerTitle}
+                </h3>
+              </div>
+              <Link
+                href={`/katalog?kategori=${categorySlug}`}
+                className={`inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full ${st.btnClass} text-[11px] font-extrabold tracking-wide uppercase shadow-sm cursor-pointer transition`}
+              >
+                LIHAT PRODUK
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* 4 Compact Product Cards */}
+        <div className="flex-1 w-full grid grid-cols-2 md:grid-cols-4 gap-3">
+          {showcaseProducts.map((product) => (
+            <ProductCard key={product.id} product={product} compact />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,167 @@
+import type { CourierChannel, ShipmentRecord } from "./types"
+
+export const INITIAL_SHIPMENTS: ShipmentRecord[] = [
+  {
+    id: "shp_bts_001",
+    orderNumber: "#IDP-2026-1048",
+    recipient: "Klinik Pratama Husada Mulia",
+    city: "Surabaya Barat, Jawa Timur",
+    courier: "GoSend",
+    service: "Instant Bike",
+    waybill: "BTS-GSN-88921044",
+    weightKg: 3.4,
+    shippingCostIdr: 28000,
+    status: "ready_pickup",
+    updatedAt: "Hari ini, 10:15 WIB",
+    coldChain: false,
+    timeline: [
+      {
+        time: "10:15 WIB",
+        location: "Gudang Pusat Surabaya (60111)",
+        note: "Paket medis selesai dikemas & lolos cek QC segel dus.",
+      },
+      {
+        time: "09:42 WIB",
+        location: "Sistem Biteship",
+        note: "Draft resi Biteship dibuat otomatis setelah pembayaran terkonfirmasi.",
+      },
+    ],
+  },
+  {
+    id: "shp_bts_002",
+    orderNumber: "#IDP-2026-1047",
+    recipient: "RSIA Bunda Sejahtera",
+    city: "Sidoarjo, Jawa Timur",
+    courier: "GrabExpress",
+    service: "Instant Car",
+    waybill: "BTS-GRB-77419023",
+    weightKg: 14.8,
+    shippingCostIdr: 64000,
+    status: "in_transit",
+    updatedAt: "Hari ini, 09:50 WIB",
+    coldChain: true,
+    timeline: [
+      {
+        time: "09:50 WIB",
+        location: "Jl. Ahmad Yani, Surabaya",
+        note: "Kurir GrabExpress Car sedang menuju alamat tujuan (ETA 25 menit).",
+      },
+      {
+        time: "09:18 WIB",
+        location: "Gudang Pusat Surabaya (60111)",
+        note: "Paket telah diserahkan ke driver (serah terima logistik medis).",
+      },
+    ],
+  },
+  {
+    id: "shp_bts_003",
+    orderNumber: "#IDP-2026-1045",
+    recipient: "Apotek Sehat Sentosa",
+    city: "Malang, Jawa Timur",
+    courier: "JNE",
+    service: "YES (Yakin Esok Sampai)",
+    waybill: "JNE019948271652",
+    weightKg: 6.2,
+    shippingCostIdr: 72000,
+    status: "in_transit",
+    updatedAt: "Hari ini, 07:30 WIB",
+    coldChain: false,
+    timeline: [
+      {
+        time: "07:30 WIB",
+        location: "Gateway JNE Malang",
+        note: "Paket tiba di gudang sortir kota tujuan, dijadwalkan antar pagi ini.",
+      },
+      {
+        time: "Kemarin, 21:10 WIB",
+        location: "Hub JNE Juanda Surabaya",
+        note: "Berangkat menuju Gateway Malang.",
+      },
+    ],
+  },
+  {
+    id: "shp_bts_004",
+    orderNumber: "#IDP-2026-1041",
+    recipient: "Klinik Gigi Estetika Nusantara",
+    city: "Denpasar, Bali",
+    courier: "SiCepat",
+    service: "BEST",
+    waybill: "SCP004928174610",
+    weightKg: 4.5,
+    shippingCostIdr: 89000,
+    status: "delivered",
+    updatedAt: "Kemarin, 15:42 WIB",
+    coldChain: false,
+    timeline: [
+      {
+        time: "Kemarin, 15:42 WIB",
+        location: "Denpasar Selatan, Bali",
+        note: "Diterima oleh Sdri. Ni Luh (Bag. Farmasi) — kondisi dus utuh.",
+      },
+      {
+        time: "Kemarin, 09:05 WIB",
+        location: "SiCepat Gerai Denpasar",
+        note: "Sedang dibawa kurir pengantar ke alamat penerima.",
+      },
+    ],
+  },
+  {
+    id: "shp_bts_005",
+    orderNumber: "#IDP-2026-1039",
+    recipient: "Laboratorium Klinik Medika Utama",
+    city: "Semarang, Jawa Tengah",
+    courier: "J&T Express",
+    service: "EZ Reguler",
+    waybill: "JP8821049371",
+    weightKg: 8.0,
+    shippingCostIdr: 96000,
+    status: "issue",
+    updatedAt: "Kemarin, 16:20 WIB",
+    coldChain: false,
+    timeline: [
+      {
+        time: "Kemarin, 16:20 WIB",
+        location: "Drop Point J&T Semarang Tengah",
+        note: "Kendala pengantaran: penerima tutup di luar jam operasional. Dijadwalkan ulang besok.",
+      },
+      {
+        time: "Kemarin, 10:11 WIB",
+        location: "Gateway Semarang",
+        note: "Paket keluar dari gudang sortir untuk pengantaran.",
+      },
+    ],
+  },
+]
+
+export const COURIER_CHANNELS: CourierChannel[] = [
+  {
+    name: "GoSend Instant",
+    type: "Instan Surabaya & Sidoarjo",
+    sla: "1 - 3 Jam",
+    active: true,
+  },
+  {
+    name: "GrabExpress Car/Bike",
+    type: "Instan Kargo Medis",
+    sla: "1 - 3 Jam",
+    active: true,
+  },
+  {
+    name: "JNE (REG / YES / JTR)",
+    type: "Nasional & Kargo Medis",
+    sla: "1 - 4 Hari",
+    active: true,
+  },
+  {
+    name: "SiCepat (REG / BEST)",
+    type: "Jawa - Bali - Sumatera",
+    sla: "1 - 3 Hari",
+    active: true,
+  },
+  {
+    name: "J&T Express",
+    type: "Nasional Reguler",
+    sla: "2 - 4 Hari",
+    active: true,
+  },
+]

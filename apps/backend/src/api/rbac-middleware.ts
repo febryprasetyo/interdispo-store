@@ -1,0 +1,189 @@
+import type {
+  MedusaNextFunction,
+  MedusaRequest,
+  MedusaResponse,
+} from "@medusajs/framework/http"
+import type {
+  EffectiveAccessResult,
+  InterdispoRole,
+  PermissionKey,
+} from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import { getUserEffectiveAccess } from "../lib/rbac-store"
+
+type AccessLookup = (
+  userId: string
+) => Promise<{ access: EffectiveAccessResult } | null>
+
+interface AuthContextLike {
+  actor_id?: string
+}
+
+export interface PermissionMiddlewareOptions {
+  methods?: string[]
+  exemptUsersMe?: boolean
+}
+
+function isAdminUsersMeRead(req: MedusaRequest): boolean {
+  const r = req as unknown as {
+    method?: string
+    originalUrl?: string
+    url?: string
+    baseUrl?: string
+    path?: string
+    params?: Record<string, string>
+  }
+  const method = (r.method || "").toUpperCase()
+  if (method !== "GET" && method !== "HEAD") {
+    return false
+  }
+  const urlPath = (r.originalUrl || r.url || "")
+    .split("?")[0]
+    .replace(/\/+$/, "")
+  const baseAndPath = `${r.baseUrl || ""}${
+    r.path === "/" ? "" : r.path || ""
+  }`.replace(/\/+$/, "")
+  return (
+    r.params?.id === "me" ||
+    urlPath === "/admin/users/me" ||
+    baseAndPath === "/admin/users/me"
+  )
+}
+
+/**
+ * Builds the standardized 403 RBAC_FORBIDDEN JSON payload.
+ */
+export function buildForbiddenPayload(
+  requiredPermission: PermissionKey,
+  role: InterdispoRole
+) {
+  return {
+    type: "not_allowed",
+    code: "RBAC_FORBIDDEN",
+    message:
+      "Akses ditolak: akun Anda tidak memiliki izin untuk aksi atau modul ini.",
+    required_permission: requiredPermission,
+    role,
+  }
+}
+
+/**
+ * Creates an Express/Medusa middleware that enforces any of the specified RBAC permissions.
+ */
+export function createPermissionMiddleware(
+  requiredPermissions: PermissionKey[],
+  lookup: AccessLookup = getUserEffectiveAccess,
+  options?: PermissionMiddlewareOptions
+) {
+  return async function rbacGuard(
+    req: MedusaRequest,
+    res: MedusaResponse,
+    next: MedusaNextFunction
+  ) {
+    if (options?.exemptUsersMe && isAdminUsersMeRead(req)) {
+      next()
+      return
+    }
+
+    if (
+      options?.methods &&
+      !options.methods.includes(req.method.toUpperCase())
+    ) {
+      next()
+      return
+    }
+
+    const authContext = (req as unknown as { auth_context?: AuthContextLike })
+      .auth_context
+    const actorId = authContext?.actor_id
+
+    if (!actorId) {
+      res.status(401).json({
+        type: "unauthorized",
+        code: "UNAUTHORIZED",
+        message: "Autentikasi admin diperlukan.",
+      })
+      return
+    }
+
+    const record = await lookup(actorId)
+    if (!record) {
+      res.status(403).json(buildForbiddenPayload(requiredPermissions[0], "admin_cs"))
+      return
+    }
+
+    const hasAccess = requiredPermissions.some(
+      (key) => record.access.permissions[key]
+    )
+
+    if (!hasAccess) {
+      res
+        .status(403)
+        .json(buildForbiddenPayload(requiredPermissions[0], record.access.role))
+      return
+    }
+
+    next()
+  }
+}
+
+/**
+ * Middleware enforcing a single required RBAC permission key.
+ */
+export function requirePermission(
+  permission: PermissionKey,
+  methods?: string[],
+  options?: Omit<PermissionMiddlewareOptions, "methods">
+) {
+  return createPermissionMiddleware([permission], getUserEffectiveAccess, {
+    methods,
+    ...options,
+  })
+}
+
+/**
+ * Middleware enforcing that at least one of the given RBAC permission keys is enabled.
+ */
+export function requireAnyPermission(
+  permissions: PermissionKey[],
+  methods?: string[],
+  options?: Omit<PermissionMiddlewareOptions, "methods">
+) {
+  return createPermissionMiddleware(permissions, getUserEffectiveAccess, {
+    methods,
+    ...options,
+  })
+}
+
+/**
+ * Blocks privilege escalation via Medusa's built-in /admin/users endpoints.
+ * Changing metadata.interdispo_access is only permitted via PATCH /admin/rbac/users/:id.
+ */
+export function guardUserAccessMutation(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const method = req.method.toUpperCase()
+  if (method !== "POST" && method !== "PATCH" && method !== "PUT") {
+    next()
+    return
+  }
+
+  const body = req.body as { metadata?: Record<string, unknown> } | undefined
+  if (
+    body?.metadata &&
+    typeof body.metadata === "object" &&
+    Object.prototype.hasOwnProperty.call(body.metadata, "interdispo_access")
+  ) {
+    res.status(403).json({
+      type: "not_allowed",
+      code: "RBAC_FORBIDDEN",
+      message:
+        "Perubahan hak akses tidak diizinkan melalui endpoint user umum. Gunakan /admin/rbac/users/:id.",
+      required_permission: "module.team_access",
+    })
+    return
+  }
+
+  next()
+}

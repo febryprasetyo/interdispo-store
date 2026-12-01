@@ -1,0 +1,434 @@
+# Production Docker Compose — Default Profile: VPS Rumahweb XL (4 vCPU, 8 GB RAM, 160 GB SSD)
+# Target Scale (XL): ~100–300+ orders/day + 50–100 concurrent users
+#
+# Scale-Up to VPS Rumahweb X2L (8 vCPU, 16 GB RAM, 300 GB SSD — 1,000+ orders/day, 300 VU spike):
+#   docker compose -f docker-compose.prod.yml -f docker-compose.x2l.yml up -d
+#
+# Optional WhatsApp WAHA (GOWS/NOWEB engine):
+#   docker compose -f docker-compose.prod.yml --profile waha up -d
+#
+# Reference: docs/ops/vps-rumahweb-runbook.md
+#
+# Security:
+#   - ONLY caddy exposes ports 80 and 443 to the host.
+#   - postgres, pgbouncer, redis-core, redis-cache, meilisearch, waha,
+#     medusa-server-1/2, medusa-worker, and storefront stay strictly on internal network.
+
+name: interdispo-bmhp-prod
+
+x-logging: &prod-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
+x-medusa-common: &medusa-common
+  image: interdispo-backend:latest
+  build:
+    context: .
+    dockerfile: apps/backend/Dockerfile
+  restart: unless-stopped
+  depends_on:
+    pgbouncer:
+      condition: service_healthy
+    redis-core:
+      condition: service_healthy
+    redis-cache:
+      condition: service_healthy
+    meilisearch:
+      condition: service_healthy
+  environment: &medusa-common-env
+    NODE_ENV: production
+    NODE_OPTIONS: "--max-old-space-size=1024"
+    TZ: Asia/Jakarta
+    PORT: "9000"
+    DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:6432/${POSTGRES_DB}?sslmode=disable"
+    DIRECT_DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable"
+    REDIS_URL: "redis://:${REDIS_CORE_PASSWORD}@redis-core:6379/0"
+    REDIS_CACHE_URL: "redis://:${REDIS_CACHE_PASSWORD}@redis-cache:6379/0"
+    MEILISEARCH_HOST: "http://meilisearch:7700"
+    MEILISEARCH_API_KEY: ${MEILI_MASTER_KEY:?MEILI_MASTER_KEY is required}
+    JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+    COOKIE_SECRET: ${COOKIE_SECRET:?COOKIE_SECRET is required}
+    STORE_CORS: ${STORE_CORS:?STORE_CORS is required}
+    ADMIN_CORS: ${ADMIN_CORS:?ADMIN_CORS is required}
+    AUTH_CORS: ${AUTH_CORS:?AUTH_CORS is required}
+    GUEST_TOKEN_HMAC_SECRET: ${GUEST_TOKEN_HMAC_SECRET:?GUEST_TOKEN_HMAC_SECRET is required}
+    APP_PUBLIC_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL is required}
+    # Midtrans Core API (2-State Inline, Zero Popup)
+    MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-true}
+    MIDTRANS_MERCHANT_ID: ${MIDTRANS_MERCHANT_ID:?MIDTRANS_MERCHANT_ID is required}
+    MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:?MIDTRANS_CLIENT_KEY is required}
+    MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:?MIDTRANS_SERVER_KEY is required}
+    MIDTRANS_EXPIRY_QRIS_MINUTES: ${MIDTRANS_EXPIRY_QRIS_MINUTES:-15}
+    MIDTRANS_EXPIRY_EWALLET_MINUTES: ${MIDTRANS_EXPIRY_EWALLET_MINUTES:-15}
+    MIDTRANS_EXPIRY_VA_MINUTES: ${MIDTRANS_EXPIRY_VA_MINUTES:-120}
+    MIDTRANS_PROMO_MODE: ${MIDTRANS_PROMO_MODE:-false}
+    MAX_UNPAID_ORDERS_PER_CUSTOMER: ${MAX_UNPAID_ORDERS_PER_CUSTOMER:-3}
+    # Biteship
+    BITESHIP_API_KEY: ${BITESHIP_API_KEY:?BITESHIP_API_KEY is required}
+    BITESHIP_ORIGIN_POSTAL_CODE: ${BITESHIP_ORIGIN_POSTAL_CODE:?BITESHIP_ORIGIN_POSTAL_CODE is required}
+    BITESHIP_ORIGIN_LATITUDE: ${BITESHIP_ORIGIN_LATITUDE:-}
+    BITESHIP_ORIGIN_LONGITUDE: ${BITESHIP_ORIGIN_LONGITUDE:-}
+    BITESHIP_WEBHOOK_SECRET: ${BITESHIP_WEBHOOK_SECRET:-}
+    # Cloudflare R2 Media Storage
+    R2_ENDPOINT_URL: ${R2_ENDPOINT_URL:?R2_ENDPOINT_URL is required}
+    R2_MEDIA_BUCKET: ${R2_MEDIA_BUCKET:?R2_MEDIA_BUCKET is required}
+    R2_PUBLIC_CDN_URL: ${R2_PUBLIC_CDN_URL:?R2_PUBLIC_CDN_URL is required}
+    R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?R2_ACCESS_KEY_ID is required}
+    R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?R2_SECRET_ACCESS_KEY is required}
+    # Notifications (Email & WhatsApp Adapter)
+    EMAIL_PROVIDER: ${EMAIL_PROVIDER:-ses}
+    EMAIL_FROM: ${EMAIL_FROM:?EMAIL_FROM is required}
+    RESEND_API_KEY: ${RESEND_API_KEY:-}
+    AWS_SES_REGION: ${AWS_SES_REGION:-ap-southeast-1}
+    AWS_SES_ACCESS_KEY_ID: ${AWS_SES_ACCESS_KEY_ID:-}
+    AWS_SES_SECRET_ACCESS_KEY: ${AWS_SES_SECRET_ACCESS_KEY:-}
+    WA_PROVIDER: ${WA_PROVIDER:-waha}
+    WAHA_BASE_URL: "http://waha:3000"
+    WAHA_API_KEY: ${WAHA_API_KEY:-}
+    WAHA_SESSION: ${WAHA_SESSION:-default}
+    META_WA_PHONE_ID: ${META_WA_PHONE_ID:-}
+    META_WA_ACCESS_TOKEN: ${META_WA_ACCESS_TOKEN:-}
+    SENTRY_DSN: ${SENTRY_DSN:-}
+  networks:
+    - bmhp_internal
+  logging: *prod-logging
+
+services:
+  # --- PostgreSQL 16 (XL: 1.5 GB RAM, 1.25 vCPU | Protected from OOM Killer) ---
+  postgres:
+    container_name: interdispo-postgres
+    image: postgres:16-alpine
+    restart: unless-stopped
+    oom_score_adj: -500
+    shm_size: 256m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      TZ: Asia/Jakarta
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "1.25"
+          memory: 1536M
+        reservations:
+          memory: 768M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # --- PgBouncer Transaction Pooler (XL: 128 MB RAM, 0.20 vCPU) ---
+  pgbouncer:
+    container_name: interdispo-pgbouncer
+    image: edoburu/pgbouncer:v1.23.1-p1
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    entrypoint: ["/usr/local/bin/bmhp-pgbouncer-entrypoint.sh"]
+    volumes:
+      - ./infra/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - ./infra/pgbouncer/entrypoint.sh:/usr/local/bin/bmhp-pgbouncer-entrypoint.sh:ro
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 128M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 6432 -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # --- Redis Core: Locks & BullMQ (XL: 512 MB RAM, 0.25 vCPU, noeviction + AOF) ---
+  redis-core:
+    container_name: interdispo-redis-core
+    image: redis:7-alpine
+    restart: unless-stopped
+    oom_score_adj: -500
+    environment:
+      REDISCLI_AUTH: ${REDIS_CORE_PASSWORD:?REDIS_CORE_PASSWORD is required}
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 384mb
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - ${REDIS_CORE_PASSWORD:?REDIS_CORE_PASSWORD is required}
+    volumes:
+      - redis_core_data:/data
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 512M
+        reservations:
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- Redis Cache: Rates & Catalog (XL: 256 MB RAM, 0.15 vCPU, allkeys-lru) ---
+  redis-cache:
+    container_name: interdispo-redis-cache
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_CACHE_PASSWORD:?REDIS_CACHE_PASSWORD is required}
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 192mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - ${REDIS_CACHE_PASSWORD:?REDIS_CACHE_PASSWORD is required}
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.15"
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- Meilisearch Instant Search (XL: 512 MB RAM, 0.30 vCPU) ---
+  meilisearch:
+    container_name: interdispo-meilisearch
+    image: getmeili/meilisearch:v1.11
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?MEILI_MASTER_KEY is required}
+      MEILI_ENV: production
+      MEILI_MAX_INDEXING_MEMORY: 256Mb
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilisearch_data:/meili_data
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.30"
+          memory: 512M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:7700/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # --- WAHA WhatsApp Gateway Optional (XL: 350 MB RAM, 0.20 vCPU, GOWS/NOWEB only) ---
+  waha:
+    container_name: interdispo-waha
+    image: devlikeapro/waha:latest
+    profiles: ["waha"]
+    restart: unless-stopped
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: ${WAHA_ENGINE:-GOWS}
+      WAHA_API_KEY: ${WAHA_API_KEY:?WAHA_API_KEY is required when waha profile is active}
+      WAHA_DASHBOARD_ENABLED: "false"
+      WHATSAPP_RESTART_ALL_SESSIONS: "true"
+    volumes:
+      - waha_sessions:/app/.sessions
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 350M
+
+  # --- Medusa Server #1 (XL: 1.25 GB RAM, 1.0 vCPU, MEDUSA_WORKER_MODE=server) ---
+  medusa-server-1:
+    <<: *medusa-common
+    container_name: interdispo-backend-server-1
+    environment:
+      <<: *medusa-common-env
+      NODE_OPTIONS: "--max-old-space-size=1024"
+      MEDUSA_WORKER_MODE: server
+      DISABLE_MEDUSA_ADMIN: "false"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1280M
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:9000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+  # --- Medusa Server #2 (Disabled on XL 8 GB; enabled automatically in docker-compose.x2l.yml) ---
+  medusa-server-2:
+    <<: *medusa-common
+    container_name: interdispo-backend-server-2
+    profiles: ["scale-x2l"]
+    environment:
+      <<: *medusa-common-env
+      NODE_OPTIONS: "--max-old-space-size=1280"
+      MEDUSA_WORKER_MODE: server
+      DISABLE_MEDUSA_ADMIN: "true"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1536M
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:9000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+  # --- Medusa Worker (XL: 1.0 GB RAM, 0.60 vCPU, MEDUSA_WORKER_MODE=worker) ---
+  medusa-worker:
+    <<: *medusa-common
+    container_name: interdispo-backend-worker
+    environment:
+      <<: *medusa-common-env
+      NODE_OPTIONS: "--max-old-space-size=768"
+      MEDUSA_WORKER_MODE: worker
+      DISABLE_MEDUSA_ADMIN: "true"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.60"
+          memory: 1024M
+
+  # --- Next.js 15 Storefront (XL: 768 MB RAM, 0.50 vCPU, standalone) ---
+  storefront:
+    container_name: interdispo-storefront
+    image: interdispo-storefront:latest
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      medusa-server-1:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=512"
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      TZ: Asia/Jakarta
+      MEDUSA_BACKEND_URL: "http://medusa-server-1:9000"
+      NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${APP_PUBLIC_URL:?APP_PUBLIC_URL is required}
+      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:?NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY is required}
+      NEXT_PUBLIC_MEILISEARCH_HOST: ${NEXT_PUBLIC_MEILISEARCH_HOST:-}
+      NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY: ${NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY:-}
+      NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:?MIDTRANS_CLIENT_KEY is required}
+      NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-true}
+      NEXT_PUBLIC_WA_CS_NUMBER: ${NEXT_PUBLIC_WA_CS_NUMBER:-}
+      NEXT_PUBLIC_CDN_URL: ${R2_PUBLIC_CDN_URL:?R2_PUBLIC_CDN_URL is required}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:?REVALIDATE_SECRET is required}
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 768M
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # --- Caddy Reverse Proxy (XL: 192 MB RAM, 0.15 vCPU, Auto-HTTPS + HTTP/3) ---
+  caddy:
+    container_name: interdispo-caddy
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on:
+      storefront:
+        condition: service_started
+      medusa-server-1:
+        condition: service_healthy
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN is required}
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN is required}
+      CADDY_ACME_EMAIL: ${CADDY_ACME_EMAIL:?CADDY_ACME_EMAIL is required}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/caddy/upstreams.xl.caddy:/etc/caddy/upstreams.caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.15"
+          memory: 192M
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:2019/caddy-health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_core_data:
+  meilisearch_data:
+  waha_sessions:
+  caddy_data:
+  caddy_config:
+
+networks:
+  bmhp_internal:
+    driver: bridge

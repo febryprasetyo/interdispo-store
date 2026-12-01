@@ -1,0 +1,148 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { ChevronRight } from "lucide-react"
+import { storefrontServerApi } from "@/lib/api/server"
+import { ProductGallery } from "@/components/product/ProductGallery"
+import { ProductPurchaseBox } from "@/components/product/ProductPurchaseBox"
+import { ProductAttributes } from "@/components/product/ProductAttributes"
+import { ProductCard } from "@/components/product/ProductCard"
+
+interface ProductDetailPageProps {
+  params: Promise<{ slug: string }>
+}
+
+export async function generateStaticParams() {
+  const { products } = await storefrontServerApi.getProducts()
+  return products.map((product) => ({
+    slug: product.slug,
+  }))
+}
+
+export async function generateMetadata({
+  params,
+}: ProductDetailPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const data = await storefrontServerApi.getProductBySlug(slug)
+
+  if (!data) {
+    return {
+      title: "Produk Tidak Ditemukan | Interdispo Store",
+    }
+  }
+
+  const { product } = data
+
+  return {
+    title: `${product.title} | Interdispo Store`,
+    description: `${product.shortName} (${product.metadata.kemasan_unit}) — ${product.metadata.nie_akd_akl ?? "Resmi Kemenkes RI"}. ${product.description}`,
+  }
+}
+
+export default async function ProductDetailPage({
+  params,
+}: ProductDetailPageProps) {
+  const { slug } = await params
+  const data = await storefrontServerApi.getProductBySlug(slug)
+
+  if (!data) {
+    notFound()
+  }
+
+  const { product, related: relatedProducts } = data
+
+  return (
+    <div className="bg-[#F8FAFC] min-h-screen pb-28 lg:pb-16">
+      {/* Breadcrumb Bar */}
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center flex-wrap gap-1.5 text-xs font-medium text-slate-600"
+          >
+            <Link href="/" className="hover:text-[#014EA2] transition-colors">
+              Beranda
+            </Link>
+            <ChevronRight
+              className="w-3.5 h-3.5 text-slate-400 shrink-0"
+              aria-hidden="true"
+            />
+            <Link
+              href="/katalog"
+              className="hover:text-[#014EA2] transition-colors"
+            >
+              Katalog
+            </Link>
+            <ChevronRight
+              className="w-3.5 h-3.5 text-slate-400 shrink-0"
+              aria-hidden="true"
+            />
+            <Link
+              href={`/katalog?kategori=${product.categorySlug}`}
+              className="hover:text-[#014EA2] transition-colors"
+            >
+              {product.categoryName}
+            </Link>
+            <ChevronRight
+              className="w-3.5 h-3.5 text-slate-400 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="text-[#01244D] font-semibold truncate max-w-[220px] sm:max-w-md">
+              {product.shortName}
+            </span>
+          </nav>
+        </div>
+      </div>
+
+      {/* Main PDP Content */}
+      <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+        {/* Top 2-Column Section: Gallery + Purchase Box */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          <div className="lg:col-span-5">
+            <ProductGallery product={product} />
+          </div>
+          <div className="lg:col-span-7">
+            <ProductPurchaseBox product={product} />
+          </div>
+        </section>
+
+        {/* Medical Specs, Description, Storage & Unboxing Tabs */}
+        <section aria-label="Spesifikasi dan Detail Klinis">
+          <ProductAttributes product={product} />
+        </section>
+
+        {/* Related Products (4 from same category) */}
+        {relatedProducts.length > 0 && (
+          <section aria-labelledby="related-products-heading" className="pt-4">
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <div>
+                <h2
+                  id="related-products-heading"
+                  className="text-lg sm:text-xl font-bold text-[#01244D]"
+                >
+                  Produk Terkait di {product.categoryName}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Perlengkapan medis resmi Interdispo yang sering dibeli bersamaan.
+                </p>
+              </div>
+              <Link
+                href={`/katalog?kategori=${product.categorySlug}`}
+                className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-bold text-[#014EA2] hover:text-[#01244D] shrink-0"
+              >
+                <span>Lihat Semua</span>
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {relatedProducts.map((relProduct) => (
+                <ProductCard key={relProduct.id} product={relProduct} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  )
+}

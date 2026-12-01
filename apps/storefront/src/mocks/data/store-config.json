@@ -1,0 +1,48 @@
+{
+  "paymentMethods": [
+    { "id": "pay-qris", "code": "qris", "label": "QRIS", "is_active": true, "sort_order": 1 },
+    { "id": "pay-bca", "code": "va_bca", "label": "BCA", "is_active": true, "sort_order": 2 },
+    { "id": "pay-mandiri", "code": "va_mandiri", "label": "Mandiri", "is_active": true, "sort_order": 3 },
+    { "id": "pay-bri", "code": "va_bri", "label": "BRI", "is_active": true, "sort_order": 4 },
+    { "id": "pay-bni", "code": "va_bni", "label": "BNI", "is_active": true, "sort_order": 5 },
+    { "id": "pay-gopay", "code": "gopay", "label": "GoPay", "is_active": true, "sort_order": 6 },
+    { "id": "pay-ovo", "code": "ovo", "label": "OVO", "is_active": true, "sort_order": 7 },
+    { "id": "pay-visa-mc", "code": "cc", "label": "Visa/MC", "is_active": true, "sort_order": 8 }
+  ],
+  "shippingPartners": [
+    { "id": "ship-gojek", "code": "gojek", "label": "Gojek", "is_active": true, "sort_order": 1 },
+    { "id": "ship-grab", "code": "grab", "label": "Grab", "is_active": true, "sort_order": 2 },
+    { "id": "ship-jne", "code": "jne", "label": "JNE", "is_active": true, "sort_order": 3 },
+    { "id": "ship-sicepat", "code": "sicepat", "label": "SiCepat", "is_active": true, "sort_order": 4 },
+    { "id": "ship-paxel", "code": "paxel", "label": "Paxel", "is_active": true, "sort_order": 5 }
+  ],
+  "marketplaces": [
+    {
+      "id": "mp-tokopedia",
+      "code": "tokopedia",
+      "name": "Tokopedia",
+      "icon_url": "/images/mp-tokopedia.png",
+      "url": "https://www.tokopedia.com/interdispo",
+      "is_active": true,
+      "sort_order": 1
+    },
+    {
+      "id": "mp-shopee",
+      "code": "shopee",
+      "name": "Shopee",
+      "icon_url": "/images/mp-shopee.png",
+      "url": "https://shopee.co.id/interdispo",
+      "is_active": true,
+      "sort_order": 2
+    },
+    {
+      "id": "mp-tiktok-shop",
+      "code": "tiktok_shop",
+      "name": "TikTok Shop",
+      "icon_url": "/images/mp-tiktok-shop.png",
+      "url": "https://shop.tiktok.com",
+      "is_active": true,
+      "sort_order": 3
+    }
+  ]
+}

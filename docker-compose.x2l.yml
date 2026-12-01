@@ -1,0 +1,146 @@
+# Scale-Up Override — VPS Rumahweb X2L (8 vCPU, 16 GB RAM, 300 GB SSD)
+# Target Scale (X2L): 1,000+ orders/day + 300 concurrent users payday spike
+#
+# Usage:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.x2l.yml up -d
+#   docker compose -f docker-compose.prod.yml -f docker-compose.x2l.yml --profile waha up -d
+#
+# Reference: docs/ops/vps-rumahweb-runbook.md (Scale-Up Playbook)
+
+x-x2l-logging: &x2l-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
+services:
+  postgres:
+    shm_size: 512m
+    volumes:
+      - ./infra/postgres/postgresql.x2l.conf:/etc/postgresql/postgresql.conf:ro
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "2.50"
+          memory: 4096M
+        reservations:
+          memory: 2048M
+
+  pgbouncer:
+    volumes:
+      - ./infra/pgbouncer/pgbouncer.x2l.ini:/etc/pgbouncer/pgbouncer.ini:ro
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+  redis-core:
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 850mb
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - ${REDIS_CORE_PASSWORD:?REDIS_CORE_PASSWORD is required}
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 1024M
+        reservations:
+          memory: 512M
+
+  redis-cache:
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 400mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - ${REDIS_CACHE_PASSWORD:?REDIS_CACHE_PASSWORD is required}
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 512M
+
+  meilisearch:
+    environment:
+      MEILI_MAX_INDEXING_MEMORY: 512Mb
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 1024M
+
+  waha:
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 350M
+
+  medusa-server-1:
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=1280"
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1536M
+
+  # Automatically activated on X2L (clears the XL profile guard)
+  medusa-server-2:
+    profiles: !reset []
+    logging: *x2l-logging
+
+  medusa-worker:
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=1280"
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1536M
+
+  storefront:
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=1024"
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 1536M
+
+  caddy:
+    depends_on:
+      medusa-server-2:
+        condition: service_healthy
+    volumes:
+      - ./infra/caddy/upstreams.x2l.caddy:/etc/caddy/upstreams.caddy:ro
+    logging: *x2l-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 384M

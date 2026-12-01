@@ -1,0 +1,84 @@
+# Caddy Reverse Proxy — Interdispo Store BMHP E-Commerce
+# Auto-HTTPS (Let's Encrypt) + HTTP/3 + Dynamic Upstream Profile (XL 1x server / X2L 2x server)
+# Reference: docs/ops/vps-rumahweb-runbook.md & SDD Section 3
+{
+	email {$CADDY_ACME_EMAIL:ops@interdispo.local}
+	servers {
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+	}
+}
+
+# Load tier-specific Medusa upstream snippet:
+# - XL  (8 GB):  ./infra/caddy/upstreams.xl.caddy  (medusa-server-1)
+# - X2L (16 GB): ./infra/caddy/upstreams.x2l.caddy (medusa-server-1 + medusa-server-2)
+import /etc/caddy/upstreams.caddy
+
+# Internal healthcheck listener for Docker healthcheck
+:2019 {
+	respond /caddy-health "ok" 200
+}
+
+(security_headers) {
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+# Main Storefront + Unified API/Webhook Routing
+{$APP_DOMAIN:localhost} {
+	import security_headers
+	encode zstd gzip
+
+	# Healthcheck pass-through
+	handle /health {
+		import medusa_upstream
+	}
+
+	# Midtrans & Biteship Webhooks (Target < 100ms, never cached)
+	handle /hooks/* {
+		header Cache-Control "no-store"
+		import medusa_upstream
+	}
+
+	# Medusa Store, Auth & Admin APIs (Never cached at edge)
+	handle /store/* {
+		header Cache-Control "no-store"
+		import medusa_upstream
+	}
+
+	handle /auth/* {
+		header Cache-Control "no-store"
+		import medusa_upstream
+	}
+
+	handle /admin/* {
+		header Cache-Control "no-store"
+		import medusa_upstream
+	}
+
+	handle /app* {
+		header Cache-Control "no-store"
+		import medusa_upstream
+	}
+
+	# Next.js 15 Storefront
+	handle {
+		reverse_proxy storefront:3000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		}
+	}
+}
+
+# Dedicated API Subdomain (Optional / Medusa Admin & Mobile Clients)
+{$API_DOMAIN:api.localhost} {
+	import security_headers
+	encode zstd gzip
+
+	header Cache-Control "no-store"
+	import medusa_upstream
+}

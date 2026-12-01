@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+apps/*/.env
+apps/*/.env.local
+*.age
+*.gpg
+*.dump
+*.sql.gz
+
+# Build outputs
+dist/
+build/
+.medusa/
+.next/
+out/
+*.tsbuildinfo
+
+# Logs & Runtime
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# Local Docker / IDE
+.vscode/
+.idea/
+*.swp
+
+# Docs
+docs/

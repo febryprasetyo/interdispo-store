@@ -1,0 +1,242 @@
+"use client"
+
+import Link from "next/link"
+import { AlertTriangle, ArrowRight, Package, ShoppingBag } from "lucide-react"
+import { formatRupiah } from "@/lib/data/format"
+import { Breadcrumb, EmptyStateCard } from "@/components/ui"
+import { CheckoutShippingSelector } from "@/components/checkout/CheckoutShippingSelector"
+import { useCheckoutForm } from "@/components/checkout/useCheckoutForm"
+import { RecipientInfoSection } from "@/components/checkout/RecipientInfoSection"
+import { ShippingAddressSection } from "@/components/checkout/ShippingAddressSection"
+import { UnboxingPolicySection } from "@/components/checkout/UnboxingPolicySection"
+import { OrderSummarySidebar } from "@/components/checkout/OrderSummarySidebar"
+import { PinpointMapModal } from "@/components/checkout/PinpointMapModal"
+
+export default function CheckoutPage() {
+  const form = useCheckoutForm()
+
+  return (
+    <div className="mx-auto max-w-[1536px] px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-12">
+      <Breadcrumb
+        items={[{ label: "Beranda", href: "/" }, { label: "Checkout" }]}
+        className="mb-5"
+      />
+
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#01244D]">
+          Checkout Pesanan
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Lengkapi alamat pengiriman dan pilih kurir pengiriman. Metode pembayaran dipilih pada langkah berikutnya.
+        </p>
+      </div>
+
+      {form.hasActivePendingOrder &&
+        form.pendingOrder &&
+        !form.dismissPendingNotice && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-[#F59E0B]/50 bg-[#FFFBEB] p-4 sm:p-5"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]" />
+                <div className="text-sm">
+                  <p className="font-bold text-[#01244D]">
+                    Anda masih memiliki pesanan menunggu pembayaran:{" "}
+                    <span className="font-mono text-[#014EA2]">
+                      #{form.pendingOrder.displayId}
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-700">
+                    Total tagihan{" "}
+                    <span className="font-mono font-bold tabular-nums">
+                      {formatRupiah(form.pendingOrder.grossAmount)}
+                    </span>
+                    . Lanjutkan pembayaran pesanan ini atau buat pesanan baru.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <Link
+                  href={`/checkout/payment/${form.pendingOrder.displayId}`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#014EA2] px-4 py-2 text-xs font-bold text-white hover:bg-[#01244D] transition-colors"
+                >
+                  Lanjutkan Pembayaran
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (form.items.length === 0) {
+                      form.cancelAndRestoreCart()
+                    } else {
+                      form.setDismissPendingNotice(true)
+                    }
+                  }}
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                >
+                  {form.items.length === 0
+                    ? "Batalkan & Pulihkan Keranjang"
+                    : "Lanjut Buat Pesanan Baru"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+      {form.items.length === 0 ? (
+        <EmptyStateCard
+          icon={<ShoppingBag className="h-7 w-7" />}
+          title="Keranjang Belanja Anda Kosong"
+          description="Tambahkan produk medis Interdispo terlebih dahulu sebelum melanjutkan ke proses checkout."
+          actions={
+            <>
+              <Link
+                href="/katalog"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#014EA2] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#01244D] transition-colors"
+              >
+                Belanja di Katalog
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              {form.hasActivePendingOrder && form.pendingOrder && (
+                <Link
+                  href={`/checkout/payment/${form.pendingOrder.displayId}`}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#014EA2] bg-white px-5 py-2.5 text-sm font-bold text-[#014EA2] hover:bg-[#EEF5FC] transition-colors"
+                >
+                  Lanjutkan Bayar #{form.pendingOrder.displayId}
+                </Link>
+              )}
+            </>
+          }
+        />
+      ) : (
+        <form
+          onSubmit={form.handleSubmit}
+          noValidate
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start"
+        >
+          <div className="space-y-6 lg:col-span-7">
+            <RecipientInfoSection
+              customerName={form.customerName}
+              customerPhone={form.customerPhone}
+              customerEmail={form.customerEmail}
+              errors={form.errors}
+              onChangeName={(val) => {
+                form.setCustomerName(val)
+                form.clearFieldError("customerName")
+              }}
+              onChangePhone={(val) => {
+                form.setCustomerPhone(val)
+                form.clearFieldError("customerPhone")
+              }}
+              onChangeEmail={(val) => {
+                form.setCustomerEmail(val)
+                form.clearFieldError("customerEmail")
+              }}
+            />
+
+            <ShippingAddressSection
+              allAreas={form.allAreas}
+              filteredAreas={form.filteredAreas}
+              areaQuery={form.areaQuery}
+              selectedArea={form.selectedArea}
+              isAreaDropdownOpen={form.isAreaDropdownOpen}
+              streetAddress={form.streetAddress}
+              postalCode={form.postalCode}
+              orderNote={form.orderNote}
+              pinpointNote={form.pinpointNote}
+              isPinpointConfirmed={form.isPinpointConfirmed}
+              selectedRate={form.selectedRate}
+              errors={form.errors}
+              onAreaFocus={() => form.setIsAreaDropdownOpen(true)}
+              onAreaQueryChange={(val) => {
+                form.setAreaQuery(val)
+                form.setIsAreaDropdownOpen(true)
+              }}
+              onSelectArea={form.handleSelectArea}
+              onStreetAddressChange={(val) => {
+                form.setStreetAddress(val)
+                form.clearFieldError("streetAddress")
+              }}
+              onPostalCodeChange={(val) => {
+                form.setPostalCode(val)
+                form.clearFieldError("postalCode")
+              }}
+              onOrderNoteChange={form.setOrderNote}
+              onOpenPinpointModal={() => form.setIsPinpointModalOpen(true)}
+            />
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+              <div className="mb-4 flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#014EA2] font-mono text-xs font-bold text-white">
+                  3
+                </span>
+                <h2 className="flex items-center gap-2 text-base sm:text-lg font-bold text-[#01244D]">
+                  <Package className="h-4 w-4 text-[#014EA2]" />
+                  Kurir &amp; Asuransi Pengiriman
+                </h2>
+              </div>
+
+              <CheckoutShippingSelector
+                rates={form.rates}
+                selectedRate={form.selectedRate}
+                onSelectRate={(rate) =>
+                  form.setSelectedRateKey(
+                    `${rate.courier_code}-${rate.courier_service_code}`
+                  )
+                }
+                insuranceEnabled={form.insuranceEnabled}
+                onToggleInsurance={form.setInsuranceEnabled}
+                isFreeShippingEligible={form.isFreeShippingEligible}
+                areaLabel={`${form.selectedArea.district}, ${form.selectedArea.city}`}
+              />
+            </section>
+
+            <UnboxingPolicySection
+              acceptedTerms={form.acceptedTerms}
+              error={form.errors.acceptedTerms}
+              onToggleAcceptedTerms={(checked) => {
+                form.setAcceptedTerms(checked)
+                form.clearFieldError("acceptedTerms")
+              }}
+            />
+          </div>
+
+          <OrderSummarySidebar
+            items={form.items}
+            subtotal={form.subtotal}
+            selectedRate={form.selectedRate}
+            shippingFee={form.shippingFee}
+            insuranceFee={form.insuranceFee}
+            grandTotal={form.grandTotal}
+            promoCodeInput={form.promoCodeInput}
+            availablePromotions={form.availablePromotions}
+            appliedPromo={form.appliedPromo}
+            isCheckingPromo={form.isCheckingPromo}
+            promoError={form.promoError}
+            isSubmitting={form.isSubmitting}
+            onPromoInputChange={(val) => {
+              form.setPromoCodeInput(val)
+              if (form.promoError) form.setPromoError(null)
+            }}
+            onApplyPromo={form.handleApplyPromo}
+            onRemovePromo={form.handleRemovePromo}
+          />
+        </form>
+      )}
+
+      <PinpointMapModal
+        open={form.isPinpointModalOpen}
+        selectedArea={form.selectedArea}
+        pinpointNote={form.pinpointNote}
+        onPinpointNoteChange={form.setPinpointNote}
+        onClose={() => form.setIsPinpointModalOpen(false)}
+        onConfirm={() => {
+          form.setIsPinpointConfirmed(true)
+          form.setIsPinpointModalOpen(false)
+        }}
+      />
+    </div>
+  )
+}
