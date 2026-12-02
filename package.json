@@ -21,6 +21,7 @@
     "storefront:dev": "npm --workspace=@interdispo/storefront run dev",
     "storefront:build": "npm --workspace=@interdispo/storefront run build",
     "check:lines": "node scripts/check-file-lines.mjs",
+    "check:admin-ui": "node scripts/check-admin-ui.mjs",
     "test:concurrency": "echo \"Concurrency tests will be implemented in Phase 4\""
   },
   "overrides": {

@@ -1,0 +1,526 @@
+{
+  "totals": {
+    "hex-color": 358,
+    "inline-style-color": 899,
+    "tiny-text": 242,
+    "uppercase-label": 84,
+    "gradient": 2,
+    "pulse": 2,
+    "heavy-radius": 64,
+    "important": 62,
+    "class-contains-selector": 40
+  },
+  "files": {
+    "components/catalog-products/product-filter-bar.tsx": {
+      "inline-style-color": 6,
+      "heavy-radius": 1
+    },
+    "components/catalog-products/product-list-table.tsx": {
+      "inline-style-color": 21,
+      "tiny-text": 6,
+      "uppercase-label": 2,
+      "heavy-radius": 1
+    },
+    "components/category-style/category-style-card.tsx": {
+      "hex-color": 8,
+      "inline-style-color": 5,
+      "tiny-text": 1
+    },
+    "components/cms/best-deals/best-deals-preview.tsx": {
+      "hex-color": 10,
+      "inline-style-color": 10,
+      "tiny-text": 6,
+      "heavy-radius": 2
+    },
+    "components/cms/best-deals/best-deals-products-card.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 11,
+      "tiny-text": 6
+    },
+    "components/cms/best-sellers/best-sellers-preview.tsx": {
+      "hex-color": 10,
+      "inline-style-color": 10,
+      "tiny-text": 6,
+      "heavy-radius": 2
+    },
+    "components/cms/best-sellers/best-sellers-products-card.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 11,
+      "tiny-text": 6
+    },
+    "components/cms/category-showcases/showcase-card-editor.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 5,
+      "tiny-text": 1
+    },
+    "components/cms/category-showcases/showcase-storefront-preview.tsx": {
+      "hex-color": 14,
+      "inline-style-color": 15,
+      "tiny-text": 1
+    },
+    "components/cms/featured-categories/featured-categories-editor.tsx": {
+      "inline-style-color": 5,
+      "tiny-text": 4
+    },
+    "components/cms/featured-categories/featured-categories-preview.tsx": {
+      "hex-color": 9,
+      "inline-style-color": 8,
+      "tiny-text": 4,
+      "heavy-radius": 1
+    },
+    "components/cms/health-articles/article-editor-page.tsx": {
+      "hex-color": 5,
+      "inline-style-color": 4,
+      "tiny-text": 2
+    },
+    "components/cms/health-articles/article-form-utils.ts": {
+      "hex-color": 5
+    },
+    "components/cms/health-articles/article-settings-sidebar.tsx": {
+      "inline-style-color": 2
+    },
+    "components/cms/health-articles/articles-table.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 11,
+      "tiny-text": 3,
+      "heavy-radius": 1
+    },
+    "components/cms/health-articles/edukasi-settings-panel.tsx": {
+      "inline-style-color": 3
+    },
+    "components/cms/health-articles/rich-text-editor.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 3,
+      "tiny-text": 1,
+      "heavy-radius": 1
+    },
+    "components/cms/health-articles/rte-toolbar.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 8,
+      "tiny-text": 1
+    },
+    "components/cms/hero-slider/hero-slide-editor.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 1,
+      "tiny-text": 1
+    },
+    "components/cms/hero-slider/hero-slider-preview.tsx": {
+      "hex-color": 10,
+      "inline-style-color": 8,
+      "tiny-text": 5,
+      "uppercase-label": 1,
+      "heavy-radius": 1
+    },
+    "components/cms/hub/cms-hub-grid.tsx": {
+      "inline-style-color": 6,
+      "tiny-text": 3,
+      "heavy-radius": 1
+    },
+    "components/cms/shared/cms-form-controls.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 8,
+      "tiny-text": 5,
+      "heavy-radius": 1
+    },
+    "components/cms/shared/cms-icon-picker.tsx": {
+      "inline-style-color": 1
+    },
+    "components/cms/shared/cms-image-field.tsx": {
+      "inline-style-color": 3
+    },
+    "components/cms/shared/cms-page-shell.tsx": {
+      "hex-color": 5,
+      "inline-style-color": 5,
+      "tiny-text": 4,
+      "uppercase-label": 2
+    },
+    "components/cms/shared/cms-product-picker-modal.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 13,
+      "tiny-text": 3
+    },
+    "components/cms/shared/index.ts": {
+      "hex-color": 4
+    },
+    "components/cms/static-pages/static-page-editor-page.tsx": {
+      "hex-color": 5,
+      "inline-style-color": 6,
+      "tiny-text": 2
+    },
+    "components/cms/static-pages/static-pages-list-page.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 1
+    },
+    "components/cms/static-pages/static-pages-table.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 12,
+      "tiny-text": 3,
+      "heavy-radius": 1
+    },
+    "components/cms/store-location/location-sections.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 2,
+      "tiny-text": 2
+    },
+    "components/cms/store-location/store-location-preview.tsx": {
+      "hex-color": 25,
+      "inline-style-color": 20,
+      "tiny-text": 1,
+      "heavy-radius": 1
+    },
+    "components/cms/store-settings/footer-strip-editor.tsx": {
+      "inline-style-color": 5,
+      "tiny-text": 2
+    },
+    "components/cms/store-settings/nav-links-editor.tsx": {
+      "inline-style-color": 2,
+      "tiny-text": 1
+    },
+    "components/cms/store-settings/policies-tab.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 5,
+      "tiny-text": 4
+    },
+    "components/cms/store-settings/store-settings-page.tsx": {
+      "inline-style-color": 1,
+      "heavy-radius": 1
+    },
+    "components/cms/top-utility-bar/top-utility-bar-editor.tsx": {
+      "hex-color": 8
+    },
+    "components/cms/top-utility-bar/top-utility-bar-preview.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 6,
+      "tiny-text": 2,
+      "pulse": 1,
+      "heavy-radius": 1
+    },
+    "components/cms/trust-pillars/trust-pillars-editor.tsx": {
+      "hex-color": 10,
+      "inline-style-color": 2,
+      "tiny-text": 1
+    },
+    "components/cms/trust-pillars/trust-pillars-preview.tsx": {
+      "hex-color": 4,
+      "inline-style-color": 6,
+      "tiny-text": 1,
+      "heavy-radius": 2
+    },
+    "components/login/demo-login-presets.tsx": {
+      "hex-color": 14,
+      "inline-style-color": 7,
+      "tiny-text": 4,
+      "heavy-radius": 1
+    },
+    "components/master-akd/master-akd-form-modal.tsx": {
+      "hex-color": 6,
+      "inline-style-color": 17
+    },
+    "components/master-akd/master-akd-table.tsx": {
+      "hex-color": 5,
+      "inline-style-color": 27,
+      "uppercase-label": 12,
+      "heavy-radius": 1
+    },
+    "components/opname/opname-audit-table.tsx": {
+      "hex-color": 5,
+      "inline-style-color": 20,
+      "tiny-text": 2,
+      "heavy-radius": 1
+    },
+    "components/orders/order-wa-notification-card.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 19,
+      "tiny-text": 11,
+      "uppercase-label": 2
+    },
+    "components/overview/category-sales-panel.tsx": {
+      "inline-style-color": 12,
+      "tiny-text": 1,
+      "uppercase-label": 1,
+      "heavy-radius": 1
+    },
+    "components/overview/operational-queue-panel.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 14,
+      "tiny-text": 3,
+      "uppercase-label": 1,
+      "heavy-radius": 1
+    },
+    "components/overview/recent-orders-table.tsx": {
+      "hex-color": 4,
+      "inline-style-color": 24,
+      "tiny-text": 5,
+      "heavy-radius": 1
+    },
+    "components/overview/revenue-chart-card.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 22,
+      "tiny-text": 10,
+      "uppercase-label": 3,
+      "heavy-radius": 1
+    },
+    "components/overview/top-products-panel.tsx": {
+      "inline-style-color": 16,
+      "tiny-text": 2,
+      "heavy-radius": 1
+    },
+    "components/overview/use-overview-data.ts": {
+      "hex-color": 4
+    },
+    "components/payment-settings/channel-group-section.tsx": {
+      "inline-style-color": 15,
+      "tiny-text": 3,
+      "heavy-radius": 1
+    },
+    "components/payment-settings/expiry-policy-card.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 14,
+      "tiny-text": 3,
+      "uppercase-label": 2
+    },
+    "components/product-form/basic-info-section.tsx": {
+      "inline-style-color": 10,
+      "tiny-text": 2
+    },
+    "components/product-form/index.tsx": {
+      "inline-style-color": 6,
+      "heavy-radius": 1
+    },
+    "components/product-form/media-gallery-section.tsx": {
+      "inline-style-color": 10,
+      "tiny-text": 3,
+      "heavy-radius": 2
+    },
+    "components/product-form/publish-checklist-sidebar.tsx": {
+      "inline-style-color": 12,
+      "tiny-text": 1,
+      "uppercase-label": 2,
+      "heavy-radius": 3
+    },
+    "components/product-form/specs-compliance-section.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 23,
+      "tiny-text": 4,
+      "heavy-radius": 1
+    },
+    "components/product-form/variant-stock-section.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 4,
+      "tiny-text": 3
+    },
+    "components/product-form/variants-pricing-section.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 23,
+      "tiny-text": 11,
+      "heavy-radius": 2
+    },
+    "components/rbac/access-denied-view.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 7,
+      "uppercase-label": 2,
+      "heavy-radius": 2
+    },
+    "components/rbac/route-permission-guard.tsx": {
+      "inline-style-color": 1
+    },
+    "components/returns/return-qa-detail-panel.tsx": {
+      "hex-color": 5,
+      "inline-style-color": 32,
+      "tiny-text": 7,
+      "uppercase-label": 2,
+      "heavy-radius": 2
+    },
+    "components/returns/returns-queue-table.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 19,
+      "tiny-text": 6,
+      "heavy-radius": 1
+    },
+    "components/returns/types.ts": {
+      "hex-color": 2
+    },
+    "components/returns/video-preview-modal.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 5,
+      "heavy-radius": 1
+    },
+    "components/shipping/shipment-print-toolbar.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 6
+    },
+    "components/shipping/shipment-table.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 24,
+      "tiny-text": 7
+    },
+    "components/shipping/shipping-label-modal.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 5,
+      "tiny-text": 7,
+      "uppercase-label": 6
+    },
+    "components/shipping/tracking-detail-modal.tsx": {
+      "inline-style-color": 12,
+      "tiny-text": 2,
+      "uppercase-label": 2,
+      "heavy-radius": 1
+    },
+    "components/team-access/audit-log-tab.tsx": {
+      "inline-style-color": 20,
+      "tiny-text": 1,
+      "uppercase-label": 5,
+      "heavy-radius": 1
+    },
+    "components/team-access/permission-editor-panel.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 22,
+      "tiny-text": 5,
+      "uppercase-label": 8,
+      "heavy-radius": 2
+    },
+    "components/team-access/staff-list-panel.tsx": {
+      "inline-style-color": 11,
+      "tiny-text": 3,
+      "uppercase-label": 2,
+      "heavy-radius": 1
+    },
+    "components/ui/admin-feedback-banner.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 2,
+      "heavy-radius": 1
+    },
+    "components/ui/admin-kpi-strip.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 5,
+      "tiny-text": 1,
+      "uppercase-label": 2,
+      "heavy-radius": 1
+    },
+    "components/ui/admin-modal.tsx": {
+      "inline-style-color": 7,
+      "heavy-radius": 1
+    },
+    "components/ui/admin-page-header.tsx": {
+      "hex-color": 4,
+      "uppercase-label": 3,
+      "gradient": 1,
+      "heavy-radius": 1
+    },
+    "components/ui/confirm-delete-modal.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 7,
+      "heavy-radius": 1
+    },
+    "components/ui/section-card.tsx": {
+      "inline-style-color": 5,
+      "heavy-radius": 1
+    },
+    "components/ui/toggle-switch.tsx": {
+      "inline-style-color": 4
+    },
+    "lib/format.ts": {
+      "hex-color": 2
+    },
+    "routes/catalog-products/page.tsx": {
+      "inline-style-color": 2
+    },
+    "routes/cms/category-showcases/page.tsx": {
+      "inline-style-color": 1,
+      "tiny-text": 1,
+      "uppercase-label": 2
+    },
+    "routes/cms/health-articles/page.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 3,
+      "heavy-radius": 1
+    },
+    "routes/interdispo-orders/page.tsx": {
+      "hex-color": 5,
+      "inline-style-color": 21,
+      "tiny-text": 10
+    },
+    "routes/master-akd/page.tsx": {
+      "hex-color": 3,
+      "inline-style-color": 2
+    },
+    "routes/opname/page.tsx": {
+      "hex-color": 5,
+      "inline-style-color": 2
+    },
+    "routes/overview/page.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 7,
+      "pulse": 1,
+      "heavy-radius": 1
+    },
+    "routes/product-options/page.tsx": {
+      "hex-color": 11,
+      "inline-style-color": 29,
+      "tiny-text": 5,
+      "uppercase-label": 4,
+      "gradient": 1,
+      "heavy-radius": 4
+    },
+    "routes/returns/page.tsx": {
+      "hex-color": 4,
+      "inline-style-color": 2
+    },
+    "routes/settings/payments/page.tsx": {
+      "hex-color": 4,
+      "inline-style-color": 4,
+      "heavy-radius": 1
+    },
+    "routes/settings/storefront/page.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 1
+    },
+    "routes/settings/team-access/page.tsx": {
+      "hex-color": 6,
+      "inline-style-color": 1
+    },
+    "routes/settings/whatsapp/page.tsx": {
+      "tiny-text": 1
+    },
+    "routes/shipping/page.tsx": {
+      "hex-color": 4,
+      "inline-style-color": 2
+    },
+    "styles/interdispo-admin.css": {
+      "important": 62,
+      "class-contains-selector": 40
+    },
+    "widgets/interdispo-login.tsx": {
+      "hex-color": 63,
+      "inline-style-color": 20,
+      "tiny-text": 7,
+      "uppercase-label": 6,
+      "heavy-radius": 1
+    },
+    "widgets/interdispo-sidebar.tsx": {
+      "hex-color": 1,
+      "inline-style-color": 1,
+      "tiny-text": 1
+    },
+    "widgets/order-dispatch.tsx": {
+      "hex-color": 4,
+      "inline-style-color": 18,
+      "tiny-text": 6,
+      "uppercase-label": 2,
+      "heavy-radius": 1
+    },
+    "widgets/order-interdispo-status.tsx": {
+      "hex-color": 2,
+      "inline-style-color": 28,
+      "tiny-text": 10,
+      "uppercase-label": 2,
+      "heavy-radius": 1
+    },
+    "widgets/product-compliance.tsx": {
+      "inline-style-color": 15,
+      "tiny-text": 6,
+      "uppercase-label": 8,
+      "heavy-radius": 1
+    }
+  }
+}
