@@ -7,8 +7,8 @@
     "gradient": 2,
     "pulse": 2,
     "heavy-radius": 64,
-    "important": 62,
-    "class-contains-selector": 40
+    "important": 35,
+    "class-contains-selector": 18
   },
   "files": {
     "components/catalog-products/product-filter-bar.tsx": {
@@ -486,9 +486,9 @@
       "hex-color": 4,
       "inline-style-color": 2
     },
-    "styles/interdispo-admin.css": {
-      "important": 62,
-      "class-contains-selector": 40
+    "styles/legacy.css": {
+      "important": 35,
+      "class-contains-selector": 18
     },
     "widgets/interdispo-login.tsx": {
       "hex-color": 63,

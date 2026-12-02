@@ -1,0 +1,286 @@
+/* ==========================================================================
+   Legacy rules still needed until their phase migrates them (TDD §2.4).
+   - Navy sidebar + collapsible tree: replaced by sidebar.css in Fase 3.
+   - Row hover and focus outline for custom tables/inputs: replaced by UI kit v2 (Fase 2+).
+   This file shrinks phase by phase and is deleted in Fase 6.
+   ========================================================================== */
+
+:root:root {
+  --id-sidebar-bg: #01244d;
+  --id-sidebar-text: #f8fafc;
+  --id-sidebar-muted: #cbd5e1;
+  --id-sidebar-icon: #94a3b8;
+  --id-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --id-sidebar-divider: rgba(255, 255, 255, 0.14);
+  --id-sidebar-tree-line: rgba(255, 255, 255, 0.14);
+}
+
+.dark.dark,
+:root:root.dark {
+  --id-sidebar-bg: #011936;
+  --id-sidebar-hover: rgba(255, 255, 255, 0.09);
+  --id-sidebar-divider: rgba(148, 163, 184, 0.18);
+  --id-sidebar-tree-line: rgba(148, 163, 184, 0.2);
+}
+
+/* Custom tables: row hover matches Medusa's own `bg-ui-bg-base-hover`. */
+tr:hover td {
+  background-color: var(--bg-base-hover);
+}
+
+/* Native focus outline on custom inputs/buttons (Medusa components use --borders-focus). */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline-color: var(--id-brand-sky);
+}
+
+/* ==========================================================================
+   Sidebar Styling: Deep Clinical Navy Theme
+   ========================================================================== */
+aside,
+aside[class*="sidebar"],
+nav[aria-label="Sidebar"],
+div[data-testid="sidebar"] {
+  background-color: var(--id-sidebar-bg) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: var(--id-sidebar-muted);
+}
+
+/* Hide Medusa's native nav & utility list cleanly when custom Interdispo sidebar mounts */
+aside[data-interdispo-sidebar-mounted="true"] nav:not([data-interdispo-nav="true"]),
+aside[data-interdispo-sidebar-mounted="true"] [data-interdispo-native-nav="true"] {
+  display: none !important;
+}
+
+/* Sidebar Sticky Header, Footer & Internal Containers */
+aside [class*="bg-ui-bg-subtle"],
+nav[aria-label="Sidebar"] [class*="bg-ui-bg-subtle"] {
+  background-color: var(--id-sidebar-bg) !important;
+}
+
+aside [class*="text-ui-fg-base"],
+nav[aria-label="Sidebar"] [class*="text-ui-fg-base"] {
+  color: var(--id-sidebar-text) !important;
+}
+
+aside [class*="text-ui-fg-subtle"],
+aside [class*="text-ui-fg-muted"],
+nav[aria-label="Sidebar"] [class*="text-ui-fg-subtle"],
+nav[aria-label="Sidebar"] [class*="text-ui-fg-muted"] {
+  color: var(--id-sidebar-muted) !important;
+}
+
+/* Sidebar Custom Route Icon Wrappers */
+aside a [class*="bg-ui-bg-base"],
+nav[aria-label="Sidebar"] a [class*="bg-ui-bg-base"] {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: none !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+aside a[aria-current="page"] [class*="bg-ui-bg-base"],
+aside a[data-state="active"] [class*="bg-ui-bg-base"],
+aside a.active [class*="bg-ui-bg-base"] {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Sidebar Headings, Labels & Buttons Contrast */
+aside button,
+nav[aria-label="Sidebar"] button {
+  color: var(--id-sidebar-muted) !important;
+  font-family: var(--id-font) !important;
+  border-radius: 8px !important;
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out !important;
+}
+
+aside button:hover,
+nav[aria-label="Sidebar"] button:hover {
+  background-color: var(--id-sidebar-hover) !important;
+  color: var(--id-on-primary) !important;
+}
+
+aside hr,
+aside [class*="border-ui-border"] {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Sidebar Nav Items */
+aside a,
+nav[aria-label="Sidebar"] a {
+  font-family: var(--id-font) !important;
+  color: var(--id-sidebar-muted) !important;
+  border-radius: 8px !important;
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+}
+
+aside a svg,
+aside button svg,
+nav[aria-label="Sidebar"] a svg {
+  color: var(--id-sidebar-icon);
+}
+
+aside a:hover,
+nav[aria-label="Sidebar"] a:hover {
+  background-color: var(--id-sidebar-hover) !important;
+  color: var(--id-on-primary) !important;
+}
+
+aside a:hover svg,
+aside button:hover svg,
+nav[aria-label="Sidebar"] a:hover svg {
+  color: var(--id-on-primary) !important;
+}
+
+/* Active Nav Item */
+aside a.active,
+aside a[data-state="active"],
+aside a[aria-current="page"],
+nav[aria-label="Sidebar"] a.active,
+nav[aria-label="Sidebar"] a[aria-current="page"] {
+  background-color: var(--id-primary) !important;
+  color: var(--id-on-primary) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 3px 0 0 var(--id-teal), 0 1px 3px rgba(1, 78, 162, 0.4) !important;
+}
+
+aside a.active svg,
+aside a[data-state="active"] svg,
+aside a[aria-current="page"] svg,
+aside a.active [class*="text-ui-fg-"],
+aside a[data-state="active"] [class*="text-ui-fg-"],
+aside a[aria-current="page"] [class*="text-ui-fg-"],
+nav[aria-label="Sidebar"] a[aria-current="page"] svg {
+  color: var(--id-on-primary) !important;
+}
+
+/* ==========================================================================
+   Interdispo Custom Collapsible Tree Sidebar
+   ========================================================================== */
+[data-interdispo-sidebar-root="true"] {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.interdispo-tree-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 14px;
+  font-family: var(--id-font);
+  user-select: none;
+}
+
+.interdispo-tree-top-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  color: var(--id-sidebar-muted) !important;
+  border-radius: 8px;
+}
+
+.interdispo-tree-group {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2px;
+}
+
+.interdispo-tree-group-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--id-sidebar-muted) !important;
+  border-radius: 8px;
+}
+
+.interdispo-tree-group-trigger[data-has-active="true"] {
+  color: var(--id-sidebar-text) !important;
+}
+
+.interdispo-tree-group-trigger[data-has-active="true"] .interdispo-tree-icon {
+  color: var(--id-teal) !important;
+}
+
+.interdispo-tree-group-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.interdispo-tree-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--id-sidebar-icon);
+}
+
+.interdispo-tree-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--id-sidebar-icon);
+  transition: transform 0.16s ease-in-out, color 0.15s ease-in-out;
+}
+
+.interdispo-tree-chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+.interdispo-tree-children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 4px 17px;
+  padding-left: 11px;
+  border-left: 1px solid var(--id-sidebar-tree-line);
+}
+
+.interdispo-tree-child-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+  color: var(--id-sidebar-muted) !important;
+  border-radius: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.interdispo-tree-divider {
+  margin: 10px 6px;
+  border: 0;
+  border-top: 1px dashed var(--id-sidebar-divider) !important;
+}

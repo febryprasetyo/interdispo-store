@@ -1,0 +1,293 @@
+/* ==========================================================================
+   Layer 1 — Medusa UI tokens mapped to the storefront palette.
+   Source of truth: docs/superpowers/specs/2026-12-02-admin-ui-unification-tdd.md §1
+   Light values come from apps/storefront/src/app/globals.css (+ documented slate derivations).
+
+   `:root:root` (0,2,0) and `.dark.dark, :root:root.dark` outrank Medusa's `:root` / `.dark`
+   regardless of load order, so no importance flag is needed. Medusa toggles `dark` on <html>.
+   Tokens not listed here keep Medusa's defaults.
+   ========================================================================== */
+
+:root:root {
+  /* Surfaces */
+  --bg-base: #ffffff;
+  --bg-base-hover: #f8fafc;
+  --bg-base-pressed: #f1f5f9;
+  --bg-subtle: #f8fafc;
+  --bg-subtle-hover: #f1f5f9;
+  --bg-subtle-pressed: #e2e8f0;
+  --bg-component: #f1f5f9;
+  --bg-component-hover: #e2e8f0;
+  --bg-component-pressed: #cbd5e1;
+  --bg-field: #ffffff;
+  --bg-field-hover: #f8fafc;
+  --bg-field-component: #ffffff;
+  --bg-field-component-hover: #f8fafc;
+  --bg-highlight: #eef5fc;
+  --bg-highlight-hover: #e3eefa;
+  --bg-interactive: #014ea2;
+  --bg-disabled: #f1f5f9;
+  --bg-switch-off: #cbd5e1;
+  --bg-switch-off-hover: #94a3b8;
+  --bg-overlay: rgba(1, 36, 77, 0.45);
+
+  /* Borders */
+  --border-base: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-interactive: #014ea2;
+  --border-error: #dd0e1a;
+  --border-danger: #dd0e1a;
+  --border-menu-top: #e2e8f0;
+  --border-menu-bot: #ffffff;
+
+  /* Text */
+  --fg-base: #0f172a;
+  --fg-subtle: #475569;
+  --fg-muted: #64748b;
+  --fg-disabled: #94a3b8;
+  --fg-interactive: #014ea2;
+  --fg-interactive-hover: #013c7e;
+  --fg-error: #dd0e1a;
+  --fg-on-color: #ffffff;
+  --fg-on-inverted: #ffffff;
+
+  /* Buttons — `inverted` is Medusa's primary button */
+  --button-inverted: #014ea2;
+  --button-inverted-hover: #013c7e;
+  --button-inverted-pressed: #01244d;
+  --button-neutral: #ffffff;
+  --button-neutral-hover: #f8fafc;
+  --button-neutral-pressed: #f1f5f9;
+  --button-transparent-hover: #f1f5f9;
+  --button-transparent-pressed: #e2e8f0;
+  --button-danger: #dd0e1a;
+  --button-danger-hover: #b91c1c;
+  --button-danger-pressed: #991b1b;
+
+  /* Contrast surfaces (tooltips, command bar, toasts) */
+  --contrast-bg-base: #0f172a;
+  --contrast-bg-base-hover: #1e293b;
+  --contrast-bg-base-pressed: #334155;
+  --contrast-bg-subtle: #1e293b;
+  --contrast-border-top: #0f172a;
+
+  /* Focus rings & interactive outlines: sky ring, primary outline */
+  --borders-focus: 0px 0px 0px 1px #ffffff, 0px 0px 0px 3px rgba(9, 172, 226, 0.6);
+  --borders-interactive-with-active: 0px 0px 0px 4px rgba(1, 78, 162, 0.2), 0px 0px 0px 1px #014ea2;
+  --borders-interactive-with-focus: 0px 1px 2px 0px rgba(1, 36, 77, 0.5), 0px 0px 0px 1px #014ea2,
+    0px 0px 0px 2px #ffffff, 0px 0px 0px 4px rgba(9, 172, 226, 0.6);
+  --borders-interactive-with-shadow: 0px 1px 2px 0px rgba(1, 36, 77, 0.5), 0px 0px 0px 1px #014ea2;
+  --buttons-inverted: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset, 0px 1px 2px 0px rgba(1, 36, 77, 0.4),
+    0px 0px 0px 1px #014ea2;
+  --buttons-inverted-focus: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset, 0px 1px 2px 0px rgba(1, 36, 77, 0.4),
+    0px 0px 0px 1px #014ea2, 0px 0px 0px 2px #ffffff, 0px 0px 0px 4px rgba(9, 172, 226, 0.6);
+  --buttons-neutral-focus: 0px 1px 2px 0px rgba(0, 0, 0, 0.12), 0px 0px 0px 1px rgba(0, 0, 0, 0.08),
+    0px 0px 0px 2px #ffffff, 0px 0px 0px 4px rgba(9, 172, 226, 0.6);
+  --buttons-danger-focus: 0px 0.75px 0px 0px rgba(255, 255, 255, 0.2) inset, 0px 1px 2px 0px rgba(221, 14, 26, 0.4),
+    0px 0px 0px 1px #dd0e1a, 0px 0px 0px 2px #ffffff, 0px 0px 0px 4px rgba(9, 172, 226, 0.6);
+  --details-switch-background-focus: 0px 0px 0px 1px #ffffff, 0px 0px 0px 3px rgba(9, 172, 226, 0.6),
+    0px 1px 1px 0px rgba(0, 0, 0, 0.04) inset, 0px 2px 4px 0px rgba(0, 0, 0, 0.04) inset;
+  --details-contrast-on-bg-interactive: 0px 1px 2px 0px rgba(1, 36, 77, 0.6);
+
+  /* Status tags (Badge, StatusBadge) */
+  --tag-green-bg: #ecfdf5;
+  --tag-green-bg-hover: #bbf7d0;
+  --tag-green-text: #15803d;
+  --tag-green-icon: #15803d;
+  --tag-green-border: #bbf7d0;
+  --tag-orange-bg: #fffbeb;
+  --tag-orange-bg-hover: #fde68a;
+  --tag-orange-text: #b45309;
+  --tag-orange-icon: #b45309;
+  --tag-orange-border: #fde68a;
+  --tag-red-bg: #fef2f2;
+  --tag-red-bg-hover: #fecaca;
+  --tag-red-text: #dd0e1a;
+  --tag-red-icon: #dd0e1a;
+  --tag-red-border: #fecaca;
+  --tag-blue-bg: #eef5fc;
+  --tag-blue-bg-hover: #bfdbfe;
+  --tag-blue-text: #014ea2;
+  --tag-blue-icon: #014ea2;
+  --tag-blue-border: #bfdbfe;
+  --tag-neutral-bg: #f1f5f9;
+  --tag-neutral-bg-hover: #e2e8f0;
+  --tag-neutral-text: #475569;
+  --tag-neutral-icon: #64748b;
+  --tag-neutral-border: #e2e8f0;
+  /* Purple is not part of the palette: reuse blue so it never appears. */
+  --tag-purple-bg: var(--tag-blue-bg);
+  --tag-purple-bg-hover: var(--tag-blue-bg-hover);
+  --tag-purple-text: var(--tag-blue-text);
+  --tag-purple-icon: var(--tag-blue-icon);
+  --tag-purple-border: var(--tag-blue-border);
+
+  /* Brand tokens for the custom UI kit (TDD §1.3) */
+  --id-heading: #01244d;
+  --id-brand-navy: #01244d;
+  --id-brand-teal: #048987;
+  --id-brand-teal-light: #05b2b0;
+  --id-brand-sky: #09ace2;
+
+  /* Typography */
+  --id-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --id-mono: "Roboto Mono", ui-monospace, monospace;
+
+  /* Transitional --id-* aliases (TDD §1.4) — removed in Fase 6 */
+  --id-canvas: var(--bg-subtle);
+  --id-surface: var(--bg-base);
+  --id-bg-surface: var(--bg-base);
+  --id-surface-subtle: var(--bg-component);
+  --id-surface-muted: var(--bg-component);
+  --id-table-head: var(--bg-component);
+  --id-border: var(--border-base);
+  --id-text: var(--fg-base);
+  --id-text-muted: var(--fg-subtle);
+  --id-primary: var(--bg-interactive);
+  --id-primary-hover: var(--button-inverted-hover);
+  --id-primary-soft: var(--bg-highlight);
+  --id-on-primary: var(--fg-on-inverted);
+  --id-tint: var(--bg-highlight);
+  --id-teal: var(--id-brand-teal);
+  --id-sky: var(--id-brand-sky);
+  --id-badge-teal-bg: var(--tag-green-bg);
+  --id-badge-teal-border: var(--tag-green-border);
+  --id-badge-blue-border: var(--tag-blue-border);
+  --id-success: var(--tag-green-text);
+  --id-success-soft: var(--tag-green-bg);
+  --id-success-border: var(--tag-green-border);
+  --id-warning: var(--tag-orange-text);
+  --id-warning-soft: var(--tag-orange-bg);
+  --id-warning-border: var(--tag-orange-border);
+  --id-danger: var(--tag-red-text);
+  --id-danger-soft: var(--tag-red-bg);
+  --id-danger-border: var(--tag-red-border);
+}
+
+.dark.dark,
+:root:root.dark {
+  /* Surfaces */
+  --bg-base: #0f172a;
+  --bg-base-hover: #162033;
+  --bg-base-pressed: #1e293b;
+  --bg-subtle: #0b1120;
+  --bg-subtle-hover: #162033;
+  --bg-subtle-pressed: #1e293b;
+  --bg-component: #162033;
+  --bg-component-hover: #1e293b;
+  --bg-component-pressed: #334155;
+  --bg-field: #0f172a;
+  --bg-field-hover: #162033;
+  --bg-field-component: #0f172a;
+  --bg-field-component-hover: #162033;
+  --bg-highlight: #10284a;
+  --bg-highlight-hover: #133159;
+  --bg-interactive: #1d72d8;
+  --bg-disabled: #162033;
+  --bg-switch-off: #334155;
+  --bg-switch-off-hover: #475569;
+  --bg-overlay: rgba(2, 6, 23, 0.72);
+
+  /* Borders */
+  --border-base: #1e293b;
+  --border-strong: #334155;
+  --border-interactive: #1d72d8;
+  --border-error: #f87171;
+  --border-danger: #f87171;
+  --border-menu-top: #0b1120;
+  --border-menu-bot: rgba(255, 255, 255, 0.06);
+
+  /* Text */
+  --fg-base: #f8fafc;
+  --fg-subtle: #94a3b8;
+  --fg-muted: #64748b;
+  --fg-disabled: #475569;
+  --fg-interactive: #5a9be8;
+  --fg-interactive-hover: #8ab8f0;
+  --fg-error: #f87171;
+  --fg-on-color: #ffffff;
+  --fg-on-inverted: #ffffff;
+
+  /* Buttons */
+  --button-inverted: #1d72d8;
+  --button-inverted-hover: #155eb5;
+  --button-inverted-pressed: #124d94;
+  --button-neutral: #0f172a;
+  --button-neutral-hover: #162033;
+  --button-neutral-pressed: #1e293b;
+  --button-transparent-hover: #162033;
+  --button-transparent-pressed: #1e293b;
+  --button-danger: #b91c1c;
+  --button-danger-hover: #991b1b;
+  --button-danger-pressed: #7f1d1d;
+
+  /* Contrast surfaces */
+  --contrast-bg-base: #1e293b;
+  --contrast-bg-base-hover: #334155;
+  --contrast-bg-base-pressed: #475569;
+  --contrast-bg-subtle: #162033;
+  --contrast-border-top: #0f172a;
+
+  /* Focus rings & interactive outlines */
+  --borders-focus: 0px 0px 0px 1px #0f172a, 0px 0px 0px 3px rgba(56, 189, 248, 0.8);
+  --borders-interactive-with-active: 0px 0px 0px 1px #5a9be8, 0px 0px 0px 4px rgba(29, 114, 216, 0.25);
+  --borders-interactive-with-focus: 0px 0px 0px 1px #5a9be8, 0px 0px 0px 2px #0f172a,
+    0px 0px 0px 4px rgba(56, 189, 248, 0.8);
+  --borders-interactive-with-shadow: 0px 0px 0px 1px #5a9be8;
+  --buttons-inverted: 0px -1px 0px 0px rgba(255, 255, 255, 0.12), 0px 0px 0px 1px #1d72d8,
+    0px 2px 2px 0px rgba(0, 0, 0, 0.24);
+  --buttons-inverted-focus: 0px -1px 0px 0px rgba(255, 255, 255, 0.12), 0px 0px 0px 1px #1d72d8,
+    0px 0px 0px 2px #0f172a, 0px 0px 0px 4px rgba(56, 189, 248, 0.8);
+  --buttons-neutral-focus: 0px 0px 0px 1px rgba(255, 255, 255, 0.06), 0px 0px 0px 2px #0f172a,
+    0px 0px 0px 4px rgba(56, 189, 248, 0.8);
+  --buttons-danger-focus: 0px 0px 0px 1px #b91c1c, 0px 0px 0px 2px #0f172a, 0px 0px 0px 4px rgba(56, 189, 248, 0.8);
+  --details-switch-background-focus: 0px 0px 0px 1px #0f172a, 0px 0px 0px 3px rgba(56, 189, 248, 0.8),
+    0px 1px 1px 0px rgba(0, 0, 0, 0.1) inset;
+  --details-contrast-on-bg-interactive: 0px 1px 2px 0px rgba(2, 6, 23, 0.6);
+
+  /* Card & control outlines: Medusa's dark defaults ring with zinc rgba(39,39,42); use slate. */
+  --elevation-card-rest: 0px 0px 0px 1px #1e293b, 0px 1px 2px 0px rgba(0, 0, 0, 0.32);
+  --elevation-card-hover: 0px 0px 0px 1px #1e293b, 0px 2px 8px 0px rgba(0, 0, 0, 0.48);
+  --elevation-code-block: 0px 0px 0px 1px #1e293b, 0px 1px 2px 0px rgba(0, 0, 0, 0.32);
+  --borders-base: 0px 0px 0px 1px #1e293b, 0px 1px 2px 0px rgba(0, 0, 0, 0.24);
+  --buttons-neutral: 0px 0px 0px 1px #1e293b, 0px 1px 2px 0px rgba(0, 0, 0, 0.24);
+
+  /* Status tags */
+  --tag-green-bg: #0f2a1e;
+  --tag-green-bg-hover: #14532d;
+  --tag-green-text: #4ade80;
+  --tag-green-icon: #4ade80;
+  --tag-green-border: #14532d;
+  --tag-orange-bg: #2a2110;
+  --tag-orange-bg-hover: #78350f;
+  --tag-orange-text: #fbbf24;
+  --tag-orange-icon: #fbbf24;
+  --tag-orange-border: #78350f;
+  --tag-red-bg: #2a1215;
+  --tag-red-bg-hover: #7f1d1d;
+  --tag-red-text: #f87171;
+  --tag-red-icon: #f87171;
+  --tag-red-border: #7f1d1d;
+  --tag-blue-bg: #10284a;
+  --tag-blue-bg-hover: #1e3a8a;
+  --tag-blue-text: #5a9be8;
+  --tag-blue-icon: #5a9be8;
+  --tag-blue-border: #1e3a8a;
+  --tag-neutral-bg: #162033;
+  --tag-neutral-bg-hover: #1e293b;
+  --tag-neutral-text: #94a3b8;
+  --tag-neutral-icon: #94a3b8;
+  --tag-neutral-border: #334155;
+  --tag-purple-bg: var(--tag-blue-bg);
+  --tag-purple-bg-hover: var(--tag-blue-bg-hover);
+  --tag-purple-text: var(--tag-blue-text);
+  --tag-purple-icon: var(--tag-blue-icon);
+  --tag-purple-border: var(--tag-blue-border);
+
+  /* Brand */
+  --id-heading: #f8fafc;
+  --id-brand-navy: #011936;
+  --id-brand-teal: #14b8a6;
+  --id-brand-teal-light: #2dd4bf;
+  --id-brand-sky: #38bdf8;
+}

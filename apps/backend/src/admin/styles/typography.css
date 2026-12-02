@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Typography — Plus Jakarta Sans (UI) and Roboto Mono (SKU, lot, resi, AKD/AKL).
+   Medusa sets Inter directly on html/:host and on each `.txt-*` class instead of a
+   variable, so those selectors are overridden explicitly. The list below was generated
+   from @medusajs/dashboard 2.18 dist/app.css (TDD §2.3); regenerate after a Medusa upgrade:
+     docker exec interdispo-backend sh -c "grep -oE '^\.txt-[a-z0-9-]+' /app/node_modules/@medusajs/dashboard/dist/app.css | sort -u"
+   Known exception: `.\!txt-compact-small-plus` declares font-family with an importance flag in
+   Medusa and keeps Inter.
+   ========================================================================== */
+
+html:root,
+:host {
+  font-family: var(--id-font);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+:root
+  :is(
+    .txt-compact-xsmall,
+    .txt-compact-xsmall-plus,
+    .txt-compact-small,
+    .txt-compact-small-plus,
+    .txt-compact-medium,
+    .txt-compact-medium-plus,
+    .txt-compact-large,
+    .txt-compact-large-plus,
+    .txt-compact-xlarge,
+    .txt-xsmall,
+    .txt-small,
+    .txt-small-plus,
+    .txt-medium,
+    .txt-large,
+    .txt-xlarge,
+    .h1-core,
+    .h2-core,
+    .h3-core,
+    .font-sans,
+    .data-\[state\=checked\]\:txt-compact-small-plus[data-state="checked"],
+    .\[\&_\[cmdk-group-heading\]\]\:txt-compact-xsmall-plus [cmdk-group-heading]
+  ) {
+  font-family: var(--id-font);
+}
+
+:root :is(code, kbd, samp, pre, .font-mono) {
+  font-family: var(--id-mono);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
