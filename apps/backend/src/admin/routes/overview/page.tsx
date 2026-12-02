@@ -2,31 +2,23 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import type { ComponentType } from "react"
 import { useMemo, useState } from "react"
 import { CategorySalesPanel } from "../../components/overview/category-sales-panel"
-import {
-  CATEGORIES_DATA,
-  CHART_SERIES,
-  KPI_DATA,
-  TOP_PRODUCTS,
-} from "../../components/overview/mock-data"
 import { OperationalQueuePanel } from "../../components/overview/operational-queue-panel"
 import { RecentOrdersTable } from "../../components/overview/recent-orders-table"
 import { RevenueChartCard } from "../../components/overview/revenue-chart-card"
 import { TopProductsPanel } from "../../components/overview/top-products-panel"
-import type {
-  PeriodMode,
-  TopSalesPeriodMode,
-  TopSalesSortMode,
-} from "../../components/overview/types"
+import type { PeriodMode, TopSalesSortMode } from "../../components/overview/types"
 import { useOverviewData } from "../../components/overview/use-overview-data"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
 import {
+  AdminFeedbackBanner,
   AdminKpiStrip,
-  type AdminKpiItem,
   AdminPageHeader,
+  ArrowPath,
   BuildingStorefront,
   DownloadIcon,
 } from "../../components/ui"
 import { useAdminAccess } from "../../lib/admin-access"
+import { formatRupiah } from "../../lib/format"
 import "../../styles/interdispo-admin.css"
 
 export const config = defineRouteConfig({
@@ -38,60 +30,43 @@ export const config = defineRouteConfig({
 function OverviewContent() {
   const { can } = useAdminAccess()
   const canExportCsv = can("action.export_csv")
-  const {
-    currentTime,
-    operatorName,
-    operationalQueues,
-    sourceOrders,
-    isPreviewOrders,
-  } = useOverviewData()
 
   const [globalPeriod, setGlobalPeriod] = useState<PeriodMode>("monthly")
   const [globalCategory, setGlobalCategory] = useState("all")
-
-  const [trendMode, setTrendMode] = useState<PeriodMode>("weekly")
-  const [trendRange, setTrendRange] = useState("nov-w4")
   const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null)
-
-  const [topSalesPeriod, setTopSalesPeriod] =
-    useState<TopSalesPeriodMode>("both")
   const [topSalesSort, setTopSalesSort] = useState<TopSalesSortMode>("gmv")
-  const [categoryPeriod, setCategoryPeriod] = useState<PeriodMode>("monthly")
 
-  const activeKpiItems: AdminKpiItem[] = useMemo(
-    () =>
-      KPI_DATA[globalPeriod].map((kpi) => ({
-        label: kpi.title,
-        value: kpi.value,
-        delta: kpi.delta,
-        deltaTone: "positive",
-        sub: kpi.subtitle,
-      })),
-    [globalPeriod]
-  )
+  const {
+    currentTime,
+    operatorName,
+    overview,
+    loading,
+    error,
+    setError,
+    refresh,
+    kpiItems,
+    chartPoints,
+    topProducts,
+    categories,
+    operationalQueues,
+    lowStockItems,
+    lowStockThreshold,
+    recentOrders,
+    availableCategories,
+  } = useOverviewData(globalPeriod)
 
   const filteredTopProducts = useMemo(() => {
-    let rows = [...TOP_PRODUCTS]
+    let rows = [...topProducts]
     if (globalCategory !== "all") {
-      rows = rows.filter((row) => row.category === globalCategory)
+      rows = rows.filter((row) => row.categoryName === globalCategory)
     }
     if (topSalesSort === "units") {
-      rows.sort((a, b) =>
-        topSalesPeriod === "weekly"
-          ? b.wkUnits - a.wkUnits
-          : b.moUnits - a.moUnits
-      )
+      rows.sort((a, b) => b.unitsSold - a.unitsSold)
     } else {
-      rows.sort((a, b) => b.moGmvNumeric - a.moGmvNumeric)
+      rows.sort((a, b) => b.revenue - a.revenue)
     }
     return rows
-  }, [globalCategory, topSalesSort, topSalesPeriod])
-
-  function handleGlobalPeriodChange(next: PeriodMode) {
-    setGlobalPeriod(next)
-    setCategoryPeriod(next)
-    setTrendMode(next)
-  }
+  }, [topProducts, globalCategory, topSalesSort])
 
   function handleDownloadCsv() {
     if (!canExportCsv) return
@@ -100,23 +75,19 @@ function OverviewContent() {
       "Produk Medis",
       "Kategori",
       "Izin Edar",
-      "Unit Mingguan",
-      "Unit Bulanan",
-      "GMV Mingguan",
-      "GMV Bulanan",
+      "Unit Terjual",
+      "Total GMV",
     ]
     const csvRows = [
       headers.join(","),
       ...filteredTopProducts.map((item) =>
         [
           item.sku,
-          `"${item.name}"`,
-          `"${item.category}"`,
-          `"${item.akd}"`,
-          item.wkUnits,
-          item.moUnits,
-          `"${item.wkGmv}"`,
-          `"${item.moGmv}"`,
+          `"${item.title.replace(/"/g, '""')}"`,
+          `"${item.categoryName.replace(/"/g, '""')}"`,
+          `"${(item.nieAkdAkl ?? "—").replace(/"/g, '""')}"`,
+          item.unitsSold,
+          `"${formatRupiah(item.revenue)}"`,
         ].join(",")
       ),
     ]
@@ -131,17 +102,18 @@ function OverviewContent() {
     URL.revokeObjectURL(url)
   }
 
+  const periodDays = overview?.periodDays ?? (globalPeriod === "weekly" ? 7 : 30)
+
   return (
     <div className="w-full flex flex-col gap-y-5">
-      {/* Operational Shift Header + Executive Filter Toolbar */}
       <section className="flex flex-col gap-y-3">
         <AdminPageHeader
-          badge="Sistem Operasional Aktif • Surabaya Central Hub"
+          badge="Sistem aktif • Gudang Pusat Surabaya"
           badgeIcon={
             <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           }
           title="Portal Operasional Interdispo"
-          subtitle="Kendali terpusat pemenuhan pesanan perlengkapan medis, performa penjualan ritel B2C, inventaris gudang, dan kepatuhan izin edar Kemenkes RI."
+          subtitle="Pantau pesanan, penjualan, stok gudang, dan izin edar produk dalam satu tempat."
           actions={
             <div className="lg:text-right shrink-0 space-y-1 bg-white/10 lg:bg-transparent rounded-lg p-3 lg:p-0 border border-white/15 lg:border-0">
               <div className="text-xs text-white font-semibold">
@@ -151,11 +123,19 @@ function OverviewContent() {
                 {currentTime || "Memuat waktu WIB..."}
               </div>
               <div className="text-xs text-teal-200 font-medium">
-                Shift 1 • Gudang Rungkut Surabaya
+                Gudang Rungkut, Surabaya
               </div>
             </div>
           }
         />
+
+        {error ? (
+          <AdminFeedbackBanner
+            type="error"
+            message={error}
+            onClose={() => setError(null)}
+          />
+        ) : null}
 
         <div
           className="rounded-xl border p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm"
@@ -169,14 +149,14 @@ function OverviewContent() {
               className="text-sm sm:text-[15px] font-bold"
               style={{ color: "var(--id-heading)" }}
             >
-              Ringkasan Performa Penjualan &amp; Operasional Ritel B2C
+              Ringkasan Penjualan &amp; Operasional
             </h2>
             <p
               className="text-xs mt-0.5"
               style={{ color: "var(--id-text-muted)" }}
             >
-              Data transaksi terverifikasi Interdispo Store (6 Kategori Alat
-              Kesehatan • 47 SKU Aktif)
+              Data real-time ({periodDays} hari terakhir •
+              stok menipis &le; {lowStockThreshold} unit)
             </p>
           </div>
 
@@ -192,7 +172,7 @@ function OverviewContent() {
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => handleGlobalPeriodChange(mode)}
+                  onClick={() => setGlobalPeriod(mode)}
                   className="px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer"
                   style={
                     globalPeriod === mode
@@ -203,7 +183,7 @@ function OverviewContent() {
                       : { color: "var(--id-text-muted)" }
                   }
                 >
-                  {mode === "monthly" ? "Bulanan" : "Mingguan"}
+                  {mode === "monthly" ? "30 Hari" : "7 Hari"}
                 </button>
               ))}
             </div>
@@ -219,20 +199,36 @@ function OverviewContent() {
                 color: "var(--id-text)",
               }}
             >
-              <option value="all">Semua Kategori (6)</option>
-              <option value="Wound Care">Wound Care &amp; Bedah</option>
-              <option value="Infusi & Injeksi">Infusi &amp; Injeksi</option>
-              <option value="APD & Proteksi">APD &amp; Proteksi</option>
-              <option value="Lab & Rapid Test">Lab &amp; Rapid Test</option>
-              <option value="Respirasi">Respirasi &amp; Oksigen</option>
-              <option value="Kateter & Care">Kateter &amp; Perawatan</option>
+              <option value="all">
+                Semua Kategori ({availableCategories.length})
+              </option>
+              {availableCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
             </select>
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={refresh}
+              className="h-8 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              style={{
+                backgroundColor: "var(--id-surface-subtle)",
+                borderColor: "var(--id-border)",
+                color: "var(--id-text)",
+              }}
+            >
+              <ArrowPath className="w-3.5 h-3.5" />
+              Muat Ulang
+            </button>
 
             <button
               type="button"
               disabled={!canExportCsv}
               title={
-                !canExportCsv ? "Memerlukan izin action.export_csv" : undefined
+                !canExportCsv ? "Perlu izin “Ekspor CSV Pesanan, Laporan & Opname”" : undefined
               }
               onClick={handleDownloadCsv}
               className="h-8 px-3.5 rounded-lg text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity hover:opacity-90 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
@@ -245,41 +241,41 @@ function OverviewContent() {
         </div>
       </section>
 
-      {/* Executive KPI Cards */}
-      <AdminKpiStrip items={activeKpiItems} />
+      <AdminKpiStrip items={kpiItems} loading={loading && !overview} />
 
-      {/* Sales Trend Chart + Operational Fulfillment Queue */}
       <section className="grid grid-cols-12 gap-4">
         <RevenueChartCard
-          trendMode={trendMode}
-          onTrendModeChange={setTrendMode}
-          trendRange={trendRange}
-          onTrendRangeChange={setTrendRange}
+          period={globalPeriod}
+          onPeriodChange={setGlobalPeriod}
           hoveredBarIdx={hoveredBarIdx}
           onHoverBar={setHoveredBarIdx}
-          points={CHART_SERIES[trendMode]}
+          points={chartPoints}
+          kpis={overview?.kpis ?? null}
+          periodDays={periodDays}
         />
-        <OperationalQueuePanel queues={operationalQueues} />
+        <OperationalQueuePanel
+          queues={operationalQueues}
+          lowStockItems={lowStockItems}
+          lowStockThreshold={lowStockThreshold}
+        />
       </section>
 
-      {/* Top Selling Products + Category Breakdown */}
       <section className="grid grid-cols-12 gap-4">
         <TopProductsPanel
           products={filteredTopProducts}
-          period={topSalesPeriod}
-          onPeriodChange={setTopSalesPeriod}
           sort={topSalesSort}
           onSortChange={setTopSalesSort}
+          periodDays={periodDays}
         />
         <CategorySalesPanel
-          categories={CATEGORIES_DATA[categoryPeriod]}
-          period={categoryPeriod}
-          onPeriodChange={setCategoryPeriod}
+          categories={categories}
+          period={globalPeriod}
+          onPeriodChange={setGlobalPeriod}
+          periodDays={periodDays}
         />
       </section>
 
-      {/* Recent Orders Table */}
-      <RecentOrdersTable orders={sourceOrders} isPreview={isPreviewOrders} />
+      <RecentOrdersTable orders={recentOrders} />
     </div>
   )
 }

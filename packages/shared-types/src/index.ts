@@ -5,6 +5,7 @@
  * Source of truth:
  * - docs/superpowers/specs/2026-11-26-bmhp-ecommerce-design.md (SDD v1.1.0)
  * - docs/superpowers/plans/2026-11-26-bmhp-ecommerce.md
+ * - docs/superpowers/specs/2026-12-01-storefront-unification-sdd.md
  */
 
 export interface MedicalProductMetadata {
@@ -22,6 +23,12 @@ export type PaymentChannel =
   | "va_bni"
   | "va_bri"
   | "va_permata"
+  | "va_cimb"
+  | "va_bsi"
+  | "va_danamon"
+  | "va_seabank"
+  | "va_saqu"
+  | "va_other"
   | "gopay"
   | "shopeepay"
   | "cc"
@@ -88,17 +95,6 @@ export interface GuestPendingOrderSummary {
   shipping_summary: string
 }
 
-export interface BiteshipRateOption {
-  courier_code: string            // "jne" | "pos" | "sicepat" | "jnt" | "gojek" | "grab"
-  courier_service_code: string    // "reg" | "yes" | "instant"
-  courier_name: string
-  service_name: string
-  price: number
-  insurance_fee: number
-  duration_text: string           // e.g. "2 - 3 hari" / "2 jam"
-  is_instant: boolean
-}
-
 export interface InsufficientStockItem {
   variant_id: string
   requested: number
@@ -151,3 +147,8 @@ export interface WhatsAppProvider {
 }
 
 export * from "./rbac.js"
+export * from "./cms.js"
+export * from "./catalog.js"
+export * from "./providers.js"
+export * from "./unification.js"
+export * from "./notifications.js"

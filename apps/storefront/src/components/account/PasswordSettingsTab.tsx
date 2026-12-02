@@ -13,7 +13,7 @@ export function PasswordSettingsTab() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!currentPassword) {
-      setFeedback({ type: "error", text: "Mohon isi kata sandi saat ini." })
+      setFeedback({ type: "error", text: "Isi kata sandi saat ini." })
       return
     }
     if (newPassword.length < 6) {
@@ -34,7 +34,7 @@ export function PasswordSettingsTab() {
     <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 shadow-xs max-w-md">
       <h2 className="text-lg font-bold text-[#01244D] mb-1">Ubah Kata Sandi</h2>
       <p className="text-xs text-slate-500 mb-6">
-        Pastikan kata sandi baru Anda minimal 6 karakter kombinasi huruf dan angka.
+        Gunakan minimal 6 karakter, kombinasi huruf dan angka.
       </p>
 
       {feedback && (

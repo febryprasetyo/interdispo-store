@@ -1,42 +1,11 @@
-import { NextRequest, NextResponse } from "next/server"
-import { mockGetProducts } from "@/lib/api/mock-service"
-import type { ProductQueryOptions } from "@/lib/api/types"
+import { NextResponse, type NextRequest } from "next/server"
+import { parseProductSearchParams } from "@/lib/api/product-query"
+import { storefrontServerApi } from "@/lib/api/server"
 
-const VALID_SORTS = new Set<NonNullable<ProductQueryOptions["sort"]>>([
-  "popular",
-  "price-asc",
-  "price-desc",
-  "discount",
-])
+export const dynamic = "force-dynamic"
 
+/** Proxies the live catalog from the Medusa backend (mock fallback), forwarding all filters. */
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
-
-  const categorySlug =
-    searchParams.get("categorySlug") ?? searchParams.get("kategori") ?? undefined
-  const search = searchParams.get("search") ?? searchParams.get("q") ?? undefined
-  const akdOnly = searchParams.get("akdOnly") === "true"
-  const inStockOnly = searchParams.get("inStockOnly") === "true"
-  const rawSort = searchParams.get("sort") ?? undefined
-  const sort =
-    rawSort && VALID_SORTS.has(rawSort as NonNullable<ProductQueryOptions["sort"]>)
-      ? (rawSort as ProductQueryOptions["sort"])
-      : undefined
-  const rawLimit = searchParams.get("limit")
-  const parsedLimit = rawLimit ? Number.parseInt(rawLimit, 10) : undefined
-  const limit =
-    typeof parsedLimit === "number" && Number.isFinite(parsedLimit) && parsedLimit > 0
-      ? parsedLimit
-      : undefined
-
-  const result = mockGetProducts({
-    categorySlug,
-    search,
-    akdOnly,
-    inStockOnly,
-    sort,
-    limit,
-  })
-
-  return NextResponse.json(result)
+  const opts = parseProductSearchParams(request.nextUrl.searchParams)
+  return NextResponse.json(await storefrontServerApi.getProducts(opts))
 }

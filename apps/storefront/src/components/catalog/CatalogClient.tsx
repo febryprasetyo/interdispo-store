@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { Filter, MessageCircle, RotateCcw, Search, SlidersHorizontal } from "lucide-react"
 import { ProductCard } from "@/components/product/ProductCard"
+import { useWhatsAppHref } from "@/context/CmsContactContext"
 import { Breadcrumb, EmptyStateCard, StatusBadge, type BreadcrumbItem } from "@/components/ui"
 import { ActiveFilterChips } from "./ActiveFilterChips"
 import { CatalogFilterPanel } from "./CatalogFilterPanel"
@@ -12,6 +13,7 @@ import { SORT_LABELS, useCatalogFilters, type SortOption } from "./useCatalogFil
 export function CatalogClient() {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
   const f = useCatalogFilters()
+  const waCatalogHref = useWhatsAppHref("Halo Interdispo, saya sedang mencari produk medis di katalog.")
 
   const breadcrumbItems = useMemo<BreadcrumbItem[]>(() => {
     const items: BreadcrumbItem[] = [
@@ -119,7 +121,7 @@ export function CatalogClient() {
                   onClick={f.handleResetFilters}
                   className="text-xs font-bold text-[#014EA2] hover:text-[#01244D] hover:underline transition-colors"
                 >
-                  Reset Semua
+                  Hapus Semua Filter
                 </button>
               )}
             </div>
@@ -188,7 +190,13 @@ export function CatalogClient() {
               onResetAll={f.handleResetFilters}
             />
 
-            {f.filteredProducts.length > 0 ? (
+            {f.isLoading && f.filteredProducts.length === 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4" aria-busy="true" aria-label="Memuat produk">
+                {Array.from({ length: 8 }, (_, i) => (
+                  <div key={i} className="h-80 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse" />
+                ))}
+              </div>
+            ) : f.filteredProducts.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                 {f.filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
@@ -210,7 +218,7 @@ export function CatalogClient() {
                       Tampilkan Semua Produk
                     </button>
                     <a
-                      href="https://wa.me/6281120004700?text=Halo%20Interdispo%2C%20saya%20sedang%20mencari%20produk%20medis%20di%20katalog."
+                      href={waCatalogHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#16A34A] text-white text-sm font-semibold hover:bg-[#15803D] transition-colors"

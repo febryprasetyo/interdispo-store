@@ -50,13 +50,13 @@ export const MODULE_DESCRIPTORS: ModulePermissionDescriptor[] = [
   },
   {
     key: "module.orders",
-    label: "Pesanan & Draft Pesanan",
-    description: "Daftar pesanan ritel dan draft order pelanggan.",
+    label: "Pesanan & Draf Pesanan",
+    description: "Daftar pesanan dan draf pesanan pelanggan.",
   },
   {
     key: "module.shipping",
     label: "Pengiriman & Resi (Gudang)",
-    description: "Antrean kemas kurir, resi Biteship, dan pelacakan.",
+    description: "Antrean pengemasan, resi, dan pelacakan pengiriman.",
   },
   {
     key: "module.returns",
@@ -76,54 +76,59 @@ export const MODULE_DESCRIPTORS: ModulePermissionDescriptor[] = [
   {
     key: "module.customers",
     label: "Pelanggan",
-    description: "Database pelanggan dan pengelompokan pelanggan.",
+    description: "Data pelanggan dan grup pelanggan.",
   },
   {
     key: "module.promotions",
     label: "Promosi & Harga",
-    description: "Voucher, campaign Free Gift, dan daftar harga.",
+    description: "Voucher, kampanye hadiah, dan daftar harga.",
   },
   {
     key: "module.store_settings",
     label: "Pengaturan Toko",
-    description: "Konfigurasi toko, lokasi gudang, pembayaran, dan konten.",
+    description: "Konfigurasi toko, lokasi gudang, dan pembayaran.",
+  },
+  {
+    key: "module.storefront_cms",
+    label: "Konten Storefront (CMS)",
+    description: "Melihat konten toko online: banner, kategori, promo, artikel, dan lokasi toko.",
   },
   {
     key: "module.team_access",
     label: "Tim & Hak Akses",
-    description: "Kelola akun staf, role preset, dan toggle override RBAC.",
+    description: "Kelola akun staf, peran, dan hak akses khusus.",
   },
 ]
 
 export const SENSITIVE_ACTION_DESCRIPTORS: SensitiveActionDescriptor[] = [
   {
     key: "action.approve_refund",
-    label: "Approve Retur, Pembatalan & Refund",
-    description: "Memutuskan persetujuan retur, cancel pesanan, dan refund Midtrans.",
+    label: "Setujui Retur, Pembatalan & Refund",
+    description: "Menyetujui retur, membatalkan pesanan, dan memproses refund.",
     parentModules: ["module.returns", "module.orders"],
   },
   {
     key: "action.adjust_inventory",
-    label: "Adjust Stok Fisik & Commit Opname",
+    label: "Sesuaikan Stok Fisik & Simpan Opname",
     description: "Mengubah angka stok fisik gudang dan reservasi stok aktif.",
     parentModules: ["module.inventory"],
   },
   {
     key: "action.export_csv",
-    label: "Export CSV Pesanan, Laporan & Opname",
+    label: "Ekspor CSV Pesanan, Laporan & Opname",
     description: "Mengunduh data transaksi, pelanggan, dan berita acara opname.",
     parentModules: ["module.dashboard", "module.orders", "module.inventory"],
   },
   {
     key: "action.dispatch_pickup",
-    label: "Request Pickup Biteship & Label Massal",
-    description: "Memicu penjemputan kurir eksternal dan cetak label pengiriman.",
+    label: "Minta Pickup Kurir & Cetak Label Massal",
+    description: "Meminta penjemputan kurir dan mencetak label pengiriman.",
     parentModules: ["module.shipping"],
   },
   {
     key: "action.manage_pricing_promo",
-    label: "Ubah Harga Produk, Promo & Free Gift",
-    description: "Memodifikasi harga jual produk, voucher diskon, dan promo.",
+    label: "Ubah Harga Produk, Promo & Hadiah",
+    description: "Mengubah harga jual produk, voucher diskon, dan promo.",
     parentModules: ["module.promotions", "module.products"],
   },
   {
@@ -134,9 +139,15 @@ export const SENSITIVE_ACTION_DESCRIPTORS: SensitiveActionDescriptor[] = [
   },
   {
     key: "action.manage_store_config",
-    label: "Ubah Pengaturan Bayar, Kurir & Storefront",
-    description: "Mengubah kanal pembayaran aktif, opsi kurir, dan pengaturan toko.",
+    label: "Ubah Pengaturan Bayar & Kurir",
+    description: "Mengubah metode pembayaran aktif, pilihan kurir, dan pengaturan toko.",
     parentModules: ["module.store_settings"],
+  },
+  {
+    key: "action.manage_storefront_cms",
+    label: "Kelola & Publikasikan Konten Storefront",
+    description: "Menyimpan perubahan banner, promo, etalase kategori, artikel, dan info lokasi toko.",
+    parentModules: ["module.storefront_cms"],
   },
 ]
 
@@ -148,6 +159,7 @@ export const ACTION_PARENTS: Record<SensitiveActionKey, ModulePermissionKey[]> =
   "action.manage_pricing_promo": ["module.promotions", "module.products"],
   "action.manage_master_akd": ["module.products"],
   "action.manage_store_config": ["module.store_settings"],
+  "action.manage_storefront_cms": ["module.storefront_cms"],
 }
 
 export type ToggleBadgeKind = "default" | "custom_on" | "custom_off" | "parent_off"

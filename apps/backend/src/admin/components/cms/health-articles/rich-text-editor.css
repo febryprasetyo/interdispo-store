@@ -1,0 +1,32 @@
+/* Tiptap WYSIWYG editor styles (Admin, follows --id-* tokens for Light & Dark Clinical Mode). */
+.id-rte-content .ProseMirror {
+  min-height: 420px;
+  padding: 20px 24px;
+  outline: none;
+  color: var(--id-text);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.id-rte-content .ProseMirror > * + * { margin-top: 0.75em; }
+.id-rte-content .ProseMirror h2 { font-size: 1.35rem; font-weight: 700; color: var(--id-heading, var(--id-text)); margin-top: 1.4em; }
+.id-rte-content .ProseMirror h3 { font-size: 1.12rem; font-weight: 700; color: var(--id-heading, var(--id-text)); margin-top: 1.2em; }
+.id-rte-content .ProseMirror ul { list-style: disc; padding-left: 1.5rem; }
+.id-rte-content .ProseMirror ol { list-style: decimal; padding-left: 1.5rem; }
+.id-rte-content .ProseMirror li > p { margin: 0; }
+.id-rte-content .ProseMirror blockquote {
+  border-left: 4px solid var(--id-primary);
+  background: var(--id-tint);
+  padding: 10px 14px;
+  border-radius: 0 10px 10px 0;
+}
+.id-rte-content .ProseMirror a { color: var(--id-primary); text-decoration: underline; }
+.id-rte-content .ProseMirror img { max-width: 100%; height: auto; border-radius: 12px; }
+.id-rte-content .ProseMirror img.ProseMirror-selectednode { outline: 3px solid var(--id-primary); }
+.id-rte-content .ProseMirror hr { border: none; border-top: 1px solid var(--id-border); margin: 1.5em 0; }
+.id-rte-content .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--id-text-muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}

@@ -40,6 +40,11 @@ import /etc/caddy/upstreams.caddy
 	}
 
 	# Midtrans & Biteship Webhooks (Target < 100ms, never cached)
+	handle /webhooks/* {
+		header Cache-Control "no-store"
+		import medusa_upstream
+	}
+
 	handle /hooks/* {
 		header Cache-Control "no-store"
 		import medusa_upstream

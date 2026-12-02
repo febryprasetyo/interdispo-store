@@ -35,7 +35,7 @@ export const DEMO_LOGIN_PRESETS: DemoLoginPreset[] = [
     email: "rina.ops@interdispo.id",
     password: "Interdispo2026!",
     badgeColor: "#0F766E",
-    subtitle: "Contoh Custom Override (CS + Gudang)",
+    subtitle: "Contoh akses gabungan (CS + Gudang)",
   },
 ]
 
@@ -63,10 +63,10 @@ export function DemoLoginPresets({
     >
       <div className="mb-2.5">
         <p className="text-[12px] font-bold" style={{ color: "#01244D" }}>
-          Masuk Cepat Akun Demo (1 Klik)
+          Masuk Cepat dengan Akun Demo
         </p>
         <p className="mt-0.5 text-[11px] leading-snug" style={{ color: "#475569" }}>
-          Pilih contoh akun peran untuk langsung masuk tanpa mengetik kredensial manual.
+          Pilih akun demo untuk masuk tanpa mengetik email dan kata sandi.
         </p>
       </div>
 

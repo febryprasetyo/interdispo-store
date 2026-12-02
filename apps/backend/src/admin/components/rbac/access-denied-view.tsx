@@ -41,20 +41,19 @@ export function AccessDeniedView({
             className="text-xs font-mono font-bold uppercase tracking-wider"
             style={{ color: "#dc2626" }}
           >
-            403 • Akses Ditolak
+            Akses Ditolak
           </div>
           <h1
             className="text-lg font-bold"
             style={{ color: "var(--id-heading)" }}
           >
-            Anda Tidak Memiliki Izin Membuka Modul Ini
+            Anda Belum Punya Akses ke Halaman Ini
           </h1>
           <p
             className="text-sm leading-relaxed"
             style={{ color: "var(--id-text-muted)" }}
           >
-            Hubungi Super Admin apabila Anda membutuhkan akses tambahan untuk
-            penugasan operasional ini.
+            Hubungi Super Admin jika Anda memerlukan akses ini.
           </p>
         </div>
 
@@ -80,7 +79,7 @@ export function AccessDeniedView({
             style={{ backgroundColor: "var(--id-primary)" }}
           >
             <ArrowLeftIcon className="w-4 h-4" />
-            Kembali ke Halaman Utama Saya
+            Kembali ke Beranda
           </button>
         </div>
       </div>

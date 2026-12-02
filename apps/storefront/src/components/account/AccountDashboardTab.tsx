@@ -25,8 +25,7 @@ export function AccountDashboardTab({
           Halo {user.name}!
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
-          Melalui dashboard akun ini kamu dapat dengan mudah untuk periksa dan melihat
-          Daftar Pesanan kamu, menyimpan daftar alamat dan mengubah kata sandi dan detail akun.
+          Dari dashboard ini, Anda bisa melihat riwayat pesanan, mengelola alamat pengiriman, serta mengubah kata sandi dan detail akun.
         </p>
       </div>
 

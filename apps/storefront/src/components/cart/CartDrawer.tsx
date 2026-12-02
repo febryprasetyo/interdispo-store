@@ -14,8 +14,8 @@ import {
   X,
 } from "lucide-react"
 import { useCart } from "@/context/CartContext"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { formatRupiah } from "@/lib/data/format"
-import { FREE_SHIPPING_THRESHOLD } from "@/components/checkout/CheckoutShippingSelector"
 
 export function CartDrawer() {
   const {
@@ -27,6 +27,8 @@ export function CartDrawer() {
     updateQuantity,
     removeItem,
   } = useCart()
+  const { businessRules } = useStoreSettings()
+  const freeShippingThreshold = businessRules.freeShippingThreshold
 
   useEffect(() => {
     if (!isDrawerOpen) return
@@ -48,12 +50,14 @@ export function CartDrawer() {
     return null
   }
 
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
-  const isFreeShippingUnlocked = subtotal >= FREE_SHIPPING_THRESHOLD
-  const progressPercent = Math.min(
-    100,
-    Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100)
-  )
+  const remainingForFreeShipping =
+    freeShippingThreshold > 0 ? Math.max(0, freeShippingThreshold - subtotal) : 0
+  const isFreeShippingUnlocked =
+    freeShippingThreshold <= 0 || subtotal >= freeShippingThreshold
+  const progressPercent =
+    freeShippingThreshold > 0
+      ? Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100))
+      : 100
 
   return (
     <div
@@ -117,7 +121,7 @@ export function CartDrawer() {
                     <span className="font-mono font-bold tabular-nums text-[#014EA2]">
                       {formatRupiah(remainingForFreeShipping)}
                     </span>{" "}
-                    lagi untuk Gratis Ongkir (min. Rp 250.000)
+                    lagi untuk Gratis Ongkir (min. {formatRupiah(freeShippingThreshold)})
                   </span>
                 </>
               )}

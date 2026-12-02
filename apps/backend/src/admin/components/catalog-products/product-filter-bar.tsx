@@ -44,7 +44,7 @@ export function ProductFilterBar({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Cari judul produk, SKU, atau nomor AKD/AKL..."
+          placeholder="Cari nama produk, SKU, atau nomor AKD/AKL..."
           className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/30"
           style={{
             backgroundColor: "var(--id-surface-subtle)",
@@ -88,8 +88,8 @@ export function ProductFilterBar({
           }}
         >
           <option value="all">Semua Status</option>
-          <option value="published">Aktif (Published)</option>
-          <option value="draft">Draft</option>
+          <option value="published">Aktif</option>
+          <option value="draft">Draf</option>
         </select>
 
         <button
@@ -103,7 +103,7 @@ export function ProductFilterBar({
           }}
         >
           <RefreshIcon className="w-3.5 h-3.5" />
-          Muat Ulang
+          Muat ulang
         </button>
       </div>
     </div>

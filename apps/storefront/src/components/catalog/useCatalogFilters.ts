@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { getCategories, getProducts } from "@/lib/data/catalog"
 import { storefrontApi } from "@/lib/api/client"
 import type { Category, Product } from "@/lib/api/types"
 
@@ -81,16 +80,10 @@ export function useCatalogFilters() {
   const [maxPriceInput, setMaxPriceInput] = useState(
     appliedMaxPrice !== null ? String(appliedMaxPrice) : ""
   )
-  const [categories, setCategories] = useState<Category[]>(() => getCategories())
-  const [products, setProducts] = useState<Product[]>(() =>
-    getProducts({
-      categorySlug: activeCategorySlug || undefined,
-      search: activeQuery || undefined,
-      akdOnly: izinEdar === "akd" ? true : undefined,
-      inStockOnly: inStockOnly || undefined,
-      sort: sortBy,
-    })
-  )
+  // No mock initial state: categories & products always come from the live catalog API.
+  const [categories, setCategories] = useState<Category[]>([])
+  const [products, setProducts] = useState<Product[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => setLocalSearch(activeQuery), [activeQuery])
   useEffect(
@@ -117,22 +110,31 @@ export function useCatalogFilters() {
 
   useEffect(() => {
     let ignore = false
+    setIsLoading(true)
     storefrontApi
       .getProducts({
-        categorySlug: activeCategorySlug || undefined,
-        search: activeQuery || undefined,
-        akdOnly: izinEdar === "akd" ? true : undefined,
-        inStockOnly: inStockOnly || undefined,
+        kategori: activeCategorySlug || undefined,
+        q: activeQuery || undefined,
+        izin: izinEdar === "all" ? undefined : izinEdar,
+        inStock: inStockOnly || undefined,
+        minPrice: appliedMinPrice ?? undefined,
+        maxPrice: appliedMaxPrice ?? undefined,
         sort: sortBy,
+        limit: 100,
       })
       .then(({ products: fetched }) => {
         if (!ignore) setProducts(fetched)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!ignore) setProducts([])
+      })
+      .finally(() => {
+        if (!ignore) setIsLoading(false)
+      })
     return () => {
       ignore = true
     }
-  }, [activeCategorySlug, activeQuery, izinEdar, inStockOnly, sortBy])
+  }, [activeCategorySlug, activeQuery, izinEdar, inStockOnly, appliedMinPrice, appliedMaxPrice, sortBy])
 
   const updateUrlParams = useCallback(
     (updates: UrlFilterUpdates) => {
@@ -166,26 +168,8 @@ export function useCatalogFilters() {
     [categories, activeCategorySlug]
   )
 
-  const filteredProducts = useMemo(() => {
-    let result = products
-    if (izinEdar === "akd") {
-      result = result.filter((p) =>
-        p.metadata.nie_akd_akl?.toUpperCase().startsWith("AKD")
-      )
-    } else if (izinEdar === "akl") {
-      result = result.filter((p) =>
-        p.metadata.nie_akd_akl?.toUpperCase().startsWith("AKL")
-      )
-    }
-    if (inStockOnly) result = result.filter((p) => p.stock > 0)
-    if (appliedMinPrice !== null) {
-      result = result.filter((p) => p.price >= appliedMinPrice)
-    }
-    if (appliedMaxPrice !== null) {
-      result = result.filter((p) => p.price <= appliedMaxPrice)
-    }
-    return result
-  }, [products, izinEdar, inStockOnly, appliedMinPrice, appliedMaxPrice])
+  // All filters (category, search, permit, stock, price, sort) are applied server-side.
+  const filteredProducts = products
 
   const totalAllProducts = useMemo(
     () => categories.reduce((sum, cat) => sum + cat.skuCount, 0),
@@ -292,6 +276,7 @@ export function useCatalogFilters() {
     appliedMinPrice,
     appliedMaxPrice,
     filteredProducts,
+    isLoading,
     totalAllProducts,
     hasActiveFilters,
     activeFilterCount,

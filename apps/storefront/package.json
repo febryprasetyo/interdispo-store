@@ -16,6 +16,7 @@
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "sanitize-html": "2.18.2",
     "tailwind-merge": "^2.5.5"
   },
   "devDependencies": {
@@ -23,6 +24,7 @@
     "@types/node": "^22.10.1",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.1",
+    "@types/sanitize-html": "2.16.2",
     "postcss": "^8.4.49",
     "tailwindcss": "4.1.18",
     "typescript": "^5.7.2"

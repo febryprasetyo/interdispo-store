@@ -1,14 +1,13 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useCallback } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ShoppingCart, X, Menu, User, LogOut, UserPlus } from "lucide-react"
-import { getCategories } from "@/lib/data/catalog"
-import { storefrontApi } from "@/lib/api/client"
 import type { Category } from "@/lib/api/types"
 import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { CategoryDropdown } from "./header/CategoryDropdown"
 import { InstantSearchBar } from "./header/InstantSearchBar"
 import { DesktopNavBar } from "./header/DesktopNavBar"
@@ -19,30 +18,14 @@ import { LoginModal } from "./header/LoginModal"
  * Primary storefront sticky header orchestrating brand logo, category menu,
  * instant search, account/cart actions, navigation bar, and login modal.
  */
-export function Header() {
+export function Header({ categories }: { categories: Category[] }) {
   const router = useRouter()
   const { totalItems, openDrawer } = useCart()
   const { user, logout } = useAuth()
-  const [categories, setCategories] = useState<Category[]>(() => getCategories())
+  const { branding } = useStoreSettings()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
 
-  useEffect(() => {
-    let ignore = false
-    storefrontApi
-      .getCategories()
-      .then((data) => {
-        if (!ignore && data.length > 0) {
-          setCategories(data)
-        }
-      })
-      .catch(() => {
-        // keep initial fallback categories
-      })
-    return () => {
-      ignore = true
-    }
-  }, [])
 
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), [])
   const openLoginModal = useCallback(() => setIsLoginOpen(true), [])
@@ -60,11 +43,11 @@ export function Header() {
           <Link
             href="/"
             className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2] rounded-lg"
-            aria-label="Interdispo Store Beranda"
+            aria-label={`${branding.storeName} Beranda`}
           >
             <img
-              src="/images/logo-interdispo.png"
-              alt="Interdispo"
+              src={branding.logoUrl || "/images/logo-interdispo.png"}
+              alt={branding.logoAlt || branding.storeName}
               className="h-9 sm:h-10 w-auto object-contain shrink-0"
             />
           </Link>
@@ -132,7 +115,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              aria-label="Toggle menu kategori"
+              aria-label="Buka menu kategori"
               aria-expanded={isMobileMenuOpen}
               className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
             >

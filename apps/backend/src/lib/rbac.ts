@@ -17,6 +17,7 @@ export const ALL_MODULE_PERMISSION_KEYS: ModulePermissionKey[] = [
   "module.customers",
   "module.promotions",
   "module.store_settings",
+  "module.storefront_cms",
   "module.team_access",
 ]
 
@@ -28,6 +29,7 @@ export const SENSITIVE_ACTION_KEYS: SensitiveActionKey[] = [
   "action.manage_pricing_promo",
   "action.manage_master_akd",
   "action.manage_store_config",
+  "action.manage_storefront_cms",
 ]
 
 export const ALL_PERMISSION_KEYS: PermissionKey[] = [
@@ -56,6 +58,7 @@ export const ACTION_PARENT_MODULES: Record<
   "action.manage_pricing_promo": ["module.promotions", "module.products"],
   "action.manage_master_akd": ["module.products"],
   "action.manage_store_config": ["module.store_settings"],
+  "action.manage_storefront_cms": ["module.storefront_cms"],
 }
 
 function buildAllPermissions(defaultValue: boolean): Record<PermissionKey, boolean> {
@@ -78,6 +81,7 @@ export const ROLE_PRESETS: Record<InterdispoRole, Record<PermissionKey, boolean>
     "module.customers": true,
     "module.promotions": false,
     "module.store_settings": false,
+    "module.storefront_cms": false,
     "module.team_access": false,
     "action.approve_refund": false,
     "action.adjust_inventory": false,
@@ -86,6 +90,7 @@ export const ROLE_PRESETS: Record<InterdispoRole, Record<PermissionKey, boolean>
     "action.manage_pricing_promo": false,
     "action.manage_master_akd": false,
     "action.manage_store_config": false,
+    "action.manage_storefront_cms": false,
   },
   warehouse_staff: {
     "module.dashboard": false,
@@ -97,6 +102,7 @@ export const ROLE_PRESETS: Record<InterdispoRole, Record<PermissionKey, boolean>
     "module.customers": false,
     "module.promotions": false,
     "module.store_settings": false,
+    "module.storefront_cms": false,
     "module.team_access": false,
     "action.approve_refund": false,
     "action.adjust_inventory": true,
@@ -105,6 +111,7 @@ export const ROLE_PRESETS: Record<InterdispoRole, Record<PermissionKey, boolean>
     "action.manage_pricing_promo": false,
     "action.manage_master_akd": false,
     "action.manage_store_config": false,
+    "action.manage_storefront_cms": false,
   },
 }
 
@@ -205,6 +212,7 @@ const LANDING_ROUTE_PRIORITY: Array<{
   { permission: "module.customers", route: "/app/customers" },
   { permission: "module.promotions", route: "/app/promotions" },
   { permission: "module.store_settings", route: "/app/settings/store" },
+  { permission: "module.storefront_cms", route: "/app/cms/hero-slider" },
   { permission: "module.team_access", route: "/app/settings/team-access" },
 ]
 

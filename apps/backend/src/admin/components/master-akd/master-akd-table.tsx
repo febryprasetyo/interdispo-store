@@ -304,7 +304,7 @@ export function MasterAkdTable({
                           disabled={!canManageMasterAkd}
                           title={
                             !canManageMasterAkd
-                              ? "Memerlukan izin action.manage_master_akd"
+                              ? "Perlu izin “Kelola Master Izin Edar AKD/AKL”"
                               : undefined
                           }
                           onClick={() => onEdit(item)}
@@ -316,14 +316,14 @@ export function MasterAkdTable({
                           }}
                         >
                           <PencilSquare className="w-3.5 h-3.5" />
-                          Edit
+                          Ubah
                         </button>
                         <button
                           type="button"
                           disabled={!canManageMasterAkd}
                           title={
                             !canManageMasterAkd
-                              ? "Memerlukan izin action.manage_master_akd"
+                              ? "Perlu izin “Kelola Master Izin Edar AKD/AKL”"
                               : undefined
                           }
                           onClick={() => onDelete(item)}

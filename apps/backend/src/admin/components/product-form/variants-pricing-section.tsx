@@ -404,7 +404,7 @@ export function VariantsPricingSection({
       <SectionCard
         number={4}
         title="Berat & Dimensi Pengiriman"
-        subtitle="Digunakan untuk perhitungan ongkos kirim otomatis kurir Biteship (JNE, J&T, SiCepat, Instant)."
+        subtitle="Dipakai untuk menghitung ongkos kirim otomatis (JNE, J&T, SiCepat, kurir instan)."
       >
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {dimensionFields.map((field) => (

@@ -1,0 +1,117 @@
+const mockQuery = jest.fn()
+const mockRelease = jest.fn()
+const mockClientQuery = jest.fn()
+const mockConnect = jest.fn(async () => ({
+  query: mockClientQuery,
+  release: mockRelease,
+}))
+
+jest.mock("../../src/lib/db", () => ({
+  getPgPool: () => ({
+    query: mockQuery,
+    connect: mockConnect,
+  }),
+}))
+
+jest.mock("../../src/lib/cms/sections-store", () => ({
+  ensureCmsSeeded: jest.fn(async () => {}),
+}))
+
+import { DEFAULT_PAYMENT_SETTINGS } from "../../src/lib/cms/unification-defaults"
+import {
+  buildStorePaymentBadges,
+  validatePaymentSettingsPayload,
+} from "../../src/lib/payments/payment-settings-store"
+import { mapMidtransStatus, processMidtransNotification } from "../../src/lib/providers/midtrans"
+import { POST as simulatePaymentPost } from "../../src/api/store/interdispo/guest-orders/[display_id]/simulate-payment/route"
+
+describe("simulate-payment live hard-guard", () => {
+  const prevMode = process.env.MIDTRANS_PROVIDER_MODE
+  const prevKey = process.env.MIDTRANS_SERVER_KEY
+
+  afterEach(() => {
+    process.env.MIDTRANS_PROVIDER_MODE = prevMode
+    process.env.MIDTRANS_SERVER_KEY = prevKey
+  })
+
+  test("returns 403 Forbidden when MIDTRANS_PROVIDER_MODE=live with valid server key", async () => {
+    process.env.MIDTRANS_PROVIDER_MODE = "live"
+    process.env.MIDTRANS_SERVER_KEY = "SB-Mid-server-live-test"
+
+    const json = jest.fn()
+    const status = jest.fn(() => ({ json }))
+    await simulatePaymentPost(
+      { params: { display_id: "IDP-20261201-0001" }, body: { action: "settlement" }, headers: {}, query: {} } as never,
+      { status, json } as never
+    )
+
+    expect(status).toHaveBeenCalledWith(403)
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({ code: "SIMULATOR_DISABLED_IN_LIVE" })
+    )
+  })
+})
+
+describe("idempotent Midtrans webhook processor", () => {
+  beforeEach(() => {
+    mockQuery.mockReset()
+    mockClientQuery.mockReset()
+    mockRelease.mockReset()
+  })
+
+  test("mapMidtransStatus maps capture/fraud_status & settlement correctly", () => {
+    expect(mapMidtransStatus("settlement")).toBe("settlement")
+    expect(mapMidtransStatus("capture", "accept")).toBe("settlement")
+    expect(mapMidtransStatus("capture", "challenge")).toBe("pending")
+    expect(mapMidtransStatus("capture", "deny")).toBe("deny")
+    expect(mapMidtransStatus("expire")).toBe("expire")
+  })
+
+  test("skips duplicate settlement notifications idempotently", async () => {
+    // getPaymentSettingsConfig reads interdispo_cms_sections
+    mockQuery.mockResolvedValue({ rows: [{ payload: DEFAULT_PAYMENT_SETTINGS }] })
+    mockClientQuery
+      .mockResolvedValueOnce({ rows: [] }) // BEGIN
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: "pa_1",
+            order_id: "ord_1",
+            display_id: "IDP-20261201-0001",
+            midtrans_order_id: "IDP-20261201-0001-1",
+            transaction_status: "settlement",
+            instructions: { channel: "qris", expires_at: "2026-12-01T12:00:00.000Z" },
+            settled_at: "2026-12-01T10:00:00.000Z",
+          },
+        ],
+      }) // SELECT ... FOR UPDATE
+      .mockResolvedValueOnce({ rows: [] }) // COMMIT
+
+    const res = await processMidtransNotification({
+      order_id: "IDP-20261201-0001-1",
+      status_code: "200",
+      gross_amount: "150000.00",
+      transaction_status: "settlement",
+    })
+
+    expect(res.ok).toBe(true)
+    expect(res.idempotent).toBe(true)
+    expect(res.status).toBe("settlement")
+    expect(mockClientQuery).toHaveBeenCalledTimes(3)
+    expect(mockRelease).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("payment settings validation & store_config badge sync", () => {
+  test("accepts both root and wrapped { settings } payloads and builds sorted active badges", () => {
+    const res1 = validatePaymentSettingsPayload(DEFAULT_PAYMENT_SETTINGS)
+    const res2 = validatePaymentSettingsPayload({ settings: DEFAULT_PAYMENT_SETTINGS })
+    expect(res1.success).toBe(true)
+    expect(res2.success).toBe(true)
+
+    const badges = buildStorePaymentBadges(DEFAULT_PAYMENT_SETTINGS.channels)
+    expect(badges.length).toBe(DEFAULT_PAYMENT_SETTINGS.channels.filter((c) => c.enabled).length)
+    expect(badges[0].code).toBe("qris")
+    expect(badges[0].sort_order).toBe(1)
+  })
+})

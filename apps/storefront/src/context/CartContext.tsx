@@ -1,7 +1,8 @@
 "use client"
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
-import type { PaymentChannel, Product, ProductVariant } from "@/lib/data/types"
+import type { Product, ProductVariant } from "@/lib/data/types"
+import { CART_STORAGE_KEY, CART_STORAGE_KEY_V1, refreshCartItems } from "@/lib/cart/refresh-cart"
 
 export interface CartItem {
   product: Product
@@ -11,38 +12,13 @@ export interface CartItem {
   quantity: number
 }
 
-export interface PendingOrder {
+/**
+ * Lightweight pointer stored in localStorage for guest pending-order recovery.
+ * Authoritative order amounts, status, and expiry always come from backend PostgreSQL.
+ */
+export interface PendingOrderPointer {
   displayId: string
-  createdAt: string
-  expiresAt: string
-  grossAmount: number
-  subtotal: number
-  shippingFee: number
-  insuranceFee: number
-  courierName: string
-  serviceName: string
-  customerName: string
-  customerPhone: string
-  customerEmail: string
-  shippingAddress: string
-  items: CartItem[]
-  status: "awaiting_method" | "pending" | "settlement" | "cancel"
-  selectedChannel: PaymentChannel | null
-  attemptNo: number
-  midtransOrderId: string | null
-}
-
-export interface CreatePendingOrderInput {
-  customerName: string
-  customerPhone: string
-  customerEmail: string
-  shippingAddress: string
-  courierName: string
-  serviceName: string
-  shippingFee: number
-  insuranceFee: number
-  items?: CartItem[]
-  subtotal?: number
+  guestToken: string
 }
 
 interface CartContextValue {
@@ -56,46 +32,60 @@ interface CartContextValue {
   updateQuantity: (sku: string, quantity: number) => void
   removeItem: (sku: string) => void
   clearCart: () => void
-  pendingOrder: PendingOrder | null
-  createPendingOrder: (input: CreatePendingOrderInput) => PendingOrder
-  updatePendingOrder: (patch: Partial<PendingOrder>) => void
-  cancelAndRestoreCart: () => void
+  pendingOrder: PendingOrderPointer | null
+  setPendingOrderPointer: (pointer: PendingOrderPointer | null) => void
+  clearPendingOrder: () => void
 }
 
-const CART_STORAGE_KEY = "interdispo_storefront_cart_v1"
-const PENDING_ORDER_STORAGE_KEY = "interdispo_storefront_pending_order_v1"
+const PENDING_ORDER_STORAGE_KEY_V1 = "interdispo_storefront_pending_order_v1"
+const PENDING_ORDER_STORAGE_KEY = "interdispo_storefront_pending_order_v2"
 
 const CartContext = createContext<CartContextValue | undefined>(undefined)
 
-function generateDisplayId(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, "0")
-  const d = String(now.getDate()).padStart(2, "0")
-  const rand = String(Math.floor(1000 + Math.random() * 9000))
-  return `IDP-${y}${m}${d}-${rand}`
-}
-
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
-  const [pendingOrder, setPendingOrder] = useState<PendingOrder | null>(null)
+  const [pendingOrder, setPendingOrder] = useState<PendingOrderPointer | null>(null)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     try {
-      const rawCart = window.localStorage.getItem(CART_STORAGE_KEY)
+      // v2 = live Medusa products; v1 (mock IDs) is migrated once, then removed.
+      const rawCart =
+        window.localStorage.getItem(CART_STORAGE_KEY) ??
+        window.localStorage.getItem(CART_STORAGE_KEY_V1)
+      window.localStorage.removeItem(CART_STORAGE_KEY_V1)
       if (rawCart) {
         const parsed = JSON.parse(rawCart)
-        if (Array.isArray(parsed)) {
+        if (Array.isArray(parsed) && parsed.length > 0) {
           setItems(parsed)
+          void refreshCartItems(parsed as CartItem[]).then(({ items: fresh, removed }) => {
+            setItems(fresh)
+            if (removed > 0) {
+              console.info(`[cart] ${removed} item tidak lagi tersedia dan dihapus dari keranjang.`)
+            }
+          })
         }
       }
+
+      // Remove legacy v1 full-snapshot pending order key
+      window.localStorage.removeItem(PENDING_ORDER_STORAGE_KEY_V1)
       const rawOrder = window.localStorage.getItem(PENDING_ORDER_STORAGE_KEY)
       if (rawOrder) {
-        const parsedOrder = JSON.parse(rawOrder)
-        if (parsedOrder && typeof parsedOrder.displayId === "string") {
-          setPendingOrder(parsedOrder)
+        const parsedOrder = JSON.parse(rawOrder) as Partial<PendingOrderPointer> | null
+        if (
+          parsedOrder &&
+          typeof parsedOrder.displayId === "string" &&
+          parsedOrder.displayId.trim() &&
+          typeof parsedOrder.guestToken === "string" &&
+          parsedOrder.guestToken.trim()
+        ) {
+          setPendingOrder({
+            displayId: parsedOrder.displayId.trim(),
+            guestToken: parsedOrder.guestToken.trim(),
+          })
+        } else {
+          window.localStorage.removeItem(PENDING_ORDER_STORAGE_KEY)
         }
       }
     } catch {
@@ -120,7 +110,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (pendingOrder) {
         window.localStorage.setItem(
           PENDING_ORDER_STORAGE_KEY,
-          JSON.stringify(pendingOrder)
+          JSON.stringify({
+            displayId: pendingOrder.displayId,
+            guestToken: pendingOrder.guestToken,
+          })
         )
       } else {
         window.localStorage.removeItem(PENDING_ORDER_STORAGE_KEY)
@@ -200,54 +193,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [items]
   )
 
-  const createPendingOrder = useCallback(
-    (input: CreatePendingOrderInput): PendingOrder => {
-      const orderItems = input.items ?? items
-      const orderSubtotal =
-        input.subtotal ??
-        orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
-      const now = new Date()
-      const expires = new Date(now.getTime() + 2 * 60 * 60 * 1000)
-
-      const order: PendingOrder = {
-        displayId: generateDisplayId(),
-        createdAt: now.toISOString(),
-        expiresAt: expires.toISOString(),
-        grossAmount: orderSubtotal + input.shippingFee + input.insuranceFee,
-        subtotal: orderSubtotal,
-        shippingFee: input.shippingFee,
-        insuranceFee: input.insuranceFee,
-        courierName: input.courierName,
-        serviceName: input.serviceName,
-        customerName: input.customerName,
-        customerPhone: input.customerPhone,
-        customerEmail: input.customerEmail,
-        shippingAddress: input.shippingAddress,
-        items: orderItems,
-        status: "awaiting_method",
-        selectedChannel: null,
-        attemptNo: 0,
-        midtransOrderId: null,
-      }
-
-      setPendingOrder(order)
-      setItems([])
-      return order
-    },
-    [items]
-  )
-
-  const updatePendingOrder = useCallback((patch: Partial<PendingOrder>) => {
-    setPendingOrder((prev) => (prev ? { ...prev, ...patch } : prev))
+  const setPendingOrderPointer = useCallback((pointer: PendingOrderPointer | null) => {
+    setPendingOrder(pointer)
   }, [])
 
-  const cancelAndRestoreCart = useCallback(() => {
-    setPendingOrder((prev) => {
-      if (prev && prev.items.length > 0) {
-        setItems(prev.items)
-      }
-      return null
-    })
+  const clearPendingOrder = useCallback(() => {
+    setPendingOrder(null)
   }, [])
 
   const value = useMemo<CartContextValue>(
@@ -263,9 +214,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeItem,
       clearCart,
       pendingOrder,
-      createPendingOrder,
-      updatePendingOrder,
-      cancelAndRestoreCart,
+      setPendingOrderPointer,
+      clearPendingOrder,
     }),
     [
       items,
@@ -279,9 +229,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeItem,
       clearCart,
       pendingOrder,
-      createPendingOrder,
-      updatePendingOrder,
-      cancelAndRestoreCart,
+      setPendingOrderPointer,
+      clearPendingOrder,
     ]
   )
 

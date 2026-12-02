@@ -1,30 +1,38 @@
-import { formatRupiah } from "../../lib/format"
+import { formatDateId, formatRupiah } from "../../lib/format"
 import { MagnifyingGlass, MediaPlay } from "../ui"
 import {
+  formatReturnItemsSummary,
   getReturnStatusBadge,
   RETURN_STATUS_TABS,
-  type ReturnClaim,
-  type ReturnStatus,
+  type ReturnClaimRecord,
+  type ReturnClaimStatus,
 } from "./types"
 
 export interface ReturnsQueueTableProps {
-  claims: ReturnClaim[]
-  statusFilter: "all" | ReturnStatus
-  onStatusFilterChange: (status: "all" | ReturnStatus) => void
+  claims: ReturnClaimRecord[]
+  loading?: boolean
+  statusFilter: "all" | ReturnClaimStatus
+  onStatusFilterChange: (status: "all" | ReturnClaimStatus) => void
   searchQuery: string
   onSearchQueryChange: (query: string) => void
   selectedClaimId: string | null
   onSelectClaim: (claimId: string) => void
+  onOpenVideoPreview?: (claim: ReturnClaimRecord) => void
 }
 
+/**
+ * Filterable queue table of customer return & refund claims.
+ */
 export function ReturnsQueueTable({
   claims,
+  loading = false,
   statusFilter,
   onStatusFilterChange,
   searchQuery,
   onSearchQueryChange,
   selectedClaimId,
   onSelectClaim,
+  onOpenVideoPreview,
 }: ReturnsQueueTableProps) {
   return (
     <div
@@ -46,7 +54,7 @@ export function ReturnsQueueTable({
                 key={tab.id}
                 type="button"
                 onClick={() => onStatusFilterChange(tab.id)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                 style={{
                   backgroundColor: active
                     ? "var(--id-primary)"
@@ -68,13 +76,13 @@ export function ReturnsQueueTable({
             border: "1px solid var(--id-border)",
           }}
         >
-          <MagnifyingGlass className="w-3.5 h-3.5" />
+          <MagnifyingGlass className="w-3.5 h-3.5 shrink-0" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
-            placeholder="Cari RMA, pesanan, SKU..."
-            className="bg-transparent text-xs outline-none w-44"
+            placeholder="Cari no. pesanan, pelanggan, atau SKU..."
+            className="bg-transparent text-xs outline-none w-48"
             style={{ color: "var(--id-text)" }}
           />
         </div>
@@ -83,16 +91,33 @@ export function ReturnsQueueTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr style={{ borderBottom: "1px solid var(--id-border)" }}>
-              <th className="py-3 px-4">ID Klaim</th>
-              <th className="py-3 px-4">Fasilitas Kesehatan &amp; Item</th>
-              <th className="py-3 px-4">Bukti Video</th>
-              <th className="py-3 px-4">Nilai Klaim</th>
-              <th className="py-3 px-4">Status</th>
+            <tr
+              style={{
+                borderBottom: "1px solid var(--id-border)",
+                backgroundColor: "var(--id-table-head)",
+              }}
+            >
+              <th className="py-3 px-4 text-xs font-semibold">ID Klaim</th>
+              <th className="py-3 px-4 text-xs font-semibold">
+                Pelanggan &amp; Item
+              </th>
+              <th className="py-3 px-4 text-xs font-semibold">Bukti Video</th>
+              <th className="py-3 px-4 text-xs font-semibold">Nilai Refund</th>
+              <th className="py-3 px-4 text-xs font-semibold">Status</th>
             </tr>
           </thead>
           <tbody>
-            {claims.length === 0 ? (
+            {loading && claims.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="py-10 text-center text-sm"
+                  style={{ color: "var(--id-text-muted)" }}
+                >
+                  Memuat daftar klaim retur...
+                </td>
+              </tr>
+            ) : claims.length === 0 ? (
               <tr>
                 <td
                   colSpan={5}
@@ -106,11 +131,15 @@ export function ReturnsQueueTable({
               claims.map((claim) => {
                 const badge = getReturnStatusBadge(claim.status)
                 const isSelected = claim.id === selectedClaimId
+                const firstSku = claim.items[0]?.sku || "—"
+                const firstBatch = claim.items[0]?.batch_number
+                const hasVideo = Boolean(claim.unboxing_video_url?.trim())
+
                 return (
                   <tr
                     key={claim.id}
                     onClick={() => onSelectClaim(claim.id)}
-                    className="cursor-pointer"
+                    className="cursor-pointer transition-colors"
                     style={{
                       borderBottom: "1px solid var(--id-border)",
                       backgroundColor: isSelected
@@ -123,13 +152,19 @@ export function ReturnsQueueTable({
                         className="font-mono text-xs font-bold"
                         style={{ color: "var(--id-heading)" }}
                       >
-                        {claim.id}
+                        {claim.display_id}
                       </div>
                       <div
                         className="font-mono text-[11px] mt-0.5"
                         style={{ color: "var(--id-text-muted)" }}
                       >
-                        {claim.orderNumber}
+                        {claim.id.slice(0, 12)}
+                      </div>
+                      <div
+                        className="text-[11px] mt-0.5"
+                        style={{ color: "var(--id-text-muted)" }}
+                      >
+                        {formatDateId(claim.created_at)}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 align-top">
@@ -137,33 +172,41 @@ export function ReturnsQueueTable({
                         className="text-xs font-semibold"
                         style={{ color: "var(--id-text)" }}
                       >
-                        {claim.customerName}
+                        {claim.customer_name}
                       </div>
                       <div
                         className="text-xs mt-0.5"
                         style={{ color: "var(--id-text-muted)" }}
                       >
-                        {claim.itemSummary}
+                        {formatReturnItemsSummary(claim.items)}
                       </div>
                       <div
                         className="text-[11px] mt-1 font-mono"
                         style={{ color: "var(--id-teal)" }}
                       >
-                        {claim.sku} • {claim.batchNumber}
+                        {firstSku}
+                        {firstBatch ? ` • ${firstBatch}` : ""}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 align-top">
-                      {claim.hasUnboxingVideo ? (
-                        <span
-                          className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold"
+                      {hasVideo ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onSelectClaim(claim.id)
+                            onOpenVideoPreview?.(claim)
+                          }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer"
                           style={{
-                            backgroundColor: "rgba(4, 137, 135, 0.14)",
+                            backgroundColor: "var(--id-badge-teal-bg)",
+                            border: "1px solid var(--id-badge-teal-border)",
                             color: "var(--id-teal)",
                           }}
                         >
                           <MediaPlay className="w-3 h-3" />
-                          Video ({claim.videoDuration})
-                        </span>
+                          Putar Video
+                        </button>
                       ) : (
                         <span
                           className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-semibold"
@@ -177,14 +220,14 @@ export function ReturnsQueueTable({
                       )}
                     </td>
                     <td
-                      className="py-3.5 px-4 align-top font-mono text-xs font-semibold"
+                      className="py-3.5 px-4 align-top font-mono text-xs font-semibold tabular-nums"
                       style={{ color: "var(--id-text)" }}
                     >
-                      {formatRupiah(claim.claimAmountIdr)}
+                      {formatRupiah(claim.refund_amount)}
                     </td>
                     <td className="py-3.5 px-4 align-top">
                       <span
-                        className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold"
+                        className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap"
                         style={{
                           backgroundColor: badge.bg,
                           border: `1px solid ${badge.border}`,

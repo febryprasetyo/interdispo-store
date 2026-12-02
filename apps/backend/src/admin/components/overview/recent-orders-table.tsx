@@ -4,7 +4,6 @@ import type { OrderStatusVariant, RecentOrderRow } from "./types"
 
 export interface RecentOrdersTableProps {
   orders: RecentOrderRow[]
-  isPreview: boolean
 }
 
 const PAGE_SIZE = 5
@@ -27,10 +26,7 @@ function getStatusBadgeClasses(variant: OrderStatusVariant): string {
 /**
  * Filterable & paginated recent orders table for the overview dashboard.
  */
-export function RecentOrdersTable({
-  orders,
-  isPreview,
-}: RecentOrdersTableProps) {
+export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
   const [orderSearch, setOrderSearch] = useState("")
   const [orderStatusFilter, setOrderStatusFilter] = useState("all")
   const [orderCourierFilter, setOrderCourierFilter] = useState("all")
@@ -57,7 +53,7 @@ export function RecentOrdersTable({
           order.id.toLowerCase().includes(query) ||
           order.customer.toLowerCase().includes(query) ||
           order.product.toLowerCase().includes(query) ||
-          order.akdRef.toLowerCase().includes(query)
+          order.awb.toLowerCase().includes(query)
         )
       ) {
         return false
@@ -90,29 +86,14 @@ export function RecentOrdersTable({
         style={{ borderColor: "var(--id-border)" }}
       >
         <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <h3
-              className="text-sm font-bold"
-              style={{ color: "var(--id-heading)" }}
-            >
-              Orderan Terbaru (Recent Orders)
-            </h3>
-            {isPreview ? (
-              <span
-                className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border"
-                style={{
-                  backgroundColor: "var(--id-tint)",
-                  borderColor: "var(--id-border)",
-                  color: "var(--id-primary)",
-                }}
-              >
-                Mode Preview
-              </span>
-            ) : null}
-          </div>
+          <h3
+            className="text-sm font-bold"
+            style={{ color: "var(--id-heading)" }}
+          >
+            Pesanan Terbaru
+          </h3>
           <p className="text-xs" style={{ color: "var(--id-text-muted)" }}>
-            Transaksi terbaru yang masuk dari Storefront B2C beserta status
-            pembayaran &amp; pengiriman
+            Pesanan terbaru dari toko online, lengkap dengan status pembayaran &amp; pengiriman
           </p>
         </div>
 
@@ -126,7 +107,7 @@ export function RecentOrdersTable({
                 setOrderSearch(e.target.value)
                 setOrdersPage(1)
               }}
-              placeholder="Cari no. order / pelanggan..."
+              placeholder="Cari no. pesanan atau nama pelanggan..."
               className="h-8 pl-8 pr-3 rounded-lg border text-xs focus:outline-none w-48 sm:w-56"
               style={{
                 backgroundColor: "var(--id-surface-subtle)",
@@ -152,9 +133,10 @@ export function RecentOrdersTable({
           >
             <option value="all">Status: Semua Status</option>
             <option value="Siap Dikemas">Status: Siap Dikemas</option>
-            <option value="Menunggu Bayar">Status: Menunggu Bayar</option>
+            <option value="Menunggu Bayar">Status: Menunggu Pembayaran</option>
             <option value="Dalam Pengiriman">Status: Dalam Pengiriman</option>
             <option value="Selesai">Status: Selesai</option>
+            <option value="Dibatalkan">Status: Dibatalkan</option>
           </select>
 
           <select
@@ -173,7 +155,7 @@ export function RecentOrdersTable({
           >
             <option value="all">Kurir: Semua Kurir</option>
             <option value="Instant">Kurir Instan (Gojek/Grab)</option>
-            <option value="Reguler">Kurir Reguler (JNE/SiCepat/J&amp;T)</option>
+            <option value="Reguler">Kurir Reguler</option>
           </select>
 
           <a
@@ -229,22 +211,13 @@ export function RecentOrdersTable({
                   style={{ borderColor: "var(--id-border)" }}
                 >
                   <td className="py-3 px-4">
-                    {order.href ? (
-                      <a
-                        href={order.href}
-                        className="font-mono font-bold hover:underline"
-                        style={{ color: "var(--id-primary)" }}
-                      >
-                        {order.id}
-                      </a>
-                    ) : (
-                      <div
-                        className="font-mono font-bold"
-                        style={{ color: "var(--id-heading)" }}
-                      >
-                        {order.id}
-                      </div>
-                    )}
+                    <a
+                      href={order.href}
+                      className="font-mono font-bold hover:underline"
+                      style={{ color: "var(--id-primary)" }}
+                    >
+                      {order.id}
+                    </a>
                     <div
                       className="text-[11px]"
                       style={{ color: "var(--id-text-muted)" }}
@@ -273,12 +246,6 @@ export function RecentOrdersTable({
                     >
                       {order.product}
                     </div>
-                    <div
-                      className="text-[11px]"
-                      style={{ color: "var(--id-text-muted)" }}
-                    >
-                      {order.akdRef} • Gudang Pusat
-                    </div>
                   </td>
                   <td className="py-3 px-3">
                     <div
@@ -291,7 +258,7 @@ export function RecentOrdersTable({
                       className="text-[11px]"
                       style={{ color: "var(--id-text-muted)" }}
                     >
-                      Midtrans Core API
+                      {order.paymentStatusLabel}
                     </div>
                   </td>
                   <td className="py-3 px-3">
@@ -315,16 +282,6 @@ export function RecentOrdersTable({
                     >
                       {order.total}
                     </div>
-                    <div
-                      className="text-[11px]"
-                      style={{ color: "var(--id-text-muted)" }}
-                    >
-                      {order.statusVariant === "awaiting_payment"
-                        ? "Menunggu"
-                        : order.statusVariant === "canceled"
-                          ? "Dibatalkan"
-                          : "Lunas"}
-                    </div>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <span
@@ -340,7 +297,6 @@ export function RecentOrdersTable({
         </table>
       </div>
 
-      {/* Pagination Footer */}
       <div
         className="px-4 py-3 border-t flex items-center justify-between text-xs"
         style={{

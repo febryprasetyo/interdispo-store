@@ -98,7 +98,7 @@ export default function ProductOptionsPage() {
         setProducts(Array.isArray(json.products) ? json.products : [])
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal terhubung ke Medusa Admin API.")
+      setError(err instanceof Error ? err.message : "Gagal memuat data produk. Silakan coba lagi.")
       setProducts([])
     } finally {
       setLoading(false)
@@ -176,7 +176,7 @@ export default function ProductOptionsPage() {
             Varian &amp; Opsi Produk
           </h1>
           <p className="text-sm text-slate-200 max-w-2xl">
-            Ringkasan seluruh SKU, ukuran, kemasan distribusi (Box / Karton / Satuan), dan harga IDR langsung dari katalog Medusa.
+            Ringkasan seluruh SKU, ukuran, kemasan (Box / Karton / Satuan), dan harga dari katalog produk.
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export default function ProductOptionsPage() {
             }}
           >
             <ArrowPath className="w-3.5 h-3.5" />
-            Muat Ulang Data
+            Muat Ulang
           </button>
           <a
             href="/app/products"
@@ -226,7 +226,7 @@ export default function ProductOptionsPage() {
             sub: "Kombinasi ukuran & kemasan aktif",
           },
           {
-            label: "Tipe Opsi Unik",
+            label: "Jenis Opsi",
             value: loading ? "..." : String(stats.uniqueOptions),
             sub: "Contoh: Ukuran, Kemasan, Volume",
           },
@@ -291,8 +291,8 @@ export default function ProductOptionsPage() {
             {(
               [
                 { id: "all", label: "Semua Status" },
-                { id: "published", label: "Published" },
-                { id: "draft", label: "Draft" },
+                { id: "published", label: "Aktif" },
+                { id: "draft", label: "Draf" },
               ] as const
             ).map((tab) => {
               const active = statusFilter === tab.id
@@ -340,7 +340,7 @@ export default function ProductOptionsPage() {
                 <th className="py-3 px-4">Produk Medis &amp; NIE</th>
                 <th className="py-3 px-4">Opsi Kemasan / Ukuran</th>
                 <th className="py-3 px-4">Varian &amp; SKU</th>
-                <th className="py-3 px-4">Rentang Harga (IDR)</th>
+                <th className="py-3 px-4">Rentang Harga (Rp)</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Detail</th>
               </tr>
@@ -349,7 +349,7 @@ export default function ProductOptionsPage() {
               {loading ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-sm" style={{ color: "var(--id-text-muted)" }}>
-                    Memuat data varian &amp; opsi produk dari Medusa...
+                    Memuat data varian &amp; opsi produk...
                   </td>
                 </tr>
               ) : filteredProducts.length === 0 ? (
@@ -399,7 +399,7 @@ export default function ProductOptionsPage() {
                       <td className="py-3.5 px-4 align-top">
                         {options.length === 0 ? (
                           <span className="text-xs" style={{ color: "var(--id-text-muted)" }}>
-                            Standar (Default)
+                            Standar
                           </span>
                         ) : (
                           <div className="flex flex-wrap gap-1.5">
@@ -456,7 +456,7 @@ export default function ProductOptionsPage() {
                             color: isPublished ? "#059669" : "#d97706",
                           }}
                         >
-                          {isPublished ? "Published" : product.status || "Draft"}
+                          {isPublished ? "Aktif" : "Draf"}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 align-top text-right">
@@ -473,7 +473,7 @@ export default function ProductOptionsPage() {
                             color: "var(--id-text)",
                           }}
                         >
-                          <span>Edit</span>
+                          <span>Ubah</span>
                           <ArrowUpRightOnBox className="w-3 h-3" />
                         </a>
                       </td>

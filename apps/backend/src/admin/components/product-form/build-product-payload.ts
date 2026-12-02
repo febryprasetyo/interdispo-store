@@ -141,6 +141,9 @@ export function buildProductPayloads(
 
   const metadata: Record<string, unknown> = {
     ...input.preservedMetadata,
+    short_name: fields.shortName.trim() || cleanTitle,
+    is_best_deal: fields.isBestDeal,
+    is_best_seller: fields.isBestSeller,
     nie_akd_akl: fields.nieAkdAkl.trim() || null,
     brand: fields.brand.trim() || "INTERDISPO",
     kemasan_unit: fields.kemasanUnit.trim() || null,
@@ -291,6 +294,7 @@ export function extractProductInitialData(prod: ProductApiDetail) {
 
   const fields: ProductFormFields = {
     title: prod.title || "",
+    shortName: typeof meta.short_name === "string" ? meta.short_name : "",
     subtitle: prod.subtitle || "",
     handle: prod.handle || "",
     description: prod.description || "",
@@ -331,6 +335,8 @@ export function extractProductInitialData(prod: ProductApiDetail) {
       typeof meta.warranty_policy === "string" && meta.warranty_policy.trim()
         ? meta.warranty_policy
         : DEFAULT_WARRANTY_POLICY,
+    isBestDeal: meta.is_best_deal === true || meta.is_best_deal === "true",
+    isBestSeller: meta.is_best_seller === true || meta.is_best_seller === "true",
   }
 
   return {

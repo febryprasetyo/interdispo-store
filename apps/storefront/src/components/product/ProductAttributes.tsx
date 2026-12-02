@@ -8,6 +8,7 @@ import {
   Video,
 } from "lucide-react"
 import type { Product } from "@/lib/data/types"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 interface ProductAttributesProps {
   product: Product
@@ -17,6 +18,7 @@ type TabKey = "specs" | "storage" | "warranty"
 
 export function ProductAttributes({ product }: ProductAttributesProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("specs")
+  const { businessRules, policies } = useStoreSettings()
 
   const baseSpecRows: { label: string; value: string; mono?: boolean }[] = [
     {
@@ -41,6 +43,7 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
       label: "Status Sterilitas",
       value: product.metadata.sterilitas ?? "Standar Medis",
     },
+    ...(product.material ? [{ label: "Material", value: product.material }] : []),
     {
       label: "Berat & Dimensi Kemasan",
       value: `${product.weightGrams} gram • ${product.dimensionsCm}`,
@@ -170,25 +173,22 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-[#EEF5FC] border border-slate-200 rounded-xl p-4">
                 <h3 className="text-sm font-bold text-[#01244D] mb-1.5">
-                  Suhu & Lingkungan Penyimpanan
+                  {product.storageGuide ? "Panduan Penyimpanan Produk" : "Suhu & Lingkungan Penyimpanan"}
                 </h3>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  Simpan di tempat sejuk dan kering pada suhu ruang{" "}
-                  <span className="font-mono tabular-nums font-semibold">
-                    15°C – 30°C
-                  </span>
-                  , hindari paparan sinar matahari langsung dan kelembapan
-                  tinggi agar kualitas sterilitas tetap terjaga.
-                </p>
+                {product.storageGuide ? (
+                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{product.storageGuide}</p>
+                ) : (
+                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                    {policies.defaultStorageGuide}
+                  </p>
+                )}
               </div>
               <div className="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4">
                 <h3 className="text-sm font-bold text-[#01244D] mb-1.5">
                   Keamanan Pemakaian Medis
                 </h3>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  Periksa keutuhan segel kemasan dan tanggal kedaluwarsa sebelum
-                  digunakan. Produk medis sekali pakai (disposable) tidak boleh
-                  digunakan ulang untuk mencegah risiko infeksi silang.
+                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                  {policies.medicalSafetyNotice}
                 </p>
               </div>
             </div>
@@ -204,33 +204,38 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
               />
               <div>
                 <h2 className="text-sm font-bold text-[#01244D]">
-                  Kebijakan Garansi & Komplain Video Unboxing Paket
+                  {policies.unboxingPolicyTitle}
                 </h2>
-                <p className="text-sm text-slate-700 mt-1 leading-relaxed">
-                  Demi keamanan produk kesehatan steril, seluruh klaim kekurangan
-                  item, kerusakan kemasan pengiriman, atau kesalahan varian
-                  wajib melampirkan{" "}
-                  <strong>video unboxing utuh tanpa jeda</strong> sejak paket
-                  masih tersegel beserta label resi Interdispo.
+                <p className="text-sm text-slate-700 mt-1 leading-relaxed whitespace-pre-line">
+                  {policies.unboxingPolicyBody}
+                </p>
+                <p className="text-xs font-semibold text-[#014EA2] mt-2">
+                  Batas Waktu Klaim Retur:{" "}
+                  <span className="font-mono tabular-nums">
+                    {businessRules.returnClaimWindowHours} jam
+                  </span>{" "}
+                  setelah status paket diterima kurir.
                 </p>
               </div>
             </div>
-            <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
-              <li>
-                Batas waktu pengajuan klaim maksimal{" "}
-                <strong className="font-mono tabular-nums">2 × 24 jam</strong>{" "}
-                setelah status paket diterima kurir.
-              </li>
-              <li>
-                Produk medis yang segel sterilnya sudah dibuka oleh pembeli tidak
-                dapat dikembalikan demi standar higienitas medis.
-              </li>
-              <li>
-                Tim CS WhatsApp Interdispo siap membantu proses penggantian unit
-                baru secara cepat jika kesalahan berasal dari gudang atau kurir
-                berasuransi.
-              </li>
-            </ul>
+            {product.warrantyPolicy ? (
+              <div className="bg-white border border-slate-200 rounded-xl p-4">
+                <h3 className="text-sm font-bold text-[#01244D] mb-1.5">Kebijakan Garansi Produk Ini</h3>
+                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{product.warrantyPolicy}</p>
+              </div>
+            ) : null}
+            {policies.unboxingPolicyPoints.length > 0 && (
+              <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                {policies.unboxingPolicyPoints.map((point, index) => (
+                  <li key={`${index}-${point.slice(0, 16)}`}>
+                    {point.replace(
+                      /\{\{\s*(hours|returnClaimWindowHours)\s*\}\}/gi,
+                      String(businessRules.returnClaimWindowHours)
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </div>

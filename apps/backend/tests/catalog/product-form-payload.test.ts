@@ -1,0 +1,70 @@
+import {
+  buildProductPayloads,
+  extractProductInitialData,
+  type BuildProductPayloadInput,
+} from "../../src/admin/components/product-form/build-product-payload"
+import { INITIAL_PRODUCT_FIELDS } from "../../src/admin/components/product-form/constants"
+
+function input(overrides: Partial<BuildProductPayloadInput["fields"]> = {}, preserved: Record<string, unknown> = {}): BuildProductPayloadInput {
+  return {
+    targetStatus: "published",
+    fields: { ...INITIAL_PRODUCT_FIELDS, title: "Masker Medis 3-Ply Earloop Box 50", singlePrice: "29000", singleSku: "IDP-APD-001", ...overrides },
+    images: ["/images/prod-mask.jpg"],
+    multiVariant: false,
+    singleVariantMetadata: {},
+    variantRows: [],
+    specs: [],
+    preservedMetadata: preserved,
+    categories: [],
+    defaultSalesChannelId: "sc_1",
+    defaultShippingProfileId: null,
+  }
+}
+
+function metadataOf(result: ReturnType<typeof buildProductPayloads>) {
+  if (!result.ok) throw new Error(result.error)
+  return result.createPayload.metadata as Record<string, unknown>
+}
+
+describe("product form payload: storefront fields", () => {
+  test("short name defaults to the product title", () => {
+    expect(metadataOf(buildProductPayloads(input())).short_name).toBe("Masker Medis 3-Ply Earloop Box 50")
+  })
+
+  test("short name uses the trimmed custom value when provided", () => {
+    expect(metadataOf(buildProductPayloads(input({ shortName: "  Masker 3-Ply Earloop  " }))).short_name).toBe("Masker 3-Ply Earloop")
+  })
+
+  test("promo & best-seller flags are written as booleans", () => {
+    const meta = metadataOf(buildProductPayloads(input({ isBestDeal: true, isBestSeller: false })))
+    expect(meta.is_best_deal).toBe(true)
+    expect(meta.is_best_seller).toBe(false)
+  })
+
+  test("unrelated preserved metadata is kept", () => {
+    const meta = metadataOf(buildProductPayloads(input({}, { legacy_note: "keep", is_best_deal: true })))
+    expect(meta.legacy_note).toBe("keep")
+    expect(meta.is_best_deal).toBe(false)
+  })
+
+  test("update payload carries the same metadata", () => {
+    const result = buildProductPayloads(input({ shortName: "Masker", isBestSeller: true }))
+    if (!result.ok) throw new Error(result.error)
+    const meta = result.updatePayload.metadata as Record<string, unknown>
+    expect(meta.short_name).toBe("Masker")
+    expect(meta.is_best_seller).toBe(true)
+  })
+
+  test("edit mode loads short name and flags from metadata", () => {
+    const data = extractProductInitialData({
+      id: "prod_1",
+      title: "Masker Medis",
+      handle: "masker-medis",
+      metadata: { short_name: "Masker", is_best_deal: true, is_best_seller: "true" },
+      variants: [],
+    } as unknown as Parameters<typeof extractProductInitialData>[0])
+    expect(data.fields.shortName).toBe("Masker")
+    expect(data.fields.isBestDeal).toBe(true)
+    expect(data.fields.isBestSeller).toBe(true)
+  })
+})

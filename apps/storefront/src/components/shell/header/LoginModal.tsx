@@ -48,7 +48,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
     <ModalDialog
       open={open}
       onClose={onClose}
-      title="Masuk Akun Pribadi"
+      title="Masuk ke Akun"
       subtitle="Akses riwayat pesanan, lacak paket, dan alamat tersimpan"
       headerVariant="navy"
       maxWidthClassName="max-w-md"

@@ -11,7 +11,6 @@ import {
   Plus,
   ShieldCheck,
   ShoppingCart,
-  Star,
   Truck,
   XCircle,
   Zap,
@@ -19,6 +18,19 @@ import {
 import type { Product, ProductVariant } from "@/lib/data/types"
 import { formatRupiah } from "@/lib/data/format"
 import { useCart } from "@/context/CartContext"
+import { useCmsContact } from "@/context/CmsContactContext"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
+
+function formatWhatsappTemplate(
+  template: string,
+  vars: { title: string; variant: string; sku: string; nie: string }
+): string {
+  return template
+    .replace(/\{\{\s*title\s*\}\}/gi, vars.title)
+    .replace(/\{\{\s*variant\s*\}\}/gi, vars.variant)
+    .replace(/\{\{\s*sku\s*\}\}/gi, vars.sku)
+    .replace(/\{\{\s*nie\s*\}\}/gi, vars.nie)
+}
 
 interface ProductPurchaseBoxProps {
   product: Product
@@ -27,6 +39,8 @@ interface ProductPurchaseBoxProps {
 export function ProductPurchaseBox({ product }: ProductPurchaseBoxProps) {
   const router = useRouter()
   const { addItem, openDrawer } = useCart()
+  const contact = useCmsContact()
+  const { businessRules, policies } = useStoreSettings()
 
   const variants = product.variants && product.variants.length > 0 ? product.variants : undefined
   const defaultVariant = variants
@@ -46,7 +60,8 @@ export function ProductPurchaseBox({ product }: ProductPurchaseBoxProps) {
   const activeSku = selectedVariant?.sku ?? product.sku
 
   const isOutOfStock = activeStock <= 0
-  const isLowStock = activeStock > 0 && activeStock < 10
+  const lowStockThreshold = businessRules.lowStockThreshold > 0 ? businessRules.lowStockThreshold : 10
+  const isLowStock = activeStock > 0 && activeStock < lowStockThreshold
   const isAtMaxStock = !isOutOfStock && quantity >= activeStock
 
   const discountPercent =
@@ -88,16 +103,14 @@ export function ProductPurchaseBox({ product }: ProductPurchaseBoxProps) {
   }
 
   const waMessage = encodeURIComponent(
-    `Halo Interdispo CS, saya ingin menanyakan produk:\n` +
-      `- Produk: ${product.title}\n` +
-      (selectedVariant ? `- Varian: ${selectedVariant.label}\n` : "") +
-      `- SKU: ${activeSku}\n` +
-      (product.metadata.nie_akd_akl
-        ? `- Izin Edar: ${product.metadata.nie_akd_akl}\n`
-        : "") +
-      `Apakah stok siap kirim hari ini?`
+    formatWhatsappTemplate(policies.pdpWhatsappTemplate, {
+      title: product.title,
+      variant: selectedVariant?.label ?? "-",
+      sku: activeSku,
+      nie: product.metadata.nie_akd_akl ?? "-",
+    })
   )
-  const waHref = `https://wa.me/6281120004700?text=${waMessage}`
+  const waHref = `https://wa.me/${contact.whatsappNumber}?text=${waMessage}`
 
   return (
     <>
@@ -126,27 +139,6 @@ export function ProductPurchaseBox({ product }: ProductPurchaseBoxProps) {
             {product.title}
           </h1>
           <div className="mt-2.5 flex items-center flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-600">
-            <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
-              <Star
-                className="w-4 h-4 fill-[#F59E0B] text-[#F59E0B]"
-                aria-hidden="true"
-              />
-              <span className="font-mono tabular-nums">
-                {product.rating.toFixed(1)}
-              </span>
-              <span className="text-slate-500 font-normal">
-                ({product.reviewCount} ulasan)
-              </span>
-            </span>
-            <span className="text-slate-300" aria-hidden="true">
-              •
-            </span>
-            <span className="font-mono tabular-nums text-slate-600">
-              {product.soldCount} terjual
-            </span>
-            <span className="text-slate-300" aria-hidden="true">
-              •
-            </span>
             <span className="font-mono tabular-nums text-slate-500 text-xs">
               SKU: {activeSku}
             </span>
@@ -357,10 +349,7 @@ export function ProductPurchaseBox({ product }: ProductPurchaseBoxProps) {
               className="w-4 h-4 text-[#048987] shrink-0 mt-0.5"
               aria-hidden="true"
             />
-            <span>
-              Kirim Same-Day via Gojek/Grab Instant &amp; JNE/SiCepat/J&amp;T
-              ke seluruh Indonesia
-            </span>
+            <span>{policies.pdpShippingSummary}</span>
           </div>
           <div className="flex items-start gap-2">
             <ShieldCheck

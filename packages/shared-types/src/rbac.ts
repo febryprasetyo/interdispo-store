@@ -10,6 +10,7 @@ export type ModulePermissionKey =
   | "module.customers"
   | "module.promotions"
   | "module.store_settings"
+  | "module.storefront_cms"
   | "module.team_access"
 
 export type SensitiveActionKey =
@@ -20,6 +21,7 @@ export type SensitiveActionKey =
   | "action.manage_pricing_promo"
   | "action.manage_master_akd"
   | "action.manage_store_config"
+  | "action.manage_storefront_cms"
 
 export type PermissionKey = ModulePermissionKey | SensitiveActionKey
 

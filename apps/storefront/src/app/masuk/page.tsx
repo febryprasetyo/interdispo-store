@@ -55,17 +55,17 @@ export default function LoginPage() {
               htmlFor="page-login-identity"
               className="block text-xs font-bold text-[#0F172A] mb-1.5"
             >
-              Email atau Nomor WhatsApp
+              Alamat Email
             </label>
             <div className="relative">
               <User className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
               <input
                 id="page-login-identity"
-                type="text"
+                type="email"
                 required
                 value={identity}
                 onChange={(e) => setIdentity(e.target.value)}
-                placeholder="nama@email.com atau 0812xxxxxxxx"
+                placeholder="nama@email.com"
                 className="w-full min-h-[44px] pl-9 pr-3.5 rounded-lg border border-[#CBD5E1] text-sm text-[#0F172A] focus:border-[#014EA2] focus:outline-none focus:ring-2 focus:ring-[#014EA2]/20"
               />
             </div>
@@ -80,7 +80,7 @@ export default function LoginPage() {
                 Kata Sandi
               </label>
               <span className="text-[11px] text-[#014EA2] hover:underline cursor-pointer">
-                Lupa sandi?
+                Lupa kata sandi?
               </span>
             </div>
             <div className="relative">
@@ -91,7 +91,7 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimal 4 karakter"
+                placeholder="Masukkan kata sandi"
                 className="w-full min-h-[44px] pl-9 pr-3.5 rounded-lg border border-[#CBD5E1] text-sm text-[#0F172A] focus:border-[#014EA2] focus:outline-none focus:ring-2 focus:ring-[#014EA2]/20"
               />
             </div>

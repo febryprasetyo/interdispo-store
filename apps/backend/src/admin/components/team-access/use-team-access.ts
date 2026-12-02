@@ -162,7 +162,7 @@ export function useTeamAccess() {
     if (reason.trim().length < 5) {
       setFeedback({
         type: "error",
-        text: "Alasan perubahan wajib diisi minimal 5 karakter untuk audit log.",
+        text: "Isi alasan perubahan minimal 5 karakter.",
       })
       return
     }

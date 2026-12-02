@@ -134,7 +134,7 @@ export default function OrderDispatchWidget({
   const courierName =
     data?.metadata?.biteship_courier ||
     data?.shipping_methods?.[0]?.name ||
-    "Biteship Standard (Origin Surabaya)"
+    "Reguler (dari Surabaya)"
 
   return (
     <div
@@ -165,7 +165,7 @@ export default function OrderDispatchWidget({
           className="text-[10px] font-bold px-2 py-0.5 rounded border text-blue-700 dark:text-blue-300 border-blue-500/25"
           style={{ backgroundColor: "var(--id-tint)" }}
         >
-          Gudang Sby
+          Gudang Surabaya
         </span>
       </div>
 
@@ -235,7 +235,7 @@ export default function OrderDispatchWidget({
               className="w-3.5 h-3.5"
               style={{ color: "var(--id-primary)" }}
             />
-            <span>Biteship Integrasi:</span>
+            <span>Integrasi Kurir:</span>
           </div>
           <span
             className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${dispatchStatus.badgeClass}`}

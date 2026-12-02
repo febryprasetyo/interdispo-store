@@ -59,7 +59,7 @@ function StockOpnameContent() {
       setError(
         err instanceof Error
           ? err.message
-          : "Gagal terhubung ke Medusa Inventory API."
+          : "Gagal memuat data stok. Silakan coba lagi."
       )
       setRows([])
     } finally {
@@ -93,14 +93,14 @@ function StockOpnameContent() {
         icon: <ExclamationCircleSolid className="w-4 h-4" />,
       },
       {
-        label: "Progres Audit Sesi Ini",
+        label: "Progres Hitung Sesi Ini",
         value: `${stats.auditedCount} / ${stats.totalSkus}`,
         sub: "SKU yang sudah diisi stok fisiknya",
         accent: "var(--id-teal)",
         icon: <CheckCircleSolid className="w-4 h-4" />,
       },
       {
-        label: "SKU Berselisih",
+        label: "SKU dengan Selisih",
         value: String(stats.varianceCount),
         sub:
           stats.varianceCount > 0
@@ -137,7 +137,7 @@ function StockOpnameContent() {
 
   const handleExportCsv = () => {
     if (!canExportCsv) {
-      setToast("Anda tidak memiliki izin action.export_csv untuk mengekspor CSV.")
+      setToast("Anda belum punya izin “Ekspor CSV Pesanan, Laporan & Opname” untuk mengekspor CSV.")
       return
     }
     exportOpnameCsv(rows, physicalCounts)
@@ -147,7 +147,7 @@ function StockOpnameContent() {
   const handleAutoFillMatches = () => {
     if (!canAdjustInventory) {
       setToast(
-        "Anda tidak memiliki izin action.adjust_inventory untuk mengubah stok fisik."
+        "Anda belum punya izin “Sesuaikan Stok Fisik & Simpan Opname” untuk mengubah stok fisik."
       )
       return
     }
@@ -167,7 +167,7 @@ function StockOpnameContent() {
         badge="Audit Inventaris • Gudang Pusat Surabaya"
         badgeIcon={<ListCheckbox className="w-4 h-4" />}
         title="Stock Opname Produk Medis"
-        subtitle="Bandingkan stok sistem Medusa dengan hasil perhitungan fisik rak gudang, deteksi selisih secara otomatis, dan unduh Berita Acara CSV."
+        subtitle="Bandingkan stok sistem dengan hasil hitung fisik di rak gudang, temukan selisih otomatis, lalu unduh berita acara (CSV)."
         actions={
           <>
             <button
@@ -188,7 +188,7 @@ function StockOpnameContent() {
               onClick={handleExportCsv}
               disabled={rows.length === 0 || !canExportCsv}
               title={
-                !canExportCsv ? "Memerlukan izin action.export_csv" : undefined
+                !canExportCsv ? "Perlu izin “Ekspor CSV Pesanan, Laporan & Opname”" : undefined
               }
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               style={{

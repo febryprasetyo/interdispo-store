@@ -1,8 +1,11 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
+import { RotateCcw } from "lucide-react"
 import type { CustomerOrderSummary } from "@/context/AuthContext"
 import { formatRupiah } from "@/lib/data/format"
+import { ReturnClaimModal } from "@/components/tracking/ReturnClaimModal"
 
 export interface OrderDetailViewProps {
   order: CustomerOrderSummary
@@ -10,6 +13,8 @@ export interface OrderDetailViewProps {
 }
 
 export function OrderDetailView({ order, onBack }: OrderDetailViewProps) {
+  const [isReturnModalOpen, setIsReturnModalOpen] = useState(false)
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-7 shadow-xs space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
@@ -21,14 +26,26 @@ export function OrderDetailView({ order, onBack }: OrderDetailViewProps) {
             ({order.statusLabel})
           </p>
         </div>
-        {order.paymentStatus === "unpaid" && (
-          <Link
-            href={`/checkout/payment/${order.displayId}`}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#014EA2] hover:bg-[#01244D] text-white text-xs font-bold transition-colors"
-          >
-            Bayar Sekarang
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {order.paymentStatus === "unpaid" && (
+            <Link
+              href={`/checkout/payment/${order.displayId}`}
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#014EA2] hover:bg-[#01244D] text-white text-xs font-bold transition-colors"
+            >
+              Bayar Sekarang
+            </Link>
+          )}
+          {order.returnEligible && (
+            <button
+              type="button"
+              onClick={() => setIsReturnModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#048987] hover:bg-[#03706e] text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Ajukan Komplain / Retur</span>
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="overflow-x-auto">
@@ -37,8 +54,8 @@ export function OrderDetailView({ order, onBack }: OrderDetailViewProps) {
             <tr className="border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
               <th className="py-2.5">Produk</th>
               <th className="py-2.5">Harga</th>
-              <th className="py-2.5 text-center">Quantity</th>
-              <th className="py-2.5 text-right">Jumlah</th>
+              <th className="py-2.5 text-center">Jumlah</th>
+              <th className="py-2.5 text-right">Subtotal</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -68,16 +85,26 @@ export function OrderDetailView({ order, onBack }: OrderDetailViewProps) {
       <div className="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 sm:p-5 space-y-2 text-xs max-w-sm ml-auto">
         <div className="flex justify-between text-slate-600">
           <span>Total Harga Produk</span>
-          <span className="font-mono">{formatRupiah(order.grossAmount - 10000)}</span>
+          <span className="font-mono">{formatRupiah(order.subtotal)}</span>
         </div>
-        <div className="flex justify-between text-slate-600">
-          <span>Diskon Promo</span>
-          <span className="font-mono text-emerald-600">-Rp 0</span>
-        </div>
+        {order.discountAmount > 0 && (
+          <div className="flex justify-between text-slate-600">
+            <span>Diskon Promo</span>
+            <span className="font-mono text-emerald-600">
+              -{formatRupiah(order.discountAmount)}
+            </span>
+          </div>
+        )}
         <div className="flex justify-between text-slate-600">
           <span>Ongkos Kirim ({order.courierName})</span>
-          <span className="font-mono">Rp 10.000</span>
+          <span className="font-mono">{formatRupiah(order.shippingFee)}</span>
         </div>
+        {order.insuranceFee > 0 && (
+          <div className="flex justify-between text-slate-600">
+            <span>Asuransi Pengiriman</span>
+            <span className="font-mono">{formatRupiah(order.insuranceFee)}</span>
+          </div>
+        )}
         <div className="pt-2 border-t border-slate-200 flex justify-between font-bold text-sm text-[#01244D]">
           <span>Total Belanja</span>
           <span className="font-mono text-[#014EA2]">{formatRupiah(order.grossAmount)}</span>
@@ -85,7 +112,7 @@ export function OrderDetailView({ order, onBack }: OrderDetailViewProps) {
       </div>
 
       <div>
-        <h3 className="text-sm font-bold text-[#01244D] mb-4">Order Tracking</h3>
+        <h3 className="text-sm font-bold text-[#01244D] mb-4">Status Pesanan</h3>
         <div className="relative pl-6 border-l-2 border-[#014EA2] space-y-4">
           <div className="relative">
             <div className="absolute -left-[31px] top-0.5 w-3.5 h-3.5 rounded-full bg-[#014EA2] border-2 border-white ring-2 ring-[#014EA2]/30" />
@@ -135,6 +162,17 @@ export function OrderDetailView({ order, onBack }: OrderDetailViewProps) {
       >
         Kembali ke Daftar Pesanan
       </button>
+
+      <ReturnClaimModal
+        open={isReturnModalOpen}
+        onClose={() => setIsReturnModalOpen(false)}
+        displayId={order.displayId}
+        items={order.items.map((item) => ({
+          sku: item.sku,
+          title: item.title,
+          quantity: item.quantity,
+        }))}
+      />
     </div>
   )
 }

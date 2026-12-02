@@ -12,13 +12,29 @@ import { MediaGallerySection } from "./media-gallery-section"
 import { PublishChecklistSidebar } from "./publish-checklist-sidebar"
 import { SpecsComplianceSection } from "./specs-compliance-section"
 import type { ProductFormProps } from "./types"
-import { useProductForm } from "./use-product-form"
+import { type ProductSaveContext, useProductForm } from "./use-product-form"
+import { type StockRowRef, useVariantStock } from "./use-variant-stock"
+import { VariantStockSection } from "./variant-stock-section"
+
+function toStockRows(ctx: ProductSaveContext): StockRowRef[] {
+  if (!ctx.multiVariant) {
+    return [{ key: ctx.singleVariantId ?? "single", title: "Standar", sku: ctx.fields.singleSku.trim(), variantId: ctx.singleVariantId }]
+  }
+  return ctx.variantRows
+    .filter((r) => r.title.trim() || r.sku.trim())
+    .map((r) => ({ key: r.existingId ?? r.localId, title: r.title.trim(), sku: r.sku.trim(), variantId: r.existingId }))
+}
 import { VariantsPricingSection } from "./variants-pricing-section"
 
 export type { ProductFormProps } from "./types"
 
 export function ProductForm({ mode, productId }: ProductFormProps) {
-  const form = useProductForm({ mode, productId })
+  const stock = useVariantStock(mode === "edit" ? productId : undefined)
+  const form = useProductForm({
+    mode,
+    productId,
+    afterSave: (savedId, ctx) => stock.syncStock(savedId, toStockRows(ctx)),
+  })
 
   if (form.initializing) {
     return (
@@ -140,6 +156,16 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
             onRemoveVariantRow={form.removeVariantRow}
           />
 
+          <VariantStockSection
+            stock={stock}
+            rows={toStockRows({
+              multiVariant: form.multiVariant,
+              variantRows: form.variantRows,
+              singleVariantId: form.singleVariantId,
+              fields: form.fields,
+            })}
+          />
+
           <SpecsComplianceSection
             fields={form.fields}
             onFieldChange={form.updateField}
@@ -163,6 +189,8 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
           savingStatus={form.savingStatus}
           onSaveDraft={() => void form.submitProduct("draft")}
           onCancel={goBackToCatalog}
+          fields={form.fields}
+          onFieldChange={form.updateField}
         />
       </div>
     </form>

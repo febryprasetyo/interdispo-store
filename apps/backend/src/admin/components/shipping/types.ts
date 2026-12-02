@@ -1,100 +1,109 @@
-export type ShipmentStatus =
-  | "ready_pickup"
-  | "pickup_requested"
+import type {
+  BiteshipShipmentDestinationSnapshot,
+  BiteshipTrackingEvent,
+  ProviderMode,
+} from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import type { StatusTone } from "../../lib/format"
+
+export type AdminShippingStatusFilter =
+  | "all"
+  | "awaiting_shipment"
+  | "confirmed"
   | "in_transit"
   | "delivered"
-  | "issue"
 
-export interface TrackingEvent {
-  time: string
-  location: string
-  note: string
-}
-
-export interface ShipmentRecord {
+export interface AdminShippingItem {
   id: string
-  orderNumber: string
-  recipient: string
-  city: string
-  courier: string
-  service: string
-  waybill: string
-  weightKg: number
-  shippingCostIdr: number
-  status: ShipmentStatus
-  updatedAt: string
-  coldChain: boolean
-  timeline: TrackingEvent[]
+  shipment_id: string | null
+  order_id: string
+  display_id: string
+  provider_mode: ProviderMode
+  biteship_order_id: string | null
+  waybill_id: string | null
+  courier_code: string
+  courier_service_code: string
+  courier_name: string
+  service_name: string
+  shipping_fee: number
+  insurance_fee: number
+  status: string
+  payment_status: string
+  area_id: string
+  destination_snapshot: BiteshipShipmentDestinationSnapshot
+  tracking_history: BiteshipTrackingEvent[]
+  delivered_at: string | null
+  created_at: string
+  updated_at: string
+  gross_amount: number
+  item_count: number
+  label_printed_at?: string | null
+  label_print_count?: number
 }
 
-export interface CourierChannel {
-  name: string
-  type: string
-  sla: string
-  active: boolean
+export interface AdminShippingCounts {
+  all: number
+  awaiting_shipment: number
+  confirmed: number
+  in_transit: number
+  delivered: number
 }
 
-export const SHIPMENT_STATUS_TABS = [
+export interface AdminShippingListResponse {
+  shipments: AdminShippingItem[]
+  counts: AdminShippingCounts
+  shippingMode: ProviderMode
+}
+
+export const SHIPMENT_STATUS_TABS: Array<{
+  id: AdminShippingStatusFilter
+  label: string
+}> = [
   { id: "all", label: "Semua" },
-  { id: "ready_pickup", label: "Siap Pickup" },
-  { id: "pickup_requested", label: "Menunggu Kurir" },
-  { id: "in_transit", label: "In Transit" },
+  { id: "awaiting_shipment", label: "Perlu Resi" },
+  { id: "confirmed", label: "Menunggu Pickup" },
+  { id: "in_transit", label: "Dalam Pengiriman" },
   { id: "delivered", label: "Terkirim" },
-  { id: "issue", label: "Kendala" },
-] as const
-
-export const COURIER_FILTER_OPTIONS = [
-  { value: "all", label: "Semua Kurir" },
-  { value: "GoSend", label: "GoSend" },
-  { value: "GrabExpress", label: "GrabExpress" },
-  { value: "JNE", label: "JNE" },
-  { value: "SiCepat", label: "SiCepat" },
-  { value: "J&T Express", label: "J&T Express" },
-] as const
+]
 
 export interface ShipmentStatusMeta {
   label: string
-  bg: string
-  border: string
-  color: string
+  tone: StatusTone
 }
 
-export function getShipmentStatusMeta(status: ShipmentStatus): ShipmentStatusMeta {
+export function getShipmentStatusMeta(status: string): ShipmentStatusMeta {
   switch (status) {
-    case "ready_pickup":
-      return {
-        label: "Siap Pickup",
-        bg: "rgba(217, 119, 6, 0.14)",
-        border: "rgba(217, 119, 6, 0.35)",
-        color: "#d97706",
-      }
-    case "pickup_requested":
-      return {
-        label: "Menunggu Kurir",
-        bg: "rgba(1, 78, 162, 0.14)",
-        border: "rgba(29, 114, 216, 0.35)",
-        color: "var(--id-primary)",
-      }
-    case "in_transit":
-      return {
-        label: "Dalam Pengiriman",
-        bg: "rgba(4, 137, 135, 0.14)",
-        border: "rgba(4, 137, 135, 0.35)",
-        color: "var(--id-teal)",
-      }
+    case "awaiting_shipment":
+      return { label: "Perlu Resi", tone: "warning" }
+    case "confirmed":
+      return { label: "Menunggu Pickup", tone: "info" }
+    case "allocated":
+      return { label: "Kurir Dialokasikan", tone: "info" }
+    case "picking_up":
+      return { label: "Menuju Pickup", tone: "info" }
+    case "picked":
+      return { label: "Paket Dijemput", tone: "success" }
+    case "dropping_off":
+      return { label: "Dalam Pengiriman", tone: "success" }
     case "delivered":
-      return {
-        label: "Terkirim",
-        bg: "rgba(16, 185, 129, 0.14)",
-        border: "rgba(16, 185, 129, 0.35)",
-        color: "#059669",
-      }
-    case "issue":
-      return {
-        label: "Kendala Kurir",
-        bg: "rgba(220, 38, 38, 0.14)",
-        border: "rgba(220, 38, 38, 0.35)",
-        color: "#dc2626",
-      }
+      return { label: "Terkirim", tone: "success" }
+    case "returned":
+      return { label: "Dikembalikan", tone: "danger" }
+    case "cancelled":
+      return { label: "Dibatalkan", tone: "danger" }
+    default:
+      return { label: status || "Tidak Diketahui", tone: "neutral" }
   }
+}
+
+export function canCreateShipment(item: AdminShippingItem): boolean {
+  return item.status === "awaiting_shipment" || !item.shipment_id
+}
+
+export function canSimulateStep(
+  item: AdminShippingItem,
+  shippingMode: ProviderMode
+): boolean {
+  if (shippingMode !== "mock") return false
+  if (!item.shipment_id) return false
+  return !["delivered", "returned", "cancelled"].includes(item.status)
 }

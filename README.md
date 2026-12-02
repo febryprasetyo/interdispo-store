@@ -25,6 +25,8 @@ Dokumentasi perencanaan, desain, dan infrastruktur pengembangan ulang (*rebuild*
 | 5 | **VPS Rumahweb Ops & Scale-Up Runbook** | [vps-rumahweb-runbook.md](./docs/ops/vps-rumahweb-runbook.md) | Alokasi Docker XL (8 GB) & X2L (16 GB), tuning PostgreSQL/PgBouncer/Dual Redis/Caddy, Scale-Up Playbook, DNS Email, WAHA → Meta & backup R2 |
 | 6 | **Session Handover Context** | [HANDOVER_CONTEXT.md](./docs/HANDOVER_CONTEXT.md) | Ringkasan padat seluruh keputusan terkunci & titik lanjut implementasi untuk agent/developer |
 | 7 | **Arsip Transcript Chat** | [transcript-2026-11-26.jsonl](./docs/session-archive/transcript-2026-11-26.jsonl) | Log lengkap sesi diskusi & perencanaan awal |
+| 8 | **SDD Konfirmasi Pesanan WhatsApp & Magic Link** | [2026-12-02-whatsapp-order-confirmation-sdd.md](./docs/superpowers/specs/2026-12-02-whatsapp-order-confirmation-sdd.md) | Arsitektur notifikasi WA guest settlement, 1-Click Magic Link Tracking (HMAC-SHA256), adapter `mock`/`waha`/`meta`, BullMQ + `interdispo_notification_logs`, dan UI Admin |
+| 9 | **Implementation Plan Konfirmasi Pesanan WhatsApp** | [2026-12-02-whatsapp-order-confirmation.md](./docs/superpowers/plans/2026-12-02-whatsapp-order-confirmation.md) | Rencana tugas TDD 6 fase: migrasi & shared types, token tracking, adapter WA, BullMQ outbox + hook Midtrans, endpoint & UI Admin, serta verification gate |
 
 ---
 

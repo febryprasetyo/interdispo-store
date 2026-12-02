@@ -33,9 +33,9 @@ export function ProfileSettingsTab({
     <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 shadow-xs">
       <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
         <div>
-          <h2 className="text-lg font-bold text-[#01244D]">Detail Profil Akun Pribadi</h2>
+          <h2 className="text-lg font-bold text-[#01244D]">Profil Saya</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Kelola identitas dan kontak akun belanja pribadi Anda
+            Kelola nama dan kontak akun Anda
           </p>
         </div>
         {!isEditing && (

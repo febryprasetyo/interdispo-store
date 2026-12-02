@@ -140,3 +140,20 @@ export const ChevronRightIcon = () => (
     <path d="m9 18 6-6-6-6" />
   </svg>
 )
+
+export const LayoutTemplateIcon = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.85"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <rect x="3" y="3" width="18" height="7" rx="1.5" />
+    <rect x="3" y="14" width="9" height="7" rx="1.5" />
+    <rect x="16" y="14" width="5" height="7" rx="1.5" />
+  </svg>
+)

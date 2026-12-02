@@ -3,18 +3,29 @@
 import { useRef, useState } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import type { Product } from "@/lib/api/types"
+import type { BestSellersConfig, Product } from "@/lib/api/types"
+import { MOCK_BEST_SELLERS } from "@/lib/api/mocks/unification-mock"
+import { isSafeHref } from "@/lib/cms/icon-map"
 import { ProductCard } from "@/components/product/ProductCard"
 
 export interface BestSellersSliderProps {
   products: Product[]
+  config?: BestSellersConfig
 }
 
-export function BestSellersSlider({ products }: BestSellersSliderProps) {
+export function BestSellersSlider({
+  products,
+  config = MOCK_BEST_SELLERS,
+}: BestSellersSliderProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [pageIndex, setPageIndex] = useState(0)
 
-  const topProducts = products.slice(0, 10)
+  const maxItems = Math.min(Math.max(config.maxItems || 10, 1), 12)
+  const topProducts = products.slice(0, maxItems)
+
+  if (!config.enabled || topProducts.length === 0) {
+    return null
+  }
 
   function scrollByDirection(dir: "prev" | "next") {
     const el = scrollRef.current
@@ -38,11 +49,11 @@ export function BestSellersSlider({ products }: BestSellersSliderProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="best-sellers-heading" className="text-lg font-bold text-[#0F172A]">
-            Produk Terlaris Interdispo
+            {config.heading}
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            10 produk dengan penjualan terbanyak di seluruh Indonesia
-          </p>
+          {config.subheading ? (
+            <p className="text-xs text-[#64748B] mt-0.5">{config.subheading}</p>
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2">
@@ -74,16 +85,18 @@ export function BestSellersSlider({ products }: BestSellersSliderProps) {
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          <Link
-            href="/katalog?sort=popular"
-            className="ml-2 text-xs font-semibold text-[#014EA2] hover:text-[#01244D] transition-colors whitespace-nowrap"
-          >
-            Lihat Semua →
-          </Link>
+          {config.ctaLabel && isSafeHref(config.ctaHref) ? (
+            <Link
+              href={config.ctaHref}
+              className="ml-2 text-xs font-semibold text-[#014EA2] hover:text-[#01244D] transition-colors whitespace-nowrap"
+            >
+              {config.ctaLabel}
+            </Link>
+          ) : null}
         </div>
       </div>
 
-      {/* 10 Top-Selling Horizontal Slider */}
+      {/* Top-Selling Horizontal Slider */}
       <div
         ref={scrollRef}
         onScroll={handleScroll}

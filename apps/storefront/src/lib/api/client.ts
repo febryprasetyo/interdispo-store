@@ -1,4 +1,5 @@
 import { API_BASE_URL, API_ENDPOINTS } from "./config"
+import { productQueryToSearchParams } from "./product-query"
 import type {
   BiteshipAreaOption,
   BiteshipRateOption,
@@ -10,9 +11,12 @@ import type {
   MedusaPromotion,
   PaymentChargeResponse,
   Product,
+  ProductListResponse,
   ProductQueryOptions,
   ShippingRatesPayload,
+  StaticPageRecord,
   StoreConfigResponse,
+  StoreSettingsPublicPayload,
   TrackedOrderResponse,
   TrackOrderPayload,
   ValidatePromotionPayload,
@@ -53,20 +57,9 @@ export const storefrontApi = {
     return Array.isArray(data) ? data : (data.categories ?? [])
   },
 
-  async getProducts(
-    opts?: ProductQueryOptions
-  ): Promise<{ products: Product[]; count: number }> {
-    const params = new URLSearchParams()
-    if (opts?.categorySlug) params.set("categorySlug", opts.categorySlug)
-    if (opts?.search) params.set("search", opts.search)
-    if (opts?.akdOnly) params.set("akdOnly", "true")
-    if (opts?.inStockOnly) params.set("inStockOnly", "true")
-    if (opts?.sort) params.set("sort", opts.sort)
-    if (typeof opts?.limit === "number") params.set("limit", String(opts.limit))
-
-    const qs = params.toString()
-    const path = qs ? `${API_ENDPOINTS.products}?${qs}` : API_ENDPOINTS.products
-    return apiFetch<{ products: Product[]; count: number }>(path)
+  async getProducts(opts?: ProductQueryOptions): Promise<ProductListResponse> {
+    const qs = productQueryToSearchParams(opts).toString()
+    return apiFetch<ProductListResponse>(qs ? `${API_ENDPOINTS.products}?${qs}` : API_ENDPOINTS.products)
   },
 
   async getProductBySlug(
@@ -160,6 +153,23 @@ export const storefrontApi = {
 
   async getStoreConfig(): Promise<StoreConfigResponse> {
     return apiFetch<StoreConfigResponse>(API_ENDPOINTS.storeConfig)
+  },
+
+  async getStoreSettings(): Promise<StoreSettingsPublicPayload> {
+    return apiFetch<StoreSettingsPublicPayload>(API_ENDPOINTS.storeSettings)
+  },
+
+  async getStaticPageBySlug(slug: string): Promise<StaticPageRecord | null> {
+    const res = await fetch(
+      `${API_BASE_URL}${API_ENDPOINTS.staticPageBySlug(encodeURIComponent(slug))}`,
+      { headers: { "Content-Type": "application/json" } }
+    )
+    if (res.status === 404) return null
+    if (!res.ok) {
+      throw new Error(`Failed to fetch static page "${slug}" (${res.status})`)
+    }
+    const data = (await res.json()) as StaticPageRecord | { page: StaticPageRecord }
+    return "page" in data ? data.page : data
   },
 
   async getPromotions(): Promise<MedusaPromotion[]> {

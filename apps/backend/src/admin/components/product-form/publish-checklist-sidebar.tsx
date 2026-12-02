@@ -1,6 +1,6 @@
-import { CheckCircleIcon, SpinnerIcon } from "../ui"
+import { CheckCircleIcon, SpinnerIcon, ToggleSwitch } from "../ui"
 import { CARD_STYLE } from "./constants"
-import type { ProductChecklist } from "./types"
+import type { ProductChecklist, ProductFormFields, UpdateProductField } from "./types"
 
 export interface PublishChecklistSidebarProps {
   checklist: ProductChecklist
@@ -8,6 +8,8 @@ export interface PublishChecklistSidebarProps {
   savingStatus: "published" | "draft" | null
   onSaveDraft: () => void
   onCancel: () => void
+  fields: ProductFormFields
+  onFieldChange: UpdateProductField
 }
 
 export function PublishChecklistSidebar({
@@ -16,9 +18,28 @@ export function PublishChecklistSidebar({
   savingStatus,
   onSaveDraft,
   onCancel,
+  fields,
+  onFieldChange,
 }: PublishChecklistSidebarProps) {
   return (
     <div className="xl:sticky xl:top-6 flex flex-col gap-5">
+      <div className="rounded-xl border p-5 shadow-sm space-y-3" style={CARD_STYLE}>
+        <h3 className="text-sm font-bold" style={{ color: "var(--id-heading)" }}>
+          Tampilan Storefront
+        </h3>
+        <ToggleSwitch
+          label="Label Promo"
+          description="Diutamakan di bagian Penawaran Spesial (mode otomatis)."
+          checked={fields.isBestDeal}
+          onChange={(v) => onFieldChange("isBestDeal", v)}
+        />
+        <ToggleSwitch
+          label="Produk Terlaris"
+          description="Diutamakan di Produk Terlaris dan etalase kategori otomatis."
+          checked={fields.isBestSeller}
+          onChange={(v) => onFieldChange("isBestSeller", v)}
+        />
+      </div>
       <div className="rounded-xl border p-5 shadow-sm space-y-4" style={CARD_STYLE}>
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold" style={{ color: "var(--id-heading)" }}>
@@ -141,7 +162,7 @@ export function PublishChecklistSidebar({
               color: "var(--id-text-muted)",
             }}
           >
-            Saluran penjualan utama dan profil pengiriman default akan otomatis terhubung saat produk disimpan.
+            Saluran penjualan dan profil pengiriman bawaan otomatis terhubung saat produk disimpan.
           </p>
         ) : null}
       </div>

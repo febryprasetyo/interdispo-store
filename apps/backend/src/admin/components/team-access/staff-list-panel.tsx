@@ -64,7 +64,7 @@ export function StaffListPanel({
         </div>
 
         <select
-          aria-label="Filter Role Staf"
+          aria-label="Filter peran staf"
           value={roleFilter}
           onChange={(e) =>
             onRoleFilterChange(e.target.value as "all" | InterdispoRole)
@@ -76,7 +76,7 @@ export function StaffListPanel({
             color: "var(--id-text)",
           }}
         >
-          <option value="all">Filter: Semua Role</option>
+          <option value="all">Semua Peran</option>
           {ROLE_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}

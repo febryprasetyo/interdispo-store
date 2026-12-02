@@ -5,7 +5,7 @@ import { CatalogClient } from "@/components/catalog/CatalogClient"
 export const metadata: Metadata = {
   title: "Katalog Produk Medis Resmi | Interdispo Store",
   description:
-    "Jelajahi 47 SKU Perlengkapan Medis dan alat kesehatan resmi izin edar AKD/AKL Kemenkes RI langsung dari Interdispo.",
+    "Jelajahi katalog lengkap Perlengkapan Medis dan alat kesehatan resmi izin edar AKD/AKL Kemenkes RI langsung dari Interdispo.",
 }
 
 function CatalogSkeleton() {

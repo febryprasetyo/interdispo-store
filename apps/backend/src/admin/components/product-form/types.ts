@@ -93,6 +93,8 @@ export interface ProductApiDetail {
 
 export interface ProductFormFields {
   title: string
+  /** Short display name used on storefront cards (metadata.short_name). */
+  shortName: string
   subtitle: string
   handle: string
   description: string
@@ -116,6 +118,10 @@ export interface ProductFormFields {
   requiresUnboxingVideo: boolean
   storageGuide: string
   warrantyPolicy: string
+  /** Storefront "Penawaran Spesial" auto-selection flag (metadata.is_best_deal). */
+  isBestDeal: boolean
+  /** Storefront "Terlaris" ordering flag until sales data exists (metadata.is_best_seller). */
+  isBestSeller: boolean
 }
 
 export type UpdateProductField = <K extends keyof ProductFormFields>(

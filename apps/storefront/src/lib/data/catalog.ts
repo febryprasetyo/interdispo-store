@@ -64,7 +64,7 @@ export function getProducts(opts?: {
       break
     case "popular":
     default:
-      result.sort((a, b) => b.soldCount - a.soldCount)
+      result.sort((a, b) => (b.soldCount ?? 0) - (a.soldCount ?? 0))
       break
   }
 
@@ -86,5 +86,5 @@ export function getBestSellers(categorySlug?: string): Product[] {
   if (categorySlug) {
     list = list.filter((p) => p.categorySlug === categorySlug)
   }
-  return list.sort((a, b) => b.soldCount - a.soldCount)
+  return list.sort((a, b) => (b.soldCount ?? 0) - (a.soldCount ?? 0))
 }

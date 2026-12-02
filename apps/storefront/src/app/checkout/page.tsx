@@ -1,8 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { AlertTriangle, ArrowRight, Package, ShoppingBag } from "lucide-react"
-import { formatRupiah } from "@/lib/data/format"
+import { AlertCircle, AlertTriangle, ArrowRight, Package, ShoppingBag } from "lucide-react"
 import { Breadcrumb, EmptyStateCard } from "@/components/ui"
 import { CheckoutShippingSelector } from "@/components/checkout/CheckoutShippingSelector"
 import { useCheckoutForm } from "@/components/checkout/useCheckoutForm"
@@ -27,7 +26,7 @@ export default function CheckoutPage() {
           Checkout Pesanan
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Lengkapi alamat pengiriman dan pilih kurir pengiriman. Metode pembayaran dipilih pada langkah berikutnya.
+          Lengkapi alamat dan pilih kurir. Metode pembayaran dipilih di langkah berikutnya.
         </p>
       </div>
 
@@ -49,17 +48,13 @@ export default function CheckoutPage() {
                     </span>
                   </p>
                   <p className="mt-0.5 text-xs text-slate-700">
-                    Total tagihan{" "}
-                    <span className="font-mono font-bold tabular-nums">
-                      {formatRupiah(form.pendingOrder.grossAmount)}
-                    </span>
-                    . Lanjutkan pembayaran pesanan ini atau buat pesanan baru.
+                    Lanjutkan pembayaran pesanan ini di halaman pembayaran atau buat pesanan baru.
                   </p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <Link
-                  href={`/checkout/payment/${form.pendingOrder.displayId}`}
+                  href={`/checkout/payment/${encodeURIComponent(form.pendingOrder.displayId)}?token=${encodeURIComponent(form.pendingOrder.guestToken)}`}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#014EA2] px-4 py-2 text-xs font-bold text-white hover:bg-[#01244D] transition-colors"
                 >
                   Lanjutkan Pembayaran
@@ -69,7 +64,7 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={() => {
                     if (form.items.length === 0) {
-                      form.cancelAndRestoreCart()
+                      form.clearPendingOrder()
                     } else {
                       form.setDismissPendingNotice(true)
                     }
@@ -77,7 +72,7 @@ export default function CheckoutPage() {
                   className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                   {form.items.length === 0
-                    ? "Batalkan & Pulihkan Keranjang"
+                    ? "Tutup Pemberitahuan"
                     : "Lanjut Buat Pesanan Baru"}
                 </button>
               </div>
@@ -85,11 +80,21 @@ export default function CheckoutPage() {
           </div>
         )}
 
-      {form.items.length === 0 ? (
+      {form.items.length === 0 && form.isSubmitting ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-center">
+          <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#014EA2] border-t-transparent" />
+          <p className="mt-4 text-sm font-bold text-[#01244D]">
+            Pesanan berhasil dibuat
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Mengalihkan ke halaman pembayaran...
+          </p>
+        </div>
+      ) : form.items.length === 0 ? (
         <EmptyStateCard
           icon={<ShoppingBag className="h-7 w-7" />}
-          title="Keranjang Belanja Anda Kosong"
-          description="Tambahkan produk medis Interdispo terlebih dahulu sebelum melanjutkan ke proses checkout."
+          title="Keranjang Belanja Masih Kosong"
+          description="Tambahkan produk ke keranjang dulu sebelum checkout."
           actions={
             <>
               <Link
@@ -101,7 +106,7 @@ export default function CheckoutPage() {
               </Link>
               {form.hasActivePendingOrder && form.pendingOrder && (
                 <Link
-                  href={`/checkout/payment/${form.pendingOrder.displayId}`}
+                  href={`/checkout/payment/${encodeURIComponent(form.pendingOrder.displayId)}?token=${encodeURIComponent(form.pendingOrder.guestToken)}`}
                   className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#014EA2] bg-white px-5 py-2.5 text-sm font-bold text-[#014EA2] hover:bg-[#EEF5FC] transition-colors"
                 >
                   Lanjutkan Bayar #{form.pendingOrder.displayId}
@@ -181,16 +186,30 @@ export default function CheckoutPage() {
               <CheckoutShippingSelector
                 rates={form.rates}
                 selectedRate={form.selectedRate}
-                onSelectRate={(rate) =>
+                onSelectRate={(rate) => {
                   form.setSelectedRateKey(
                     `${rate.courier_code}-${rate.courier_service_code}`
                   )
-                }
+                  form.clearFieldError("rate")
+                }}
                 insuranceEnabled={form.insuranceEnabled}
                 onToggleInsurance={form.setInsuranceEnabled}
                 isFreeShippingEligible={form.isFreeShippingEligible}
-                areaLabel={`${form.selectedArea.district}, ${form.selectedArea.city}`}
+                areaLabel={
+                  form.selectedArea
+                    ? `${form.selectedArea.district}, ${form.selectedArea.city}`
+                    : undefined
+                }
+                insuranceFeeAmount={form.effectiveInsuranceFee}
+                isLoadingRates={form.isLoadingRates}
+                ratesError={form.ratesError}
+                shippingMode={form.shippingMode}
               />
+              {form.errors.rate && (
+                <p className="mt-2 text-xs font-medium text-[#DD0E1A]">
+                  {form.errors.rate}
+                </p>
+              )}
             </section>
 
             <UnboxingPolicySection
@@ -201,6 +220,19 @@ export default function CheckoutPage() {
                 form.clearFieldError("acceptedTerms")
               }}
             />
+
+            {form.submitError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#991B1B]"
+              >
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#DD0E1A]" />
+                <div>
+                  <p className="font-bold">Checkout Belum Bisa Diproses</p>
+                  <p className="mt-0.5 text-xs sm:text-sm">{form.submitError}</p>
+                </div>
+              </div>
+            )}
           </div>
 
           <OrderSummarySidebar
@@ -216,6 +248,8 @@ export default function CheckoutPage() {
             isCheckingPromo={form.isCheckingPromo}
             promoError={form.promoError}
             isSubmitting={form.isSubmitting}
+            selectedPaymentChannel={form.selectedPaymentChannel}
+            onSelectPaymentChannel={form.setSelectedPaymentChannel}
             onPromoInputChange={(val) => {
               form.setPromoCodeInput(val)
               if (form.promoError) form.setPromoError(null)
@@ -232,7 +266,14 @@ export default function CheckoutPage() {
         pinpointNote={form.pinpointNote}
         onPinpointNoteChange={form.setPinpointNote}
         onClose={() => form.setIsPinpointModalOpen(false)}
-        onConfirm={() => {
+        onConfirm={(lat, lng) => {
+          if (form.selectedArea) {
+            form.setSelectedArea({
+              ...form.selectedArea,
+              latitude: lat,
+              longitude: lng,
+            })
+          }
           form.setIsPinpointConfirmed(true)
           form.setIsPinpointModalOpen(false)
         }}

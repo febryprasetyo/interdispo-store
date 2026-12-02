@@ -4,16 +4,20 @@ export interface CategorySalesPanelProps {
   categories: CategorySalesItem[]
   period: PeriodMode
   onPeriodChange: (period: PeriodMode) => void
+  periodDays: number
 }
 
 /**
- * Category sales share breakdown panel with payment mix summary footer.
+ * Category sales share breakdown panel powered by live `/admin/overview`.
  */
 export function CategorySalesPanel({
   categories,
   period,
   onPeriodChange,
+  periodDays,
 }: CategorySalesPanelProps) {
+  const totalOrders = categories.reduce((sum, c) => sum + c.ordersCount, 0)
+
   return (
     <div
       className="col-span-12 xl:col-span-4 rounded-xl border shadow-sm flex flex-col justify-between"
@@ -44,42 +48,51 @@ export function CategorySalesPanel({
               color: "var(--id-primary)",
             }}
           >
-            <option value="monthly">Bulanan (Nov)</option>
-            <option value="weekly">Mingguan (7H)</option>
+            <option value="monthly">30 Hari</option>
+            <option value="weekly">7 Hari</option>
           </select>
         </div>
 
         <div className="p-4 space-y-3">
-          {categories.map((cat) => (
-            <div key={cat.name} className="space-y-1">
-              <div className="flex items-center justify-between text-xs gap-2">
-                <span
-                  className="font-semibold truncate"
-                  style={{ color: "var(--id-text)" }}
-                >
-                  {cat.name}
-                </span>
-                <span
-                  className="font-mono font-bold tabular-nums shrink-0"
-                  style={{ color: "var(--id-heading)" }}
-                >
-                  {cat.valueLabel}
-                </span>
-              </div>
-              <div
-                className="w-full h-1.5 rounded-full overflow-hidden"
-                style={{ backgroundColor: "var(--id-surface-subtle)" }}
-              >
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${Math.min(100, cat.percentage * 2.4)}%`,
-                    backgroundColor: cat.barColor,
-                  }}
-                />
-              </div>
+          {categories.length === 0 ? (
+            <div
+              className="py-8 text-center text-xs"
+              style={{ color: "var(--id-text-muted)" }}
+            >
+              Belum ada penjualan kategori pada periode ini.
             </div>
-          ))}
+          ) : (
+            categories.map((cat) => (
+              <div key={cat.name} className="space-y-1">
+                <div className="flex items-center justify-between text-xs gap-2">
+                  <span
+                    className="font-semibold truncate"
+                    style={{ color: "var(--id-text)" }}
+                  >
+                    {cat.name}
+                  </span>
+                  <span
+                    className="font-mono font-bold tabular-nums shrink-0"
+                    style={{ color: "var(--id-heading)" }}
+                  >
+                    {cat.revenueLabel} ({cat.percentage}%)
+                  </span>
+                </div>
+                <div
+                  className="w-full h-1.5 rounded-full overflow-hidden"
+                  style={{ backgroundColor: "var(--id-surface-subtle)" }}
+                >
+                  <div
+                    className="h-full rounded-full"
+                    style={{
+                      width: `${Math.min(100, Math.max(4, cat.percentage))}%`,
+                      backgroundColor: cat.barColor,
+                    }}
+                  />
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
@@ -94,14 +107,14 @@ export function CategorySalesPanel({
           className="text-[10px] font-mono font-bold uppercase"
           style={{ color: "var(--id-text-muted)" }}
         >
-          Porsi Metode Pembayaran (Midtrans Core API)
+          Ringkasan Kategori ({periodDays} Hari)
         </div>
         <div
           className="text-xs font-mono font-bold"
           style={{ color: "var(--id-primary)" }}
         >
-          QRIS: 44% &nbsp;•&nbsp; Virtual Account: 38% &nbsp;•&nbsp; E-Wallet:
-          18%
+          {categories.length} Kategori Aktif •{" "}
+          {totalOrders.toLocaleString("id-ID")} Transaksi Item
         </div>
       </div>
     </div>

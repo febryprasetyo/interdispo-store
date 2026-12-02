@@ -1,24 +1,33 @@
 import Link from "next/link"
-import type { HealthTipData } from "@/lib/api/types"
+import { MOCK_EDUKASI_SETTINGS } from "@/lib/api/mocks/unification-mock"
+import type { EdukasiSettingsConfig, HealthTipData } from "@/lib/api/types"
 
 export interface HealthTipsProps {
   tips: HealthTipData[]
+  settings?: EdukasiSettingsConfig
 }
 
-export function HealthTips({ tips }: HealthTipsProps) {
+export function HealthTips({
+  tips,
+  settings = MOCK_EDUKASI_SETTINGS,
+}: HealthTipsProps) {
   if (tips.length === 0) return null
 
   return (
-    <section id="edukasi-kesehatan" aria-labelledby="health-tips-heading" className="space-y-4 scroll-mt-28">
+    <section
+      id="edukasi-kesehatan"
+      aria-labelledby="health-tips-heading"
+      className="space-y-4 scroll-mt-28"
+    >
       <div className="flex items-center justify-between">
         <h2 id="health-tips-heading" className="text-lg font-bold text-[#0F172A]">
-          Berita &amp; Edukasi Kesehatan Interdispo
+          {settings.homepageHeading}
         </h2>
         <Link
-          href="/katalog"
+          href="/edukasi"
           className="text-xs font-semibold text-[#014EA2] hover:text-[#01244D] transition-colors"
         >
-          Lihat Semua Artikel →
+          {settings.homepageCtaLabel}
         </Link>
       </div>
 
@@ -26,7 +35,7 @@ export function HealthTips({ tips }: HealthTipsProps) {
         {tips.map((n) => (
           <Link
             key={n.id}
-            href={n.href}
+            href={n.externalHref || (n.slug ? `/edukasi/${n.slug}` : n.href)}
             className="bg-white border border-[#E2E8F0] hover:border-[#014EA2]/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors"
           >
             <div>

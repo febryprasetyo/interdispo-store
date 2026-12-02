@@ -132,7 +132,7 @@ export async function uploadProductImages(files: File[]): Promise<string[]> {
     .filter((u): u is string => typeof u === "string" && u.trim().length > 0)
 
   if (uploaded.length === 0) {
-    throw new Error("Server tidak mengembalikan URL gambar.")
+    throw new Error("Gagal mendapatkan URL gambar dari server.")
   }
   return uploaded
 }
@@ -168,17 +168,18 @@ export async function saveProductRecord(
   url: string,
   payload: Record<string, unknown>,
   fallbackError: string
-): Promise<void> {
+): Promise<string | null> {
   const res = await fetch(url, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   })
-  const json = (await res.json().catch(() => ({}))) as { message?: string }
+  const json = (await res.json().catch(() => ({}))) as { message?: string; product?: { id?: string } }
   if (!res.ok) {
     throw new Error(json.message || `${fallbackError} (HTTP ${res.status})`)
   }
+  return json.product?.id ?? null
 }
 
 export async function syncProductVariants(

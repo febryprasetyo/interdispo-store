@@ -73,7 +73,7 @@ export function OpnameAuditTable({
             disabled={!canAdjustInventory}
             title={
               !canAdjustInventory
-                ? "Memerlukan izin action.adjust_inventory"
+                ? "Perlu izin “Sesuaikan Stok Fisik & Simpan Opname”"
                 : undefined
             }
             onClick={onAutoFillMatches}
@@ -84,7 +84,7 @@ export function OpnameAuditTable({
               color: "var(--id-text)",
             }}
           >
-            Isi Baseline Sesuai Sistem
+            Isi Sesuai Stok Sistem
           </button>
           <button
             type="button"
@@ -96,7 +96,7 @@ export function OpnameAuditTable({
               color: "var(--id-text-muted)",
             }}
           >
-            Reset Input
+            Kosongkan Isian
           </button>
           <div
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
@@ -139,7 +139,7 @@ export function OpnameAuditTable({
                   className="py-10 text-center text-sm"
                   style={{ color: "var(--id-text-muted)" }}
                 >
-                  Memuat data stok Gudang Pusat Surabaya dari Medusa...
+                  Memuat data stok Gudang Pusat Surabaya...
                 </td>
               </tr>
             ) : rows.length === 0 ? (
@@ -205,7 +205,7 @@ export function OpnameAuditTable({
                         disabled={!canAdjustInventory}
                         title={
                           !canAdjustInventory
-                            ? "Memerlukan izin action.adjust_inventory"
+                            ? "Perlu izin “Sesuaikan Stok Fisik & Simpan Opname”"
                             : undefined
                         }
                         value={raw}

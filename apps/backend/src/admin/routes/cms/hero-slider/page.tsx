@@ -1,0 +1,59 @@
+import { useState } from "react"
+import "../../../styles/interdispo-admin.css"
+import { HeroSlideEditor } from "../../../components/cms/hero-slider/hero-slide-editor"
+import { HeroSliderPreview } from "../../../components/cms/hero-slider/hero-slider-preview"
+import { CmsPageShell, CmsSaveBar, useCmsSection } from "../../../components/cms/shared"
+import { RoutePermissionGuard } from "../../../components/rbac/route-permission-guard"
+import { MediaPlay } from "../../../components/ui"
+
+function HeroSliderContent() {
+  const section = useCmsSection("hero_slider")
+  const [activeIndex, setActiveIndex] = useState(0)
+  const { draft } = section
+
+  return (
+    <CmsPageShell
+      badge="Konten Storefront"
+      icon={<MediaPlay className="w-4 h-4" />}
+      title="Banner Utama Beranda"
+      subtitle="Atur banner utama beranda: urutan, warna latar, teks, tombol, dan gambar."
+      actions={
+        <CmsSaveBar
+          isDirty={section.isDirty}
+          saving={section.saving}
+          canEdit={section.canEdit}
+          onSave={() => void section.handleSave()}
+          onReset={section.resetDraft}
+        />
+      }
+      feedback={section.feedback}
+      onCloseFeedback={() => section.setFeedback(null)}
+      canEdit={section.canEdit}
+      loading={section.loading}
+      loadError={section.loadError}
+      onRetry={() => void section.reload()}
+      updatedAt={section.updatedAt}
+      updatedBy={section.updatedBy}
+      editor={
+        draft ? (
+          <HeroSlideEditor
+            value={draft}
+            disabled={!section.canEdit}
+            onChange={section.updateDraft}
+            activeIndex={activeIndex}
+            onSelect={setActiveIndex}
+          />
+        ) : null
+      }
+      preview={draft ? <HeroSliderPreview value={draft} activeIndex={activeIndex} onSelect={setActiveIndex} /> : null}
+    />
+  )
+}
+
+export default function CmsHeroSliderPage() {
+  return (
+    <RoutePermissionGuard requiredPermission="module.storefront_cms">
+      <HeroSliderContent />
+    </RoutePermissionGuard>
+  )
+}

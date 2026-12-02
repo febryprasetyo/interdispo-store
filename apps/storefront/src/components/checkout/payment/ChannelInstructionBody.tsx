@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Check, Copy, Download, ExternalLink } from "lucide-react"
-import type { PaymentChannel } from "@/lib/data/types"
+import type { PaymentChannel, PaymentInstruction } from "@/lib/api/types"
 import { formatRupiah } from "@/lib/data/format"
 import { InlineQrSvg } from "./InlineQrSvg"
 import { BankingGuideAccordion, getTransferGuides } from "./BankingGuideAccordion"
@@ -13,6 +13,43 @@ export interface MockVaDetails {
   billerCode?: string
   bankShort: string
   badgeClass: string
+}
+
+const VA_BADGE_MAP: Record<string, { bankShort: string; badgeClass: string }> = {
+  va_bca: { bankShort: "BCA", badgeClass: "bg-[#014EA2] text-white" },
+  va_mandiri: { bankShort: "MANDIRI BILL", badgeClass: "bg-[#01244D] text-white" },
+  va_bni: { bankShort: "BNI", badgeClass: "bg-[#048987] text-white" },
+  va_bri: { bankShort: "BRIVA", badgeClass: "bg-[#014EA2] text-white" },
+  va_permata: { bankShort: "PERMATA", badgeClass: "bg-[#15803D] text-white" },
+  va_cimb: { bankShort: "CIMB NIAGA", badgeClass: "bg-[#B91C1C] text-white" },
+  va_bsi: { bankShort: "BSI", badgeClass: "bg-[#048987] text-white" },
+  va_danamon: { bankShort: "DANAMON", badgeClass: "bg-[#D97706] text-white" },
+  va_seabank: { bankShort: "SEABANK", badgeClass: "bg-[#EA580C] text-white" },
+  va_saqu: { bankShort: "BANK SAQU", badgeClass: "bg-[#0F172A] text-white" },
+  va_other: { bankShort: "BANK LAINNYA", badgeClass: "bg-[#15803D] text-white" },
+}
+
+export function buildVaDetailsFromInstruction(
+  channel: PaymentChannel,
+  instruction?: PaymentInstruction | null
+): MockVaDetails | null {
+  if (!instruction) return null
+  const meta = VA_BADGE_MAP[channel]
+  if (!meta) return null
+
+  const rawNumber =
+    channel === "va_mandiri"
+      ? instruction.bill_key ?? instruction.va_number
+      : instruction.va_number
+  if (!rawNumber) return null
+
+  return {
+    rawNumber,
+    formattedNumber: formatGroupedDigits(rawNumber),
+    billerCode: channel === "va_mandiri" ? instruction.biller_code ?? "70012" : undefined,
+    bankShort: meta.bankShort,
+    badgeClass: meta.badgeClass,
+  }
 }
 
 function hashDigits(seed: string, length: number): string {
@@ -70,11 +107,17 @@ export function buildMockVaDetails(
         badgeClass: "bg-[#014EA2] text-white",
       }
     case "va_permata":
+    case "va_cimb":
+    case "va_bsi":
+    case "va_danamon":
+    case "va_seabank":
+    case "va_saqu":
+    case "va_other":
       return {
         rawNumber: `85280${suffix}`,
         formattedNumber: formatGroupedDigits(`85280${suffix}`),
-        bankShort: "PERMATA",
-        badgeClass: "bg-[#15803D] text-white",
+        bankShort: VA_BADGE_MAP[channel]?.bankShort ?? "PERMATA",
+        badgeClass: VA_BADGE_MAP[channel]?.badgeClass ?? "bg-[#15803D] text-white",
       }
     default:
       return null
@@ -88,6 +131,7 @@ export interface ChannelInstructionBodyProps {
   grossAmount: number
   remainingFormatted: string
   vaDetails: MockVaDetails | null
+  instruction?: PaymentInstruction | null
 }
 
 /**
@@ -100,6 +144,7 @@ export function ChannelInstructionBody({
   grossAmount,
   remainingFormatted,
   vaDetails,
+  instruction,
 }: ChannelInstructionBodyProps) {
   const [copiedField, setCopiedField] = useState<string | null>(null)
   const [deeplinkNotice, setDeeplinkNotice] = useState<string | null>(null)
@@ -253,7 +298,7 @@ export function ChannelInstructionBody({
             INTERDISPO STORE (PRODUK MEDIS RESMI)
           </p>
           <InlineQrSvg
-            seed={midtransOrderId}
+            seed={instruction?.qr_string || midtransOrderId}
             label={`Kode QRIS untuk pesanan ${displayId}`}
           />
           <p className="mt-2 font-mono text-sm font-bold tabular-nums text-[#014EA2]">
@@ -306,11 +351,20 @@ export function ChannelInstructionBody({
           </p>
           <button
             type="button"
-            onClick={() =>
-              setDeeplinkNotice(
-                `Aplikasi pembayaran (${channel === "gopay" ? "gojek://gopay/merchanttransfer" : "shopeeid://shopeepay"}) siap dibuka di perangkat mobile.`
-              )
-            }
+            onClick={() => {
+              const deeplink =
+                instruction?.deeplink_url ??
+                (channel === "gopay"
+                  ? "gojek://gopay/merchanttransfer"
+                  : "shopeeid://shopeepay")
+              if (deeplink.startsWith("http://") || deeplink.startsWith("https://")) {
+                window.open(deeplink, "_blank", "noopener,noreferrer")
+              } else {
+                setDeeplinkNotice(
+                  `Aplikasi pembayaran (${deeplink}) siap dibuka di perangkat mobile.`
+                )
+              }
+            }}
             className={`inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white transition-colors ${
               channel === "gopay"
                 ? "bg-[#048987] hover:bg-[#01244D]"

@@ -1,30 +1,27 @@
 import { NextRequest, NextResponse } from "next/server"
-import { mockGetShippingRates } from "@/lib/api/mock-service"
-import type { ShippingRatesPayload } from "@/lib/api/types"
+import { forwardBackendJson } from "../_proxy"
 
 export async function POST(request: NextRequest) {
+  let body: Record<string, unknown>
   try {
-    const body = (await request.json()) as Partial<ShippingRatesPayload>
-
-    if (!body.areaId || typeof body.areaId !== "string") {
-      return NextResponse.json(
-        { error: "Parameter areaId wajib diisi." },
-        { status: 400 }
-      )
-    }
-
-    const rates = mockGetShippingRates({
-      areaId: body.areaId,
-      subtotal: typeof body.subtotal === "number" ? body.subtotal : 0,
-      weightGrams:
-        typeof body.weightGrams === "number" ? body.weightGrams : undefined,
-    })
-
-    return NextResponse.json({ rates })
+    body = (await request.json()) as Record<string, unknown>
   } catch {
     return NextResponse.json(
       { error: "Format request ongkir tidak valid." },
       { status: 400 }
     )
   }
+
+  if (!body.areaId || typeof body.areaId !== "string") {
+    return NextResponse.json(
+      { error: "Parameter areaId wajib diisi." },
+      { status: 400 }
+    )
+  }
+
+  return forwardBackendJson(request, "/store/interdispo/shipping/rates", {
+    method: "POST",
+    body,
+    fallbackError: "Gagal menghitung tarif ongkir dari layanan pengiriman.",
+  })
 }

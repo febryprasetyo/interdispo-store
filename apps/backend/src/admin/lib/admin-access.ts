@@ -26,6 +26,7 @@ const LANDING_ROUTE_PRIORITY: Array<{
   { permission: "module.customers", route: "/app/customers" },
   { permission: "module.promotions", route: "/app/promotions" },
   { permission: "module.store_settings", route: "/app/settings/store" },
+  { permission: "module.storefront_cms", route: "/app/cms/hero-slider" },
   { permission: "module.team_access", route: "/app/settings/team-access" },
 ]
 

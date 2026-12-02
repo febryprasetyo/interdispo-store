@@ -24,6 +24,21 @@ export default defineMiddlewares({
       middlewares: [requirePermission("module.team_access")],
     },
 
+    // Storefront CMS (read -> module.storefront_cms; write -> action.manage_storefront_cms)
+    {
+      matcher: "/admin/cms*",
+      middlewares: [
+        requirePermission("module.storefront_cms", READ_METHODS),
+        requirePermission("action.manage_storefront_cms", WRITE_METHODS),
+      ],
+    },
+
+    // File uploads (Garage S3): only staff who manage storefront content or product media
+    {
+      matcher: "/admin/uploads*",
+      middlewares: [requireAnyPermission(["action.manage_storefront_cms", "module.products"])],
+    },
+
     // Orders & Draft Orders (GET -> module.orders; cancel/refund -> action.approve_refund)
     {
       matcher: "/admin/orders/*/refunds",
@@ -39,6 +54,10 @@ export default defineMiddlewares({
         requirePermission("module.shipping", READ_METHODS),
         requirePermission("action.dispatch_pickup", WRITE_METHODS),
       ],
+    },
+    {
+      matcher: "/admin/interdispo/orders*",
+      middlewares: [requirePermission("module.orders")],
     },
     {
       matcher: "/admin/orders*",
@@ -163,6 +182,24 @@ export default defineMiddlewares({
     },
 
     // Store Configuration & Payment/Shipping Providers (GET /admin/stores preserved for shell boot)
+    {
+      matcher: "/admin/overview*",
+      middlewares: [requirePermission("module.dashboard", READ_METHODS)],
+    },
+    {
+      matcher: "/admin/settings/payments*",
+      middlewares: [
+        requirePermission("module.store_settings", READ_METHODS),
+        requirePermission("action.manage_store_config", WRITE_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/settings/whatsapp*",
+      middlewares: [
+        requirePermission("module.store_settings", READ_METHODS),
+        requirePermission("action.manage_store_config", WRITE_METHODS),
+      ],
+    },
     {
       matcher: "/admin/payment-providers*",
       middlewares: [

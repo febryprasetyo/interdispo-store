@@ -1,5 +1,7 @@
 "use client"
 
+import { useStoreSettings } from "@/context/StoreSettingsContext"
+
 export interface UnboxingPolicySectionProps {
   acceptedTerms: boolean
   error?: string
@@ -14,6 +16,12 @@ export function UnboxingPolicySection({
   error,
   onToggleAcceptedTerms,
 }: UnboxingPolicySectionProps) {
+  const { businessRules, policies } = useStoreSettings()
+  const descriptionText = policies.checkoutTermsDescription.replace(
+    /\{\{\s*(hours|returnClaimWindowHours)\s*\}\}/gi,
+    String(businessRules.returnClaimWindowHours)
+  )
+
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
       <label
@@ -35,9 +43,16 @@ export function UnboxingPolicySection({
         />
         <div className="text-xs sm:text-sm text-slate-700 leading-relaxed">
           <span className="font-bold text-[#01244D]">
-            Saya menyetujui Syarat &amp; Ketentuan serta Kebijakan Video Unboxing Paket.
+            {policies.checkoutTermsLabel}
           </span>{" "}
-          Demi standar mutu perlengkapan medis steril, komplain kekurangan atau kerusakan wajib menyertakan video unboxing utuh tanpa jeda sejak paket tersegel.
+          {descriptionText}{" "}
+          <span className="font-medium text-slate-600">
+            (Batas klaim retur maksimal{" "}
+            <span className="font-mono tabular-nums font-semibold text-[#01244D]">
+              {businessRules.returnClaimWindowHours} jam
+            </span>{" "}
+            setelah paket diterima.)
+          </span>
         </div>
       </label>
       {error && (

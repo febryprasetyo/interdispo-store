@@ -1,30 +1,14 @@
-import { NextRequest, NextResponse } from "next/server"
-import { mockGetPromotions, mockValidatePromotion } from "@/lib/api/mock-service"
-import type { ValidatePromotionPayload } from "@/lib/api/types"
+import { NextRequest } from "next/server"
+import { proxyGetPromotions, proxyValidatePromotion } from "./_proxy"
 
 export const dynamic = "force-dynamic"
 
-// GET /api/store/interdispo/promotions -> List active vouchers (Medusa Promotion API)
+// GET /api/store/interdispo/promotions -> Proxy active promotions from Medusa backend
 export async function GET() {
-  return NextResponse.json({
-    promotions: mockGetPromotions(),
-  })
+  return proxyGetPromotions()
 }
 
-// POST /api/store/interdispo/promotions -> Validate & calculate promotion discount for cart
+// POST /api/store/interdispo/promotions -> Proxy promotion validation to Medusa backend
 export async function POST(req: NextRequest) {
-  try {
-    const body = (await req.json()) as ValidatePromotionPayload
-    const result = mockValidatePromotion(body)
-    return NextResponse.json(result)
-  } catch {
-    return NextResponse.json(
-      {
-        is_valid: false,
-        message: "Format payload request promo tidak valid.",
-        discount_amount: 0,
-      },
-      { status: 400 }
-    )
-  }
+  return proxyValidatePromotion(req)
 }

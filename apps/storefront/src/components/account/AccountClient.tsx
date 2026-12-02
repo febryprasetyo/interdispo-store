@@ -43,23 +43,33 @@ export function AccountClient() {
   const [activeTab, setActiveTab] = useState<AccountTab>("dashboard")
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
   const [profileSuccessMsg, setProfileSuccessMsg] = useState<string | null>(null)
+  const [accountErrorMsg, setAccountErrorMsg] = useState<string | null>(null)
 
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false)
   const [editingAddress, setEditingAddress] = useState<UserAddress | null>(null)
 
-  function handleUpdateProfile(data: { name: string; email: string; phone: string }) {
-    updateProfile(data)
-    setProfileSuccessMsg("Profil akun berhasil diperbarui.")
-    setTimeout(() => setProfileSuccessMsg(null), 4000)
+  async function handleUpdateProfile(data: { name: string; email: string; phone: string }) {
+    setAccountErrorMsg(null)
+    const res = await updateProfile(data)
+    if (res.success) {
+      setProfileSuccessMsg("Profil akun berhasil diperbarui.")
+      setTimeout(() => setProfileSuccessMsg(null), 4000)
+    } else {
+      setAccountErrorMsg(res.error || "Gagal memperbarui profil.")
+    }
   }
 
-  function handleSaveAddress(values: AddressFormValues) {
-    if (editingAddress) {
-      updateAddress(editingAddress.id, values)
+  async function handleSaveAddress(values: AddressFormValues) {
+    setAccountErrorMsg(null)
+    const res = editingAddress
+      ? await updateAddress(editingAddress.id, values)
+      : await addAddress({ ...values, province: "DKI Jakarta" })
+
+    if (res.success) {
+      setIsAddressModalOpen(false)
     } else {
-      addAddress({ ...values, province: "DKI Jakarta" })
+      setAccountErrorMsg(res.error || "Gagal menyimpan alamat.")
     }
-    setIsAddressModalOpen(false)
   }
 
   if (isLoading) {
@@ -77,7 +87,7 @@ export function AccountClient() {
           className="max-w-md mx-auto shadow-xs"
           icon={<User className="w-7 h-7" />}
           title="Akses Akun Interdispo"
-          description="Silakan masuk atau daftarkan akun Anda untuk memantau status pesanan produk medis, buku alamat pengiriman, dan poin belanja."
+          description="Masuk atau daftar untuk memantau pesanan, menyimpan alamat pengiriman, dan mengumpulkan poin belanja."
           actions={
             <div className="w-full space-y-3">
               <Link
@@ -125,13 +135,18 @@ export function AccountClient() {
               setSelectedOrderId(null)
               setActiveTab(tab)
             }}
-            onLogout={() => {
-              logout()
+            onLogout={async () => {
+              await logout()
               router.push("/")
             }}
           />
 
           <main className="flex-1 min-w-0 w-full">
+            {accountErrorMsg && (
+              <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+                {accountErrorMsg}
+              </div>
+            )}
             {profileSuccessMsg && (
               <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />

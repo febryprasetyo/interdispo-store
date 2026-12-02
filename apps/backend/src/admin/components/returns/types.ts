@@ -1,28 +1,28 @@
-export type ReturnStatus = "pending_review" | "approved" | "refunded" | "rejected"
+import type {
+  ReturnClaimItem,
+  ReturnClaimRecord,
+  ReturnClaimStatus,
+} from "@interdispo/shared-types" with { "resolution-mode": "import" }
 
-export interface ReturnClaim {
-  id: string
-  orderNumber: string
-  customerName: string
-  itemSummary: string
-  sku: string
-  batchNumber: string
-  reason: string
-  claimAmountIdr: number
-  hasUnboxingVideo: boolean
-  videoDuration: string | null
-  submittedAt: string
-  status: ReturnStatus
-  resolutionNote?: string
-}
+export type { ReturnClaimItem, ReturnClaimRecord, ReturnClaimStatus }
 
-export const RETURN_STATUS_TABS = [
+export const RETURN_STATUS_TABS: ReadonlyArray<{
+  id: "all" | ReturnClaimStatus
+  label: string
+}> = [
   { id: "all", label: "Semua" },
-  { id: "pending_review", label: "Menunggu Verifikasi" },
+  { id: "pending_review", label: "Menunggu Tinjauan" },
   { id: "approved", label: "Disetujui" },
-  { id: "refunded", label: "Refund Selesai" },
   { id: "rejected", label: "Ditolak" },
-] as const
+  { id: "refunded", label: "Refund Selesai" },
+]
+
+export const VIDEO_CHECKLIST_ITEMS: string[] = [
+  "Video direkam utuh tanpa jeda/potongan sejak paket tersegel.",
+  "Label resi pengiriman & nomor pesanan terlihat jelas di kamera.",
+  "Kerusakan kemasan steril atau selisih jumlah terlihat langsung.",
+  "Nomor Batch/Lot produk sesuai dengan catatan pengiriman gudang.",
+]
 
 export interface ReturnStatusBadge {
   label: string
@@ -31,28 +31,30 @@ export interface ReturnStatusBadge {
   color: string
 }
 
-export function getReturnStatusBadge(status: ReturnStatus): ReturnStatusBadge {
+export function getReturnStatusBadge(
+  status: ReturnClaimStatus
+): ReturnStatusBadge {
   switch (status) {
     case "pending_review":
       return {
-        label: "Menunggu Verifikasi",
+        label: "Menunggu Tinjauan",
         bg: "rgba(217, 119, 6, 0.14)",
         border: "rgba(217, 119, 6, 0.35)",
         color: "#d97706",
       }
     case "approved":
       return {
-        label: "Disetujui (Retur)",
-        bg: "rgba(1, 78, 162, 0.14)",
-        border: "rgba(29, 114, 216, 0.35)",
+        label: "Disetujui",
+        bg: "var(--id-tint)",
+        border: "var(--id-badge-blue-border)",
         color: "var(--id-primary)",
       }
     case "refunded":
       return {
         label: "Refund Selesai",
-        bg: "rgba(16, 185, 129, 0.14)",
-        border: "rgba(16, 185, 129, 0.35)",
-        color: "#059669",
+        bg: "var(--id-badge-teal-bg)",
+        border: "var(--id-badge-teal-border)",
+        color: "var(--id-teal)",
       }
     case "rejected":
       return {
@@ -62,4 +64,13 @@ export function getReturnStatusBadge(status: ReturnStatus): ReturnStatusBadge {
         color: "#dc2626",
       }
   }
+}
+
+export function formatReturnItemsSummary(items: ReturnClaimItem[]): string {
+  if (!Array.isArray(items) || items.length === 0) {
+    return "Item klaim tidak tersedia"
+  }
+  const first = items[0]
+  const extra = items.length > 1 ? ` + ${items.length - 1} item lainnya` : ""
+  return `${first.title} (${first.quantity}x)${extra}`
 }

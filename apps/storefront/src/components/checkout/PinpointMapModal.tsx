@@ -1,20 +1,26 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { MapPin } from "lucide-react"
 import { ModalDialog } from "@/components/ui"
 import type { BiteshipAreaOption } from "@/lib/api/types"
+import { LeafletMapPicker } from "./LeafletMapPicker"
 
 export interface PinpointMapModalProps {
   open: boolean
-  selectedArea: BiteshipAreaOption
+  selectedArea: BiteshipAreaOption | null
   pinpointNote: string
   onPinpointNoteChange: (value: string) => void
   onClose: () => void
-  onConfirm: () => void
+  onConfirm: (lat: number, lng: number) => void
 }
 
+const DEFAULT_LAT = -6.2425
+const DEFAULT_LNG = 106.7978
+
 /**
- * Interactive pinpoint location modal for instant courier delivery coordinates.
+ * Interactive pinpoint location modal styled with center-fixed map pin,
+ * location summary card, helper notice, and full-width confirmation button.
  */
 export function PinpointMapModal({
   open,
@@ -24,56 +30,69 @@ export function PinpointMapModal({
   onClose,
   onConfirm,
 }: PinpointMapModalProps) {
+  const [draftLat, setDraftLat] = useState(
+    selectedArea?.latitude ?? DEFAULT_LAT
+  )
+  const [draftLng, setDraftLng] = useState(
+    selectedArea?.longitude ?? DEFAULT_LNG
+  )
+
+  useEffect(() => {
+    if (!open) return
+    setDraftLat(selectedArea?.latitude ?? DEFAULT_LAT)
+    setDraftLng(selectedArea?.longitude ?? DEFAULT_LNG)
+  }, [open, selectedArea])
+
+  const areaLabel = selectedArea
+    ? `${selectedArea.district}, ${selectedArea.city}`
+    : undefined
+
   return (
     <ModalDialog
       open={open}
       onClose={onClose}
-      title="Tentukan Titik Koordinat Pengiriman"
+      title="Tentukan Titik Lokasi"
       headerVariant="light"
-      maxWidthClassName="max-w-lg"
+      maxWidthClassName="max-w-xl"
       icon={<MapPin className="h-5 w-5 text-[#048987]" />}
-      bodyClassName="p-6 space-y-4"
+      bodyClassName="p-5 space-y-3.5"
       footer={
-        <>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="rounded-lg bg-[#048987] px-5 py-2 text-xs font-bold text-white hover:bg-[#03706e] transition-colors"
-          >
-            Simpan Titik Pinpoint
-          </button>
-        </>
+        <button
+          type="button"
+          onClick={() => onConfirm(draftLat, draftLng)}
+          className="w-full rounded-xl bg-[#048987] py-3 text-sm font-bold text-white hover:bg-[#03706e] transition-colors"
+        >
+          Pilih Lokasi Ini
+        </button>
       }
     >
-      <div className="relative h-44 w-full rounded-xl overflow-hidden border border-slate-200 bg-[#E2E8F0] flex flex-col items-center justify-center text-center p-4">
-        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#014EA2_1px,transparent_1px)] [background-size:16px_16px]" />
-        <div className="relative z-10 flex flex-col items-center">
-          <div className="h-10 w-10 rounded-full bg-[#048987] text-white flex items-center justify-center shadow-lg animate-bounce">
-            <MapPin className="h-6 w-6" />
-          </div>
-          <span className="mt-2 inline-block rounded-md bg-white/95 px-2.5 py-1 text-xs font-bold text-[#01244D] shadow-sm">
-            {selectedArea.district}, {selectedArea.city}
-          </span>
-          <span className="mt-0.5 font-mono text-[11px] text-slate-500">
-            Lat: {selectedArea.latitude ?? -6.2425}, Long:{" "}
-            {selectedArea.longitude ?? 106.7978}
-          </span>
-        </div>
+      {open && (
+        <LeafletMapPicker
+          lat={draftLat}
+          lng={draftLng}
+          areaLabel={areaLabel}
+          onChange={(nextLat, nextLng) => {
+            setDraftLat(nextLat)
+            setDraftLng(nextLng)
+          }}
+        />
+      )}
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <p className="text-xs font-bold text-slate-800">
+          Nama lokasi tidak sesuai alamat Anda?
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Tidak apa-apa, alamat lengkap &amp; patokan tetap Anda isi di form. Pastikan posisi pinpoint di peta sudah sesuai dulu.
+        </p>
       </div>
 
       <div>
         <label
           htmlFor="checkout-pinpoint-note"
-          className="block text-xs font-bold text-slate-700 mb-1"
+          className="mb-1 block text-xs font-bold text-slate-700"
         >
-          Detail Lokasi / Patokan Pintu Masuk
+          Detail Patokan Pintu Masuk (Opsional)
         </label>
         <input
           id="checkout-pinpoint-note"
@@ -83,9 +102,6 @@ export function PinpointMapModal({
           placeholder="Contoh: Gedung A Lantai 2, Sebelah Apotek, Pintu Masuk Barat..."
           className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#048987]"
         />
-        <p className="mt-1 text-[11px] text-slate-500">
-          Driver Gojek/Grab akan menerima koordinat ini secara otomatis untuk penjemputan &amp; pengantaran presisi.
-        </p>
       </div>
     </ModalDialog>
   )

@@ -3,6 +3,7 @@ import type { ModulePermissionKey, PermissionKey } from "@interdispo/shared-type
 import { normalizeAdminPath } from "../../lib/admin-navigation"
 import {
   BoxesIcon,
+  LayoutTemplateIcon,
   PercentIcon,
   SettingsIcon,
   ShoppingCartIcon,
@@ -40,7 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
     defaultOpen: false,
     items: [
       { label: "Daftar Pesanan", href: "/app/orders", requiredPermission: "module.orders" },
-      { label: "Draft Pesanan", href: "/app/draft-orders", requiredPermission: "module.orders" },
+      { label: "Draf Pesanan", href: "/app/draft-orders", requiredPermission: "module.orders" },
       { label: "Pengiriman & Resi", href: "/app/shipping", requiredPermission: "module.shipping" },
       { label: "Retur & Refund", href: "/app/returns", requiredPermission: "module.returns" },
     ],
@@ -86,8 +87,29 @@ export const NAV_GROUPS: NavGroup[] = [
     defaultOpen: false,
     items: [
       { label: "Promo & Voucher", href: "/app/promotions", requiredPermission: "module.promotions" },
-      { label: "Campaign & Free Gift", href: "/app/campaigns", requiredPermission: "module.promotions" },
+      { label: "Kampanye & Hadiah", href: "/app/campaigns", requiredPermission: "module.promotions" },
       { label: "Daftar Harga", href: "/app/price-lists", requiredPermission: "module.promotions" },
+    ],
+  },
+  {
+    id: "cms",
+    label: "Konten Storefront",
+    icon: LayoutTemplateIcon,
+    defaultOpen: false,
+    autoExpandPrefix: "/app/cms",
+    items: [
+      { label: "Ringkasan Konten", href: "/app/settings/storefront", requiredPermission: "module.storefront_cms" },
+      { label: "Banner Utama", href: "/app/cms/hero-slider", requiredPermission: "module.storefront_cms" },
+      { label: "Pilar Kepercayaan", href: "/app/cms/trust-pillars", requiredPermission: "module.storefront_cms" },
+      { label: "Kategori Beranda", href: "/app/cms/featured-categories", requiredPermission: "module.storefront_cms" },
+      { label: "Penawaran Spesial", href: "/app/cms/best-deals", requiredPermission: "module.storefront_cms" },
+      { label: "Produk Terlaris", href: "/app/cms/best-sellers", requiredPermission: "module.storefront_cms" },
+      { label: "Etalase Kategori", href: "/app/cms/category-showcases", requiredPermission: "module.storefront_cms" },
+      { label: "Berita & Edukasi", href: "/app/cms/health-articles", requiredPermission: "module.storefront_cms" },
+      { label: "Bilah Informasi Atas", href: "/app/cms/top-utility-bar", requiredPermission: "module.storefront_cms" },
+      { label: "Lokasi Toko & CS", href: "/app/cms/store-location", requiredPermission: "module.storefront_cms" },
+      { label: "Brand, Footer & Kebijakan", href: "/app/cms/store-settings", requiredPermission: "module.storefront_cms" },
+      { label: "Halaman Statis", href: "/app/cms/static-pages", requiredPermission: "module.storefront_cms" },
     ],
   },
   {
@@ -101,7 +123,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Pengaturan Toko", href: "/app/settings/store", requiredPermission: "module.store_settings" },
       { label: "Lokasi Gudang & Kurir", href: "/app/settings/locations", requiredPermission: "module.store_settings" },
       { label: "Metode Pembayaran", href: "/app/settings/payments", requiredPermission: "module.store_settings" },
-      { label: "Konten Storefront", href: "/app/settings/storefront", requiredPermission: "module.store_settings" },
+      { label: "WhatsApp Gateway", href: "/app/settings/whatsapp", requiredPermission: "module.store_settings" },
       { label: "Tim & Hak Akses", href: "/app/settings/team-access", requiredPermission: "module.team_access" },
     ],
   },

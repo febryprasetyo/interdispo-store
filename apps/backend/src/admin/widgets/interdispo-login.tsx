@@ -89,7 +89,7 @@ const InterdispoLoginWidget = () => {
             credentials: "include",
           })
           if (!sessionRes.ok) {
-            throw new Error("Gagal membuat sesi login.")
+            throw new Error("Gagal masuk. Silakan coba lagi.")
           }
         }
       }
@@ -258,7 +258,7 @@ const InterdispoLoginWidget = () => {
           </div>
           <p>Gunakan akun perusahaan yang terdaftar.</p>
           <p>Hak akses mengikuti peran yang ditetapkan.</p>
-          <p>Rekonsiliasi, refund, dan stok opname dicatat dalam log audit.</p>
+          <p>Rekonsiliasi, refund, dan stock opname tercatat di log audit.</p>
           <p>Jaga kerahasiaan kata sandi dan akses akun Anda.</p>
         </div>
       </section>
@@ -294,7 +294,7 @@ const InterdispoLoginWidget = () => {
               Masuk
             </h2>
             <p className="mt-1.5 text-[13.5px] leading-relaxed" style={{ color: "#64748B" }}>
-              Selamat datang kembali! Silakan lanjutkan aktivitas operasional Anda.
+              Selamat datang kembali. Masuk untuk melanjutkan pekerjaan Anda.
             </p>
           </div>
 

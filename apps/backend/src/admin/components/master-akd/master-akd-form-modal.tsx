@@ -209,7 +209,7 @@ export function MasterAkdFormModal({
               Status Aktif
             </span>
             <span className="text-xs" style={{ color: "var(--id-text-muted)" }}>
-              Tampilkan nomor izin ini di pilihan dropdown form produk.
+              Tampilkan nomor izin ini sebagai pilihan di form produk.
             </span>
           </div>
           <input

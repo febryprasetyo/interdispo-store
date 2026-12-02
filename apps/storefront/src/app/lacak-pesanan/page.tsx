@@ -1,168 +1,130 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { Suspense, useCallback, useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
 import { Truck } from "lucide-react"
-import { useCart, type PendingOrder } from "@/context/CartContext"
-import { storefrontApi } from "@/lib/api/client"
-import type { TrackedOrderResponse } from "@/lib/api/types"
+import { useCart } from "@/context/CartContext"
 import { OrderLookupForm } from "@/components/tracking/OrderLookupForm"
 import { OrderStatusCard } from "@/components/tracking/OrderStatusCard"
 import { TrackingTimelineCard } from "@/components/tracking/TrackingTimelineCard"
 import { TrackedItemsSummary } from "@/components/tracking/TrackedItemsSummary"
+import type { LiveTrackedOrder } from "@/components/tracking/types"
 
-function buildPendingOrderView(order: PendingOrder): TrackedOrderResponse {
-  const isUnpaid =
-    order.status === "awaiting_method" || order.status === "pending"
-  const isPaid = order.status === "settlement"
-  const isCancelled = order.status === "cancel"
-
-  const createdTime = new Date(order.createdAt).toLocaleString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-
-  return {
-    displayId: order.displayId,
-    customerName: order.customerName,
-    courierName: order.courierName,
-    serviceName: order.serviceName,
-    waybillId: isPaid ? `BTS-${order.displayId.slice(-6)}91` : null,
-    grossAmount: order.grossAmount,
-    shippingAddress: order.shippingAddress,
-    statusLabel: isCancelled
-      ? "Pesanan Dibatalkan"
-      : isPaid
-        ? "Pembayaran Lunas — Diproses Gudang"
-        : "Menunggu Pembayaran",
-    statusTone: isCancelled ? "danger" : isPaid ? "success" : "warning",
-    isUnpaid,
-    paymentUrl: isUnpaid ? `/checkout/payment/${order.displayId}` : undefined,
-    items: order.items.map((item) => ({
-      title: item.variantLabel
-        ? `${item.product.shortName} (${item.variantLabel})`
-        : item.product.shortName,
-      sku: item.sku,
-      qty: item.quantity,
-      subtotal: item.unitPrice * item.quantity,
-    })),
-    timeline: [
-      {
-        title: "Pesanan Dibuat",
-        subtitle: `Pesanan atas nama ${order.customerName} berhasil dibuat.`,
-        timestamp: `${createdTime} WIB`,
-        status: "completed",
-      },
-      {
-        title: isPaid
-          ? "Pembayaran Lunas & Diproses Gudang"
-          : isCancelled
-            ? "Pesanan Dibatalkan"
-            : "Menunggu Pembayaran",
-        subtitle: isPaid
-          ? "Pembayaran terverifikasi otomatis. Tim gudang sedang menyiapkan paket pesanan Anda."
-          : isCancelled
-            ? "Pesanan telah dibatalkan dan stok dikembalikan."
-            : "Selesaikan pembayaran sebelum batas waktu agar stok tidak terlepas otomatis.",
-        timestamp: isPaid ? "Terverifikasi" : "Menunggu aksi",
-        status: isPaid ? "current" : isCancelled ? "completed" : "current",
-      },
-      {
-        title: "Dikirim Kurir Ekspedisi",
-        subtitle: `Kurir pilihan: ${order.courierName} (${order.serviceName}).`,
-        timestamp: "Menunggu serah terima kurir",
-        status: "upcoming",
-      },
-      {
-        title: "Selesai",
-        subtitle: "Paket diterima di alamat tujuan.",
-        timestamp: "—",
-        status: "upcoming",
-      },
-    ],
-  }
-}
-
-export default function LacakPesananPage() {
+function LacakPesananContent() {
+  const searchParams = useSearchParams()
   const { pendingOrder } = useCart()
 
-  const [orderInput, setOrderInput] = useState("")
+  const initialOrder = searchParams.get("order") ?? searchParams.get("displayId") ?? ""
+  const initialToken = searchParams.get("token") ?? ""
+
+  const [orderInput, setOrderInput] = useState(initialOrder)
   const [contactInput, setContactInput] = useState("")
-  const [trackedOrder, setTrackedOrder] =
-    useState<TrackedOrderResponse | null>(null)
+  const [activeToken, setActiveToken] = useState<string | undefined>(
+    initialToken || undefined
+  )
+  const [trackedOrder, setTrackedOrder] = useState<LiveTrackedOrder | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [copiedWaybill, setCopiedWaybill] = useState(false)
 
-  const performLookup = async (rawId: string, rawContact: string) => {
-    const normalizedId = rawId.trim().toUpperCase()
-    const normalizedContact = rawContact.trim().toLowerCase()
-    setErrorMessage(null)
+  const performLookup = useCallback(
+    async (rawId: string, rawContact: string, overrideToken?: string) => {
+      const normalizedId = rawId.trim().toUpperCase()
+      const trimmedContact = rawContact.trim()
+      const tokenToUse =
+        overrideToken ??
+        (pendingOrder && pendingOrder.displayId.toUpperCase() === normalizedId
+          ? pendingOrder.guestToken
+          : undefined)
 
-    if (!normalizedId) {
-      setTrackedOrder(null)
-      setErrorMessage("Mohon masukkan Nomor Pesanan Anda (contoh: IDP-20261126-8842).")
-      return
-    }
+      setErrorMessage(null)
 
-    if (
-      pendingOrder &&
-      pendingOrder.displayId.toUpperCase() === normalizedId
-    ) {
-      if (
-        normalizedContact &&
-        !pendingOrder.customerEmail.toLowerCase().includes(normalizedContact) &&
-        !pendingOrder.customerPhone
-          .replace(/\D/g, "")
-          .includes(normalizedContact.replace(/\D/g, "") || "___")
-      ) {
+      if (!normalizedId) {
+        setTrackedOrder(null)
+        setErrorMessage("Mohon masukkan Nomor Pesanan Anda.")
+        return
+      }
+
+      if (!trimmedContact && !tokenToUse) {
         setTrackedOrder(null)
         setErrorMessage(
-          "Nomor WhatsApp atau Email tidak cocok dengan data pesanan ini. Periksa kembali atau kosongkan kolom kontak untuk verifikasi cepat."
+          "Mohon masukkan No. WhatsApp atau Email yang digunakan saat checkout."
         )
         return
       }
-      setTrackedOrder(buildPendingOrderView(pendingOrder))
-      return
-    }
 
-    setIsLoading(true)
-    try {
-      const apiOrder = await storefrontApi.trackOrder({
-        displayId: normalizedId,
-        contact: rawContact.trim() || undefined,
-      })
+      setIsLoading(true)
+      try {
+        const res = await fetch("/api/store/interdispo/track-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            displayId: normalizedId,
+            ...(trimmedContact ? { contact: trimmedContact } : {}),
+            ...(tokenToUse ? { guestToken: tokenToUse } : {}),
+          }),
+        })
 
-      if (apiOrder) {
-        setTrackedOrder(apiOrder)
-        return
+        const data = (await res.json().catch(() => ({}))) as LiveTrackedOrder & {
+          error?: string
+          message?: string
+          code?: string
+        }
+
+        if (!res.ok) {
+          setTrackedOrder(null)
+          if (res.status === 404) {
+            setErrorMessage(
+              data.error ?? `Pesanan dengan nomor "${normalizedId}" tidak ditemukan.`
+            )
+            return
+          }
+          if (res.status === 403) {
+            setErrorMessage(
+              data.error ??
+                "Verifikasi gagal: Nomor WhatsApp atau Email tidak cocok dengan pesanan ini."
+            )
+            return
+          }
+          setErrorMessage(
+            data.error ?? data.message ?? `Gagal melacak pesanan (${res.status}).`
+          )
+          return
+        }
+
+        setActiveToken(tokenToUse)
+        setTrackedOrder(data)
+      } catch {
+        setTrackedOrder(null)
+        setErrorMessage(
+          "Gagal menghubungi layanan pelacakan pesanan. Silakan coba beberapa saat lagi."
+        )
+      } finally {
+        setIsLoading(false)
       }
+    },
+    [pendingOrder]
+  )
 
-      setTrackedOrder(null)
-      setErrorMessage(
-        `Pesanan dengan nomor "${normalizedId}" tidak ditemukan. Coba gunakan contoh demo IDP-20261126-8842 atau periksa kembali link pada WhatsApp/Email Anda.`
-      )
-    } catch {
-      setTrackedOrder(null)
-      setErrorMessage(
-        "Gagal menghubungi layanan pelacakan pesanan. Silakan coba beberapa saat lagi."
-      )
-    } finally {
-      setIsLoading(false)
+  useEffect(() => {
+    if (initialOrder && initialToken) {
+      void performLookup(initialOrder, "", initialToken)
     }
-  }
+  }, [initialOrder, initialToken, performLookup])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     void performLookup(orderInput, contactInput)
   }
 
-  const handleQuickLookup = (displayId: string, contact: string) => {
+  const handleQuickLookup = (
+    displayId: string,
+    contact: string,
+    guestToken?: string
+  ) => {
     setOrderInput(displayId)
     setContactInput(contact)
-    void performLookup(displayId, contact)
+    void performLookup(displayId, contact, guestToken)
   }
 
   const handleCopyWaybill = async (waybill: string) => {
@@ -181,14 +143,13 @@ export default function LacakPesananPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 text-center">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#014EA2] mb-3">
             <Truck className="w-3.5 h-3.5" aria-hidden="true" />
-            Tanpa Perlu Login
+            Tanpa Perlu Masuk Akun
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#01244D] tracking-tight">
             Lacak Pesanan Interdispo
           </h1>
           <p className="text-sm text-slate-600 mt-2 max-w-xl mx-auto">
-            Pantau status pembayaran, pengemasan gudang resmi, hingga nomor resi
-            pengiriman kurir secara real-time.
+            Pantau status pembayaran, pengemasan, hingga nomor resi pengiriman secara real-time.
           </p>
         </div>
       </section>
@@ -207,20 +168,46 @@ export default function LacakPesananPage() {
         />
 
         {trackedOrder && (
-          <div className="space-y-5" aria-live="polite">
+          <div className="space-y-6">
             <OrderStatusCard
               order={trackedOrder}
+              guestToken={activeToken}
               copiedWaybill={copiedWaybill}
               onCopyWaybill={handleCopyWaybill}
             />
-            <TrackingTimelineCard timeline={trackedOrder.timeline} />
+            <TrackingTimelineCard
+              trackingHistory={trackedOrder.tracking_history}
+              createdAt={trackedOrder.createdAt}
+              paymentStatus={trackedOrder.paymentStatus}
+              courierName={trackedOrder.courierName}
+              serviceName={trackedOrder.serviceName}
+            />
             <TrackedItemsSummary
               displayId={trackedOrder.displayId}
               items={trackedOrder.items}
+              subtotal={trackedOrder.subtotal}
+              discountAmount={trackedOrder.discountAmount}
+              shippingFee={trackedOrder.shippingFee}
+              insuranceFee={trackedOrder.insuranceFee}
+              grossAmount={trackedOrder.grossAmount}
             />
           </div>
         )}
       </div>
     </div>
+  )
+}
+
+export default function LacakPesananPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="bg-[#F8FAFC] min-h-screen py-16 text-center text-sm text-slate-500">
+          Memuat halaman pelacakan pesanan...
+        </div>
+      }
+    >
+      <LacakPesananContent />
+    </Suspense>
   )
 }

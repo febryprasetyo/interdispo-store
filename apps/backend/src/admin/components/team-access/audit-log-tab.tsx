@@ -33,8 +33,7 @@ export function AuditLogTab({ logs, loading, onRefresh }: AuditLogTabProps) {
             Riwayat Perubahan Hak Akses (Audit Log)
           </h2>
           <p className="text-xs mt-0.5" style={{ color: "var(--id-text-muted)" }}>
-            Setiap perubahan Role Utama dan toggle override tercatat otomatis
-            secara permanen di PostgreSQL.
+            Setiap perubahan peran dan hak akses tercatat otomatis dan tidak bisa dihapus.
           </p>
         </div>
         <button
@@ -70,13 +69,13 @@ export function AuditLogTab({ logs, loading, onRefresh }: AuditLogTabProps) {
                 className="px-4 py-3 text-xs font-semibold uppercase"
                 style={{ color: "var(--id-text-muted)" }}
               >
-                Aktor (Pengubah)
+                Diubah Oleh
               </th>
               <th
                 className="px-4 py-3 text-xs font-semibold uppercase"
                 style={{ color: "var(--id-text-muted)" }}
               >
-                Staf Target
+                Staf
               </th>
               <th
                 className="px-4 py-3 text-xs font-semibold uppercase"
@@ -88,7 +87,7 @@ export function AuditLogTab({ logs, loading, onRefresh }: AuditLogTabProps) {
                 className="px-4 py-3 text-xs font-semibold uppercase"
                 style={{ color: "var(--id-text-muted)" }}
               >
-                Alasan Audit
+                Alasan
               </th>
             </tr>
           </thead>

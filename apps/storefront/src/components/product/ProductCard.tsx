@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { ShoppingCart } from "lucide-react"
 import type { Product } from "@/lib/data/types"
-import { formatRupiah, formatSoldCount } from "@/lib/data/format"
+import { formatRupiah } from "@/lib/data/format"
 import { useCart } from "@/context/CartContext"
 
 export function ProductCard({
@@ -84,9 +84,6 @@ export function ProductCard({
             </button>
           </div>
 
-          <div className="text-[11px] text-[#64748B] tabular-nums">
-            ★ {product.rating.toFixed(1)} | Terjual {formatSoldCount(product.soldCount)}
-          </div>
         </div>
       </article>
     )
@@ -102,7 +99,6 @@ export function ProductCard({
       ? `${product.variants.length} Ukuran`
       : "Original"
 
-  const soldText = formatSoldCount(product.soldCount).replace(/\+$/, "")
   const hasDiscount = Boolean(product.originalPrice && product.originalPrice > product.price)
 
   return (
@@ -185,10 +181,6 @@ export function ProductCard({
               <span>Stok Tersedia</span>
             </span>
           )}
-
-          <span className="text-[#64748B] font-medium tabular-nums shrink-0">
-            ★ {product.rating.toFixed(1)} &bull; {soldText} terjual
-          </span>
         </div>
 
         {/* Full-Width Clinical Teal CTA Button */}

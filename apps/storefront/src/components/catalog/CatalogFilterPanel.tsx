@@ -223,9 +223,8 @@ export function CatalogFilterPanel({
                 type="button"
                 onClick={onResetPrice}
                 className="px-3 min-h-[36px] rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-              >
-                Reset
-              </button>
+              >                Atur Ulang
+</button>
             )}
           </div>
         </form>

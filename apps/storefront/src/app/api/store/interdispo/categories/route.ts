@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
-import { mockGetCategories } from "@/lib/api/mock-service"
+import { storefrontServerApi } from "@/lib/api/server"
+
+export const dynamic = "force-dynamic"
 
 export async function GET() {
-  const categories = mockGetCategories()
-  return NextResponse.json({ categories })
+  return NextResponse.json({ categories: await storefrontServerApi.getCategories() })
 }

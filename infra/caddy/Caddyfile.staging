@@ -1,0 +1,90 @@
+# Caddy Reverse Proxy (Local / Staging behind Cloudflare Tunnel)
+# Jalankan di host:
+#   caddy run --config infra/caddy/Caddyfile.staging
+# atau via Docker (network host):
+#   docker run --rm --network host -v $(pwd)/infra/caddy/Caddyfile.staging:/etc/caddy/Caddyfile caddy:2-alpine
+#
+# Catatan:
+# - Listen di HTTP :8088 (port kosong, menghindari bentrok dengan 8080/8081) karena TLS/HTTPS sudah di-terminate oleh Cloudflare Tunnel.
+# - Tidak bentrok dengan port 80/443 di host dan tidak butuh sertifikat Let's Encrypt lokal.
+
+{
+	auto_https off
+	admin off
+}
+
+http://interdispo-staging.cahayamascemerlang.co.id:8088 {
+	encode zstd gzip
+
+	# Healthcheck
+	handle /health {
+		reverse_proxy 127.0.0.1:9000
+	}
+
+	# Midtrans & Biteship Webhooks (never cached)
+	handle /webhooks/* {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:9000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	# Medusa Store, Auth & Admin APIs
+	handle /store/* {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:9000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle /auth/* {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:9000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle /admin/* {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:9000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle /app* {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:9000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	# Next.js 15 Storefront (port 3000)
+	handle {
+		reverse_proxy 127.0.0.1:3000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+}
+
+http://interdispo-api.cahayamascemerlang.co.id:8088 {
+	encode zstd gzip
+
+	# Garage S3 Public Media (strip /media prefix -> 127.0.0.1:3902)
+	handle_path /media/* {
+		reverse_proxy 127.0.0.1:3902
+	}
+
+	handle {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:9000 {
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+			header_up X-Forwarded-Proto https
+		}
+	}
+}

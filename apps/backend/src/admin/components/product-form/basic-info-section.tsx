@@ -24,7 +24,7 @@ export function BasicInfoSection({
       <div className="space-y-4">
         <div>
           <label className={LABEL_CLASS_NAME} style={{ color: "var(--id-text)" }}>
-            Judul Produk <span className="text-red-500">*</span>
+            Nama Produk <span className="text-red-500">*</span>
           </label>
           <input
             type="text"
@@ -35,6 +35,27 @@ export function BasicInfoSection({
             className={INPUT_CLASS_NAME}
             style={INPUT_STYLE}
           />
+        </div>
+
+        <div>
+          <label className={LABEL_CLASS_NAME} style={{ color: "var(--id-text)" }}>
+            Nama Singkat{" "}
+            <span className="font-normal" style={{ color: "var(--id-text-muted)" }}>
+              (Opsional)
+            </span>
+          </label>
+          <input
+            type="text"
+            maxLength={80}
+            value={fields.shortName}
+            onChange={(e) => onFieldChange("shortName", e.target.value)}
+            placeholder={fields.title || "cth: Nebulizer Mask Dewasa"}
+            className={INPUT_CLASS_NAME}
+            style={INPUT_STYLE}
+          />
+          <p className="text-[11px] mt-1" style={{ color: "var(--id-text-muted)" }}>
+            Ditampilkan pada kartu produk dan hasil pencarian storefront. Kosongkan untuk memakai nama produk.
+          </p>
         </div>
 
         <div>
@@ -56,7 +77,7 @@ export function BasicInfoSection({
 
         <div>
           <label className={LABEL_CLASS_NAME} style={{ color: "var(--id-text)" }}>
-            URL Handle / Link Produk
+            Slug URL Produk
           </label>
           <input
             type="text"

@@ -1,5 +1,24 @@
+import type {
+  AdminOverviewCategorySale,
+  AdminOverviewKpis,
+  AdminOverviewLowStockItem,
+  AdminOverviewPayload,
+  AdminOverviewRecentOrder,
+  AdminOverviewTopProduct,
+  AdminOverviewTrendPoint,
+} from "@interdispo/shared-types" with { "resolution-mode": "import" }
+
+export type {
+  AdminOverviewCategorySale,
+  AdminOverviewKpis,
+  AdminOverviewLowStockItem,
+  AdminOverviewPayload,
+  AdminOverviewRecentOrder,
+  AdminOverviewTopProduct,
+  AdminOverviewTrendPoint,
+}
+
 export type PeriodMode = "monthly" | "weekly"
-export type TopSalesPeriodMode = "both" | "weekly" | "monthly"
 export type TopSalesSortMode = "gmv" | "units"
 export type OrderStatusVariant =
   | "processing"
@@ -8,41 +27,33 @@ export type OrderStatusVariant =
   | "delivered"
   | "canceled"
 
-export interface OverviewKpiItem {
-  title: string
-  value: string
-  delta: string
-  subtitle: string
-}
-
 export interface ChartPoint {
+  date: string
   label: string
-  currentHeight: number
-  previousHeight: number
-  amountLabel: string
-  previousLabel: string
-  growthLabel: string
+  heightPx: number
+  revenue: number
+  revenueLabel: string
+  ordersCount: number
 }
 
 export interface TopProductRow {
+  productId: string
   sku: string
-  name: string
-  category: string
-  pack: string
-  akd: string
-  wkUnits: number
-  moUnits: number
-  unitName: string
-  wkGmv: string
-  moGmv: string
-  moGmvNumeric: number
+  title: string
+  categoryName: string
+  nieAkdAkl: string | null
+  unitsSold: number
+  revenue: number
+  revenueLabel: string
   share: number
   pct: number
 }
 
 export interface CategorySalesItem {
   name: string
-  valueLabel: string
+  revenue: number
+  revenueLabel: string
+  ordersCount: number
   percentage: number
   barColor: string
 }
@@ -59,13 +70,13 @@ export interface OperationalQueueItem {
 
 export interface RecentOrderRow {
   id: string
-  href?: string
+  href: string
   time: string
   customer: string
   phone: string
   product: string
-  akdRef: string
   paymentMethod: string
+  paymentStatusLabel: string
   courier: string
   awb: string
   courierType: "Instant" | "Reguler"
@@ -77,52 +88,6 @@ export interface RecentOrderRow {
     | "Selesai"
     | "Dibatalkan"
   statusVariant: OrderStatusVariant
-}
-
-export interface AdminOrderItem {
-  id: string
-  title?: string
-  quantity?: number
-  variant_sku?: string | null
-}
-
-export interface AdminShippingMethod {
-  id?: string
-  name?: string
-}
-
-export interface AdminOrder {
-  id: string
-  display_id?: number
-  status?: string
-  payment_status?: string
-  fulfillment_status?: string
-  total?: number
-  currency_code?: string
-  created_at?: string
-  email?: string
-  shipping_address?: {
-    first_name?: string
-    last_name?: string
-    phone?: string
-    city?: string
-  } | null
-  items?: AdminOrderItem[]
-  shipping_methods?: AdminShippingMethod[]
-}
-
-export interface InventoryLevel {
-  stocked_quantity?: number
-  reserved_quantity?: number
-  available_quantity?: number
-}
-
-export interface AdminInventoryItem {
-  id: string
-  sku?: string | null
-  title?: string | null
-  stocked_quantity?: number
-  location_levels?: InventoryLevel[]
 }
 
 export interface AdminUser {

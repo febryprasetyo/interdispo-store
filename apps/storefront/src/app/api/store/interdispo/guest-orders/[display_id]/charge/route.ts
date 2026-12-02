@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { mockChargePayment } from "@/lib/api/mock-service"
-import type { ChargePaymentPayload, PaymentChannel } from "@/lib/api/types"
+import type { PaymentChannel } from "@/lib/api/types"
+import { forwardGuestOrderRequest } from "../_proxy"
+
+export const dynamic = "force-dynamic"
 
 const VALID_CHANNELS = new Set<PaymentChannel>([
   "qris",
@@ -9,41 +11,61 @@ const VALID_CHANNELS = new Set<PaymentChannel>([
   "va_bni",
   "va_bri",
   "va_permata",
+  "va_cimb",
+  "va_bsi",
+  "va_danamon",
+  "va_seabank",
+  "va_saqu",
+  "va_other",
   "gopay",
   "shopeepay",
   "cc",
 ])
 
+// POST /api/store/interdispo/guest-orders/[display_id]/charge
 export async function POST(
-  request: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ display_id: string }> }
 ) {
+  let body: { channel?: unknown; token?: unknown; guestToken?: unknown }
   try {
-    const { display_id } = await context.params
-    const body = (await request.json()) as Partial<ChargePaymentPayload>
-
-    if (!body.channel || !VALID_CHANNELS.has(body.channel)) {
-      return NextResponse.json(
-        { error: "Metode pembayaran tidak valid." },
-        { status: 400 }
-      )
-    }
-
-    const response = mockChargePayment(decodeURIComponent(display_id), {
-      channel: body.channel,
-      gross_amount:
-        typeof body.gross_amount === "number" ? body.gross_amount : 0,
-      attempt_no:
-        typeof body.attempt_no === "number" && body.attempt_no >= 1
-          ? body.attempt_no
-          : 1,
-    })
-
-    return NextResponse.json(response)
+    body = (await req.json()) as { channel?: unknown; token?: unknown; guestToken?: unknown }
   } catch {
     return NextResponse.json(
       { error: "Format request pembayaran tidak valid." },
       { status: 400 }
     )
   }
+
+  if (
+    typeof body.channel !== "string" ||
+    !VALID_CHANNELS.has(body.channel as PaymentChannel)
+  ) {
+    return NextResponse.json(
+      { error: "Metode pembayaran tidak valid." },
+      { status: 400 }
+    )
+  }
+
+  const { display_id } = await context.params
+  const decodedId = encodeURIComponent(decodeURIComponent(display_id))
+
+  const resolvedToken =
+    typeof body.token === "string" && body.token
+      ? body.token
+      : typeof body.guestToken === "string" && body.guestToken
+        ? body.guestToken
+        : ""
+
+  return forwardGuestOrderRequest(
+    req,
+    `/store/interdispo/guest-orders/${decodedId}/charge`,
+    {
+      method: "POST",
+      body: {
+        channel: body.channel,
+        ...(resolvedToken ? { token: resolvedToken } : {}),
+      },
+    }
+  )
 }

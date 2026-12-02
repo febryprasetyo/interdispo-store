@@ -1,12 +1,6 @@
-import { ShieldCheck, PackageCheck, Truck, Lock } from "lucide-react"
+import { ShieldCheck } from "lucide-react"
 import type { TrustPillarData } from "@/lib/api/types"
-
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  ShieldCheck,
-  PackageCheck,
-  Truck,
-  Lock,
-}
+import { resolveCmsIcon } from "@/lib/cms/icon-map"
 
 export interface TrustPillarsProps {
   pillars: TrustPillarData[]
@@ -19,7 +13,7 @@ export function TrustPillars({ pillars }: TrustPillarsProps) {
     <section aria-label="Keunggulan Interdispo Store">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {pillars.map((pillar) => {
-          const Icon = ICON_MAP[pillar.iconName] ?? ShieldCheck
+          const Icon = resolveCmsIcon(pillar.iconName, ShieldCheck)
           return (
             <div
               key={pillar.id}

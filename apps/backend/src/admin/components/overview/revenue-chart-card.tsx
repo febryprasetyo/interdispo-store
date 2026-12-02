@@ -1,27 +1,41 @@
-import type { ChartPoint, PeriodMode } from "./types"
+import { useMemo } from "react"
+import { formatRupiah } from "../../lib/format"
+import type { AdminOverviewKpis, ChartPoint, PeriodMode } from "./types"
 
 export interface RevenueChartCardProps {
-  trendMode: PeriodMode
-  onTrendModeChange: (mode: PeriodMode) => void
-  trendRange: string
-  onTrendRangeChange: (range: string) => void
+  period: PeriodMode
+  onPeriodChange: (mode: PeriodMode) => void
   hoveredBarIdx: number | null
   onHoverBar: (idx: number | null) => void
   points: ChartPoint[]
+  kpis: AdminOverviewKpis | null
+  periodDays: number
 }
 
 /**
- * Interactive GMV revenue trend bar chart comparing active vs previous period.
+ * Interactive daily GMV revenue & order count bar chart powered by live `/admin/overview`.
  */
 export function RevenueChartCard({
-  trendMode,
-  onTrendModeChange,
-  trendRange,
-  onTrendRangeChange,
+  period,
+  onPeriodChange,
   hoveredBarIdx,
   onHoverBar,
   points,
+  kpis,
+  periodDays,
 }: RevenueChartCardProps) {
+  const peakPoint = useMemo(() => {
+    if (points.length === 0) return null
+    return points.reduce((best, cur) =>
+      cur.revenue > best.revenue ? cur : best
+    )
+  }, [points])
+
+  const maxRevenue = useMemo(
+    () => Math.max(...points.map((p) => p.revenue), 0),
+    [points]
+  )
+
   return (
     <div
       className="col-span-12 xl:col-span-8 rounded-xl border shadow-sm flex flex-col"
@@ -39,81 +53,57 @@ export function RevenueChartCard({
             className="text-sm font-bold"
             style={{ color: "var(--id-heading)" }}
           >
-            Tren Penjualan (Top Sales Mingguan &amp; Bulanan)
+            Tren Penjualan Harian ({periodDays} Hari Terakhir)
           </h3>
           <p
             className="text-xs mt-0.5"
             style={{ color: "var(--id-text-muted)" }}
           >
-            Perbandingan nilai transaksi lunas (GMV) terhadap periode sebelumnya
+            Pendapatan dan jumlah pesanan per hari
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            className="inline-flex p-0.5 rounded-md border text-xs"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              borderColor: "var(--id-border)",
+        <div
+          className="inline-flex p-0.5 rounded-md border text-xs"
+          style={{
+            backgroundColor: "var(--id-surface-subtle)",
+            borderColor: "var(--id-border)",
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              onPeriodChange("weekly")
+              onHoverBar(null)
             }}
+            className="px-2.5 py-1 rounded font-semibold cursor-pointer transition-colors"
+            style={
+              period === "weekly"
+                ? { backgroundColor: "var(--id-primary)", color: "#ffffff" }
+                : { color: "var(--id-text-muted)" }
+            }
           >
-            <button
-              type="button"
-              onClick={() => {
-                onTrendModeChange("weekly")
-                onHoverBar(null)
-              }}
-              className="px-2.5 py-1 rounded font-semibold cursor-pointer transition-colors"
-              style={
-                trendMode === "weekly"
-                  ? {
-                      backgroundColor: "var(--id-primary)",
-                      color: "#ffffff",
-                    }
-                  : { color: "var(--id-text-muted)" }
-              }
-            >
-              Mingguan
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onTrendModeChange("monthly")
-                onHoverBar(null)
-              }}
-              className="px-2.5 py-1 rounded font-semibold cursor-pointer transition-colors"
-              style={
-                trendMode === "monthly"
-                  ? {
-                      backgroundColor: "var(--id-primary)",
-                      color: "#ffffff",
-                    }
-                  : { color: "var(--id-text-muted)" }
-              }
-            >
-              Bulanan
-            </button>
-          </div>
-
-          <select
-            aria-label="Rentang Grafik Penjualan"
-            value={trendRange}
-            onChange={(e) => onTrendRangeChange(e.target.value)}
-            className="h-7 px-2.5 rounded-md border text-xs font-semibold focus:outline-none cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-tint)",
-              borderColor: "var(--id-primary)",
-              color: "var(--id-primary)",
+            7 Hari
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onPeriodChange("monthly")
+              onHoverBar(null)
             }}
+            className="px-2.5 py-1 rounded font-semibold cursor-pointer transition-colors"
+            style={
+              period === "monthly"
+                ? { backgroundColor: "var(--id-primary)", color: "#ffffff" }
+                : { color: "var(--id-text-muted)" }
+            }
           >
-            <option value="nov-w4">19–26 Nov 2026</option>
-            <option value="nov-full">Nov 2026 (Mgg 1–4)</option>
-          </select>
+            30 Hari
+          </button>
         </div>
       </div>
 
       <div className="p-4 space-y-4 flex-1 flex flex-col justify-between">
-        {/* Summary Highlights */}
         <div
           className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3 rounded-lg border"
           style={{
@@ -126,19 +116,19 @@ export function RevenueChartCard({
               className="text-[10px] font-mono font-bold uppercase"
               style={{ color: "var(--id-text-muted)" }}
             >
-              Penjualan Minggu Ini
+              Total Pendapatan
             </div>
             <div
               className="text-sm font-mono font-bold tabular-nums mt-0.5"
               style={{ color: "var(--id-heading)" }}
             >
-              Rp 892.450.000
+              {kpis ? formatRupiah(kpis.totalRevenue) : "—"}
             </div>
             <div
               className="text-[11px] font-semibold"
               style={{ color: "var(--id-primary)" }}
             >
-              +14,2% vs minggu lalu
+              {kpis ? `${kpis.paidOrdersCount} pesanan lunas` : "Memuat..."}
             </div>
           </div>
 
@@ -147,19 +137,19 @@ export function RevenueChartCard({
               className="text-[10px] font-mono font-bold uppercase"
               style={{ color: "var(--id-text-muted)" }}
             >
-              Penjualan Bulan Ini
+              Total Pesanan Masuk
             </div>
             <div
               className="text-sm font-mono font-bold tabular-nums mt-0.5"
               style={{ color: "var(--id-heading)" }}
             >
-              Rp 3.428.500.000
+              {kpis ? kpis.totalOrders.toLocaleString("id-ID") : "—"}
             </div>
             <div
               className="text-[11px] font-semibold"
               style={{ color: "var(--id-primary)" }}
             >
-              +18,4% vs Okt 2026
+              Rata-rata {kpis ? formatRupiah(kpis.averageOrderValue) : "—"}
             </div>
           </div>
 
@@ -174,18 +164,19 @@ export function RevenueChartCard({
               className="text-sm font-mono font-bold tabular-nums mt-0.5"
               style={{ color: "var(--id-heading)" }}
             >
-              Rp 168.200.000
+              {peakPoint ? peakPoint.revenueLabel : "—"}
             </div>
             <div
               className="text-[11px] font-semibold"
               style={{ color: "var(--id-teal)" }}
             >
-              25 Nov 2026 (1.284 order)
+              {peakPoint
+                ? `${peakPoint.label} (${peakPoint.ordersCount} pesanan)`
+                : "Belum ada transaksi"}
             </div>
           </div>
         </div>
 
-        {/* Interactive Bar Chart */}
         <div
           className="relative rounded-lg border pt-8 px-4 pb-3"
           style={{
@@ -193,85 +184,54 @@ export function RevenueChartCard({
             backgroundColor: "var(--id-surface)",
           }}
         >
-          <div className="flex items-center justify-end gap-4 text-[11px] mb-3">
-            <span
-              className="inline-flex items-center gap-1.5"
+          {points.length === 0 ? (
+            <div
+              className="h-44 flex items-center justify-center text-xs"
               style={{ color: "var(--id-text-muted)" }}
             >
-              <span className="w-2.5 h-2.5 rounded-sm bg-slate-400/60" />
-              Periode Sebelumnya
-            </span>
-            <span
-              className="inline-flex items-center gap-1.5"
-              style={{ color: "var(--id-text-muted)" }}
-            >
-              <span
-                className="w-2.5 h-2.5 rounded-sm"
-                style={{ backgroundColor: "var(--id-primary)" }}
-              />
-              Periode Aktif
-            </span>
-          </div>
-
-          <div className="h-44 flex items-end justify-between gap-2 sm:gap-3">
-            {points.map((point, idx) => {
-              const isHovered = hoveredBarIdx === idx
-              const isPeak = point.currentHeight >= 105
-              return (
-                <div
-                  key={point.label}
-                  onMouseEnter={() => onHoverBar(idx)}
-                  onMouseLeave={() => onHoverBar(null)}
-                  className="relative flex-1 flex flex-col items-center gap-1.5 cursor-pointer group"
-                >
-                  {isHovered ? (
-                    <div
-                      className="absolute -top-14 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1.5 rounded-lg border shadow-md whitespace-nowrap pointer-events-none text-[11px]"
-                      style={{
-                        backgroundColor: "var(--id-surface)",
-                        borderColor: "var(--id-border)",
-                        color: "var(--id-text)",
-                      }}
-                    >
-                      <div className="font-semibold">{point.label}</div>
-                      <div className="font-mono text-[10px]">
-                        Aktif:{" "}
-                        <span
-                          className="font-bold"
+              Belum ada data tren penjualan untuk rentang waktu ini.
+            </div>
+          ) : (
+            <div className="h-44 flex items-end justify-between gap-1.5 sm:gap-2 overflow-x-auto">
+              {points.map((point, idx) => {
+                const isHovered = hoveredBarIdx === idx
+                const isPeak = maxRevenue > 0 && point.revenue === maxRevenue
+                return (
+                  <div
+                    key={point.date}
+                    onMouseEnter={() => onHoverBar(idx)}
+                    onMouseLeave={() => onHoverBar(null)}
+                    className="relative flex-1 min-w-[20px] flex flex-col items-center gap-1.5 cursor-pointer group"
+                  >
+                    {isHovered ? (
+                      <div
+                        className="absolute -top-12 left-1/2 -translate-x-1/2 z-20 px-2.5 py-1.5 rounded-lg border shadow-md whitespace-nowrap pointer-events-none text-[11px]"
+                        style={{
+                          backgroundColor: "var(--id-surface)",
+                          borderColor: "var(--id-border)",
+                          color: "var(--id-text)",
+                        }}
+                      >
+                        <div className="font-semibold">{point.label}</div>
+                        <div
+                          className="font-mono text-[10px] font-bold"
                           style={{ color: "var(--id-primary)" }}
                         >
-                          Rp {point.amountLabel}
-                        </span>{" "}
-                        ({point.growthLabel})
+                          {point.revenueLabel}
+                        </div>
+                        <div
+                          className="font-mono text-[10px]"
+                          style={{ color: "var(--id-text-muted)" }}
+                        >
+                          {point.ordersCount} pesanan
+                        </div>
                       </div>
-                      <div
-                        className="font-mono text-[10px]"
-                        style={{ color: "var(--id-text-muted)" }}
-                      >
-                        Sebelumnya: Rp {point.previousLabel}
-                      </div>
-                    </div>
-                  ) : null}
+                    ) : null}
 
-                  <span
-                    className="font-mono text-[10px] font-bold tabular-nums"
-                    style={{ color: "var(--id-heading)" }}
-                  >
-                    {point.amountLabel}
-                  </span>
-
-                  <div className="flex items-end gap-1 sm:gap-1.5">
                     <div
-                      className="w-3 sm:w-4 rounded-t transition-all duration-150 bg-slate-400/50"
+                      className="w-full max-w-[24px] rounded-t transition-all duration-150"
                       style={{
-                        height: `${point.previousHeight}px`,
-                        opacity: isHovered ? 0.9 : 0.7,
-                      }}
-                    />
-                    <div
-                      className="w-3 sm:w-4 rounded-t transition-all duration-150"
-                      style={{
-                        height: `${point.currentHeight}px`,
+                        height: `${point.heightPx}px`,
                         backgroundColor: isPeak
                           ? "var(--id-teal)"
                           : "var(--id-primary)",
@@ -279,18 +239,18 @@ export function RevenueChartCard({
                         transformOrigin: "bottom",
                       }}
                     />
-                  </div>
 
-                  <span
-                    className="font-mono text-[10px]"
-                    style={{ color: "var(--id-text-muted)" }}
-                  >
-                    {point.label}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
+                    <span
+                      className="font-mono text-[10px] truncate max-w-full"
+                      style={{ color: "var(--id-text-muted)" }}
+                    >
+                      {point.label}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>

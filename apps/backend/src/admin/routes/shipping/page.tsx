@@ -1,16 +1,13 @@
 import { useMemo, useState } from "react"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
-import { CourierChannelsCard } from "../../components/shipping/courier-channels-card"
 import {
-  COURIER_CHANNELS,
-  INITIAL_SHIPMENTS,
-} from "../../components/shipping/mock-shipments"
-import { ShipmentTable } from "../../components/shipping/shipment-table"
-import { TrackingDetailDrawer } from "../../components/shipping/tracking-detail-drawer"
-import type {
-  ShipmentRecord,
-  ShipmentStatus,
-} from "../../components/shipping/types"
+  ShipmentTable,
+  TrackingDetailModal,
+  useAdminShipping,
+} from "../../components/shipping"
+import { ShippingLabelModal, type ShippingLabelData } from "../../components/shipping/shipping-label-modal"
+import { openBatchPrintWindow } from "../../components/shipping/print-labels-html"
+import { rbacFetch } from "../../lib/admin-access"
 import {
   AdminFeedbackBanner,
   AdminKpiStrip,
@@ -19,7 +16,7 @@ import {
   ArrowPath,
   CheckCircleSolid,
   ClockSolid,
-  ExclamationCircleSolid,
+  CubeSolid,
   TruckFast,
 } from "../../components/ui"
 import { useAdminAccess } from "../../lib/admin-access"
@@ -28,138 +25,140 @@ import "../../styles/interdispo-admin.css"
 function ShippingContent() {
   const { can } = useAdminAccess()
   const canDispatchPickup = can("action.dispatch_pickup")
-  const [shipments, setShipments] =
-    useState<ShipmentRecord[]>(INITIAL_SHIPMENTS)
-  const [statusFilter, setStatusFilter] = useState<"all" | ShipmentStatus>("all")
-  const [courierFilter, setCourierFilter] = useState<string>("all")
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(
-    null
-  )
-  const [copiedId, setCopiedId] = useState<string | null>(null)
-  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [labelOrderId, setLabelOrderId] = useState<string | null>(null)
+  const [batchPrinting, setBatchPrinting] = useState(false)
+  const [batchDispatching, setBatchDispatching] = useState(false)
+  const [batchNotice, setBatchNotice] = useState<{
+    type: "success" | "warning" | "error"
+    message: string
+  } | null>(null)
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg)
-    window.setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev))
-    }, 3500)
-  }
+  const {
+    shipments,
+    counts,
+    shippingMode,
+    statusFilter,
+    setStatusFilter,
+    searchQuery,
+    setSearchQuery,
+    loading,
+    creatingOrderId,
+    simulatingId,
+    copiedId,
+    selectedShipment,
+    setSelectedShipmentId,
+    feedback,
+    clearFeedback,
+    fetchShipments,
+    handleCreateShipment,
+    handleSimulateStep,
+    handleCopyWaybill,
+  } = useAdminShipping(canDispatchPickup)
 
-  const handleCopyWaybill = async (shipment: ShipmentRecord) => {
+  const handleBatchPrint = async (
+    orderIds: string[],
+    paperSize: "thermal" | "a4"
+  ) => {
+    if (orderIds.length === 0) return
+    setBatchPrinting(true)
     try {
-      await navigator.clipboard.writeText(shipment.waybill)
-      setCopiedId(shipment.id)
-      showToast(`Nomor resi ${shipment.waybill} berhasil disalin.`)
-      window.setTimeout(() => {
-        setCopiedId((prev) => (prev === shipment.id ? null : prev))
-      }, 2000)
-    } catch {
-      showToast(`Resi: ${shipment.waybill}`)
-    }
-  }
-
-  const handleRequestPickup = (shipmentId: string) => {
-    if (!canDispatchPickup) {
-      showToast(
-        "Anda tidak memiliki izin action.dispatch_pickup untuk menjadwalkan pickup."
-      )
-      return
-    }
-    setShipments((prev) =>
-      prev.map((item) => {
-        if (item.id !== shipmentId) return item
-        return {
-          ...item,
-          status: "pickup_requested",
-          updatedAt: "Baru saja",
-          timeline: [
-            {
-              time: "Baru saja",
-              location: "Gudang Pusat Surabaya (60111)",
-              note: "Permintaan pickup dikirim ke kurir via Biteship API (simulasi Fase 2).",
-            },
-            ...item.timeline,
-          ],
-        }
+      const res = await rbacFetch("/admin/shipping/labels/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderIds, markPrinted: true }),
       })
-    )
-    showToast("Permintaan pickup Biteship berhasil dijadwalkan.")
+      const data = (await res.json().catch(() => ({}))) as {
+        labels?: ShippingLabelData[]
+      }
+      if (res.ok && Array.isArray(data.labels) && data.labels.length > 0) {
+        openBatchPrintWindow(data.labels, paperSize)
+        await fetchShipments()
+      }
+    } finally {
+      setBatchPrinting(false)
+    }
   }
 
-  const counts = useMemo(
-    () => ({
-      ready: shipments.filter(
-        (s) => s.status === "ready_pickup" || s.status === "pickup_requested"
-      ).length,
-      inTransit: shipments.filter((s) => s.status === "in_transit").length,
-      delivered: shipments.filter((s) => s.status === "delivered").length,
-      issue: shipments.filter((s) => s.status === "issue").length,
-    }),
-    [shipments]
-  )
+  const handleBatchCreateShipment = async (orderIds: string[]) => {
+    if (orderIds.length === 0) return
+    setBatchDispatching(true)
+    setBatchNotice(null)
+    try {
+      const res = await rbacFetch("/admin/shipping/create-shipments/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderIds }),
+      })
+      const data = (await res.json().catch(() => ({}))) as {
+        createdCount?: number
+        failedCount?: number
+        failed?: Array<{ orderId: string; message: string }>
+        message?: string
+      }
+      if (!res.ok) {
+        setBatchNotice({
+          type: "error",
+          message: data.message ?? "Gagal memproses request pickup massal.",
+        })
+        return
+      }
+      const okCount = data.createdCount ?? 0
+      const failCount = data.failedCount ?? 0
+      const firstErr = data.failed?.[0]?.message
+      setBatchNotice({
+        type: failCount > 0 ? "warning" : "success",
+        message:
+          failCount > 0
+            ? `${okCount} resi berhasil dibuat, ${failCount} pesanan gagal diproses${firstErr ? ` (${firstErr})` : ""}.`
+            : `${okCount} resi & jadwal pickup berhasil dibuat sekaligus.`,
+      })
+      await fetchShipments()
+    } finally {
+      setBatchDispatching(false)
+    }
+  }
 
   const kpiItems: AdminKpiItem[] = useMemo(
     () => [
       {
-        label: "Siap / Menunggu Pickup",
-        value: counts.ready,
-        sub: "Jadwal pickup kurir hari ini",
+        label: "Perlu Resi",
+        value: counts.awaiting_shipment,
+        sub: "Pesanan siap diterbitkan resi",
         accent: "#d97706",
+        icon: <CubeSolid className="w-4 h-4" />,
+      },
+      {
+        label: "Menunggu Pickup",
+        value: counts.confirmed,
+        sub: "Menunggu kurir menjemput paket",
+        accent: "var(--id-primary)",
         icon: <ClockSolid className="w-4 h-4" />,
       },
       {
         label: "Dalam Pengiriman",
-        value: counts.inTransit,
-        sub: "Aktif dilacak via Biteship",
+        value: counts.in_transit,
+        sub: "Sedang dilacak otomatis",
         accent: "var(--id-teal)",
         icon: <TruckFast className="w-4 h-4" />,
       },
       {
-        label: "Terkirim (7 Hari)",
+        label: "Terkirim",
         value: counts.delivered,
-        sub: "POD diterima fasilitas kesehatan",
+        sub: "Telah diterima pelanggan",
         accent: "#059669",
         icon: <CheckCircleSolid className="w-4 h-4" />,
-      },
-      {
-        label: "Kendala Kurir",
-        value: counts.issue,
-        sub: "Perlu tindak lanjut tim logistik",
-        accent: "#dc2626",
-        icon: <ExclamationCircleSolid className="w-4 h-4" />,
       },
     ],
     [counts]
   )
 
-  const filteredShipments = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    return shipments.filter((item) => {
-      if (statusFilter !== "all" && item.status !== statusFilter) return false
-      if (courierFilter !== "all" && item.courier !== courierFilter) return false
-      if (!q) return true
-      return (
-        item.orderNumber.toLowerCase().includes(q) ||
-        item.recipient.toLowerCase().includes(q) ||
-        item.waybill.toLowerCase().includes(q) ||
-        item.city.toLowerCase().includes(q)
-      )
-    })
-  }, [shipments, statusFilter, courierFilter, searchQuery])
-
-  const selectedShipment = useMemo(
-    () => shipments.find((s) => s.id === selectedShipmentId) ?? null,
-    [shipments, selectedShipmentId]
-  )
-
   return (
     <div className="w-full flex flex-col gap-y-5">
       <AdminPageHeader
-        badge="Logistik & Ekspedisi Medis • Biteship"
+        badge="Logistik & Pengiriman"
         badgeIcon={<TruckFast className="w-4 h-4" />}
         title="Pengiriman & Resi"
-        subtitle="Kelola permintaan pickup, cetak resi pengiriman, dan pantau pelacakan kurir real-time dari Gudang Pusat Surabaya (60111)."
+        subtitle="Buat resi, minta penjemputan kurir, dan pantau pengiriman secara real-time."
         actions={
           <>
             <span
@@ -170,15 +169,18 @@ function ShippingContent() {
                 color: "#ffffff",
               }}
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              Biteship Sandbox • Siap Integrasi Fase 2
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  shippingMode === "live" ? "bg-emerald-400" : "bg-amber-300"
+                }`}
+              />
+              {shippingMode === "live" ? "Mode Produksi" : "Mode Simulasi"}
             </span>
             <button
               type="button"
-              onClick={() =>
-                showToast("Sinkronisasi status resi Biteship selesai.")
-              }
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90"
+              onClick={() => void fetchShipments()}
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
               style={{
                 backgroundColor: "rgba(255, 255, 255, 0.16)",
                 border: "1px solid rgba(255, 255, 255, 0.28)",
@@ -186,45 +188,75 @@ function ShippingContent() {
               }}
             >
               <ArrowPath className="w-3.5 h-3.5" />
-              Sinkronkan Resi
+              Sinkronkan
             </button>
           </>
         }
       />
 
-      {toastMessage && (
+      {!canDispatchPickup && (
         <AdminFeedbackBanner
-          type="info"
-          message={toastMessage}
-          onClose={() => setToastMessage(null)}
+          type="warning"
+          message="Hanya lihat: Anda bisa memantau pengiriman, tetapi perlu izin “Minta Pickup Kurir & Cetak Label Massal” untuk membuat resi atau meminta pickup."
+        />
+      )}
+
+      {batchNotice && (
+        <AdminFeedbackBanner
+          type={batchNotice.type}
+          message={batchNotice.message}
+          onClose={() => setBatchNotice(null)}
+        />
+      )}
+
+      {feedback && (
+        <AdminFeedbackBanner
+          type={feedback.type}
+          message={feedback.message}
+          onClose={clearFeedback}
         />
       )}
 
       <AdminKpiStrip items={kpiItems} columns={4} />
 
       <ShipmentTable
-        shipments={filteredShipments}
+        shipments={shipments}
+        counts={counts}
+        shippingMode={shippingMode}
+        loading={loading}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
-        courierFilter={courierFilter}
-        onCourierFilterChange={setCourierFilter}
         searchQuery={searchQuery}
         onSearchQueryChange={setSearchQuery}
         copiedId={copiedId}
+        creatingOrderId={creatingOrderId}
+        simulatingId={simulatingId}
         onCopyWaybill={handleCopyWaybill}
-        onRequestPickup={handleRequestPickup}
+        onCreateShipment={handleCreateShipment}
+        onSimulateStep={handleSimulateStep}
         onSelectShipment={setSelectedShipmentId}
+        onPrintLabel={setLabelOrderId}
+        onBatchPrint={handleBatchPrint}
+        onBatchCreateShipment={handleBatchCreateShipment}
+        batchPrinting={batchPrinting}
+        batchDispatching={batchDispatching}
         canDispatchPickup={canDispatchPickup}
       />
 
-      {selectedShipment && (
-        <TrackingDetailDrawer
-          shipment={selectedShipment}
-          onClose={() => setSelectedShipmentId(null)}
-        />
-      )}
+      <TrackingDetailModal
+        shipment={selectedShipment}
+        shippingMode={shippingMode}
+        canDispatchPickup={canDispatchPickup}
+        simulatingId={simulatingId}
+        onSimulateStep={handleSimulateStep}
+        onClose={() => setSelectedShipmentId(null)}
+      />
 
-      <CourierChannelsCard channels={COURIER_CHANNELS} />
+      <ShippingLabelModal
+        orderId={labelOrderId}
+        onClose={() => setLabelOrderId(null)}
+        onPrinted={() => void fetchShipments()}
+      />
     </div>
   )
 }

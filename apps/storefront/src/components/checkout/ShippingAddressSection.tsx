@@ -1,14 +1,15 @@
 "use client"
 
-import { MapPin, Search } from "lucide-react"
+import { MapPin } from "lucide-react"
 import type { BiteshipAreaOption, BiteshipRateOption } from "@/lib/api/types"
+import { CascadingAreaPicker } from "./CascadingAreaPicker"
 import type { CheckoutFormErrors } from "./useCheckoutForm"
 
 export interface ShippingAddressSectionProps {
   allAreas: BiteshipAreaOption[]
   filteredAreas: BiteshipAreaOption[]
   areaQuery: string
-  selectedArea: BiteshipAreaOption
+  selectedArea: BiteshipAreaOption | null
   isAreaDropdownOpen: boolean
   streetAddress: string
   postalCode: string
@@ -19,7 +20,7 @@ export interface ShippingAddressSectionProps {
   errors: CheckoutFormErrors
   onAreaFocus: () => void
   onAreaQueryChange: (value: string) => void
-  onSelectArea: (area: BiteshipAreaOption) => void
+  onSelectArea: (area: BiteshipAreaOption | null) => void
   onStreetAddressChange: (value: string) => void
   onPostalCodeChange: (value: string) => void
   onOrderNoteChange: (value: string) => void
@@ -63,80 +64,14 @@ export function ShippingAddressSection({
       </div>
 
       <div className="space-y-4">
-        <div className="relative">
-          <label
-            htmlFor="checkout-area"
-            className="mb-1.5 block text-xs font-bold text-slate-700"
-          >
-            Kecamatan / Kota Tujuan <span className="text-[#DD0E1A]">*</span>
-          </label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              id="checkout-area"
-              type="text"
-              value={areaQuery}
-              onFocus={onAreaFocus}
-              onChange={(e) => onAreaQueryChange(e.target.value)}
-              placeholder="Cari Jakarta Selatan, Bandung, Surabaya..."
-              aria-autocomplete="list"
-              aria-expanded={isAreaDropdownOpen}
-              className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#014EA2]"
-            />
-          </div>
-
-          {isAreaDropdownOpen && (
-            <div className="absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-              {filteredAreas.length === 0 ? (
-                <p className="px-4 py-3 text-xs text-slate-500">
-                  Area tidak ditemukan. Pilih dari kota populer: Jakarta Selatan, Bandung, Surabaya, Tangerang, Bekasi, Semarang, Yogyakarta.
-                </p>
-              ) : (
-                filteredAreas.map((area) => {
-                  const isCurrent = selectedArea.id === area.id
-                  return (
-                    <button
-                      key={area.id}
-                      type="button"
-                      onClick={() => onSelectArea(area)}
-                      className={`flex min-h-[44px] w-full items-center justify-between px-4 py-2 text-left text-sm transition-colors ${
-                        isCurrent
-                          ? "bg-[#EEF5FC] font-bold text-[#014EA2]"
-                          : "text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span>
-                        {area.city} — {area.district},{" "}
-                        <span className="text-slate-500 font-normal">
-                          {area.province}
-                        </span>
-                      </span>
-                      <span className="font-mono text-xs text-slate-500">
-                        {area.postalCode}
-                      </span>
-                    </button>
-                  )
-                })
-              )}
-            </div>
-          )}
-
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {allAreas.slice(0, 6).map((area) => (
-              <button
-                key={area.id}
-                type="button"
-                onClick={() => onSelectArea(area)}
-                className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
-                  selectedArea.id === area.id
-                    ? "bg-[#014EA2] text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-[#EEF5FC] hover:text-[#014EA2]"
-                }`}
-              >
-                {area.city}
-              </button>
-            ))}
-          </div>
+        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4">
+          <p className="mb-3 text-xs font-bold uppercase tracking-wide text-[#014EA2]">
+            Pilih Wilayah Pengiriman
+          </p>
+          <CascadingAreaPicker
+            selectedArea={selectedArea}
+            onSelectArea={onSelectArea}
+          />
         </div>
 
         <div>
@@ -266,7 +201,7 @@ export function ShippingAddressSection({
               </div>
               <p className="text-xs text-slate-600">
                 {isPinpointConfirmed
-                  ? `Titik koordinat (${selectedArea.latitude ?? -6.2425}, ${selectedArea.longitude ?? 106.7978}) telah terpasang akurat untuk driver kurir.`
+                  ? `Titik koordinat (${selectedArea?.latitude ?? -6.2425}, ${selectedArea?.longitude ?? 106.7978}) telah terpasang akurat untuk driver kurir.`
                   : "Kurir instan Gojek & Grab memerlukan titik maps agar driver langsung menuju pintu masuk tujuan tanpa tersasar."}
               </p>
             </div>

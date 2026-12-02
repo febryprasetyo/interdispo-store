@@ -1,0 +1,3 @@
+ALTER TABLE interdispo_shipments
+  ADD COLUMN IF NOT EXISTS label_printed_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS label_print_count INTEGER NOT NULL DEFAULT 0;

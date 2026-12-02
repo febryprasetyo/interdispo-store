@@ -40,7 +40,7 @@ export function MobileCategoryMenu({
 
   return (
     <nav
-      aria-label="Menu Mobile"
+      aria-label="Menu"
       className="md:hidden bg-white border-t border-[#E2E8F0] px-4 py-3 space-y-1 text-sm"
     >
       <div className="pb-2 border-b border-slate-100 grid grid-cols-2 gap-2 text-xs font-bold">

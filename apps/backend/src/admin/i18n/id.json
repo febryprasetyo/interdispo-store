@@ -1,0 +1,1425 @@
+{
+  "general": {
+    "timeline": "Riwayat",
+    "error": "Terjadi kesalahan",
+    "enabled": "Aktif",
+    "disabled": "Nonaktif",
+    "modified": "Diubah",
+    "areYouSureDescription": "Anda akan menghapus {{entity}} {{title}}. Tindakan ini tidak bisa dibatalkan.",
+    "noRecordsFound": "Data tidak ditemukan",
+    "noResultsMessage": "Coba ubah filter atau kata kunci pencarian",
+    "noRecordsTitle": "Belum ada data",
+    "noRecordsMessage": "Belum ada data untuk ditampilkan",
+    "unsavedChangesTitle": "Keluar dari halaman ini?",
+    "unsavedChangesDescription": "Perubahan yang belum disimpan akan hilang.",
+    "fullList": "Semua",
+    "original": "Asli",
+    "selectAll": "Pilih semua",
+    "unselectAll": "Batalkan semua pilihan",
+    "remaining": "Sisa",
+    "rank": "Urutan",
+    "values_one": "{{count}} nilai",
+    "values_other": "{{count}} nilai",
+    "noRecordsMessageFiltered": "Tidak ada data yang sesuai dengan filter",
+    "quantityPrice": "Harga Grosir",
+    "exclusive": "Khusus produk",
+    "global": "Umum"
+  },
+  "metadata": {
+    "edit": {
+      "header": "Ubah Metadata",
+      "description": "Ubah metadata untuk objek ini."
+    }
+  },
+  "actions": {
+    "forceConfirm": "Tetap konfirmasi",
+    "continueEdit": "Lanjut mengubah",
+    "continueWithEmail": "Lanjutkan dengan email",
+    "idCopiedToClipboard": "ID berhasil disalin",
+    "addReason": "Tambah alasan",
+    "addNote": "Tambah catatan",
+    "edit": "Ubah",
+    "clear": "Hapus",
+    "clearAll": "Hapus semua",
+    "cannotUndo": "Tindakan ini tidak bisa dibatalkan",
+    "saveChanges": "Simpan perubahan",
+    "saveAndClose": "Simpan dan tutup",
+    "editVariantImages": "Ubah gambar varian",
+    "editImages": "Ubah gambar",
+    "show": "Tampilkan",
+    "manage": "Kelola",
+    "goToProductOption": "Buka opsi produk"
+  },
+  "app": {
+    "search": {
+      "noResultsMessage": "Coba ubah filter atau kata kunci pencarian"
+    },
+    "nav": {
+      "settings": {
+        "myAccount": "Akun saya"
+      }
+    }
+  },
+  "dataGrid": {
+    "shortcuts": {
+      "commands": {
+        "edit": "Ubah"
+      }
+    }
+  },
+  "filters": {
+    "date": {
+      "custom": "Pilih tanggal"
+    },
+    "radio": {
+      "true": "Ya",
+      "false": "Tidak"
+    },
+    "columnsLabel": "Kolom",
+    "collapse": {
+      "all": "Ciutkan semua"
+    }
+  },
+  "addresses": {
+    "shippingAddress": {
+      "editHeader": "Ubah Alamat Pengiriman"
+    },
+    "billingAddress": {
+      "editHeader": "Ubah Alamat Penagihan"
+    }
+  },
+  "email": {
+    "editHeader": "Ubah Email"
+  },
+  "products": {
+    "edit": {
+      "header": "Ubah Produk",
+      "description": "Ubah detail produk."
+    },
+    "create": {
+      "variants": {
+        "productVariants": {
+          "hint": "Urutan ini akan memengaruhi urutan varian di toko online Anda."
+        },
+        "selectValuesHint": "Pilih nilai yang dipakai untuk setiap opsi"
+      }
+    },
+    "import": {
+      "upload": {
+        "description": "Melalui impor Anda dapat menambah atau memperbarui produk. Untuk memperbarui produk yang sudah ada, Anda harus menggunakan slug URL dan ID yang sudah ada, untuk memperbarui varian yang sudah ada, Anda harus menggunakan ID yang sudah ada. Anda akan diminta konfirmasi sebelum kami mengimpor produk."
+      }
+    },
+    "deleteWarning": "Anda akan menghapus produk {{title}}. Tindakan ini tidak bisa dibatalkan.",
+    "editAttributes": "Ubah Atribut",
+    "editOptions": "Ubah Opsi",
+    "editPrices": "Ubah harga",
+    "media": {
+      "editHint": "Tambah media ke produk untuk menampilkannya di toko online Anda.",
+      "deleteWarning_one": "Anda akan menghapus {{count}} gambar. Tindakan ini tidak bisa dibatalkan.",
+      "deleteWarning_other": "Anda akan menghapus {{count}} gambar. Tindakan ini tidak bisa dibatalkan.",
+      "deleteWarningWithThumbnail_one": "Anda akan menghapus {{count}} gambar termasuk thumbnail. Tindakan ini tidak bisa dibatalkan.",
+      "deleteWarningWithThumbnail_other": "Anda akan menghapus {{count}} gambar termasuk thumbnail. Tindakan ini tidak bisa dibatalkan.",
+      "emptyState": {
+        "description": "Tambah media ke produk untuk menampilkannya di toko online Anda."
+      },
+      "manageImageVariants": "Kelola varian terkait",
+      "fileTooLarge": "Ukuran file melebihi batas {{size}}: {{name}}",
+      "variantImages": "Gambar varian",
+      "showAvailableImages": "Tampilkan gambar yang tersedia",
+      "availableImages": "Pilih gambar",
+      "selectToAdd": "Tambahkan gambar produk ke varian. Untuk gambar baru, unggah dulu ke produk.",
+      "removeSelected": "Hapus yang dipilih"
+    },
+    "deleteVariantWarning": "Anda akan menghapus varian {{title}}. Tindakan ini tidak bisa dibatalkan.",
+    "fields": {
+      "handle": {
+        "label": "Slug URL",
+        "tooltip": "Slug URL dipakai sebagai alamat produk di toko online. Jika dikosongkan, slug dibuat otomatis dari nama produk."
+      },
+      "variants": {
+        "hint": "Varian yang tidak dicentang tidak akan dibuat, urutan ini akan memengaruhi urutan varian di toko online Anda."
+      }
+    },
+    "variant": {
+      "edit": {
+        "header": "Ubah Varian"
+      },
+      "inventory": {
+        "validation": {
+          "quantity": "Jumlah wajib diisi. Masukkan angka positif."
+        },
+        "editItemDetails": "Ubah detail item",
+        "manageInventoryHint": "Jika diaktifkan, kami akan mengubah jumlah inventaris untuk Anda saat pesanan dan pengembalian dibuat.",
+        "allowBackordersHint": "Jika diaktifkan, pelanggan dapat membeli varian meskipun tidak ada jumlah yang tersedia."
+      }
+    },
+    "options": {
+      "edit": {
+        "header": "Ubah Opsi"
+      },
+      "deleteWarning": "Anda akan menghapus opsi produk: {{title}}. Tindakan ini tidak bisa dibatalkan.",
+      "manage": {
+        "header": "Kelola Opsi Produk",
+        "description": "Tambahkan atau lepaskan opsi dari produk ini.",
+        "label": "Opsi Produk",
+        "hint": "Pilih opsi yang dipakai produk ini.",
+        "placeholder": "Pilih opsi",
+        "error": {
+          "noValues": "Pilih minimal satu nilai untuk opsi yang ditambahkan."
+        }
+      }
+    },
+    "organization": {
+      "edit": {
+        "header": "Ubah Organisasi"
+      }
+    },
+    "variantMedia": {
+      "label": "Media Varian",
+      "manageVariants": "Kelola varian",
+      "addToMultipleVariants": "Tambahkan ke beberapa varian",
+      "manageVariantsDescription": "Kelola varian yang memakai gambar ini",
+      "successToast": "Gambar varian berhasil diperbarui.",
+      "emptyState": {
+        "header": "Belum ada media",
+        "description": "Tambahkan media agar varian ini tampil menarik di toko online.",
+        "action": "Tambah media"
+      }
+    },
+    "columns": {
+      "product_display": "Produk",
+      "variants_count": "Varian",
+      "sales_channels_display": "Saluran Penjualan",
+      "collection": "Koleksi",
+      "status": "Status",
+      "thumbnail": "Gambar",
+      "title": "Nama",
+      "handle": "Slug URL",
+      "created_at": "Dibuat",
+      "updated_at": "Diperbarui"
+    }
+  },
+  "collections": {
+    "editCollection": "Ubah Koleksi",
+    "handleTooltip": "Slug URL dipakai sebagai alamat koleksi di toko online. Jika dikosongkan, slug dibuat otomatis dari nama koleksi.",
+    "deleteWarning": "Anda akan menghapus koleksi {{title}}. Tindakan ini tidak bisa dibatalkan.",
+    "removeSingleProductWarning": "Anda akan menghapus produk {{title}} dari koleksi. Tindakan ini tidak bisa dibatalkan.",
+    "removeProductsWarning_one": "Anda akan menghapus {{count}} produk dari koleksi. Tindakan ini tidak bisa dibatalkan.",
+    "removeProductsWarning_other": "Anda akan menghapus {{count}} produk dari koleksi. Tindakan ini tidak bisa dibatalkan.",
+    "list": {
+      "empty": {
+        "heading": "Belum ada koleksi",
+        "description": "Belum ada koleksi untuk ditampilkan."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada koleksi yang sesuai dengan filter."
+      }
+    }
+  },
+  "categories": {
+    "subtitle": "Kelompokkan produk ke dalam kategori, lalu atur urutan dan susunannya.",
+    "create": {
+      "tabs": {
+        "organize": "Atur urutan"
+      }
+    },
+    "edit": {
+      "header": "Ubah Kategori",
+      "description": "Ubah kategori untuk memperbarui detailnya."
+    },
+    "delete": {
+      "confirmation": "Anda akan menghapus kategori {{name}}. Tindakan ini tidak bisa dibatalkan."
+    },
+    "products": {
+      "remove": {
+        "confirmation_one": "Anda akan menghapus {{count}} produk dari kategori. Tindakan ini tidak bisa dibatalkan.",
+        "confirmation_other": "Anda akan menghapus {{count}} produk dari kategori. Tindakan ini tidak bisa dibatalkan."
+      }
+    },
+    "organize": {
+      "action": "Atur urutan"
+    }
+  },
+  "inventory": {
+    "manageLocationQuantity": "Kelola jumlah lokasi",
+    "deleteWarning": "Anda akan menghapus item inventaris. Tindakan ini tidak bisa dibatalkan.",
+    "editItemDetails": "Ubah detail item",
+    "reservation": {
+      "editItemDetails": "Ubah reservasi",
+      "errors": {
+        "noAvaliableQuantity": "Lokasi stok tidak memiliki jumlah yang tersedia.",
+        "quantityOutOfRange": "Jumlah minimum adalah 1 dan jumlah maksimum adalah {{max}}"
+      }
+    },
+    "adjustInventory": {
+      "errors": {
+        "stockedQuantity": "Jumlah stok tidak dapat diperbarui menjadi kurang dari jumlah yang dipesan yaitu {{quantity}}."
+      }
+    },
+    "stock": {
+      "action": "Ubah tingkat stok",
+      "disablePrompt_one": "Anda akan menonaktifkan {{count}} tingkat lokasi. Tindakan ini tidak bisa dibatalkan.",
+      "disablePrompt_other": "Anda akan menonaktifkan {{count}} tingkat lokasi. Tindakan ini tidak bisa dibatalkan.",
+      "disabledToggleTooltip": "Tidak dapat menonaktifkan: kosongkan jumlah masuk dan/atau dipesan sebelum menonaktifkan."
+    },
+    "levelDeleted": "Stok lokasi berhasil dihapus."
+  },
+  "giftCards": {
+    "editGiftCard": "Ubah Kartu Hadiah",
+    "deleteGiftCardWarning": "Anda akan menghapus kartu hadiah {{code}}. Tindakan ini tidak bisa dibatalkan."
+  },
+  "customers": {
+    "list": {
+      "noRecordsMessage": "Pelanggan yang terdaftar akan tampil di sini.",
+      "empty": {
+        "heading": "Belum ada pelanggan",
+        "description": "Belum ada pelanggan untuk ditampilkan."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada pelanggan yang sesuai dengan filter."
+      }
+    },
+    "edit": {
+      "header": "Ubah Pelanggan"
+    },
+    "delete": {
+      "description": "Anda akan menghapus pelanggan {{email}}. Tindakan ini tidak bisa dibatalkan."
+    }
+  },
+  "customerGroups": {
+    "edit": {
+      "header": "Ubah Grup Pelanggan"
+    },
+    "delete": {
+      "description": "Anda akan menghapus grup pelanggan {{name}}. Tindakan ini tidak bisa dibatalkan."
+    },
+    "customers": {
+      "remove": {
+        "description_one": "Anda akan menghapus {{count}} pelanggan dari grup pelanggan. Tindakan ini tidak bisa dibatalkan.",
+        "description_other": "Anda akan menghapus {{count}} pelanggan dari grup pelanggan. Tindakan ini tidak bisa dibatalkan."
+      }
+    }
+  },
+  "orders": {
+    "cancelWarning": "Anda akan membatalkan pesanan {{id}}. Tindakan ini tidak bisa dibatalkan.",
+    "list": {
+      "noRecordsMessage": "Pesanan yang masuk akan tampil di sini."
+    },
+    "status": {
+      "pending": "Menunggu",
+      "archived": "Diarsipkan",
+      "requires_action": "Perlu tindakan"
+    },
+    "summary": {
+      "editOrder": "Ubah pesanan",
+      "totalAfterDiscount": "Total Setelah Diskon"
+    },
+    "payment": {
+      "isReadyToBeCaptured": "Pembayaran <0/> siap ditagih.",
+      "capture": "Tagih pembayaran",
+      "capture_short": "Tagih",
+      "status": {
+        "authorized": "Terotorisasi",
+        "partiallyAuthorized": "Terotorisasi sebagian",
+        "awaiting": "Menunggu pembayaran",
+        "captured": "Lunas",
+        "partiallyRefunded": "Dana dikembalikan sebagian",
+        "partiallyCaptured": "Lunas sebagian",
+        "refunded": "Dana dikembalikan",
+        "requiresAction": "Perlu tindakan"
+      },
+      "capturePayment": "Pembayaran sebesar {{amount}} akan ditagih.",
+      "capturePaymentSuccess": "Pembayaran sebesar {{amount}} berhasil ditagih",
+      "createRefundWrongQuantity": "Jumlah harus berupa angka antara 1 dan {{number}}",
+      "totalStoreCreditRefunds": "Total refund ke saldo toko",
+      "pendingAuthorization": "Pembayaran menunggu konfirmasi dari penyedia pembayaran.",
+      "checkStatus": "Cek status",
+      "checkStatusSuccess": "Pembayaran berhasil dikonfirmasi.",
+      "stillPending": "Pembayaran masih menunggu konfirmasi."
+    },
+    "edits": {
+      "title": "Ubah pesanan",
+      "confirmText": "Anda akan mengonfirmasi Edit Pesanan. Tindakan ini tidak bisa dibatalkan.",
+      "currentItemsDescription": "Sesuaikan jumlah item atau hapus.",
+      "create": "Ubah Pesanan",
+      "cancelSuccessToast": "Ubah pesanan dibatalkan",
+      "panel": {
+        "title": "Ubah pesanan diminta",
+        "titlePending": "Ubah pesanan tertunda"
+      },
+      "toast": {
+        "canceledSuccessfully": "Ubah pesanan dibatalkan",
+        "confirmedSuccessfully": "Ubah pesanan dikonfirmasi"
+      },
+      "validation": {
+        "quantityLowerThanFulfillment": "Tidak dapat mengatur jumlah menjadi kurang dari atau sama dengan jumlah terpenuhi"
+      }
+    },
+    "edit": {
+      "email": {
+        "title": "Ubah email"
+      },
+      "shippingAddress": {
+        "title": "Ubah alamat pengiriman"
+      },
+      "billingAddress": {
+        "title": "Ubah alamat penagihan"
+      }
+    },
+    "returns": {
+      "confirmText": "Anda akan mengonfirmasi Pengembalian. Tindakan ini tidak bisa dibatalkan.",
+      "returnableQuantityLabel": "Jumlah dapat dikembalikan",
+      "receive": {
+        "toast": {
+          "errorLargeValue": "Jumlah lebih besar dari jumlah item yang diminta.",
+          "errorNegativeValue": "Jumlah tidak bisa negatif.",
+          "errorLargeDamagedValue": "Jumlah item rusak + jumlah diterima tidak rusak melebihi total jumlah item pada pengembalian. Kurangi jumlah item tidak rusak."
+        }
+      }
+    },
+    "claims": {
+      "confirmText": "Anda akan mengonfirmasi Klaim. Tindakan ini tidak bisa dibatalkan.",
+      "carryOverPromotion": "Bawa promo pesanan",
+      "carryOverPromotionHint": "Terapkan promo pesanan ke item klaim",
+      "carryOverPromotionTooltip": "Hanya promo nominal tetap dengan alokasi per item, dan promo persentase dengan alokasi per item atau seluruh keranjang, yang bisa dibawa ke item klaim."
+    },
+    "exchanges": {
+      "confirmText": "Anda akan mengonfirmasi Penukaran. Tindakan ini tidak bisa dibatalkan.",
+      "carryOverPromotion": "Bawa promo pesanan",
+      "carryOverPromotionHint": "Terapkan promo pesanan ke item penukaran",
+      "carryOverPromotionTooltip": "Hanya promo nominal tetap dengan alokasi per item, dan promo persentase dengan alokasi per item atau seluruh keranjang, yang bisa dibawa ke item penukaran."
+    },
+    "shipment": {
+      "title": "Tandai sudah dikirim",
+      "trackingUrl": "Link pelacakan",
+      "labelUrl": "Link label"
+    },
+    "fulfillment": {
+      "cancelWarning": "Anda akan membatalkan pengiriman. Tindakan ini tidak bisa dibatalkan.",
+      "markAsDeliveredWarning": "Anda akan menandai pengiriman sebagai terkirim. Tindakan ini tidak bisa dibatalkan.",
+      "disabledItemTooltip": "Opsi pengiriman yang Anda pilih tidak mengizinkan pengiriman item ini",
+      "statusLabel": "Status pengiriman",
+      "statusTitle": "Status Pengiriman",
+      "awaitingFulfillmentBadge": "Menunggu pengiriman",
+      "number": "Pengiriman #{{number}}",
+      "create": "Buat Pengiriman",
+      "itemsToFulfillDesc": "Pilih item dan jumlah untuk dipenuhi",
+      "sendNotificationHint": "Beritahu pelanggan tentang pengiriman yang dibuat.",
+      "error": {
+        "wrongQuantity": "Hanya satu item yang tersedia untuk pengiriman",
+        "wrongQuantity_other": "Jumlah harus berupa angka antara 1 dan {{number}}",
+        "wrongQuantity_one": "Hanya satu item yang bisa dikirim"
+      },
+      "status": {
+        "notFulfilled": "Belum dikemas",
+        "partiallyFulfilled": "Dikemas sebagian",
+        "fulfilled": "Dikemas",
+        "partiallyShipped": "Dikirim sebagian",
+        "delivered": "Diterima",
+        "partiallyDelivered": "Diterima sebagian",
+        "partiallyReturned": "Diretur sebagian",
+        "returned": "Diretur",
+        "requiresAction": "Perlu tindakan",
+        "awaitingPickup": "Menunggu pickup",
+        "awaitingShipping": "Menunggu dikirim",
+        "awaitingDelivery": "Dalam pengiriman"
+      },
+      "toast": {
+        "created": "Pengiriman berhasil dibuat",
+        "canceled": "Pengiriman berhasil dibatalkan",
+        "fulfillmentShipped": "Tidak dapat membatalkan pengiriman yang sudah dikirim",
+        "fulfillmentDelivered": "Pengiriman berhasil ditandai sebagai terkirim",
+        "fulfillmentPickedUp": "Pengiriman berhasil ditandai sebagai diambil"
+      }
+    },
+    "customer": {
+      "editEmail": "Ubah email",
+      "editBillingAddress": "Ubah alamat penagihan",
+      "editShippingAddress": "Ubah alamat pengiriman"
+    },
+    "activity": {
+      "events": {
+        "fulfillment": {
+          "canceled": "Pengiriman dibatalkan"
+        },
+        "edit": {
+          "requested": "Ubah pesanan #{{editId}} diminta",
+          "confirmed": "Ubah pesanan #{{editId}} dikonfirmasi"
+        }
+      }
+    },
+    "fields": {
+      "displayId": "No. pesanan",
+      "returnableQuantity": "Jumlah dapat dikembalikan"
+    },
+    "giftCardsStoreCreditLines": "Kartu hadiah & saldo kredit",
+    "creditLines": {
+      "title": "Saldo kredit",
+      "total": "Total saldo kredit",
+      "creditOrDebit": "Kredit / Debit",
+      "createCreditLine": "Tambah saldo kredit",
+      "createCreditLineSuccess": "Saldo kredit berhasil ditambahkan",
+      "createCreditLineError": "Gagal menambahkan saldo kredit",
+      "createCreditLineDescription": "Tambahkan saldo kredit sebesar {{amount}}",
+      "operation": "Jenis",
+      "credit": "Kredit",
+      "creditDescription": "Menambah nilai pesanan",
+      "debit": "Debit",
+      "debitDescription": "Mengurangi nilai pesanan"
+    },
+    "balanceSettlement": {
+      "title": "Penyelesaian selisih",
+      "settlementType": "Cara pengembalian",
+      "settlementTypes": {
+        "paymentMethod": "Metode pembayaran",
+        "paymentMethodDescription": "Dana dikembalikan ke metode pembayaran",
+        "creditLine": "Saldo toko",
+        "creditLineDescription": "Dana dikembalikan sebagai saldo toko"
+      }
+    },
+    "export": {
+      "header": "Ekspor Daftar Pesanan",
+      "description": "Ekspor daftar pesanan ke file CSV.",
+      "success": {
+        "title": "Ekspor dimulai",
+        "description": "Anda akan diberi tahu saat file siap."
+      },
+      "filters": {
+        "title": "Filter",
+        "description": "Filter berikut akan diterapkan pada file ekspor."
+      }
+    },
+    "transfer": {
+      "guestSuccess": "Pesanan dipindahkan ke pelanggan tamu: {{email}}.",
+      "ownerType": "Jenis akun",
+      "registered": "Terdaftar",
+      "registeredDescription": "Pindahkan ke pelanggan terdaftar. Pelanggan harus menyetujui permintaan ini.",
+      "guest": "Tamu",
+      "guestDescription": "Pindahkan ke pelanggan tamu lewat email. Langsung berlaku.",
+      "newGuestOwner": "Email pemilik baru",
+      "newGuestOwnerDescription": "Email pelanggan tamu tujuan pesanan ini. Akun tamu dibuat otomatis jika belum ada."
+    },
+    "allocateItems": {
+      "toast": {
+        "error": "Gagal mengalokasikan item berikut: {{items}}"
+      }
+    }
+  },
+  "draftOrders": {
+    "deleteWarning": "Anda akan menghapus draf pesanan {{id}}. Tindakan ini tidak bisa dibatalkan.",
+    "markAsPaid": {
+      "warningDescription": "Anda akan menandai draf pesanan sebagai dibayar. Tindakan ini tidak bisa dibatalkan, dan menagih pembayaran tidak akan mungkin dilakukan nanti."
+    },
+    "list": {
+      "noRecordsMessage": "Belum ada draf pesanan",
+      "description": "Buat draf pesanan baru untuk memulai.",
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada draf pesanan yang sesuai dengan filter."
+      }
+    }
+  },
+  "stockLocations": {
+    "edit": {
+      "header": "Ubah Lokasi Stok"
+    },
+    "delete": {
+      "confirmation": "Anda akan menghapus lokasi stok \"{{name}}\". Tindakan ini tidak bisa dibatalkan.",
+      "successToast": "Lokasi \"{{name}}\" berhasil dihapus."
+    },
+    "fulfillmentProviders": {
+      "header": "Penyedia Pengiriman",
+      "label": "Penyedia pengiriman terhubung",
+      "connectedTo": "Terhubung ke {{count}} dari {{total}} penyedia pengiriman",
+      "noProviders": "Lokasi Stok ini tidak terhubung ke penyedia pengiriman mana pun.",
+      "successToast": "Penyedia pengiriman untuk lokasi stok berhasil diperbarui."
+    },
+    "fulfillmentSets": {
+      "disable": {
+        "confirmation": "Anda yakin ingin menonaktifkan \"{{name}}\"? Ini akan menghapus semua zona layanan dan opsi pengiriman terkait, dan tidak bisa dibatalkan."
+      }
+    },
+    "pickupOptions": {
+      "edit": {
+        "header": "Ubah Opsi Pengambilan"
+      }
+    },
+    "shippingOptions": {
+      "delete": {
+        "confirmation": "Anda akan menghapus opsi pengiriman \"{{name}}\". Tindakan ini tidak bisa dibatalkan."
+      },
+      "edit": {
+        "header": "Ubah Opsi Pengiriman",
+        "action": "Ubah opsi"
+      },
+      "pricing": {
+        "action": "Ubah harga"
+      },
+      "fields": {
+        "priceType": {
+          "options": {
+            "calculated": {
+              "hint": "Harga opsi pengiriman dihitung oleh penyedia pengiriman selama checkout."
+            }
+          }
+        },
+        "provider": "Penyedia pengiriman",
+        "fulfillmentOption": "Opsi pengiriman",
+        "type": "Jenis opsi pengiriman"
+      }
+    },
+    "serviceZones": {
+      "edit": {
+        "header": "Ubah Zona Layanan"
+      },
+      "delete": {
+        "confirmation": "Anda akan menghapus zona layanan \"{{name}}\". Tindakan ini tidak bisa dibatalkan."
+      }
+    },
+    "list": {
+      "noRecordsMessage": "Belum ada data",
+      "noRecordsMessageEmpty": "Belum ada lokasi",
+      "noRecordsMessageFiltered": "Tidak ada lokasi yang sesuai dengan filter"
+    },
+    "sidebar": {
+      "shippingOptionTypes": {
+        "label": "Jenis Opsi Pengiriman",
+        "description": "Kelompokkan opsi pengiriman berdasarkan jenis"
+      }
+    }
+  },
+  "shippingProfile": {
+    "delete": {
+      "description": "Anda akan menghapus profil pengiriman {{name}}. Tindakan ini tidak bisa dibatalkan."
+    }
+  },
+  "taxRegions": {
+    "delete": {
+      "confirmation": "Anda akan menghapus wilayah pajak. Tindakan ini tidak bisa dibatalkan."
+    },
+    "edit": {
+      "header": "Ubah Wilayah Pajak",
+      "hint": "Ubah detail wilayah pajak."
+    },
+    "taxOverrides": {
+      "edit": {
+        "header": "Ubah Pengabaian",
+        "hint": "Ubah tarif pajak yang mengabaikan tarif pajak default untuk kondisi yang dipilih."
+      }
+    },
+    "taxRates": {
+      "edit": {
+        "header": "Ubah Tarif Pajak",
+        "hint": "Ubah tarif pajak untuk menentukan tarif pajak untuk wilayah."
+      },
+      "delete": {
+        "confirmation": "Anda akan menghapus tarif pajak \"{{name}}\". Tindakan ini tidak bisa dibatalkan."
+      }
+    },
+    "fields": {
+      "targets": {
+        "options": {
+          "shippingOption": "Opsi pengiriman"
+        },
+        "placeholders": {
+          "shippingOption": "Cari opsi pengiriman"
+        },
+        "tags": {
+          "shippingOption": "Opsi pengiriman"
+        }
+      }
+    }
+  },
+  "promotions": {
+    "edit": {
+      "title": "Ubah Detail Promosi",
+      "rules": {
+        "title": "Ubah kondisi penggunaan"
+      },
+      "target-rules": {
+        "title": "Ubah kondisi item"
+      },
+      "buy-rules": {
+        "title": "Ubah aturan beli"
+      }
+    },
+    "campaign": {
+      "edit": {
+        "header": "Ubah Kampanye"
+      }
+    },
+    "form": {
+      "max_quantity": {
+        "title": "Jumlah Maksimum",
+        "description": "Jumlah maksimum item yang berlaku untuk promosi ini."
+      },
+      "taxInclusive": {
+        "title": "Apakah promo sudah termasuk pajak?",
+        "description": "Aktifkan agar promo dihitung setelah pajak"
+      },
+      "allocation": {
+        "once": {
+          "title": "Sekali",
+          "description": "Potongan berlaku untuk sejumlah item tertentu"
+        }
+      },
+      "value": {
+        "invalid": "Nilai promo tidak valid"
+      },
+      "limit": {
+        "title": "Batas Pemakaian",
+        "description": "Berapa kali promo ini bisa dipakai di semua pesanan. Kosongkan jika tanpa batas."
+      }
+    },
+    "deleteWarning": "Anda akan menghapus promosi {{code}}. Tindakan ini tidak bisa dibatalkan.",
+    "list": {
+      "empty": {
+        "heading": "Belum ada promo",
+        "description": "Belum ada promo untuk ditampilkan."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada promo yang sesuai dengan filter."
+      }
+    },
+    "fields": {
+      "allocationTooltip": "\"Per item\" membatasi jumlah untuk tiap item, sedangkan \"Sekali\" membatasi jumlah untuk seluruh keranjang",
+      "taxInclusive": "Termasuk Pajak",
+      "usageLimit": "Batas Pemakaian",
+      "usage": "Pemakaian",
+      "conditions": {
+        "target-rules": {
+          "order": {
+            "title": "Promo berlaku untuk item apa saja?",
+            "description": "Promo berlaku untuk item yang memenuhi syarat berikut."
+          },
+          "shipping_methods": {
+            "title": "Promo berlaku untuk metode pengiriman apa saja?",
+            "description": "Promo berlaku untuk metode pengiriman yang memenuhi syarat berikut."
+          },
+          "items": {
+            "title": "Promo berlaku untuk item apa saja?",
+            "description": "Promo berlaku untuk item yang memenuhi syarat berikut."
+          }
+        }
+      }
+    },
+    "templates": {
+      "amount_off_products": {
+        "title": "Potongan harga produk",
+        "description": "Potongan nominal untuk produk atau koleksi tertentu"
+      },
+      "amount_off_order": {
+        "title": "Potongan total belanja",
+        "description": "Potongan nominal dari total belanja"
+      },
+      "percentage_off_product": {
+        "title": "Diskon persen produk",
+        "description": "Diskon persentase untuk produk tertentu"
+      },
+      "percentage_off_order": {
+        "title": "Diskon persen total belanja",
+        "description": "Diskon persentase dari total belanja"
+      },
+      "buy_get": {
+        "title": "Beli X Gratis Y",
+        "description": "Beli produk X, dapatkan produk Y"
+      },
+      "shipping_discount": {
+        "title": "Gratis ongkir",
+        "description": "Potongan 100% untuk ongkos kirim"
+      }
+    }
+  },
+  "campaigns": {
+    "delete": {
+      "description": "Anda akan menghapus kampanye '{{name}}'. Tindakan ini tidak bisa dibatalkan."
+    },
+    "edit": {
+      "header": "Ubah Kampanye",
+      "description": "Ubah detail kampanye."
+    },
+    "configuration": {
+      "edit": {
+        "header": "Ubah Konfigurasi Kampanye",
+        "description": "Ubah konfigurasi kampanye."
+      }
+    },
+    "budget": {
+      "edit": {
+        "header": "Ubah Anggaran Kampanye"
+      },
+      "attribute": {
+        "customer_id": "pelanggan",
+        "customer_email": "email"
+      },
+      "fields": {
+        "budgetAttribute": "Batasi pemakaian per",
+        "budgetAttributeTooltip": "Tentukan berapa kali promo bisa dipakai oleh setiap pelanggan atau email.",
+        "totalUsedByAttribute": "Batas per {{attribute}}",
+        "totalUsedByAttributeCustomerId": "Batas per pelanggan",
+        "totalUsedByAttributeEmail": "Batas per email"
+      },
+      "type": {
+        "useByAttribute": {
+          "title": "Pemakaian per pelanggan atau email",
+          "titleCustomerId": "Pemakaian per pelanggan",
+          "titleEmail": "Pemakaian per email",
+          "description": "Batasi berapa kali promo bisa dipakai oleh pelanggan atau email yang sama."
+        }
+      }
+    },
+    "promotions": {
+      "remove": {
+        "description": "Anda akan menghapus {{count}} promosi dari kampanye. Tindakan ini tidak bisa dibatalkan."
+      }
+    },
+    "deleteCampaignWarning": "Anda akan menghapus kampanye {{name}}. Tindakan ini tidak bisa dibatalkan.",
+    "list": {
+      "empty": {
+        "heading": "Belum ada kampanye",
+        "description": "Belum ada kampanye untuk ditampilkan."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada kampanye yang sesuai dengan filter."
+      }
+    },
+    "fields": {
+      "totalUsedByAttribute": "Total dipakai"
+    }
+  },
+  "priceLists": {
+    "delete": {
+      "confirmation": "Anda akan menghapus daftar harga \"{{title}}\". Tindakan ini tidak bisa dibatalkan."
+    },
+    "edit": {
+      "header": "Ubah Daftar Harga"
+    },
+    "configuration": {
+      "edit": {
+        "header": "Ubah Konfigurasi Daftar Harga",
+        "description": "Ubah konfigurasi daftar harga."
+      }
+    },
+    "products": {
+      "actions": {
+        "editPrices": "Ubah harga"
+      },
+      "delete": {
+        "confirmation_one": "Anda akan menghapus harga untuk {{count}} produk dalam daftar harga. Tindakan ini tidak bisa dibatalkan.",
+        "confirmation_other": "Anda akan menghapus harga untuk {{count}} produk dalam daftar harga. Tindakan ini tidak bisa dibatalkan."
+      }
+    },
+    "list": {
+      "empty": {
+        "heading": "Belum ada daftar harga",
+        "description": "Belum ada daftar harga untuk ditampilkan."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada daftar harga yang sesuai dengan filter."
+      }
+    },
+    "quantityPricing": {
+      "header": "Harga Grosir untuk {{name}}",
+      "description": "Atur harga varian berdasarkan jumlah pembelian di keranjang.",
+      "actions": {
+        "addPrice": "Tambah harga"
+      },
+      "rules": {
+        "amount": "Harga varian",
+        "minQuantity": "Jumlah minimum di keranjang",
+        "maxQuantity": "Jumlah maksimum di keranjang",
+        "qty": "JML",
+        "allQuantities": "Semua jumlah",
+        "min": "Min",
+        "max": "Maks"
+      },
+      "attributes": {
+        "quantity": "Jumlah di keranjang"
+      },
+      "summaries": {
+        "range": "Jika <0>{{attribute}}</0> antara <1>{{min}}</1> dan <2>{{max}}</2>",
+        "greaterThan": "Jika <0>{{attribute}}</0> ≥ <1>{{min}}</1>",
+        "lessThan": "Jika <0>{{attribute}}</0> ≤ <1>{{max}}</1>"
+      },
+      "errors": {
+        "minGreaterThanMax": "Jumlah minimum tidak boleh lebih besar dari jumlah maksimum",
+        "mustBePositive": "Jumlah minimal 1"
+      }
+    }
+  },
+  "profile": {
+    "edit": {
+      "header": "Ubah Profil"
+    },
+    "mfa": {
+      "title": "Verifikasi Dua Langkah",
+      "description": "Wajibkan kode dari aplikasi autentikator setiap kali masuk.",
+      "status": "Status",
+      "method": "Metode",
+      "enabled": "Aktif",
+      "disabled": "Nonaktif",
+      "pending": "Menunggu pengaturan",
+      "authenticatorApp": "Aplikasi autentikator",
+      "noMethod": "Belum ada metode verifikasi yang aktif",
+      "setupTitle": "Atur aplikasi autentikator",
+      "setupAuthenticatorApp": "Atur aplikasi autentikator",
+      "setupDescription": "Pindai kode QR dengan aplikasi autentikator, lalu masukkan 6 digit kode untuk menyelesaikan pengaturan.",
+      "setupError": "Aplikasi autentikator gagal diatur.",
+      "verifyError": "Kode verifikasi tidak valid.",
+      "qrError": "Kode QR gagal dibuat.",
+      "recoveryCodesTitle": "Kode pemulihan",
+      "recoveryCodesDescription": "Salin dan simpan kode pemulihan ini untuk berjaga-jaga jika Anda kehilangan akses ke aplikasi autentikator.",
+      "recoveryCodesError": "Kode pemulihan gagal dibuat.",
+      "disableTitle": "Nonaktifkan verifikasi dua langkah",
+      "disableDescription": "Verifikasi dua langkah untuk akun Anda akan dinonaktifkan.",
+      "disableChallengeDescription": "Masukkan 6 digit kode dari aplikasi autentikator untuk menonaktifkan verifikasi dua langkah.",
+      "disableError": "Verifikasi dua langkah gagal dinonaktifkan.",
+      "disableSuccess": "Verifikasi dua langkah dinonaktifkan"
+    }
+  },
+  "users": {
+    "editUser": "Ubah Pengguna",
+    "deleteInviteWarning": "Anda akan menghapus undangan untuk {{email}}. Tindakan ini tidak bisa dibatalkan.",
+    "deleteUserWarning": "Anda akan menghapus pengguna {{name}}. Tindakan ini tidak bisa dibatalkan.",
+    "inviteRolesTooltip": "Jika tidak ada peran yang dipilih, pengguna akan diundang sebagai superuser."
+  },
+  "store": {
+    "editStore": "Ubah toko",
+    "edit": {
+      "header": "Ubah Toko"
+    },
+    "defaultLocale": "Bahasa bawaan",
+    "locales": "Bahasa",
+    "removeLocaleWarning_one": "{{count}} bahasa akan dihapus dari toko, beserta semua terjemahannya.",
+    "removeLocaleWarning_other": "{{count}} bahasa akan dihapus dari toko, beserta semua terjemahannya.",
+    "localeAlreadyAdded": "Bahasa ini sudah ditambahkan ke toko.",
+    "toast": {
+      "localesUpdated": "Bahasa berhasil diperbarui",
+      "localesRemoved": "Bahasa berhasil dihapus dari toko"
+    }
+  },
+  "regions": {
+    "editRegion": "Ubah Wilayah",
+    "deleteRegionWarning": "Anda akan menghapus wilayah {{name}}. Tindakan ini tidak bisa dibatalkan.",
+    "removeCountriesWarning_one": "Anda akan menghapus {{count}} negara dari wilayah ini. Tindakan ini tidak bisa dibatalkan.",
+    "removeCountriesWarning_other": "Anda akan menghapus {{count}} negara dari wilayah ini. Tindakan ini tidak bisa dibatalkan.",
+    "removeCountryWarning": "Anda akan menghapus negara {{name}} dari wilayah ini. Tindakan ini tidak bisa dibatalkan.",
+    "deleteShippingOptionWarning": "Anda akan menghapus opsi pengiriman {{name}}. Tindakan ini tidak bisa dibatalkan.",
+    "toast": {
+      "edit": "Ubah wilayah tersimpan"
+    },
+    "shippingOption": {
+      "editShippingOption": "Ubah Opsi Pengiriman",
+      "fulfillmentMethod": "Metode Pengiriman"
+    },
+    "list": {
+      "empty": {
+        "heading": "Belum ada wilayah",
+        "description": "Belum ada wilayah untuk ditampilkan."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada wilayah yang sesuai dengan filter."
+      }
+    }
+  },
+  "taxes": {
+    "settings": {
+      "editTaxSettings": "Ubah Pengaturan Pajak"
+    },
+    "taxRate": {
+      "deleteRateDescription": "Anda akan menghapus tarif pajak {{name}}. Tindakan ini tidak bisa dibatalkan.",
+      "editRateAction": "Ubah tarif",
+      "editOverridesAction": "Ubah pengabaian",
+      "editOverridesTitle": "Ubah Pengabaian Tarif Pajak",
+      "deleteTaxRateWarning": "Anda akan menghapus tarif pajak {{name}}. Tindakan ini tidak bisa dibatalkan."
+    }
+  },
+  "locations": {
+    "editLocation": "Ubah lokasi",
+    "deleteLocationWarning": "Anda akan menghapus lokasi {{name}}. Tindakan ini tidak bisa dibatalkan."
+  },
+  "reservations": {
+    "subtitle": "Kelola jumlah item inventaris yang dipesan.",
+    "deleteWarning": "Anda akan menghapus reservasi. Tindakan ini tidak bisa dibatalkan."
+  },
+  "salesChannels": {
+    "editSalesChannel": "Ubah saluran penjualan",
+    "deleteSalesChannelWarning": "Anda akan menghapus saluran penjualan {{name}}. Tindakan ini tidak bisa dibatalkan."
+  },
+  "apiKeyManagement": {
+    "create": {
+      "copySecretTokenSuccess": "Kunci rahasia berhasil disalin ke clipboard.",
+      "copySecretTokenFailure": "Gagal menyalin kunci rahasia ke clipboard."
+    },
+    "edit": {
+      "header": "Ubah Kunci API",
+      "description": "Ubah judul kunci API."
+    },
+    "delete": {
+      "warning": "Anda akan menghapus kunci API {{title}}. Tindakan ini tidak bisa dibatalkan."
+    },
+    "revoke": {
+      "warning": "Anda akan mencabut kunci API {{title}}. Tindakan ini tidak bisa dibatalkan."
+    },
+    "removeSalesChannel": {
+      "warning": "Anda akan menghapus saluran penjualan {{name}} dari kunci API. Tindakan ini tidak bisa dibatalkan.",
+      "warningBatch_one": "Anda akan menghapus {{count}} saluran penjualan dari kunci API. Tindakan ini tidak bisa dibatalkan.",
+      "warningBatch_other": "Anda akan menghapus {{count}} saluran penjualan dari kunci API. Tindakan ini tidak bisa dibatalkan."
+    },
+    "actions": {
+      "copySuccessToast": "Kunci API berhasil disalin ke clipboard."
+    }
+  },
+  "returnReasons": {
+    "editReason": "Ubah Alasan Pengembalian",
+    "edit": {
+      "header": "Ubah Alasan Pengembalian",
+      "subtitle": "Ubah nilai alasan pengembalian."
+    },
+    "delete": {
+      "confirmation": "Anda akan menghapus alasan pengembalian \"{{label}}\". Tindakan ini tidak bisa dibatalkan."
+    }
+  },
+  "productTypes": {
+    "edit": {
+      "header": "Ubah Jenis Produk"
+    },
+    "delete": {
+      "confirmation": "Anda akan menghapus jenis produk \"{{value}}\". Tindakan ini tidak bisa dibatalkan."
+    }
+  },
+  "productTags": {
+    "edit": {
+      "header": "Ubah Tag Produk",
+      "subtitle": "Ubah nilai tag produk."
+    },
+    "delete": {
+      "confirmation": "Anda akan menghapus tag produk {{value}}. Tindakan ini tidak bisa dibatalkan."
+    }
+  },
+  "statuses": {
+    "enabled": "Aktif",
+    "disabled": "Nonaktif"
+  },
+  "fields": {
+    "requiredQuantity": "Jumlah wajib",
+    "handle": "Slug URL",
+    "qty": "jumlah.",
+    "totalRedemptions": "Total pemakaian",
+    "fulfillmentProviders": "Penyedia Pengiriman",
+    "fulfillmentProvider": "Penyedia Pengiriman",
+    "totalExclTax": "Total sebelum pajak",
+    "fulfillment": "Pengiriman",
+    "inventoryQuantity": "Jumlah inventaris",
+    "quantity": "Jumlah",
+    "actions": "Aksi",
+    "reference": "Referensi",
+    "reference_id": "ID Referensi",
+    "enabledInStore": "Aktif di toko",
+    "isReturn": "Retur",
+    "promotionCode": "Kode promo",
+    "serviceZone": "Zona Layanan",
+    "creditTotal": "Total Saldo Kredit",
+    "resource": "Data",
+    "operation": "Aksi"
+  },
+  "layout": {
+    "customizeTopbar": "Atur bilah atas",
+    "customizeSidebar": "Atur sidebar",
+    "customizeSettingsSidebar": "Atur sidebar pengaturan",
+    "customizePage": "Atur halaman",
+    "customizeLayout": "Atur tata letak",
+    "viewingPersonalLayout": "Anda melihat tata letak pribadi",
+    "viewingSystemLayout": "Anda melihat tata letak bawaan",
+    "personalView": "Pribadi",
+    "defaultView": "Bawaan",
+    "empty": "Kosong",
+    "dropToSectionEnd": "Letakkan di sini untuk memindahkan ke akhir",
+    "dragToReorder": "Geser untuk mengubah urutan",
+    "saveForEveryone": "Simpan untuk semua",
+    "saveForEveryoneTitle": "Simpan tata letak untuk semua pengguna",
+    "saveForEveryoneDescription": "Tata letak bawaan halaman ini akan diperbarui untuk semua pengguna yang belum mengaturnya sendiri. Lanjutkan?",
+    "saveSuccess": "Tata letak tersimpan"
+  },
+  "productOptions": {
+    "domain": "Opsi",
+    "subtitle": "Kelola opsi produk beserta nilainya.",
+    "values": {
+      "header": "Nilai",
+      "list": {
+        "noRecords": "Opsi ini belum punya nilai."
+      },
+      "delete": {
+        "confirmation": "Nilai opsi \"{{value}}\" akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+        "successToast": "Nilai opsi berhasil dihapus."
+      }
+    },
+    "products": {
+      "list": {
+        "noRecords": "Belum ada produk yang memakai opsi ini."
+      }
+    },
+    "create": {
+      "header": "Buat Opsi Produk",
+      "hint": "Buat opsi produk baru dan atur nilainya.",
+      "successToast": "Opsi produk \"{{title}}\" berhasil dibuat.",
+      "tabs": {
+        "details": "Detail",
+        "organize": "Atur urutan"
+      }
+    },
+    "manage": {
+      "exclusiveOption": "Opsi khusus produk"
+    },
+    "edit": {
+      "header": "Ubah Opsi Produk",
+      "description": "Perbarui detail opsi produk dan nilainya.",
+      "successToast": "Opsi produk \"{{title}}\" berhasil diperbarui."
+    },
+    "delete": {
+      "confirmation": "Opsi produk \"{{title}}\" akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+      "successToast": "Opsi produk berhasil dihapus."
+    },
+    "fields": {
+      "title": {
+        "label": "Nama",
+        "placeholder": "Ukuran"
+      },
+      "values": {
+        "label": "Nilai",
+        "placeholder": "S, M, L"
+      }
+    }
+  },
+  "roles": {
+    "domain": "Peran",
+    "subtitle": "Kelola peran dan hak akses.",
+    "create": {
+      "header": "Buat peran",
+      "hint": "Buat peran untuk mengatur akses di admin.",
+      "successToast": "Peran {{name}} berhasil dibuat",
+      "tabs": {
+        "details": "Detail",
+        "permissions": "Hak akses"
+      },
+      "permissions": {
+        "empty": {
+          "heading": "Belum ada hak akses",
+          "description": "Belum ada hak akses yang bisa dipilih."
+        },
+        "filtered": {
+          "heading": "Tidak ada hasil",
+          "description": "Tidak ada hak akses yang sesuai dengan filter."
+        }
+      }
+    },
+    "edit": {
+      "header": "Ubah peran",
+      "successToast": "Peran {{name}} berhasil diperbarui"
+    },
+    "delete": {
+      "title": "Hapus peran",
+      "description": "Peran {{name}} akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+      "successToast": "Peran {{name}} berhasil dihapus"
+    },
+    "fields": {
+      "permissions": "Hak akses"
+    },
+    "actions": {
+      "managePermissions": "Kelola hak akses"
+    },
+    "users": {
+      "alreadyAddedTooltip": "Pengguna sudah memiliki peran ini.",
+      "unassignableRoleTooltip": "Anda tidak bisa memberikan peran ini karena hak akses Anda tidak mencakup semua aturannya.",
+      "add": {
+        "successToast_one": "Pengguna berhasil ditambahkan ke peran.",
+        "successToast_other": "Pengguna berhasil ditambahkan ke peran.",
+        "list": {
+          "noRecordsMessage": "Buat pengguna terlebih dahulu."
+        }
+      },
+      "remove": {
+        "title_one": "Keluarkan pengguna",
+        "title_other": "Keluarkan pengguna",
+        "description_one": "{{count}} pengguna akan dikeluarkan dari peran ini. Tindakan ini tidak bisa dibatalkan.",
+        "description_other": "{{count}} pengguna akan dikeluarkan dari peran ini. Tindakan ini tidak bisa dibatalkan."
+      },
+      "list": {
+        "noRecordsMessage": "Belum ada pengguna dengan peran ini."
+      }
+    },
+    "permissions": {
+      "header": "Kelola hak akses",
+      "hint": "Pilih hak akses yang dimiliki peran ini.",
+      "empty": {
+        "heading": "Belum ada hak akses",
+        "description": "Belum ada hak akses yang bisa dipilih."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada hak akses yang sesuai dengan filter."
+      }
+    },
+    "list": {
+      "empty": {
+        "heading": "Belum ada peran",
+        "description": "Buat peran untuk mengatur akses di admin."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada peran yang sesuai dengan filter."
+      }
+    }
+  },
+  "policies": {
+    "domain": "Kebijakan Akses",
+    "subtitle": "Tentukan hak akses yang bisa diberikan oleh peran.",
+    "create": {
+      "header": "Buat kebijakan akses",
+      "hint": "Buat hak akses baru yang bisa dipasang ke peran.",
+      "successToast": "Kebijakan {{key}} berhasil dibuat"
+    },
+    "edit": {
+      "header": "Ubah kebijakan akses",
+      "successToast": "Kebijakan {{key}} berhasil diperbarui"
+    },
+    "delete": {
+      "title": "Hapus kebijakan akses",
+      "description": "Kebijakan {{key}} akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+      "successToast": "Kebijakan {{key}} berhasil dihapus"
+    },
+    "fields": {
+      "roles": "Peran",
+      "users": "Pengguna"
+    },
+    "list": {
+      "empty": {
+        "heading": "Belum ada kebijakan akses",
+        "description": "Buat kebijakan untuk mengatur hak akses yang bisa diberikan peran."
+      },
+      "filtered": {
+        "heading": "Tidak ada hasil",
+        "description": "Tidak ada kebijakan yang sesuai dengan filter."
+      }
+    },
+    "roles": {
+      "list": {
+        "noRecordsMessage": "Belum ada peran yang memakai kebijakan ini."
+      },
+      "empty": {
+        "heading": "Belum ada peran",
+        "description": "Belum ada peran yang memakai kebijakan ini."
+      }
+    }
+  },
+  "translations": {
+    "domain": "Terjemahan",
+    "settings": {
+      "header": "Kelola data yang bisa diterjemahkan",
+      "successToast": "Pengaturan berhasil diperbarui"
+    },
+    "actions": {
+      "manage": "Kelola terjemahan",
+      "manageEntities": "Kelola jenis data",
+      "manageLocales": "Kelola bahasa"
+    },
+    "subtitle": "Kelola terjemahan data toko Anda",
+    "list": {
+      "metrics": "{{translated}} dari {{total}} terjemahan"
+    },
+    "edit": {
+      "successToast": "Terjemahan berhasil diperbarui",
+      "unsavedChanges": {
+        "title": "Terjemahan belum disimpan",
+        "description": "Ada perubahan yang belum disimpan. Simpan dulu agar tidak hilang."
+      }
+    },
+    "bulk": {
+      "header": "Ubah Terjemahan Sekaligus",
+      "mainColumn": "Bahasa"
+    },
+    "activeLocales": {
+      "heading": "Bahasa",
+      "subtitle": "Terjemahan aktif",
+      "noLocalesTip": "Atur minimal satu bahasa untuk mulai menerjemahkan data",
+      "noLocalesTipConfigureAction": "Atur"
+    },
+    "completion": {
+      "heading": "Kolom yang diterjemahkan",
+      "translated": "Sudah diterjemahkan",
+      "toTranslate": "Belum diterjemahkan",
+      "footer": "Bahasa"
+    }
+  },
+  "refundReasons": {
+    "domain": "Alasan Refund",
+    "subtitle": "Kelola alasan pengembalian dana.",
+    "calloutHint": "Kelola alasan untuk mengelompokkan refund.",
+    "editReason": "Ubah Alasan Refund",
+    "create": {
+      "header": "Tambah Alasan Refund",
+      "subtitle": "Tentukan alasan refund yang paling sering terjadi.",
+      "hint": "Buat alasan refund baru untuk mengelompokkan refund.",
+      "successToast": "Alasan refund {{label}} berhasil dibuat."
+    },
+    "edit": {
+      "header": "Ubah Alasan Refund",
+      "subtitle": "Perbarui alasan refund.",
+      "successToast": "Alasan refund {{label}} berhasil diperbarui."
+    },
+    "delete": {
+      "confirmation": "Alasan refund \"{{label}}\" akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+      "successToast": "Alasan refund berhasil dihapus."
+    },
+    "fields": {
+      "label": {
+        "label": "Label",
+        "placeholder": "Kompensasi untuk pelanggan"
+      },
+      "code": {
+        "label": "Kode",
+        "placeholder": "kompensasi_pelanggan"
+      },
+      "description": {
+        "label": "Deskripsi",
+        "placeholder": "Pelanggan mengalami kendala saat berbelanja"
+      }
+    }
+  },
+  "login": {
+    "mfa": {
+      "title": "Verifikasi Dua Langkah",
+      "description": "Masukkan 6 digit kode dari aplikasi autentikator.",
+      "recoveryDescription": "Masukkan salah satu kode pemulihan Anda.",
+      "recoveryCodePlaceholder": "Kode pemulihan",
+      "verify": "Verifikasi",
+      "verifyError": "Kode verifikasi tidak valid.",
+      "completeError": "Verifikasi gagal diselesaikan.",
+      "backToLogin": "Kembali ke halaman masuk",
+      "useRecoveryCodePrompt": "Tidak bisa membuka aplikasi autentikator?",
+      "useRecoveryCode": "Pakai kode pemulihan",
+      "useAuthenticatorPrompt": "Bisa membuka aplikasi autentikator?",
+      "useAuthenticator": "Pakai kode autentikator"
+    }
+  },
+  "shippingOptionTypes": {
+    "domain": "Jenis Opsi Pengiriman",
+    "subtitle": "Kelompokkan opsi pengiriman berdasarkan jenis.",
+    "create": {
+      "header": "Buat Jenis Opsi Pengiriman",
+      "hint": "Buat jenis baru untuk mengelompokkan opsi pengiriman.",
+      "successToast": "Jenis opsi pengiriman {{label}} berhasil dibuat."
+    },
+    "edit": {
+      "header": "Ubah Jenis Opsi Pengiriman",
+      "successToast": "Jenis opsi pengiriman {{label}} berhasil diperbarui."
+    },
+    "delete": {
+      "confirmation": "Jenis opsi pengiriman \"{{label}}\" akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+      "successToast": "Jenis opsi pengiriman \"{{label}}\" berhasil dihapus."
+    },
+    "fields": {
+      "label": "Label",
+      "code": "Kode",
+      "description": "Deskripsi"
+    }
+  },
+  "propertyLabels": {
+    "domain": "Label Kolom",
+    "title": "Label Kolom",
+    "subtitle": "Kelola label kolom untuk tabel yang bisa diatur.",
+    "fields": {
+      "module": "Modul",
+      "model": "Model",
+      "propertyCount": "Jumlah Kolom",
+      "hasOverrides": "Ada Label Khusus"
+    }
+  },
+  "labels": {
+    "selectValue": "Pilih Nilai",
+    "selectValues": "Pilih Nilai"
+  },
+  "views": {
+    "save": "Simpan",
+    "saveAsNew": "Simpan sebagai tampilan baru",
+    "updateDefaultForEveryone": "Jadikan bawaan untuk semua",
+    "updateViewName": "Perbarui tampilan",
+    "prompts": {
+      "updateDefault": {
+        "title": "Perbarui tampilan bawaan",
+        "description": "Tampilan bawaan akan diperbarui untuk semua pengguna. Lanjutkan?",
+        "confirmText": "Perbarui untuk semua",
+        "cancelText": "Batal"
+      },
+      "updateView": {
+        "title": "Perbarui tampilan",
+        "description": "Perbarui tampilan \"{{name}}\"?",
+        "confirmText": "Perbarui",
+        "cancelText": "Batal"
+      }
+    }
+  },
+  "auth": {
+    "login": {
+      "authenticationFailed": "Gagal masuk",
+      "cloud": "Masuk dengan Medusa Cloud"
+    }
+  },
+  "permissions": {
+    "accessDenied": {
+      "title": "Akses Ditolak",
+      "description": "Anda belum punya akses ke halaman ini.",
+      "requiredPermission": "Hak akses yang dibutuhkan: {{permission}}",
+      "action": "Anda belum punya izin untuk melakukan tindakan ini."
+    },
+    "requiredPermissions": {
+      "title": "Hak akses yang dibutuhkan",
+      "none": "Halaman ini tidak membutuhkan hak akses khusus.",
+      "anyOf": "Salah satu dari",
+      "allOf": "Semua dari",
+      "source": "Sumber: {{source}}"
+    },
+    "resources": {
+      "customer": "Pelanggan",
+      "customer_group": "Grup Pelanggan",
+      "order": "Pesanan",
+      "product": "Produk",
+      "product_category": "Kategori Produk",
+      "product_collection": "Koleksi Produk",
+      "product_tag": "Tag Produk",
+      "product_type": "Jenis Produk",
+      "inventory": "Inventaris",
+      "reservation": "Reservasi Stok",
+      "promotion": "Promo",
+      "campaign": "Kampanye",
+      "price_list": "Daftar Harga",
+      "region": "Wilayah",
+      "store": "Toko",
+      "user": "Pengguna",
+      "role": "Peran",
+      "permission": "Hak Akses",
+      "sales_channel": "Saluran Penjualan",
+      "stock_location": "Lokasi Stok",
+      "shipping_profile": "Profil Pengiriman",
+      "shipping_option": "Opsi Pengiriman",
+      "tax_region": "Wilayah Pajak",
+      "api_key": "Kunci API",
+      "return_reason": "Alasan Retur",
+      "refund_reason": "Alasan Refund",
+      "workflow": "Alur Kerja",
+      "translation": "Terjemahan"
+    },
+    "actions": {
+      "read": "Lihat",
+      "create": "Buat",
+      "update": "Ubah",
+      "delete": "Hapus"
+    }
+  }
+}

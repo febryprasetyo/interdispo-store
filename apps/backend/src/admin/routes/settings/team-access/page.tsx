@@ -53,8 +53,8 @@ function TeamAccessContent() {
       <AdminPageHeader
         badge="Keamanan & Tata Kelola Staf"
         badgeIcon={<ShieldCheck className="w-4 h-4" />}
-        title="Tim & Hak Akses (RBAC)"
-        subtitle="Atur Role Utama dan toggle ON/OFF hak akses per modul serta aksi sensitif untuk setiap staf operasional."
+        title="Tim & Hak Akses"
+        subtitle="Atur peran dan hak akses setiap staf, baik per menu maupun per aksi sensitif."
         actions={
           <div
             className="inline-flex p-1 rounded-lg"

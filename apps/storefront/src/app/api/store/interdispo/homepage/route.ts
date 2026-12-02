@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server"
-import { mockGetHomepage } from "@/lib/api/mock-service"
+import { storefrontServerApi } from "@/lib/api/server"
 
+export const dynamic = "force-dynamic"
+
+/** Proxies the CMS homepage from the Medusa backend, falling back to local mocks. */
 export async function GET() {
-  const payload = mockGetHomepage()
-  return NextResponse.json(payload)
+  return NextResponse.json(await storefrontServerApi.getHomepage())
 }

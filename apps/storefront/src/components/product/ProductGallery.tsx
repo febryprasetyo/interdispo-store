@@ -85,6 +85,9 @@ function getCategoryVisual(categorySlug: string) {
 
 export function ProductGallery({ product }: ProductGalleryProps) {
   const [activeView, setActiveView] = useState<ViewTabId>("product")
+  const images = product.images?.length ? product.images : [product.imageUrl]
+  const [activeImage, setActiveImage] = useState(0)
+  const mainImage = images[Math.min(activeImage, images.length - 1)]
   const [zoomOpen, setZoomOpen] = useState(false)
 
   const visual = getCategoryVisual(product.categorySlug)
@@ -176,7 +179,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           } rounded-xl bg-white border border-slate-200 flex items-center justify-center p-4 mb-3`}
         >
           <img
-            src={product.imageUrl}
+            src={mainImage}
             alt={product.title}
             className="w-full h-full object-contain"
           />
@@ -237,6 +240,26 @@ export function ProductGallery({ product }: ProductGalleryProps) {
             <span className="hidden sm:inline">Perbesar</span>
           </button>
         </div>
+
+        {/* Product photo thumbnails (all images managed in Admin) */}
+        {activeView === "product" && images.length > 1 ? (
+          <div className="flex gap-2 mt-3 overflow-x-auto" aria-label="Foto produk">
+            {images.map((src, idx) => (
+              <button
+                key={`${src}-${idx}`}
+                type="button"
+                onClick={() => setActiveImage(idx)}
+                aria-label={`Foto ${idx + 1}`}
+                aria-current={idx === activeImage ? "true" : undefined}
+                className={`w-16 h-16 shrink-0 rounded-lg border bg-white p-1 transition-colors ${
+                  idx === activeImage ? "border-[#014EA2]" : "border-slate-200 hover:border-[#014EA2]/50"
+                }`}
+              >
+                <img src={src} alt="" className="w-full h-full object-contain" />
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         {/* 4 Interactive Clinical Thumbnails */}
         <div

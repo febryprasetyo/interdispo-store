@@ -1,27 +1,37 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { ArrowRight, Check, Loader2, ShieldCheck, Tag, X } from "lucide-react"
+import type { PromotionPublicItem } from "@interdispo/shared-types"
 import type { CartItem } from "@/context/CartContext"
-import type { BiteshipRateOption } from "@/lib/api/types"
+import type { BiteshipRateOption, PaymentChannel } from "@/lib/api/types"
 import { formatRupiah } from "@/lib/data/format"
+import { CheckoutPaymentSelector } from "./CheckoutPaymentSelector"
 import type { AppliedPromo, AvailablePromoOption } from "./useCheckoutForm"
 
 export interface OrderSummarySidebarProps {
   items: CartItem[]
   subtotal: number
-  selectedRate: BiteshipRateOption
+  selectedRate: BiteshipRateOption | null
   shippingFee: number
   insuranceFee: number
   grandTotal: number
   promoCodeInput: string
-  availablePromotions: AvailablePromoOption[]
+  availablePromotions?: AvailablePromoOption[]
   appliedPromo: AppliedPromo | null
   isCheckingPromo: boolean
   promoError: string | null
   isSubmitting: boolean
+  selectedPaymentChannel: PaymentChannel
+  onSelectPaymentChannel: (channel: PaymentChannel) => void
   onPromoInputChange: (value: string) => void
   onApplyPromo: (code?: string) => void
   onRemovePromo: () => void
+}
+
+function formatPromoChipLabel(promo: PromotionPublicItem): string {
+  const { type, value } = promo.application_method
+  return type === "percentage" ? `-${value}%` : `-${formatRupiah(value)}`
 }
 
 /**
@@ -35,15 +45,47 @@ export function OrderSummarySidebar({
   insuranceFee,
   grandTotal,
   promoCodeInput,
-  availablePromotions,
   appliedPromo,
   isCheckingPromo,
   promoError,
   isSubmitting,
+  selectedPaymentChannel,
+  onSelectPaymentChannel,
   onPromoInputChange,
   onApplyPromo,
   onRemovePromo,
 }: OrderSummarySidebarProps) {
+  const [livePromotions, setLivePromotions] = useState<AvailablePromoOption[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    fetch("/api/store/interdispo/promotions", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return []
+        const data = (await res.json()) as { promotions?: PromotionPublicItem[] }
+        return Array.isArray(data.promotions) ? data.promotions : []
+      })
+      .then((promos) => {
+        if (cancelled) return
+        setLivePromotions(
+          promos
+            .filter((p) => p.is_active)
+            .map((p) => ({
+              code: p.code,
+              title: p.title,
+              discountLabel: formatPromoChipLabel(p),
+            }))
+        )
+      })
+      .catch(() => {
+        if (!cancelled) setLivePromotions([])
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   return (
     <aside className="lg:sticky lg:top-24 lg:col-span-5 space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
@@ -83,7 +125,7 @@ export function OrderSummarySidebar({
                 type="text"
                 value={promoCodeInput}
                 onChange={(e) => onPromoInputChange(e.target.value.toUpperCase())}
-                placeholder="Ketik kode promo (mis. DISPOHEMAT)"
+                placeholder="Masukkan kode promo"
                 className="min-h-[42px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono font-semibold uppercase text-slate-900 placeholder:normal-case placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#014EA2]"
               />
               <button
@@ -100,10 +142,10 @@ export function OrderSummarySidebar({
               <p className="text-xs font-medium text-[#DD0E1A]">{promoError}</p>
             )}
 
-            {availablePromotions.length > 0 && (
+            {livePromotions.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 <span className="text-[11px] text-slate-500">Tersedia:</span>
-                {availablePromotions.map((promo) => (
+                {livePromotions.map((promo) => (
                   <button
                     key={promo.code}
                     type="button"
@@ -118,6 +160,11 @@ export function OrderSummarySidebar({
           </div>
         )}
       </div>
+
+      <CheckoutPaymentSelector
+        selected={selectedPaymentChannel}
+        onSelect={onSelectPaymentChannel}
+      />
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="border-b border-slate-200 pb-3 text-lg font-bold text-[#01244D]">
@@ -161,7 +208,9 @@ export function OrderSummarySidebar({
 
           <div className="flex items-center justify-between text-slate-600">
             <span>
-              Ongkir ({selectedRate.courier_name} {selectedRate.service_name})
+              {selectedRate
+                ? `Ongkir (${selectedRate.courier_name} ${selectedRate.service_name})`
+                : "Ongkir (Pilih kurir)"}
             </span>
             {shippingFee === 0 ? (
               <span className="font-mono font-bold text-[#15803D]">GRATIS</span>
@@ -174,7 +223,7 @@ export function OrderSummarySidebar({
 
           {insuranceFee > 0 && (
             <div className="flex items-center justify-between text-slate-600">
-              <span>Asuransi Pengiriman Medis</span>
+              <span>Asuransi Pengiriman</span>
               <span className="font-mono font-semibold tabular-nums text-slate-900">
                 {formatRupiah(insuranceFee)}
               </span>
@@ -211,11 +260,11 @@ export function OrderSummarySidebar({
           {isSubmitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Mengamankan Stok &amp; Membuat Pesanan...
+              Memproses Pesanan &amp; Pembayaran...
             </>
           ) : (
             <>
-              Buat Pesanan &amp; Pilih Pembayaran
+              Bayar Sekarang
               <ArrowRight className="h-4 w-4" />
             </>
           )}
@@ -224,7 +273,7 @@ export function OrderSummarySidebar({
         <p className="mt-3 flex items-start gap-2 text-xs text-slate-500">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#048987]" />
           <span>
-            Stok produk medis langsung diamankan (Zero Oversell). Anda akan memilih metode pembayaran QRIS, Virtual Account, atau E-Wallet di halaman berikutnya tanpa popup.
+            Stok langsung kami amankan. Nomor VA atau kode QRIS tampil di halaman berikutnya, dan metode pembayaran masih bisa diganti.
           </span>
         </p>
       </div>

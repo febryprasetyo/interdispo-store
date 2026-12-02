@@ -43,7 +43,7 @@ export function OrdersHistoryTab({ orders, onSelectOrder }: OrdersHistoryTabProp
               <th className="py-3">Status</th>
               <th className="py-3">Pembayaran</th>
               <th className="py-3">Total</th>
-              <th className="py-3 text-right">Actions</th>
+              <th className="py-3 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

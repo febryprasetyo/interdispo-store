@@ -1,18 +1,17 @@
 import { useMemo, useState } from "react"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
-import { INITIAL_CLAIMS } from "../../components/returns/mock-claims"
-import { ReturnQaDetailPanel } from "../../components/returns/return-qa-detail-panel"
-import { ReturnsQueueTable } from "../../components/returns/returns-queue-table"
 import {
-  getReturnStatusBadge,
-  type ReturnClaim,
-  type ReturnStatus,
-} from "../../components/returns/types"
+  ReturnQaDetailPanel,
+  ReturnsQueueTable,
+  useAdminReturns,
+  VideoPreviewModal,
+} from "../../components/returns"
 import {
   AdminFeedbackBanner,
   AdminKpiStrip,
   type AdminKpiItem,
   AdminPageHeader,
+  ArrowPath,
   ArrowUturnLeft,
   CheckCircleSolid,
   ClockSolid,
@@ -26,39 +25,49 @@ import "../../styles/interdispo-admin.css"
 function ReturnsPageContent() {
   const { can } = useAdminAccess()
   const canApproveRefund = can("action.approve_refund")
-  const [claims, setClaims] = useState<ReturnClaim[]>(INITIAL_CLAIMS)
-  const [statusFilter, setStatusFilter] = useState<"all" | ReturnStatus>("all")
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedClaimId, setSelectedClaimId] = useState<string | null>(
-    INITIAL_CLAIMS[0].id
-  )
+  const {
+    claims,
+    loading,
+    submitting,
+    statusFilter,
+    setStatusFilter,
+    searchQuery,
+    setSearchQuery,
+    selectedClaimId,
+    setSelectedClaimId,
+    feedback,
+    setFeedback,
+    refresh,
+    processDecision,
+  } = useAdminReturns()
+
   const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({
-    0: true,
-    1: true,
-    2: true,
+    0: false,
+    1: false,
+    2: false,
     3: false,
   })
   const [reviewNote, setReviewNote] = useState("")
-  const [feedback, setFeedback] = useState<string | null>(null)
+  const [videoModalOpen, setVideoModalOpen] = useState(false)
 
   const metrics = useMemo(() => {
     const pending = claims.filter((c) => c.status === "pending_review").length
     const approved = claims.filter((c) => c.status === "approved").length
     const activeValue = claims
       .filter((c) => c.status === "pending_review" || c.status === "approved")
-      .reduce((acc, c) => acc + c.claimAmountIdr, 0)
-    const videoCompliance = Math.round(
-      (claims.filter((c) => c.hasUnboxingVideo).length /
-        Math.max(claims.length, 1)) *
-        100
-    )
+      .reduce((acc, c) => acc + c.refund_amount, 0)
+    const withVideo = claims.filter((c) =>
+      Boolean(c.unboxing_video_url?.trim())
+    ).length
+    const videoCompliance =
+      claims.length > 0 ? Math.round((withVideo / claims.length) * 100) : 0
     return { pending, approved, activeValue, videoCompliance }
   }, [claims])
 
   const kpiItems: AdminKpiItem[] = useMemo(
     () => [
       {
-        label: "Menunggu Verifikasi",
+        label: "Menunggu Tinjauan",
         value: String(metrics.pending),
         sub: "Antrean pemeriksaan video QA",
         accent: "#d97706",
@@ -67,7 +76,7 @@ function ReturnsPageContent() {
       {
         label: "Retur Disetujui",
         value: String(metrics.approved),
-        sub: "Proses penjemputan / penggantian",
+        sub: "Siap penjemputan / proses refund",
         accent: "var(--id-primary)",
         icon: <CheckCircleSolid className="w-4 h-4" />,
       },
@@ -89,98 +98,91 @@ function ReturnsPageContent() {
     [metrics]
   )
 
-  const filteredClaims = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    return claims.filter((c) => {
-      if (statusFilter !== "all" && c.status !== statusFilter) return false
-      if (!q) return true
-      return (
-        c.id.toLowerCase().includes(q) ||
-        c.orderNumber.toLowerCase().includes(q) ||
-        c.customerName.toLowerCase().includes(q) ||
-        c.sku.toLowerCase().includes(q)
-      )
-    })
-  }, [claims, statusFilter, searchQuery])
-
   const selectedClaim = useMemo(
     () => claims.find((c) => c.id === selectedClaimId) ?? null,
     [claims, selectedClaimId]
   )
 
-  const handleDecision = (
+  const handleDecision = async (
     claimId: string,
     nextStatus: "approved" | "rejected" | "refunded"
   ) => {
     if (!canApproveRefund) {
-      setFeedback(
-        "Anda tidak memiliki izin action.approve_refund untuk memproses keputusan retur."
-      )
+      setFeedback({
+        type: "error",
+        message:
+          "Anda belum punya izin “Setujui Retur, Pembatalan & Refund” untuk memproses retur.",
+      })
       return
     }
-    const defaultNotes: Record<"approved" | "rejected" | "refunded", string> = {
-      approved:
-        "Video unboxing terverifikasi valid. Retur produk disetujui oleh QA.",
-      rejected:
-        "Klaim ditolak karena tidak memenuhi persyaratan video unboxing / segel steril.",
-      refunded:
-        "Refund telah diproses ke metode pembayaran asal melalui Midtrans.",
+    const ok = await processDecision(claimId, nextStatus, reviewNote)
+    if (ok) {
+      setReviewNote("")
     }
-    const noteToSave = reviewNote.trim() || defaultNotes[nextStatus]
-    setClaims((prev) =>
-      prev.map((item) =>
-        item.id === claimId
-          ? { ...item, status: nextStatus, resolutionNote: noteToSave }
-          : item
-      )
-    )
-    setReviewNote("")
-    setFeedback(
-      `Status klaim ${claimId} diperbarui menjadi "${getReturnStatusBadge(nextStatus).label}".`
-    )
   }
 
   return (
     <div className="w-full flex flex-col gap-y-5">
       <AdminPageHeader
-        badge="Quality Assurance & RMA Produk"
+        badge="Pemeriksaan Kualitas & Retur"
         badgeIcon={<ArrowUturnLeft className="w-4 h-4" />}
-        title="Retur & Refund — Klaim Unboxing Video"
+        title="Retur & Refund"
         subtitle="Verifikasi klaim retur produk medis dengan kewajiban bukti video unboxing utuh sesuai standar keamanan alat kesehatan Kemenkes RI."
         actions={
-          <div
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold"
-            style={{
-              backgroundColor: "rgba(255, 255, 255, 0.14)",
-              border: "1px solid rgba(255, 255, 255, 0.24)",
-              color: "#ffffff",
-            }}
-          >
-            <ShieldCheck className="w-4 h-4 text-emerald-300" />
-            <span>SOP Wajib Video Unboxing Aktif</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={refresh}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
+              style={{
+                backgroundColor: "rgba(255, 255, 255, 0.14)",
+                border: "1px solid rgba(255, 255, 255, 0.24)",
+                color: "#ffffff",
+              }}
+            >
+              <ArrowPath className="w-3.5 h-3.5" />
+              <span>Muat Ulang</span>
+            </button>
+            <div
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold"
+              style={{
+                backgroundColor: "rgba(255, 255, 255, 0.14)",
+                border: "1px solid rgba(255, 255, 255, 0.24)",
+                color: "#ffffff",
+              }}
+            >
+              <ShieldCheck className="w-4 h-4 text-emerald-300" />
+              <span>SOP Wajib Video Unboxing Aktif</span>
+            </div>
           </div>
         }
       />
 
-      {feedback && (
+      {feedback ? (
         <AdminFeedbackBanner
-          type="info"
-          message={feedback}
+          type={feedback.type}
+          message={feedback.message}
           onClose={() => setFeedback(null)}
         />
-      )}
+      ) : null}
 
-      <AdminKpiStrip items={kpiItems} columns={4} />
+      <AdminKpiStrip items={kpiItems} loading={loading && claims.length === 0} columns={4} />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <ReturnsQueueTable
-          claims={filteredClaims}
+          claims={claims}
+          loading={loading}
           statusFilter={statusFilter}
           onStatusFilterChange={setStatusFilter}
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
           selectedClaimId={selectedClaimId}
           onSelectClaim={setSelectedClaimId}
+          onOpenVideoPreview={(claim) => {
+            setSelectedClaimId(claim.id)
+            setVideoModalOpen(true)
+          }}
         />
 
         <ReturnQaDetailPanel
@@ -191,10 +193,20 @@ function ReturnsPageContent() {
           }
           reviewNote={reviewNote}
           onReviewNoteChange={setReviewNote}
-          onDecision={handleDecision}
+          onDecision={(claimId, nextStatus) => {
+            void handleDecision(claimId, nextStatus)
+          }}
+          onOpenVideoModal={() => setVideoModalOpen(true)}
           canApproveRefund={canApproveRefund}
+          submitting={submitting}
         />
       </div>
+
+      <VideoPreviewModal
+        claim={selectedClaim}
+        open={videoModalOpen}
+        onClose={() => setVideoModalOpen(false)}
+      />
     </div>
   )
 }

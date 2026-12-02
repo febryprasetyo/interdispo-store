@@ -1,15 +1,23 @@
 "use client"
 
 import { useMemo } from "react"
+import type {
+  PaymentChannelConfig,
+  ProviderMode,
+} from "@interdispo/shared-types"
 import { RefreshCw, Repeat2, ShieldCheck } from "lucide-react"
-import type { PaymentChannel } from "@/lib/data/types"
+import type { PaymentChannel, PaymentInstruction } from "@/lib/api/types"
 import { StatusBadge } from "@/components/ui"
 import { getPaymentChannelLabel } from "./PaymentMethodList"
 import {
   buildMockVaDetails,
+  buildVaDetailsFromInstruction,
   ChannelInstructionBody,
 } from "./payment/ChannelInstructionBody"
-import { DemoPaymentSimBar } from "./payment/DemoPaymentSimBar"
+import {
+  DemoPaymentSimBar,
+  type PaymentSimAction,
+} from "./payment/DemoPaymentSimBar"
 
 export interface PaymentInstructionPanelProps {
   channel: PaymentChannel
@@ -17,8 +25,14 @@ export interface PaymentInstructionPanelProps {
   midtransOrderId: string
   grossAmount: number
   remainingFormatted: string
+  instruction?: PaymentInstruction | null
+  channels?: PaymentChannelConfig[]
+  paymentMode?: ProviderMode
   onChangeMethod: () => void
-  onSimulatePaid: () => void
+  onSimulateAction?: (action: PaymentSimAction) => void | Promise<void>
+  onSimulatePaid?: () => void
+  isSimulating?: boolean
+  simulatingAction?: PaymentSimAction | null
   onCheckStatus: () => void
   isCheckingStatus?: boolean
   statusMessage?: string | null
@@ -33,25 +47,29 @@ export function PaymentInstructionPanel({
   midtransOrderId,
   grossAmount,
   remainingFormatted,
+  instruction = null,
+  channels,
+  paymentMode = "live",
   onChangeMethod,
+  onSimulateAction,
   onSimulatePaid,
+  isSimulating = false,
+  simulatingAction = null,
   onCheckStatus,
   isCheckingStatus = false,
   statusMessage = null,
 }: PaymentInstructionPanelProps) {
-  const isVa =
-    channel === "va_bca" ||
-    channel === "va_mandiri" ||
-    channel === "va_bni" ||
-    channel === "va_bri" ||
-    channel === "va_permata"
+  const isVa = channel.startsWith("va_")
 
-  const vaDetails = useMemo(
-    () => (isVa ? buildMockVaDetails(channel, midtransOrderId) : null),
-    [channel, isVa, midtransOrderId]
-  )
+  const vaDetails = useMemo(() => {
+    if (!isVa) return null
+    return (
+      buildVaDetailsFromInstruction(channel, instruction) ??
+      buildMockVaDetails(channel, midtransOrderId)
+    )
+  }, [channel, instruction, isVa, midtransOrderId])
 
-  const channelLabel = getPaymentChannelLabel(channel)
+  const channelLabel = getPaymentChannelLabel(channel, channels)
   const channelShortBadge =
     vaDetails?.bankShort ??
     (channel === "qris"
@@ -91,6 +109,7 @@ export function PaymentInstructionPanel({
             grossAmount={grossAmount}
             remainingFormatted={remainingFormatted}
             vaDetails={vaDetails}
+            instruction={instruction}
           />
 
           <div aria-live="polite" className="min-h-[20px]">
@@ -133,7 +152,15 @@ export function PaymentInstructionPanel({
         </div>
       </div>
 
-      <DemoPaymentSimBar onSimulatePaid={onSimulatePaid} />
+      {paymentMode === "mock" && (
+        <DemoPaymentSimBar
+          paymentMode={paymentMode}
+          onSimulateAction={onSimulateAction}
+          onSimulatePaid={onSimulatePaid}
+          isSimulating={isSimulating}
+          simulatingAction={simulatingAction}
+        />
+      )}
     </div>
   )
 }

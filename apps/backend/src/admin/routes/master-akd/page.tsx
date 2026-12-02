@@ -111,7 +111,7 @@ function MasterAkdContent() {
               disabled={!canManageMasterAkd}
               title={
                 !canManageMasterAkd
-                  ? "Memerlukan izin action.manage_master_akd"
+                  ? "Perlu izin “Kelola Master Izin Edar AKD/AKL”"
                   : undefined
               }
               onClick={openCreateModal}

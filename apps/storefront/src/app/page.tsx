@@ -7,25 +7,28 @@ import { BestSellersSlider } from "@/components/home/BestSellersSlider"
 import { CategoryShowcase } from "@/components/home/CategoryShowcase"
 import { HealthTips } from "@/components/home/HealthTips"
 
+// CMS content must reflect admin edits immediately (no ISR cache).
+export const dynamic = "force-dynamic"
+
 export default async function HomePage() {
   const data = await storefrontServerApi.getHomepage()
 
   return (
     <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 space-y-9 sm:space-y-10">
       {/* 1. Full-Width 3-Slide Flat Solid Hero Slider */}
-      <HeroSlider slides={data.heroSlides} />
+      <HeroSlider slides={data.heroSlides} autoplayMs={data.heroAutoplayMs} />
 
       {/* 2. 4 Clinical Trust Pillars */}
       <TrustPillars pillars={data.trustPillars} />
 
       {/* 3. Kategori Produk Resmi Interdispo (tanpa counter, Produk & Varian) */}
-      <CategoryCircles categories={data.categories} />
+      <CategoryCircles categories={data.categories} meta={data.featuredCategoriesMeta} />
 
       {/* 4. Penawaran Spesial Minggu Ini (Figma exact) */}
-      <BestDeals deals={data.deals} />
+      <BestDeals deals={data.deals} config={data.bestDealsConfig} />
 
-      {/* 5. Produk Terlaris Interdispo (Top 10 by soldCount, slider tanpa kategori) */}
-      <BestSellersSlider products={data.bestSellers} />
+      {/* 5. Produk Terlaris Interdispo (CMS-configured slider) */}
+      <BestSellersSlider products={data.bestSellers} config={data.bestSellersConfig} />
 
       {/* 6. 3 Main Category Showcases (Persis Figma Versi A) */}
       <div className="space-y-9">
@@ -39,12 +42,16 @@ export default async function HomePage() {
             categorySlug={showcase.categorySlug}
             products={showcase.products}
             variant={showcase.variant}
+            kikerColor={showcase.kikerColor}
+            titleColor={showcase.titleColor}
+            buttonBgColor={showcase.buttonBgColor}
+            buttonTextColor={showcase.buttonTextColor}
           />
         ))}
       </div>
 
       {/* 7. Berita & Edukasi Kesehatan Interdispo */}
-      <HealthTips tips={data.healthTips} />
+      <HealthTips tips={data.healthTips} settings={data.edukasiSettings} />
     </div>
   )
 }

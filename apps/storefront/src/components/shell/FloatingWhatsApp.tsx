@@ -1,11 +1,13 @@
 "use client"
 
 import { MessageCircle } from "lucide-react"
+import { useWhatsAppHref } from "@/context/CmsContactContext"
 
 export function FloatingWhatsApp() {
+  const href = useWhatsAppHref()
   return (
     <a
-      href="https://wa.me/6281123456789?text=Halo%20CS%20Interdispo%20Store%2C%20saya%20butuh%20bantuan%20memilih%20produk%20medis"
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Konsultasi produk medis via WhatsApp CS Interdispo"

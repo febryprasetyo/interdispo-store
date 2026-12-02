@@ -12,12 +12,8 @@ interface ProductDetailPageProps {
   params: Promise<{ slug: string }>
 }
 
-export async function generateStaticParams() {
-  const { products } = await storefrontServerApi.getProducts()
-  return products.map((product) => ({
-    slug: product.slug,
-  }))
-}
+// Price, stock and availability must be real-time; new products are reachable immediately.
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata({
   params,

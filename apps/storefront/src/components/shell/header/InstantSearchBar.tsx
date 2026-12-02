@@ -29,7 +29,7 @@ export function InstantSearchBar() {
     let ignore = false
     const timer = setTimeout(() => {
       storefrontApi
-        .getProducts({ search: trimmedQuery, limit: 6 })
+        .getProducts({ q: trimmedQuery, limit: 6 })
         .then(({ products }) => {
           if (!ignore) {
             setSearchResults(products)

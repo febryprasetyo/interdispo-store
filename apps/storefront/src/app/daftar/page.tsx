@@ -45,7 +45,7 @@ export default function RegisterPage() {
     }
 
     if (!acceptTerms) {
-      setError("Mohon setujui syarat dan ketentuan layanan.")
+      setError("Setujui syarat dan ketentuan untuk melanjutkan.")
       return
     }
 
@@ -77,10 +77,10 @@ export default function RegisterPage() {
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-              Daftar Akun Belanja Pribadi Interdispo
+              Daftar Akun Interdispo
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
-              Nikmati kenyamanan berbelanja Perlengkapan Medis resmi langsung dengan harga tangan pertama.
+              Belanja perlengkapan medis resmi langsung dari distributornya, dengan harga terbaik.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -89,9 +89,9 @@ export default function RegisterPage() {
                   <Gift className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">Bonus 100 Poin Sambutan</h3>
+                  <h3 className="text-sm font-bold text-white">Bonus 100 Poin Member Baru</h3>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    Dapatkan langsung poin belanja pertama untuk potongan voucher berikutnya.
+                    Poin langsung masuk dan bisa dipakai untuk potongan belanja berikutnya.
                   </p>
                 </div>
               </div>
@@ -115,7 +115,7 @@ export default function RegisterPage() {
                 <div>
                   <h3 className="text-sm font-bold text-white">Lacak &amp; Kirim Cepat</h3>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    Pantau posisi paket ekspedisi dan simpan buku alamat pengiriman keluarga.
+                    Lacak paket dan simpan beberapa alamat pengiriman.
                   </p>
                 </div>
               </div>
@@ -135,7 +135,7 @@ export default function RegisterPage() {
               Buat Akun Baru
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Lengkapi formulir di bawah ini untuk membuat akun belanja pribadi Anda.
+              Isi data di bawah untuk membuat akun.
             </p>
           </div>
 
@@ -161,7 +161,7 @@ export default function RegisterPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Budi Santoso / Onlimo CMC"
+                  placeholder="Contoh: Budi Santoso"
                   className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:border-[#014EA2] focus:outline-none focus:ring-2 focus:ring-[#014EA2]/20 transition-all"
                 />
               </div>

@@ -1,76 +1,49 @@
 import categoriesJson from "@/mocks/data/categories.json"
-import productsJson from "@/mocks/data/products.json"
-import type { Category, Product, ProductQueryOptions } from "../types"
+import { PRODUCTS } from "@/lib/data/products"
+import type { Category, Product, ProductListResponse, ProductQueryOptions } from "../types"
 
 export const MOCK_CATEGORIES = categoriesJson as Category[]
-export const MOCK_PRODUCTS = productsJson as Product[]
+export const MOCK_PRODUCTS: Product[] = PRODUCTS
 
 export function mockGetCategories(): Category[] {
   return MOCK_CATEGORIES
 }
 
-export function mockGetProducts(
-  opts?: ProductQueryOptions
-): { products: Product[]; count: number } {
-  let result = [...MOCK_PRODUCTS]
+/** Offline mirror of the backend catalog filter (apps/backend/src/lib/catalog/product-filters.ts). */
+export function mockGetProducts(opts: ProductQueryOptions = {}): ProductListResponse {
+  const age = new Map(MOCK_PRODUCTS.map((p, i) => [p.id, i]))
+  const newer = (a: Product, b: Product) => (age.get(b.id) ?? 0) - (age.get(a.id) ?? 0)
+  const popular = (a: Product, b: Product) =>
+    Number(Boolean(b.isBestSeller)) - Number(Boolean(a.isBestSeller)) || (b.soldCount ?? 0) - (a.soldCount ?? 0) || newer(a, b)
+  const permit = (p: Product) => ((p.metadata.nie_akd_akl ?? "").trim().toUpperCase().startsWith("AKL") ? "akl" : "akd")
+  const terms = (opts.q ?? "").toLowerCase().split(/\s+/).filter(Boolean)
 
-  if (opts?.categorySlug) {
-    result = result.filter((p) => p.categorySlug === opts.categorySlug)
-  }
-
-  if (opts?.search) {
-    const q = opts.search.trim().toLowerCase()
-    if (q.length > 0) {
-      result = result.filter((p) => {
-        const haystack = [
-          p.title,
-          p.shortName,
-          p.sku,
-          p.categoryName,
-          p.description,
-          p.metadata.nie_akd_akl ?? "",
-          p.metadata.kemasan_unit,
-        ]
-          .join(" ")
-          .toLowerCase()
-        return haystack.includes(q)
-      })
-    }
-  }
-
-  if (opts?.akdOnly) {
-    result = result.filter((p) =>
-      (p.metadata.nie_akd_akl ?? "").toUpperCase().startsWith("AKD")
+  const filtered = MOCK_PRODUCTS.filter((p) => {
+    const haystack = [p.title, p.shortName, p.sku, p.metadata.nie_akd_akl ?? "", p.categoryName, ...(p.variants ?? []).map((v) => v.sku)]
+      .join(" ")
+      .toLowerCase()
+    return (
+      (!opts.kategori || p.categorySlug === opts.kategori) &&
+      (!opts.izin || permit(p) === opts.izin) &&
+      (!opts.inStock || p.stock > 0) &&
+      (opts.minPrice === undefined || p.price >= opts.minPrice) &&
+      (opts.maxPrice === undefined || p.price <= opts.maxPrice) &&
+      terms.every((t) => haystack.includes(t))
     )
+  })
+
+  const sort = opts.sort ?? "popular"
+  const comparators: Record<string, (a: Product, b: Product) => number> = {
+    popular,
+    discount: (a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0) || popular(a, b),
+    "price-asc": (a, b) => a.price - b.price || popular(a, b),
+    "price-desc": (a, b) => b.price - a.price || popular(a, b),
+    newest: newer,
   }
-
-  if (opts?.inStockOnly) {
-    result = result.filter((p) => p.stock > 0)
-  }
-
-  switch (opts?.sort) {
-    case "price-asc":
-      result.sort((a, b) => a.price - b.price)
-      break
-    case "price-desc":
-      result.sort((a, b) => b.price - a.price)
-      break
-    case "discount":
-      result.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0))
-      break
-    case "popular":
-    default:
-      result.sort((a, b) => b.soldCount - a.soldCount)
-      break
-  }
-
-  const totalCount = result.length
-  const products =
-    typeof opts?.limit === "number" && opts.limit > 0
-      ? result.slice(0, opts.limit)
-      : result
-
-  return { products, count: totalCount }
+  const sorted = [...filtered].sort(comparators[sort] ?? popular)
+  const limit = Math.min(Math.max(Math.floor(opts.limit ?? 48), 1), 100)
+  const offset = Math.max(Math.floor(opts.offset ?? 0), 0)
+  return { products: sorted.slice(offset, offset + limit), count: sorted.length, limit, offset }
 }
 
 export function mockGetProductBySlug(
@@ -82,7 +55,7 @@ export function mockGetProductBySlug(
   const related = MOCK_PRODUCTS.filter(
     (p) => p.categorySlug === product.categorySlug && p.id !== product.id
   )
-    .sort((a, b) => b.soldCount - a.soldCount)
+    .sort((a, b) => (b.soldCount ?? 0) - (a.soldCount ?? 0))
     .slice(0, 4)
 
   return { product, related }

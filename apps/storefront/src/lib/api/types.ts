@@ -6,7 +6,67 @@ import type {
   PaymentChargeResponse,
   PaymentInstruction,
 } from "@interdispo/shared-types"
+import type {
+  BestDealsConfig,
+  BestSellersConfig,
+  ProductDetailResponse,
+  ProductListResponse,
+  ProductQueryParams,
+  CmsArticleRecord,
+  CmsShellPayload,
+  EdukasiSettingsConfig,
+  PaymentChannelConfig,
+  StaticPageRecord,
+  StoreBrandingConfig,
+  StoreBrandingPoliciesConfig,
+  StoreBusinessRulesConfig,
+  StoreLocationConfig,
+  StoreNavLinkItem,
+  StorePoliciesConfig,
+  StoreSettingsPublicPayload,
+  TopUtilityBarConfig,
+} from "@interdispo/shared-types"
 import type { Category, Product, ProductVariant } from "@/lib/data/types"
+
+export type {
+  BestDealsConfig,
+  BestSellersConfig,
+  ProductDetailResponse,
+  ProductListResponse,
+  ProductQueryParams,
+  CmsArticleRecord,
+  CmsShellPayload,
+  EdukasiSettingsConfig,
+  PaymentChannelConfig,
+  StaticPageRecord,
+  StoreBrandingConfig,
+  StoreBrandingPoliciesConfig,
+  StoreBusinessRulesConfig,
+  StoreLocationConfig,
+  StoreNavLinkItem,
+  StorePoliciesConfig,
+  StoreSettingsPublicPayload,
+  TopUtilityBarConfig,
+}
+export type CmsContactInfo = StoreLocationConfig["csCard"]
+
+export interface CmsArticleListPayload {
+  items: CmsArticleRecord[]
+  count: number
+  tags: string[]
+}
+
+export interface CmsArticleDetailPayload {
+  article: CmsArticleRecord
+  relatedProducts: Product[]
+  relatedArticles: CmsArticleRecord[]
+}
+
+export interface FeaturedCategoriesMeta {
+  heading: string
+  ctaLabel: string
+  ctaHref: string
+}
 
 export type {
   BiteshipRateOption,
@@ -52,6 +112,10 @@ export interface ShowcaseConfigData {
   bannerImage: string
   categorySlug: string
   variant: "blue" | "teal" | "navy"
+  kikerColor?: string | null
+  titleColor?: string | null
+  buttonBgColor?: string | null
+  buttonTextColor?: string | null
   products: Product[]
 }
 
@@ -64,6 +128,8 @@ export interface HealthTipData {
   title: string
   excerpt: string
   href: string
+  slug?: string
+  externalHref?: string | null
 }
 
 export interface MarketplaceLinkData {
@@ -81,10 +147,15 @@ export interface HomepageFooterData {
 
 export interface HomepagePayload {
   heroSlides: HeroSlideData[]
+  heroAutoplayMs?: number
   trustPillars: TrustPillarData[]
   categories: Category[]
+  featuredCategoriesMeta?: FeaturedCategoriesMeta
+  bestDealsConfig?: BestDealsConfig
   deals: Product[]
+  bestSellersConfig?: BestSellersConfig
   bestSellers: Product[]
+  edukasiSettings?: EdukasiSettingsConfig
   showcases: ShowcaseConfigData[]
   healthTips: HealthTipData[]
   footer: HomepageFooterData
@@ -133,14 +204,8 @@ export interface TrackedOrderResponse {
   timeline: TrackOrderTimelineStep[]
 }
 
-export interface ProductQueryOptions {
-  categorySlug?: string
-  search?: string
-  akdOnly?: boolean
-  inStockOnly?: boolean
-  sort?: "popular" | "price-asc" | "price-desc" | "discount"
-  limit?: number
-}
+/** Catalog query options (shared contract with the backend `/store/interdispo/products`). */
+export type ProductQueryOptions = ProductQueryParams
 
 export interface ShippingRatesPayload {
   areaId: string

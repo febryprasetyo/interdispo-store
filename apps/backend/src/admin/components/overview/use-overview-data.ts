@@ -1,129 +1,97 @@
-import { useEffect, useMemo, useState } from "react"
-import { formatRupiah } from "../../lib/format"
-import { PREVIEW_RECENT_ORDERS } from "./mock-data"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { rbacFetch } from "../../lib/admin-access"
+import { formatDateTimeId, formatRupiah } from "../../lib/format"
+import type { AdminKpiItem } from "../ui"
 import type {
-  AdminInventoryItem,
-  AdminOrder,
+  AdminOverviewPayload,
+  AdminOverviewRecentOrder,
   AdminUser,
+  CategorySalesItem,
+  ChartPoint,
   OperationalQueueItem,
   OrderStatusVariant,
+  PeriodMode,
   RecentOrderRow,
+  TopProductRow,
 } from "./types"
 
-function formatWibOrderTime(iso?: string): string {
-  if (!iso) return "Baru saja"
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return "Baru saja"
-  const timeStr = date.toLocaleTimeString("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Jakarta",
-  })
-  const dateStr = date.toLocaleDateString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    timeZone: "Asia/Jakarta",
-  })
-  return `${timeStr} WIB • ${dateStr}`
-}
+const CATEGORY_BAR_COLORS = [
+  "var(--id-primary)",
+  "var(--id-teal)",
+  "#0284c7",
+  "#059669",
+  "#d97706",
+  "#64748b",
+]
 
-function mapAdminOrderToRow(order: AdminOrder): RecentOrderRow {
-  const first = order.shipping_address?.first_name?.trim() || ""
-  const last = order.shipping_address?.last_name?.trim() || ""
-  const customer = `${first} ${last}`.trim() || order.email || "Pelanggan Interdispo"
-  const phone =
-    order.shipping_address?.phone ||
-    order.shipping_address?.city ||
-    order.email ||
-    "Pelanggan Terdaftar"
-
-  const items = Array.isArray(order.items) ? order.items : []
-  const firstItemTitle = items[0]?.title || "Produk Medis Interdispo"
-  const firstItemQty = items[0]?.quantity ?? 1
-  const extraCount = items.length > 1 ? ` + ${items.length - 1} item` : ""
-  const product = `${firstItemTitle} (${firstItemQty}x)${extraCount}`
-
-  const courierName = order.shipping_methods?.[0]?.name || "Biteship Reguler"
-  const isInstant = /instant|gojek|grab|sameday/i.test(courierName)
+function mapRecentOrder(order: AdminOverviewRecentOrder): RecentOrderRow {
+  const payLower = (order.paymentStatus || "").toLowerCase()
+  const shipLower = (order.shippingStatus || "").toLowerCase()
+  const isInstant = /instant|gojek|grab|sameday/i.test(order.courierName || "")
 
   let statusLabel: RecentOrderRow["statusLabel"] = "Siap Dikemas"
   let statusVariant: OrderStatusVariant = "processing"
+  let paymentStatusLabel = "Lunas"
 
-  if (order.status === "canceled") {
+  if (payLower === "canceled" || payLower === "expired" || shipLower === "canceled") {
     statusLabel = "Dibatalkan"
     statusVariant = "canceled"
+    paymentStatusLabel = "Dibatalkan"
   } else if (
-    order.payment_status === "not_paid" ||
-    order.payment_status === "awaiting" ||
-    order.payment_status === "requires_action"
+    payLower === "not_paid" ||
+    payLower === "awaiting" ||
+    payLower === "pending" ||
+    payLower === "requires_action"
   ) {
     statusLabel = "Menunggu Bayar"
     statusVariant = "awaiting_payment"
-  } else if (order.fulfillment_status === "delivered") {
+    paymentStatusLabel = "Menunggu"
+  } else if (shipLower === "delivered") {
     statusLabel = "Selesai"
     statusVariant = "delivered"
   } else if (
-    order.fulfillment_status === "shipped" ||
-    order.fulfillment_status === "partially_shipped"
+    shipLower === "in_transit" ||
+    shipLower === "shipped" ||
+    shipLower === "picked_up" ||
+    shipLower === "out_for_delivery"
   ) {
     statusLabel = "Dalam Pengiriman"
     statusVariant = "shipping"
   }
 
+  const extra = order.itemCount > 1 ? ` + ${order.itemCount - 1} item` : ""
+
   return {
-    id: order.display_id ? `#${order.display_id}` : order.id.slice(-10).toUpperCase(),
-    href: `/app/orders/${order.id}`,
-    time: formatWibOrderTime(order.created_at),
-    customer,
-    phone,
-    product,
-    akdRef: items[0]?.variant_sku || "Alat Kesehatan Terverifikasi",
-    paymentMethod: "Midtrans Core API",
-    courier: courierName,
+    id: order.displayId || order.orderId.slice(-10).toUpperCase(),
+    href: `/app/orders/${order.orderId}`,
+    time: formatDateTimeId(order.createdAt),
+    customer: order.customerName || "Pelanggan Interdispo",
+    phone: order.customerPhone || "—",
+    product: `${order.primaryItemTitle || "Produk Medis"}${extra}`,
+    paymentMethod: order.paymentMethod || "—",
+    paymentStatusLabel,
+    courier: order.courierName || "Kurir Pengiriman",
     awb:
-      statusVariant === "awaiting_payment"
+      order.waybillId ||
+      (statusVariant === "awaiting_payment"
         ? "Menunggu Lunas"
-        : `BT-${order.id.slice(-6).toUpperCase()}`,
+        : "Menunggu Resi"),
     courierType: isInstant ? "Instant" : "Reguler",
-    total: formatRupiah(Number(order.total ?? 0)),
+    total: formatRupiah(order.grossAmount),
     statusLabel,
     statusVariant,
   }
 }
 
-function countCriticalInventory(items: AdminInventoryItem[]): number {
-  let critical = 0
-  for (const item of items) {
-    let totalQty = 0
-    if (Array.isArray(item.location_levels) && item.location_levels.length > 0) {
-      totalQty = item.location_levels.reduce((sum, lvl) => {
-        const qty =
-          typeof lvl.available_quantity === "number"
-            ? lvl.available_quantity
-            : typeof lvl.stocked_quantity === "number"
-              ? lvl.stocked_quantity - (lvl.reserved_quantity ?? 0)
-              : 0
-        return sum + qty
-      }, 0)
-    } else if (typeof item.stocked_quantity === "number") {
-      totalQty = item.stocked_quantity
-    }
-    if (totalQty < 20) {
-      critical += 1
-    }
-  }
-  return critical
-}
-
 /**
- * Manage live WIB clock, Medusa operational fetches, and operational queue items.
+ * Manage live WIB clock, operator info, and live `GET /admin/overview` aggregation.
  */
-export function useOverviewData() {
+export function useOverviewData(period: PeriodMode) {
   const [currentTime, setCurrentTime] = useState("")
   const [operatorName, setOperatorName] = useState("Tim Operasional")
-  const [lowStockCount, setLowStockCount] = useState<number | null>(null)
-  const [liveOrders, setLiveOrders] = useState<RecentOrderRow[]>([])
-  const [ordersLoaded, setOrdersLoaded] = useState(false)
+  const [overview, setOverview] = useState<AdminOverviewPayload | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const updateTime = () => {
@@ -147,119 +115,209 @@ export function useOverviewData() {
 
   useEffect(() => {
     let active = true
-
-    async function fetchOperationalData() {
-      const [ordersResult, inventoryResult, userResult] =
-        await Promise.allSettled([
-          fetch("/admin/orders?limit=25", { credentials: "include" }),
-          fetch("/admin/inventory-items?limit=100", { credentials: "include" }),
-          fetch("/admin/users/me", { credentials: "include" }),
-        ])
-
-      if (ordersResult.status === "fulfilled" && ordersResult.value.ok) {
-        try {
-          const data = (await ordersResult.value.json()) as { orders?: AdminOrder[] }
-          const orders = Array.isArray(data.orders) ? data.orders : []
-          const sorted = [...orders].sort((a, b) => {
-            const tA = a.created_at ? new Date(a.created_at).getTime() : 0
-            const tB = b.created_at ? new Date(b.created_at).getTime() : 0
-            return tB - tA
-          })
-          if (active) setLiveOrders(sorted.map(mapAdminOrderToRow))
-        } catch {
-          // Graceful fallback to preview dataset
-        }
-      }
-      if (active) setOrdersLoaded(true)
-
-      if (inventoryResult.status === "fulfilled" && inventoryResult.value.ok) {
-        try {
-          const data = (await inventoryResult.value.json()) as {
-            inventory_items?: AdminInventoryItem[]
+    async function loadUser() {
+      try {
+        const res = await rbacFetch("/admin/users/me")
+        if (!res.ok) return
+        const data = (await res.json()) as { user?: AdminUser }
+        const user = data.user
+        if (user && active) {
+          const fullName = `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
+          if (fullName || user.email) {
+            setOperatorName(fullName || user.email || "Tim Operasional")
           }
-          const items = Array.isArray(data.inventory_items) ? data.inventory_items : []
-          if (active) setLowStockCount(countCriticalInventory(items))
-        } catch {
-          if (active) setLowStockCount(0)
         }
-      } else if (active) {
-        setLowStockCount(0)
-      }
-
-      if (userResult.status === "fulfilled" && userResult.value.ok) {
-        try {
-          const data = (await userResult.value.json()) as { user?: AdminUser }
-          const user = data.user
-          if (user) {
-            const fullName = `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
-            if (active && (fullName || user.email)) {
-              setOperatorName(fullName || user.email || "Tim Operasional")
-            }
-          }
-        } catch {
-          // Keep default operator name
-        }
+      } catch {
+        // Keep default operator name
       }
     }
-
-    void fetchOperationalData()
+    void loadUser()
     return () => {
       active = false
     }
   }, [])
 
-  const operationalQueues: OperationalQueueItem[] = useMemo(
-    () => [
+  const fetchOverview = useCallback(async (activePeriod: PeriodMode) => {
+    setLoading(true)
+    setError(null)
+    const range = activePeriod === "weekly" ? "7d" : "30d"
+    try {
+      const res = await rbacFetch(`/admin/overview?range=${range}`)
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => ({}))) as {
+          message?: string
+        }
+        setError(
+          errData.message ||
+            `Gagal memuat ringkasan operasional (HTTP ${res.status}).`
+        )
+        return
+      }
+      const data = (await res.json()) as AdminOverviewPayload
+      setOverview(data)
+    } catch {
+      setError("Gagal memuat data dashboard. Periksa koneksi, lalu coba lagi.")
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void fetchOverview(period)
+  }, [fetchOverview, period])
+
+  const kpiItems: AdminKpiItem[] = useMemo(() => {
+    const kpis = overview?.kpis
+    if (!kpis) {
+      return [
+        { label: "Total Pendapatan", value: "—", sub: "Memuat data..." },
+        { label: "Total Pesanan", value: "—", sub: "Memuat data..." },
+        { label: "Rata-rata Nilai Pesanan", value: "—", sub: "Memuat data..." },
+        { label: "Retur & Stok Menipis", value: "—", sub: "Memuat data..." },
+      ]
+    }
+    return [
       {
-        key: "instant",
-        title: "Siap Dikemas — Kurir Instan",
-        subtitle: "Gojek / Grab Instant (SLA <30 mnt)",
-        badgeText: "12 Order",
+        label: period === "weekly" ? "Pendapatan (7 Hari)" : "Pendapatan (30 Hari)",
+        value: formatRupiah(kpis.totalRevenue),
+        sub: `${kpis.paidOrdersCount} pesanan lunas dari ${kpis.totalOrders} pesanan`,
+      },
+      {
+        label: "Pesanan Baru & Siap Kirim",
+        value: `${kpis.newOrdersCount + kpis.readyToShipCount}`,
+        sub: `${kpis.newOrdersCount} pesanan baru • ${kpis.readyToShipCount} siap dikirim`,
+      },
+      {
+        label: "Rata-rata Nilai Pesanan",
+        value: formatRupiah(kpis.averageOrderValue),
+        sub: `Periode ${overview.periodDays} hari terakhir`,
+      },
+      {
+        label: "Klaim Retur & Stok Menipis",
+        value: `${kpis.pendingReturnsCount} / ${kpis.lowStockCount}`,
+        sub: `${kpis.pendingReturnsCount} retur tertunda • ${kpis.lowStockCount} SKU ≤ ${overview.lowStockThreshold} unit`,
+      },
+    ]
+  }, [overview, period])
+
+  const chartPoints: ChartPoint[] = useMemo(() => {
+    const trend = overview?.dailyTrend ?? []
+    if (trend.length === 0) return []
+    const maxRev = Math.max(...trend.map((pt) => pt.revenue), 1)
+    return trend.map((pt) => ({
+      date: pt.date,
+      label: pt.label,
+      heightPx: pt.revenue > 0 ? Math.max(12, Math.round((pt.revenue / maxRev) * 136)) : 4,
+      revenue: pt.revenue,
+      revenueLabel: formatRupiah(pt.revenue),
+      ordersCount: pt.ordersCount,
+    }))
+  }, [overview])
+
+  const topProducts: TopProductRow[] = useMemo(() => {
+    const items = overview?.topProducts ?? []
+    if (items.length === 0) return []
+    const totalRev = items.reduce((sum, item) => sum + item.revenue, 0) || 1
+    const maxRev = Math.max(...items.map((item) => item.revenue), 1)
+    return items.map((item) => ({
+      productId: item.productId,
+      sku: item.sku,
+      title: item.title,
+      categoryName: item.categoryName,
+      nieAkdAkl: item.nieAkdAkl,
+      unitsSold: item.unitsSold,
+      revenue: item.revenue,
+      revenueLabel: formatRupiah(item.revenue),
+      share: Math.round((item.revenue / totalRev) * 100),
+      pct: Math.round((item.revenue / maxRev) * 100),
+    }))
+  }, [overview])
+
+  const categories: CategorySalesItem[] = useMemo(() => {
+    const cats = overview?.categorySales ?? []
+    return cats.map((cat, idx) => ({
+      name: cat.categoryName,
+      revenue: cat.revenue,
+      revenueLabel: formatRupiah(cat.revenue),
+      ordersCount: cat.ordersCount,
+      percentage: cat.percentage,
+      barColor: CATEGORY_BAR_COLORS[idx % CATEGORY_BAR_COLORS.length],
+    }))
+  }, [overview])
+
+  const operationalQueues: OperationalQueueItem[] = useMemo(() => {
+    const kpis = overview?.kpis
+    const threshold = overview?.lowStockThreshold ?? 10
+    return [
+      {
+        key: "new_orders",
+        title: "Pesanan Baru Masuk",
+        subtitle: "Perlu verifikasi pembayaran & konfirmasi",
+        badgeText: kpis ? `${kpis.newOrdersCount} Pesanan` : "...",
         accent: "primary",
-        highlighted: true,
-      },
-      {
-        key: "regular",
-        title: "Siap Dikemas — Kurir Reguler",
-        subtitle: "JNE, SiCepat, J&T, Pos Indonesia",
-        badgeText: "148 Order",
-        accent: "primary",
-      },
-      {
-        key: "awaiting",
-        title: "Menunggu Pembayaran (VA / QRIS)",
-        subtitle: "132 unit stok ter-reserve aktif",
-        badgeText: "48 Order",
-        accent: "muted",
-      },
-      {
-        key: "transit",
-        title: "Sedang Dikirim (In Transit)",
-        subtitle: "Nomor resi Biteship aktif dilacak",
-        badgeText: "412 Order",
-        accent: "teal",
-      },
-      {
-        key: "restock",
-        title: "Stok Produk Perlu Restock",
-        subtitle: "Tersedia <20 unit di Gudang Pusat (Live Inventaris)",
-        badgeText: lowStockCount === null ? "..." : `${lowStockCount} SKU`,
-        accent: lowStockCount && lowStockCount > 0 ? "warning" : "teal",
-        highlighted: true,
+        highlighted: Boolean(kpis && kpis.newOrdersCount > 0),
         isLive: true,
       },
-    ],
-    [lowStockCount]
+      {
+        key: "ready_to_ship",
+        title: "Siap Dikemas / Dikirim",
+        subtitle: "Menunggu pembuatan resi & pickup kurir",
+        badgeText: kpis ? `${kpis.readyToShipCount} Pesanan` : "...",
+        accent: "teal",
+        isLive: true,
+      },
+      {
+        key: "pending_returns",
+        title: "Klaim Retur Tertunda",
+        subtitle: "Menunggu pengecekan video unboxing",
+        badgeText: kpis ? `${kpis.pendingReturnsCount} Klaim` : "...",
+        accent: kpis && kpis.pendingReturnsCount > 0 ? "warning" : "muted",
+        isLive: true,
+      },
+      {
+        key: "low_stock",
+        title: "Stok Perlu Diisi Ulang",
+        subtitle: `Tersisa ≤ ${threshold} unit di Gudang Pusat`,
+        badgeText: kpis ? `${kpis.lowStockCount} SKU` : "...",
+        accent: kpis && kpis.lowStockCount > 0 ? "warning" : "teal",
+        highlighted: Boolean(kpis && kpis.lowStockCount > 0),
+        isLive: true,
+      },
+    ]
+  }, [overview])
+
+  const recentOrders: RecentOrderRow[] = useMemo(
+    () => (overview?.recentOrders ?? []).map(mapRecentOrder),
+    [overview]
   )
 
-  const isPreviewOrders = ordersLoaded && liveOrders.length === 0
-  const sourceOrders = liveOrders.length > 0 ? liveOrders : PREVIEW_RECENT_ORDERS
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>()
+    for (const c of overview?.categorySales ?? []) {
+      if (c.categoryName) set.add(c.categoryName)
+    }
+    for (const p of overview?.topProducts ?? []) {
+      if (p.categoryName) set.add(p.categoryName)
+    }
+    return Array.from(set)
+  }, [overview])
 
   return {
     currentTime,
     operatorName,
+    overview,
+    loading,
+    error,
+    setError,
+    refresh: () => void fetchOverview(period),
+    kpiItems,
+    chartPoints,
+    topProducts,
+    categories,
     operationalQueues,
-    sourceOrders,
-    isPreviewOrders,
+    lowStockItems: overview?.lowStockItems ?? [],
+    lowStockThreshold: overview?.lowStockThreshold ?? 10,
+    recentOrders,
+    availableCategories,
   }
 }

@@ -308,7 +308,7 @@ export function ProductListTable({
                           }}
                         >
                           <EditIcon className="w-3.5 h-3.5" />
-                          Edit
+                          Ubah
                         </button>
                         <button
                           type="button"

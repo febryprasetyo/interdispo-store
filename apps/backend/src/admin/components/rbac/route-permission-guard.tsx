@@ -25,7 +25,7 @@ export function RoutePermissionGuard({
         style={{ color: "var(--id-text-muted)" }}
       >
         <SpinnerIcon className="w-4 h-4 animate-spin" />
-        <span>Memverifikasi hak akses modul...</span>
+        <span>Memeriksa hak akses...</span>
       </div>
     )
   }

@@ -23,6 +23,7 @@ export const STERILITY_PRESETS = [
 
 export const INITIAL_PRODUCT_FIELDS: ProductFormFields = {
   title: "",
+  shortName: "",
   subtitle: "",
   handle: "",
   description: "",
@@ -46,6 +47,8 @@ export const INITIAL_PRODUCT_FIELDS: ProductFormFields = {
   requiresUnboxingVideo: true,
   storageGuide: DEFAULT_STORAGE_GUIDE,
   warrantyPolicy: DEFAULT_WARRANTY_POLICY,
+  isBestDeal: false,
+  isBestSeller: false,
 }
 
 export const INPUT_STYLE: CSSProperties = {

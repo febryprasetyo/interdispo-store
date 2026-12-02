@@ -7,19 +7,21 @@ import type { HeroSlideData } from "@/lib/api/types"
 
 export interface HeroSliderProps {
   slides: HeroSlideData[]
+  autoplayMs?: number
 }
 
-export function HeroSlider({ slides }: HeroSliderProps) {
+export function HeroSlider({ slides, autoplayMs = 6500 }: HeroSliderProps) {
   const [curSlide, setCurSlide] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
     if (isPaused || slides.length <= 1) return
     const timer = setInterval(() => {
       setCurSlide((prev) => (prev + 1) % slides.length)
-    }, 6500)
+    }, Math.max(autoplayMs, 2000))
     return () => clearInterval(timer)
-  }, [isPaused, slides.length])
+  }, [isPaused, slides.length, autoplayMs])
 
   if (slides.length === 0) return null
 
@@ -93,19 +95,22 @@ export function HeroSlider({ slides }: HeroSliderProps) {
               >
                 {slide.cta1Label}
               </Link>
-              <Link
-                href={slide.cta2Href}
-                className={`inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-lg text-xs font-bold transition-colors ${
-                  slide.dark
-                    ? "bg-white/15 border border-white/30 text-white hover:bg-white/25"
-                    : "bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-slate-50"
-                }`}
-              >
-                {slide.cta2Label}
-              </Link>
+              {slide.cta2Label && slide.cta2Href ? (
+                <Link
+                  href={slide.cta2Href}
+                  className={`inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-lg text-xs font-bold transition-colors ${
+                    slide.dark
+                      ? "bg-white/15 border border-white/30 text-white hover:bg-white/25"
+                      : "bg-white border border-[#CBD5E1] text-[#0F172A] hover:bg-slate-50"
+                  }`}
+                >
+                  {slide.cta2Label}
+                </Link>
+              ) : null}
             </div>
 
             {/* Slide Indicator Dots */}
+            {slides.length > 1 ? (
             <div className="flex items-center gap-2 pt-3">
               {slides.map((s, idx) => (
                 <button
@@ -126,20 +131,30 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                 />
               ))}
             </div>
+            ) : null}
           </div>
 
           <div className="md:col-span-5 flex justify-end">
             <div className="relative w-full max-w-[440px] h-[250px] rounded-xl overflow-hidden border-2 border-white/25 bg-white shadow-lg">
-              <img
-                src={slide.imgSrc}
-                alt={slide.imgAlt}
-                className="w-full h-full object-cover"
-              />
+              {brokenImages[slide.id] ? (
+                <div className="w-full h-full flex items-center justify-center bg-[#EEF5FC] text-[#014EA2] text-xs font-semibold">
+                  Interdispo Store
+                </div>
+              ) : (
+                <img
+                  src={slide.imgSrc}
+                  alt={slide.imgAlt}
+                  className="w-full h-full object-cover"
+                  onError={() => setBrokenImages((prev) => ({ ...prev, [slide.id]: true }))}
+                />
+              )}
             </div>
           </div>
         </div>
 
         {/* Left/Right Slider Arrows */}
+        {slides.length > 1 ? (
+        <>
         <button
           type="button"
           onClick={() => moveSlide(-1)}
@@ -158,6 +173,8 @@ export function HeroSlider({ slides }: HeroSliderProps) {
         >
           <ChevronRight className="w-5 h-5" aria-hidden="true" />
         </button>
+        </>
+        ) : null}
       </div>
     </section>
   )

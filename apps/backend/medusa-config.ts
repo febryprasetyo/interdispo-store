@@ -1,6 +1,15 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { loadEnv, defineConfig } from "@medusajs/framework/utils"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
+
+// Admin favicon: replaces the empty placeholder <link rel="icon" href="data:,"> in Medusa's admin index.html.
+const ADMIN_FAVICON_HREF = `data:image/svg+xml;base64,${readFileSync(
+  join(__dirname, "src/admin/brand/favicon.svg")
+).toString("base64")}`
+
+const ADMIN_LOCALE_LOCK_SCRIPT = readFileSync(join(__dirname, "src/admin/brand/locale-lock.js"), "utf8")
 
 const hasGarageS3 = Boolean(
   process.env.GARAGE_S3_ENDPOINT &&
@@ -26,6 +35,14 @@ module.exports = defineConfig({
     disable: process.env.MEDUSA_WORKER_MODE === "worker",
     backendUrl: process.env.APP_PUBLIC_URL || "http://localhost:9000",
     vite: () => ({
+      server: {
+        allowedHosts: [
+          "localhost",
+          "127.0.0.1",
+          "interdispo-api.cahayamascemerlang.co.id",
+          "interdispo-staging.cahayamascemerlang.co.id",
+        ],
+      },
       plugins: [
         {
           name: "fix-docker-app-base-collision",
@@ -34,6 +51,22 @@ module.exports = defineConfig({
               return `/app${source}`
             }
             return null
+          },
+        },
+        {
+          // Locks the admin to Bahasa Indonesia + id-ID formatting for everyone (see locale-lock.js).
+          name: "interdispo-admin-locale-lock",
+          transformIndexHtml(html: string) {
+            return html.replace("</head>", `<script>${ADMIN_LOCALE_LOCK_SCRIPT}</script></head>`)
+          },
+        },
+        {
+          name: "interdispo-admin-favicon",
+          transformIndexHtml(html: string) {
+            return html.replace(
+              /<link rel="icon" href="data:," data-placeholder-favicon\s*\/?>/,
+              `<link rel="icon" type="image/svg+xml" href="${ADMIN_FAVICON_HREF}" />`
+            )
           },
         },
       ],

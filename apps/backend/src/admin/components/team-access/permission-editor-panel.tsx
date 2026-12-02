@@ -40,7 +40,7 @@ function StatusPill({ kind }: { kind: ToggleBadgeKind }) {
           color: "var(--id-teal)",
         }}
       >
-        Custom ON
+        Diizinkan Khusus
       </span>
     )
   }
@@ -54,7 +54,7 @@ function StatusPill({ kind }: { kind: ToggleBadgeKind }) {
           color: "#d97706",
         }}
       >
-        Custom OFF
+        Dicabut Khusus
       </span>
     )
   }
@@ -68,7 +68,7 @@ function StatusPill({ kind }: { kind: ToggleBadgeKind }) {
           color: "#dc2626",
         }}
       >
-        Induk OFF
+        Menu Nonaktif
       </span>
     )
   }
@@ -177,7 +177,7 @@ export function PermissionEditorPanel({
                 color: "var(--id-text)",
               }}
             >
-              Reset ke Default Role
+              Kembalikan ke Bawaan Peran
             </button>
           ) : null}
         </div>
@@ -189,7 +189,7 @@ export function PermissionEditorPanel({
           className="text-xs font-mono font-bold uppercase tracking-wider"
           style={{ color: "var(--id-text-muted)" }}
         >
-          Role Utama (Preset Default)
+          Peran Utama
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {ROLE_OPTIONS.map((opt) => {
@@ -233,8 +233,7 @@ export function PermissionEditorPanel({
         </div>
         {isLastSuperAdmin ? (
           <p className="text-xs" style={{ color: "#d97706" }}>
-            Akun ini adalah Super Admin terakhir sehingga role tidak dapat
-            diturunkan.
+            Ini akun Super Admin terakhir, jadi perannya tidak bisa diturunkan.
           </p>
         ) : null}
       </div>
@@ -245,7 +244,7 @@ export function PermissionEditorPanel({
           className="text-xs font-mono font-bold uppercase tracking-wider"
           style={{ color: "var(--id-text-muted)" }}
         >
-          Bagian A — Akses Modul Menu (10 Modul)
+          Akses Menu
         </div>
         <div className="space-y-2">
           {MODULE_DESCRIPTORS.map((mod) => {
@@ -286,7 +285,7 @@ export function PermissionEditorPanel({
           className="text-xs font-mono font-bold uppercase tracking-wider"
           style={{ color: "var(--id-text-muted)" }}
         >
-          Bagian B — Aksi Sensitif Granular (7 Aksi)
+          Aksi Sensitif
         </div>
         <div className="space-y-2">
           {SENSITIVE_ACTION_DESCRIPTORS.map((action) => {
@@ -337,14 +336,14 @@ export function PermissionEditorPanel({
             className="block text-xs font-semibold"
             style={{ color: "var(--id-heading)" }}
           >
-            Alasan Perubahan (Wajib untuk Audit Log)
+            Alasan Perubahan (wajib)
           </label>
           <input
             id="rbac-audit-reason"
             type="text"
             value={reason}
             onChange={(e) => onChangeReason(e.target.value)}
-            placeholder="Contoh: Penugasan shift packing & request pickup Biteship"
+            placeholder="Contoh: Ditugaskan shift packing & pickup kurir"
             className="w-full h-10 px-3 rounded-lg border text-xs outline-none"
             style={{
               backgroundColor: "var(--id-surface-subtle)",

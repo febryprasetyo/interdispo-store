@@ -35,7 +35,19 @@ import type {
   VariantRow,
 } from "./types"
 
-export function useProductForm({ mode, productId }: ProductFormProps) {
+/** Context passed to `afterSave` so callers can sync data that lives outside the product payload. */
+export interface ProductSaveContext {
+  multiVariant: boolean
+  variantRows: VariantRow[]
+  singleVariantId?: string
+  fields: ProductFormFields
+}
+
+export function useProductForm({
+  mode,
+  productId,
+  afterSave,
+}: ProductFormProps & { afterSave?: (savedProductId: string, ctx: ProductSaveContext) => Promise<unknown> }) {
   const isEdit = mode === "edit"
 
   const [initializing, setInitializing] = useState(isEdit)
@@ -363,7 +375,8 @@ export function useProductForm({ mode, productId }: ProductFormProps) {
     setSavingStatus(targetStatus)
     try {
       if (!isEdit) {
-        await saveProductRecord("/admin/products", built.createPayload, "Gagal menyimpan produk")
+        const newId = await saveProductRecord("/admin/products", built.createPayload, "Gagal menyimpan produk")
+        if (newId && afterSave) await afterSave(newId, { multiVariant, variantRows, singleVariantId, fields })
         setBanner({
           type: "success",
           message:
@@ -379,6 +392,7 @@ export function useProductForm({ mode, productId }: ProductFormProps) {
           "Gagal memperbarui produk"
         )
         await syncProductVariants(productId!, built.activeVariants, originalVariantIds)
+        if (afterSave) await afterSave(productId!, { multiVariant, variantRows, singleVariantId, fields })
         setBanner({
           type: "success",
           message:
@@ -410,7 +424,7 @@ export function useProductForm({ mode, productId }: ProductFormProps) {
     isDragging, setIsDragging, urlFallback, setUrlFallback, fileInputRef,
     onFileInputChange, onDrop, addImageUrlFallback, setAsPrimaryImage, removeImage,
     multiVariant, toggleMultiVariant, inventorySearch, setInventorySearch,
-    variantRows, updateVariantRow, addVariantRow, removeVariantRow,
+    variantRows, singleVariantId, updateVariantRow, addVariantRow, removeVariantRow,
     sterilityOptions, quickAkd, setQuickAkd, handleQuickAddAkd,
     specs, updateSpecRow, addSpecRow, removeSpecRow,
     checklist, submitProduct, onFormSubmit,

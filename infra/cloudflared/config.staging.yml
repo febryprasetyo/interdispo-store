@@ -1,0 +1,28 @@
+# Cloudflare Tunnel Configuration (Staging / Local via Caddy :8088)
+# Salin atau sesuaikan ke ~/.cloudflared/config.yml jika menjalankan tunnel via CLI.
+# Jika mengelola tunnel dari Cloudflare Zero Trust Dashboard (Remote-Managed Tunnel),
+# cukup masukkan 2 Published Application Routes berikut di dashboard:
+#
+#   1. Hostname: interdispo-staging.cahayamascemerlang.co.id -> Service: http://127.0.0.1:8088
+#   2. Hostname: interdispo-api.cahayamascemerlang.co.id     -> Service: http://127.0.0.1:8088
+#
+# Catatan: Gunakan subdomain 1 level (*.cahayamascemerlang.co.id) agar ter-cover Cloudflare Universal SSL gratis.
+# Jika tanpa Caddy (langsung ke app), arahkan:
+#   - interdispo-staging.cahayamascemerlang.co.id -> http://127.0.0.1:3000
+#   - interdispo-api.cahayamascemerlang.co.id     -> http://127.0.0.1:9000
+
+tunnel: <TUNNEL_UUID_ANDA>
+credentials-file: /home/cmc/.cloudflared/<TUNNEL_UUID_ANDA>.json
+
+ingress:
+  - hostname: interdispo-staging.cahayamascemerlang.co.id
+    service: http://127.0.0.1:8088
+    originRequest:
+      noTLSVerify: true
+
+  - hostname: interdispo-api.cahayamascemerlang.co.id
+    service: http://127.0.0.1:8088
+    originRequest:
+      noTLSVerify: true
+
+  - service: http_status:404

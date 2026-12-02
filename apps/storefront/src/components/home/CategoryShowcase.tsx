@@ -10,6 +10,11 @@ export interface CategoryShowcaseProps {
   categorySlug: string
   products: Product[]
   variant: "blue" | "teal" | "navy"
+  /** Optional CMS color overrides (hex); unset = variant defaults. */
+  kikerColor?: string | null
+  titleColor?: string | null
+  buttonBgColor?: string | null
+  buttonTextColor?: string | null
 }
 
 const BANNER_STYLES = {
@@ -41,6 +46,10 @@ export function CategoryShowcase({
   categorySlug,
   products,
   variant,
+  kikerColor,
+  titleColor,
+  buttonBgColor,
+  buttonTextColor,
 }: CategoryShowcaseProps) {
   const st = BANNER_STYLES[variant]
   const showcaseProducts = products.slice(0, 4)
@@ -74,18 +83,27 @@ export function CategoryShowcase({
           <div className="relative z-10 h-full px-6 py-6 flex items-center">
             <div className="flex flex-col items-start gap-3.5 max-w-[54%]">
               <div>
-                <div className={`text-[15px] font-medium leading-tight ${st.subColor}`}>
+                <div className={`text-[15px] font-medium leading-tight ${kikerColor ? "" : st.subColor}`}
+                  style={kikerColor ? { color: kikerColor } : undefined}>
                   {kiker}
                 </div>
                 <h3
-                  className={`text-[23px] font-extrabold leading-tight tracking-tight mt-0.5 ${st.titleColor}`}
+                  className={`text-[23px] font-extrabold leading-tight tracking-tight mt-0.5 ${titleColor ? "" : st.titleColor}`}
+                  style={titleColor ? { color: titleColor } : undefined}
                 >
                   {bannerTitle}
                 </h3>
               </div>
               <Link
                 href={`/katalog?kategori=${categorySlug}`}
-                className={`inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full ${st.btnClass} text-[11px] font-extrabold tracking-wide uppercase shadow-sm cursor-pointer transition`}
+                className={`inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full ${
+                  buttonBgColor || buttonTextColor ? "hover:opacity-90" : st.btnClass
+                } text-[11px] font-extrabold tracking-wide uppercase shadow-sm cursor-pointer transition`}
+                style={
+                  buttonBgColor || buttonTextColor
+                    ? { backgroundColor: buttonBgColor ?? "#FFFFFF", color: buttonTextColor ?? "#014EA2" }
+                    : undefined
+                }
               >
                 LIHAT PRODUK
               </Link>

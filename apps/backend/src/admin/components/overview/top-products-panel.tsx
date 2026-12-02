@@ -1,26 +1,20 @@
-import type {
-  TopProductRow,
-  TopSalesPeriodMode,
-  TopSalesSortMode,
-} from "./types"
+import type { TopProductRow, TopSalesSortMode } from "./types"
 
 export interface TopProductsPanelProps {
   products: TopProductRow[]
-  period: TopSalesPeriodMode
-  onPeriodChange: (period: TopSalesPeriodMode) => void
   sort: TopSalesSortMode
   onSortChange: (sort: TopSalesSortMode) => void
+  periodDays: number
 }
 
 /**
- * Ranked top-selling medical products table with weekly/monthly comparison.
+ * Ranked top-selling medical products table powered by live `/admin/overview`.
  */
 export function TopProductsPanel({
   products,
-  period,
-  onPeriodChange,
   sort,
   onSortChange,
+  periodDays,
 }: TopProductsPanelProps) {
   return (
     <div
@@ -39,50 +33,31 @@ export function TopProductsPanel({
             className="text-sm font-bold"
             style={{ color: "var(--id-heading)" }}
           >
-            Top Sales — Produk Medis Terlaris
+            Produk Terlaris
           </h3>
           <p
             className="text-xs mt-0.5"
             style={{ color: "var(--id-text-muted)" }}
           >
-            Peringkat SKU dengan penjualan tertinggi (Mingguan &amp; Bulanan)
+            Peringkat SKU dengan penjualan tertinggi ({periodDays} hari
+            terakhir)
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Filter Periode Top Sales"
-            value={period}
-            onChange={(e) =>
-              onPeriodChange(e.target.value as TopSalesPeriodMode)
-            }
-            className="h-7 px-2.5 rounded-md border text-xs font-semibold focus:outline-none cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-tint)",
-              borderColor: "var(--id-primary)",
-              color: "var(--id-primary)",
-            }}
-          >
-            <option value="both">Tampilkan: Keduanya</option>
-            <option value="weekly">Fokus: Mingguan (7H)</option>
-            <option value="monthly">Fokus: Bulanan (30H)</option>
-          </select>
-
-          <select
-            aria-label="Urutkan Top Sales"
-            value={sort}
-            onChange={(e) => onSortChange(e.target.value as TopSalesSortMode)}
-            className="h-7 px-2.5 rounded-md border text-xs font-medium focus:outline-none cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              borderColor: "var(--id-border)",
-              color: "var(--id-text)",
-            }}
-          >
-            <option value="gmv">Urutkan: GMV</option>
-            <option value="units">Urutkan: Unit</option>
-          </select>
-        </div>
+        <select
+          aria-label="Urutkan produk terlaris"
+          value={sort}
+          onChange={(e) => onSortChange(e.target.value as TopSalesSortMode)}
+          className="h-7 px-2.5 rounded-md border text-xs font-medium focus:outline-none cursor-pointer"
+          style={{
+            backgroundColor: "var(--id-surface-subtle)",
+            borderColor: "var(--id-border)",
+            color: "var(--id-text)",
+          }}
+        >
+          <option value="gmv">Urutkan: Omzet</option>
+          <option value="units">Urutkan: Unit Terjual</option>
+        </select>
       </div>
 
       {products.length === 0 ? (
@@ -91,14 +66,11 @@ export function TopProductsPanel({
             className="text-sm font-semibold"
             style={{ color: "var(--id-heading)" }}
           >
-            Tidak ada SKU pada kategori ini
+            Belum ada data penjualan produk
           </div>
-          <p
-            className="text-xs"
-            style={{ color: "var(--id-text-muted)" }}
-          >
-            Pilih &ldquo;Semua Kategori (6)&rdquo; pada filter kategori di atas
-            untuk melihat seluruh peringkat produk.
+          <p className="text-xs" style={{ color: "var(--id-text-muted)" }}>
+            Tidak ada transaksi produk pada filter kategori dan rentang waktu
+            yang dipilih.
           </p>
         </div>
       ) : (
@@ -112,17 +84,16 @@ export function TopProductsPanel({
                   borderColor: "var(--id-border)",
                 }}
               >
-                <th className="py-2.5 px-4">Peringkat &amp; Produk Medis</th>
+                <th className="py-2.5 px-4">Produk</th>
                 <th className="py-2.5 px-3">Izin Edar</th>
-                <th className="py-2.5 px-3">Mingguan (7H)</th>
-                <th className="py-2.5 px-3">Bulanan (30H)</th>
-                <th className="py-2.5 px-4">Total GMV &amp; Porsi</th>
+                <th className="py-2.5 px-3">Unit Terjual</th>
+                <th className="py-2.5 px-4">Omzet &amp; Kontribusi</th>
               </tr>
             </thead>
             <tbody>
               {products.map((row, idx) => (
                 <tr
-                  key={row.sku}
+                  key={`${row.productId}-${row.sku}`}
                   className="border-b last:border-b-0 transition-colors"
                   style={{ borderColor: "var(--id-border)" }}
                 >
@@ -131,13 +102,13 @@ export function TopProductsPanel({
                       className="font-semibold"
                       style={{ color: "var(--id-heading)" }}
                     >
-                      #{idx + 1} &nbsp;{row.name}
+                      #{idx + 1} &nbsp;{row.title}
                     </div>
                     <div
-                      className="text-[11px]"
+                      className="text-[11px] font-mono"
                       style={{ color: "var(--id-text-muted)" }}
                     >
-                      {row.category} • {row.pack}
+                      {row.categoryName} • {row.sku}
                     </div>
                   </td>
                   <td className="py-3 px-3">
@@ -149,54 +120,23 @@ export function TopProductsPanel({
                         color: "var(--id-heading)",
                       }}
                     >
-                      {row.akd}
+                      {row.nieAkdAkl || "—"}
                     </span>
                   </td>
                   <td className="py-3 px-3">
                     <div
                       className="font-mono tabular-nums font-semibold"
-                      style={{
-                        color:
-                          period === "weekly"
-                            ? "var(--id-primary)"
-                            : "var(--id-text)",
-                      }}
+                      style={{ color: "var(--id-heading)" }}
                     >
-                      {row.wkUnits.toLocaleString("id-ID")} {row.unitName}
-                    </div>
-                    <div
-                      className="text-[10px]"
-                      style={{ color: "var(--id-text-muted)" }}
-                    >
-                      7 hari
+                      {row.unitsSold.toLocaleString("id-ID")} unit
                     </div>
                   </td>
-                  <td className="py-3 px-3">
-                    <div
-                      className="font-mono tabular-nums font-semibold"
-                      style={{
-                        color:
-                          period === "monthly"
-                            ? "var(--id-primary)"
-                            : "var(--id-heading)",
-                      }}
-                    >
-                      {row.moUnits.toLocaleString("id-ID")} {row.unitName}
-                    </div>
-                    <div
-                      className="text-[10px]"
-                      style={{ color: "var(--id-text-muted)" }}
-                    >
-                      30 hari
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 min-w-[150px]">
+                  <td className="py-3 px-4 min-w-[160px]">
                     <div
                       className="font-mono font-bold tabular-nums"
                       style={{ color: "var(--id-heading)" }}
                     >
-                      {period === "weekly" ? row.wkGmv : row.moGmv} ({row.share}
-                      %)
+                      {row.revenueLabel} ({row.share}%)
                     </div>
                     <div
                       className="w-full h-1.5 rounded-full mt-1.5 overflow-hidden"
