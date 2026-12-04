@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { useMemo, useState } from "react"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
 import {
@@ -18,6 +19,7 @@ import {
   ClockSolid,
   CubeSolid,
   TruckFast,
+  AdminStatusBadge,
 } from "../../components/ui"
 import { useAdminAccess } from "../../lib/admin-access"
 import "../../styles/interdispo-admin.css"
@@ -161,35 +163,14 @@ function ShippingContent() {
         subtitle="Buat resi, minta penjemputan kurir, dan pantau pengiriman secara real-time."
         actions={
           <>
-            <span
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold"
-              style={{
-                backgroundColor: "rgba(255, 255, 255, 0.14)",
-                border: "1px solid rgba(255, 255, 255, 0.22)",
-                color: "#ffffff",
-              }}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  shippingMode === "live" ? "bg-emerald-400" : "bg-amber-300"
-                }`}
-              />
-              {shippingMode === "live" ? "Mode Produksi" : "Mode Simulasi"}
-            </span>
-            <button
-              type="button"
-              onClick={() => void fetchShipments()}
-              disabled={loading}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
-              style={{
-                backgroundColor: "rgba(255, 255, 255, 0.16)",
-                border: "1px solid rgba(255, 255, 255, 0.28)",
-                color: "#ffffff",
-              }}
-            >
+            <AdminStatusBadge
+              tone={shippingMode === "live" ? "success" : "warning"}
+              label={shippingMode === "live" ? "Mode Produksi" : "Mode Simulasi"}
+            />
+            <Button variant="secondary" size="small" onClick={() => void fetchShipments()} disabled={loading}>
               <ArrowPath className="w-3.5 h-3.5" />
               Sinkronkan
-            </button>
+            </Button>
           </>
         }
       />

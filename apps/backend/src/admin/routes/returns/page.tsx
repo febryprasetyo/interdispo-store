@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { useMemo, useState } from "react"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
 import {
@@ -17,6 +18,7 @@ import {
   ClockSolid,
   ExclamationCircleSolid,
   ShieldCheck,
+  AdminStatusBadge,
 } from "../../components/ui"
 import { useAdminAccess } from "../../lib/admin-access"
 import { formatRupiah } from "../../lib/format"
@@ -130,31 +132,11 @@ function ReturnsPageContent() {
         subtitle="Verifikasi klaim retur produk medis dengan kewajiban bukti video unboxing utuh sesuai standar keamanan alat kesehatan Kemenkes RI."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={refresh}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
-              style={{
-                backgroundColor: "rgba(255, 255, 255, 0.14)",
-                border: "1px solid rgba(255, 255, 255, 0.24)",
-                color: "#ffffff",
-              }}
-            >
+            <AdminStatusBadge tone="success" label="SOP Wajib Video Unboxing Aktif" />
+            <Button variant="secondary" size="small" onClick={refresh} disabled={loading}>
               <ArrowPath className="w-3.5 h-3.5" />
-              <span>Muat Ulang</span>
-            </button>
-            <div
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold"
-              style={{
-                backgroundColor: "rgba(255, 255, 255, 0.14)",
-                border: "1px solid rgba(255, 255, 255, 0.24)",
-                color: "#ffffff",
-              }}
-            >
-              <ShieldCheck className="w-4 h-4 text-emerald-300" />
-              <span>SOP Wajib Video Unboxing Aktif</span>
-            </div>
+              Muat Ulang
+            </Button>
           </div>
         }
       />

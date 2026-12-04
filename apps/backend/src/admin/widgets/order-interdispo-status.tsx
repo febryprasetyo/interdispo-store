@@ -6,7 +6,7 @@ import {
   getOrderShippingMeta,
   type InterdispoOrderItem,
 } from "../components/orders/interdispo-orders-helpers"
-import { OrderWaNotificationCard } from "../components/orders/order-wa-notification-card"
+import { OrderEmailNotificationCard } from "../components/orders/order-email-notification-card"
 import { ShippingLabelModal } from "../components/shipping/shipping-label-modal"
 import {
   ArrowPath,
@@ -302,7 +302,7 @@ export default function OrderInterdispoStatusWidget({
       />
 
       {effectiveOrderId ? (
-        <OrderWaNotificationCard
+        <OrderEmailNotificationCard
           orderId={effectiveOrderId}
           paymentStatus={order?.payment_status ?? null}
         />

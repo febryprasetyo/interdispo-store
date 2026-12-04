@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import type { ReactNode } from "react"
 import { useEffect, useId } from "react"
 import { TrashIcon } from "./admin-icons"
@@ -45,76 +46,37 @@ export function ConfirmDeleteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(1, 25, 54, 0.65)" }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ui-bg-overlay p-4"
       onClick={() => !loading && onClose()}
     >
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md rounded-2xl p-5 shadow-2xl flex flex-col gap-4"
-        style={{
-          backgroundColor: "var(--id-surface)",
-          border: "1px solid var(--id-border)",
-          color: "var(--id-text)",
-        }}
+        className="flex w-full max-w-md flex-col gap-4 rounded-lg border border-ui-border-base bg-ui-bg-base p-5 text-ui-fg-base shadow-elevation-modal"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">
-          <div
-            className="p-2 rounded-lg shrink-0"
-            style={{
-              backgroundColor: "rgba(239, 68, 68, 0.12)",
-              color: "#ef4444",
-            }}
-          >
+          <div className="shrink-0 rounded-md bg-ui-tag-red-bg p-2 text-ui-tag-red-icon">
             <TrashIcon className="w-5 h-5" />
           </div>
           <div className="flex flex-col gap-1 min-w-0">
-            <h3
-              id={titleId}
-              className="text-base font-bold"
-              style={{ color: "var(--id-heading)" }}
-            >
+            <h3 id={titleId} className="text-base font-semibold text-[var(--id-heading)]">
               {title}
             </h3>
-            <div
-              className="text-xs leading-relaxed"
-              style={{ color: "var(--id-text-muted)" }}
-            >
+            <div className="text-[13px] leading-5 text-ui-fg-subtle">
               {description}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onClose}
-            className="px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-60"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text)",
-            }}
-          >
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button variant="secondary" size="small" disabled={loading} onClick={onClose}>
             {cancelLabel}
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => void onConfirm()}
-            className="px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-60"
-            style={{
-              backgroundColor: "#ef4444",
-              color: "#ffffff",
-              opacity: loading ? 0.7 : 1,
-            }}
-          >
+          </Button>
+          <Button variant="danger" size="small" disabled={loading} onClick={() => void onConfirm()}>
             {loading ? loadingLabel : confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

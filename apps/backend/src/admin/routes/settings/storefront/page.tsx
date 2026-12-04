@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { useCallback, useEffect, useState } from "react"
 import "../../../styles/interdispo-admin.css"
 import { CmsHubGrid } from "../../../components/cms/hub/cms-hub-grid"
@@ -51,15 +52,10 @@ function StorefrontHubContent() {
         title="Ringkasan Konten Storefront"
         subtitle="Pusat pengelolaan seluruh konten toko online: banner, promo, kategori, artikel, dan informasi lokasi toko. Perubahan langsung tampil di toko online."
         actions={
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
-            style={{ backgroundColor: "rgba(255, 255, 255, 0.16)", border: "1px solid rgba(255, 255, 255, 0.28)", color: "#ffffff" }}
-          >
+          <Button variant="secondary" size="small" onClick={() => void load()}>
             <ArrowPath className="w-3.5 h-3.5" />
             Muat Ulang
-          </button>
+          </Button>
         }
       />
       {error ? <AdminFeedbackBanner type="error" message={error} actionLabel="Coba Lagi" onAction={() => void load()} /> : null}

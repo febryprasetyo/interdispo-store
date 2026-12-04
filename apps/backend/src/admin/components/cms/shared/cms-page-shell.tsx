@@ -1,10 +1,10 @@
+import { Button } from "@medusajs/ui"
 import type { ReactNode } from "react"
 import { formatDateTimeId } from "../../../lib/format"
 import { navigateAdmin } from "../../../lib/admin-navigation"
-import { AdminFeedbackBanner, AdminPageHeader, ArrowLeftIcon, SpinnerIcon } from "../../ui"
+import { AdminFeedbackBanner, AdminPageHeader, AdminStatusBadge, ArrowLeftIcon, SpinnerIcon } from "../../ui"
 import type { CmsFeedback } from "./use-cms-section"
 
-const headerBtn = "inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
 
 interface CmsSaveBarProps {
   isDirty: boolean
@@ -16,38 +16,24 @@ interface CmsSaveBarProps {
 
 /** Header actions: back to hub, dirty badge, reset & save (hidden save when read-only). */
 export function CmsSaveBar({ isDirty, saving, canEdit, onSave, onReset }: CmsSaveBarProps) {
-  const ghost = { backgroundColor: "rgba(255, 255, 255, 0.16)", border: "1px solid rgba(255, 255, 255, 0.28)", color: "#ffffff" }
   return (
     <>
-      <button type="button" className={headerBtn} style={ghost} onClick={() => navigateAdmin("/app/settings/storefront")}>
+      <Button variant="secondary" size="small" onClick={() => navigateAdmin("/app/settings/storefront")}>
         <ArrowLeftIcon className="w-3.5 h-3.5" />
         Ringkasan
-      </button>
+      </Button>
       {canEdit ? (
         <>
-          {isDirty ? (
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
-              Belum disimpan
-            </span>
-          ) : null}
-          <button type="button" className={headerBtn} style={ghost} disabled={!isDirty || saving} onClick={onReset}>
+          {isDirty ? <AdminStatusBadge tone="warning" label="Belum disimpan" /> : null}
+          <Button variant="secondary" size="small" disabled={!isDirty || saving} onClick={onReset}>
             Batalkan
-          </button>
-          <button
-            type="button"
-            className={headerBtn}
-            style={{ backgroundColor: "#ffffff", color: "#01244d" }}
-            disabled={!isDirty || saving}
-            onClick={onSave}
-          >
-            {saving ? <SpinnerIcon className="w-3.5 h-3.5 animate-spin" /> : null}
-            {saving ? "Menyimpan..." : "Simpan & Publikasikan"}
-          </button>
+          </Button>
+          <Button size="small" disabled={!isDirty || saving} isLoading={saving} onClick={onSave}>
+            Simpan &amp; Publikasikan
+          </Button>
         </>
       ) : (
-        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold" style={ghost}>
-          Mode Baca Saja
-        </span>
+        <AdminStatusBadge tone="neutral" label="Mode Baca Saja" />
       )}
     </>
   )

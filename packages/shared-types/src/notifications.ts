@@ -1,6 +1,6 @@
-export type NotificationChannel = "whatsapp"
+export type NotificationChannel = "email" | "whatsapp"
 
-export type NotificationProviderName = "mock" | "waha" | "meta"
+export type NotificationProviderName = "resend" | "mock" | "waha" | "meta"
 
 export type NotificationLogStatus =
   | "queued"
@@ -14,7 +14,7 @@ export type NotificationTriggerSource = "webhook" | "admin_resend"
 
 export type NotificationRecipientScope = "guest" | "customer"
 
-export type NotificationEventType = "payment_paid"
+export type NotificationEventType = "payment_paid" | "shipment_dispatched"
 
 export interface OrderNotificationLogRecord {
   id: string
@@ -25,7 +25,8 @@ export interface OrderNotificationLogRecord {
   channel: NotificationChannel
   trigger_source?: NotificationTriggerSource
   provider: NotificationProviderName
-  recipient_phone: string
+  recipient_phone?: string | null
+  recipient_email?: string | null
   idempotency_key: string
   status: NotificationLogStatus
   attempt_count: number
@@ -44,11 +45,22 @@ export interface OrderNotificationsResponse {
   display_id?: string
   is_guest?: boolean
   payment_status?: string
+  has_waybill?: boolean
   recipient_phone?: string | null
+  recipient_email?: string | null
   notifications: OrderNotificationLogRecord[]
 }
 
 export interface ResendWaConfirmationResponse {
+  ok: boolean
+  log: OrderNotificationLogRecord
+}
+
+export interface ResendEmailNotificationRequest {
+  event_type: NotificationEventType
+}
+
+export interface ResendEmailNotificationResponse {
   ok: boolean
   log: OrderNotificationLogRecord
 }

@@ -8,6 +8,7 @@ import {
   AdminFeedbackBanner,
   AdminPageHeader,
   ShieldCheck,
+  AdminSegmentedControl,
 } from "../../../components/ui"
 import "../../../styles/interdispo-admin.css"
 
@@ -56,38 +57,15 @@ function TeamAccessContent() {
         title="Tim & Hak Akses"
         subtitle="Atur peran dan hak akses setiap staf, baik per menu maupun per aksi sensitif."
         actions={
-          <div
-            className="inline-flex p-1 rounded-lg"
-            style={{
-              backgroundColor: "rgba(255, 255, 255, 0.14)",
-              border: "1px solid rgba(255, 255, 255, 0.24)",
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab("editor")}
-              className="px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer"
-              style={
-                activeTab === "editor"
-                  ? { backgroundColor: "#ffffff", color: "#01244d" }
-                  : { color: "#ffffff" }
-              }
-            >
-              Kelola Akses
-            </button>
-            <button
-              type="button"
-              onClick={openAuditTab}
-              className="px-3.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer"
-              style={
-                activeTab === "audit"
-                  ? { backgroundColor: "#ffffff", color: "#01244d" }
-                  : { color: "#ffffff" }
-              }
-            >
-              Audit Log
-            </button>
-          </div>
+          <AdminSegmentedControl
+            label="Tampilan akses tim"
+            value={activeTab}
+            onChange={(tab) => (tab === "audit" ? openAuditTab() : setActiveTab("editor"))}
+            options={[
+              { value: "editor", label: "Kelola Akses" },
+              { value: "audit", label: "Audit Log" },
+            ]}
+          />
         }
       />
 

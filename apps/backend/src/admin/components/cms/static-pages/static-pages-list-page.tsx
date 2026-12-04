@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { navigateAdmin } from "../../../lib/admin-navigation"
 import { RoutePermissionGuard } from "../../rbac/route-permission-guard"
 import {
@@ -14,7 +15,6 @@ import { useStaticPages } from "./use-static-pages"
 
 function StaticPagesListContent() {
   const s = useStaticPages()
-  const ghost = { backgroundColor: "rgba(255, 255, 255, 0.16)", border: "1px solid rgba(255, 255, 255, 0.28)", color: "#ffffff" }
 
   return (
     <div className="w-full flex flex-col gap-y-5">
@@ -25,20 +25,14 @@ function StaticPagesListContent() {
         subtitle="Kelola halaman informasi & kebijakan resmi yang ditautkan dari Footer dan Pusat Bantuan storefront."
         actions={
           <>
-            <button type="button" onClick={() => navigateAdmin("/app/cms/store-settings")} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer" style={ghost}>
+            <Button variant="secondary" size="small" onClick={() => navigateAdmin("/app/cms/store-settings")}>
               <ArrowLeftIcon className="w-3.5 h-3.5" />
               Brand &amp; Footer
-            </button>
-            <button
-              type="button"
-              disabled={!s.canEdit}
-              onClick={() => navigateAdmin("/app/cms/static-pages/new")}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ backgroundColor: "#ffffff", color: "#01244d" }}
-            >
+            </Button>
+            <Button size="small" disabled={!s.canEdit} onClick={() => navigateAdmin("/app/cms/static-pages/new")}>
               <Plus className="w-4 h-4" />
               Buat Halaman
-            </button>
+            </Button>
           </>
         }
       />

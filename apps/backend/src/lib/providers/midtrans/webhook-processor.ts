@@ -3,7 +3,7 @@ import type { PoolClient } from "pg"
 import { getPaymentSettingsConfig } from "../../cms/unification-store"
 import { getPgPool } from "../../db"
 import { syncMedusaOrderPayment } from "../../checkout/medusa-order-sync"
-import { enqueueGuestPaymentConfirmation } from "../../notifications/outbox-service"
+import { enqueueOrderPaymentPaidEmail } from "../../notifications/email-outbox-service"
 import type { MidtransNotificationResult, MidtransWebhookBody } from "./types"
 
 interface AttemptRow {
@@ -266,8 +266,8 @@ export async function processMidtransNotification(
     await client.query("COMMIT")
 
     if (shouldNotifyGuestSettlement) {
-      await enqueueGuestPaymentConfirmation(attempt.order_id).catch((err) => {
-        console.error("[midtrans-webhook] Failed to enqueue guest WA confirmation:", err)
+      await enqueueOrderPaymentPaidEmail(attempt.order_id).catch((err) => {
+        console.error("[midtrans-webhook] Failed to enqueue payment_paid email:", err)
       })
     }
 

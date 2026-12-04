@@ -1,24 +1,26 @@
 import type { ReactNode } from "react"
+import { AdminSkeleton } from "./admin-skeleton"
 
 export interface AdminKpiItem {
   id?: string
   label: string
   value: string | number
   sub?: string
+  /** Pre-formatted delta, e.g. from `formatKpiDelta` in `lib/kpi-delta.ts`. */
   delta?: string
   deltaTone?: "positive" | "negative" | "neutral"
   icon?: ReactNode
-  /** CSS color or `--id-*` token applied to icon and/or value highlight. */
+  /** @deprecated Fase 2 — ignored; KPI values use one heading color. Removed in Fase 6. */
   accent?: string
 }
 
 export interface AdminKpiStripProps {
   items: AdminKpiItem[]
-  /** When true, displays "..." placeholder for card values. */
+  /** Shows a skeleton in place of each value. */
   loading?: boolean
-  /** Grid column count on wide viewports (defaults to 4). */
+  /** Column count on wide viewports (defaults to 4). */
   columns?: 2 | 3 | 4
-  /** Apply the accent color to the KPI metric value as well as the icon. */
+  /** @deprecated Fase 2 — ignored. Removed in Fase 6. */
   accentValue?: boolean
   className?: string
 }
@@ -29,97 +31,47 @@ const COLUMN_CLASSES: Record<2 | 3 | 4, string> = {
   4: "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4",
 }
 
-function getDeltaStyle(tone: AdminKpiItem["deltaTone"]) {
-  switch (tone) {
-    case "positive":
-      return {
-        backgroundColor: "var(--id-badge-teal-bg)",
-        borderColor: "var(--id-badge-teal-border)",
-        color: "var(--id-teal)",
-      }
-    case "negative":
-      return {
-        backgroundColor: "rgba(239, 68, 68, 0.12)",
-        borderColor: "rgba(239, 68, 68, 0.35)",
-        color: "#ef4444",
-      }
-    case "neutral":
-    default:
-      return {
-        backgroundColor: "var(--id-surface-subtle)",
-        borderColor: "var(--id-border)",
-        color: "var(--id-text-muted)",
-      }
-  }
+const DELTA_CLASSES: Record<NonNullable<AdminKpiItem["deltaTone"]>, string> = {
+  positive: "text-ui-tag-green-text",
+  negative: "text-ui-tag-red-text",
+  neutral: "text-ui-fg-muted",
 }
 
 /**
- * Reusable KPI summary card strip for Interdispo Admin pages.
+ * One divided panel of KPI cells (TDD §3.2). Each cell draws its own left/top border and the
+ * inner grid is shifted by -1px, so the outer edge is clipped and unused slots stay blank.
  */
-export function AdminKpiStrip({
-  items,
-  loading = false,
-  columns = 4,
-  accentValue = false,
-  className = "",
-}: AdminKpiStripProps) {
+export function AdminKpiStrip({ items, loading = false, columns = 4, className = "" }: AdminKpiStripProps) {
   return (
-    <div className={`grid ${COLUMN_CLASSES[columns]} gap-4 ${className}`.trim()}>
+    <div className={`overflow-hidden rounded-lg border border-ui-border-base bg-ui-bg-base ${className}`.trim()}>
+      <div className={`-ml-px -mt-px grid ${COLUMN_CLASSES[columns]}`}>
       {items.map((kpi, idx) => (
         <div
           key={kpi.id ?? `${kpi.label}-${idx}`}
-          className="rounded-xl p-4 flex flex-col gap-1.5 border shadow-sm"
-          style={{
-            backgroundColor: "var(--id-surface)",
-            borderColor: "var(--id-border)",
-          }}
+          className="flex flex-col gap-1 border-l border-t border-ui-border-base px-5 py-4"
         >
           <div className="flex items-center justify-between gap-2">
-            <span
-              className="text-xs font-semibold uppercase tracking-wide"
-              style={{ color: "var(--id-text-muted)" }}
-            >
-              {kpi.label}
-            </span>
-            {kpi.icon ? (
-              <span
-                className="shrink-0"
-                style={{ color: kpi.accent ?? "var(--id-primary)" }}
-              >
-                {kpi.icon}
-              </span>
-            ) : null}
+            <span className="text-[13px] font-medium leading-5 text-ui-fg-subtle">{kpi.label}</span>
+            {kpi.icon ? <span className="shrink-0 text-ui-fg-muted">{kpi.icon}</span> : null}
           </div>
-
-          <div className="flex items-baseline justify-between gap-2">
-            <div
-              className="text-2xl font-bold font-mono tracking-tight"
-              style={{
-                color:
-                  accentValue && kpi.accent
-                    ? kpi.accent
-                    : "var(--id-heading)",
-              }}
-            >
-              {loading ? "..." : kpi.value}
-            </div>
-            {kpi.delta ? (
-              <span
-                className="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-semibold"
-                style={getDeltaStyle(kpi.deltaTone)}
-              >
+          <div className="flex items-baseline gap-2">
+            {loading ? (
+              <AdminSkeleton height={28} width="6rem" />
+            ) : (
+              <span className="text-2xl font-semibold leading-8 tabular-nums text-[var(--id-heading)]">
+                {kpi.value}
+              </span>
+            )}
+            {kpi.delta && !loading ? (
+              <span className={`text-xs font-medium tabular-nums ${DELTA_CLASSES[kpi.deltaTone ?? "neutral"]}`}>
                 {kpi.delta}
               </span>
             ) : null}
           </div>
-
-          {kpi.sub ? (
-            <div className="text-xs" style={{ color: "var(--id-text-muted)" }}>
-              {kpi.sub}
-            </div>
-          ) : null}
+          {kpi.sub ? <span className="text-xs leading-4 text-ui-fg-muted">{kpi.sub}</span> : null}
         </div>
       ))}
+      </div>
     </div>
   )
 }

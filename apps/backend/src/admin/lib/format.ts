@@ -90,41 +90,23 @@ export function isDateExpired(dateStr: string | null | undefined): boolean {
 
 export type StatusTone = "success" | "info" | "warning" | "danger" | "neutral"
 
+const TONE_TAG: Record<StatusTone, "green" | "blue" | "orange" | "red" | "neutral"> = {
+  success: "green",
+  info: "blue",
+  warning: "orange",
+  danger: "red",
+  neutral: "neutral",
+}
+
 /**
- * Return Light & Dark Clinical Mode inline badge styles for common operational states.
+ * Inline badge styles on Medusa `--tag-*` tokens (same colors as native badges, both modes).
+ * @deprecated Fase 2 — render `<AdminStatusBadge tone=... />` instead; removed in Fase 6.
  */
 export function getStatusToneStyle(tone: StatusTone): CSSProperties {
-  switch (tone) {
-    case "success":
-      return {
-        backgroundColor: "var(--id-badge-teal-bg)",
-        border: "1px solid var(--id-badge-teal-border)",
-        color: "var(--id-teal)",
-      }
-    case "info":
-      return {
-        backgroundColor: "var(--id-tint)",
-        border: "1px solid var(--id-badge-blue-border)",
-        color: "var(--id-primary)",
-      }
-    case "warning":
-      return {
-        backgroundColor: "rgba(217, 119, 6, 0.14)",
-        border: "1px solid rgba(217, 119, 6, 0.35)",
-        color: "#d97706",
-      }
-    case "danger":
-      return {
-        backgroundColor: "rgba(239, 68, 68, 0.12)",
-        border: "1px solid rgba(239, 68, 68, 0.35)",
-        color: "#ef4444",
-      }
-    case "neutral":
-    default:
-      return {
-        backgroundColor: "var(--id-surface-subtle)",
-        border: "1px solid var(--id-border)",
-        color: "var(--id-text-muted)",
-      }
+  const tag = TONE_TAG[tone] ?? "neutral"
+  return {
+    backgroundColor: `var(--tag-${tag}-bg)`,
+    border: `1px solid var(--tag-${tag}-border)`,
+    color: `var(--tag-${tag}-text)`,
   }
 }

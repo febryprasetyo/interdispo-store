@@ -6,6 +6,7 @@ import type {
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getPgPool } from "../db"
 import { syncMedusaOrderFulfillment } from "./medusa-order-sync"
+import { enqueueOrderShipmentDispatchedEmail } from "../notifications/email-outbox-service"
 import {
   type CreateShipmentItemInput,
   type ShipmentDbRow,
@@ -402,6 +403,17 @@ async function createAdminShipmentForOrderImpl(
 
   await syncMedusaOrderFulfillment(pool, order.order_id, created.shipment.status)
 
+  const shippingMode = getShippingMode()
+  if (shippingMode === "mock" && created.waybillId) {
+    await enqueueOrderShipmentDispatchedEmail(order.order_id, {
+      waybillId: created.waybillId,
+      courierName: created.shipment.courier_name,
+      courierServiceName: created.shipment.courier_service_code,
+    }).catch((err) => {
+      console.error("[admin-shipping] Failed to enqueue mock shipment_dispatched email:", err)
+    })
+  }
+
   const itemCount = items.reduce((sum, it) => sum + it.quantity, 0)
   return {
     shipment: shipmentRecordToAdminItem(
@@ -410,7 +422,7 @@ async function createAdminShipmentForOrderImpl(
       Math.round(Number(meta.gross_amount ?? 0)),
       itemCount
     ),
-    shippingMode: getShippingMode(),
+    shippingMode,
   }
 }
 

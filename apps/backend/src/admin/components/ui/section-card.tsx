@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { AdminPanel } from "./admin-panel"
 
 export interface SectionCardProps {
   /** Optional step/section number badge displayed before the title. */
@@ -11,66 +12,25 @@ export interface SectionCardProps {
   className?: string
 }
 
-/**
- * Reusable clinical section card container for forms and CMS panels.
- */
-export function SectionCard({
-  number,
-  title,
-  subtitle,
-  actions,
-  children,
-  className = "",
-}: SectionCardProps) {
+/** Form / CMS section built on `AdminPanel`, with an optional step number (TDD §3.4). */
+export function SectionCard({ number, title, subtitle, actions, children, className = "" }: SectionCardProps) {
+  const leading =
+    number !== undefined ? (
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-ui-bg-highlight text-xs font-semibold text-ui-fg-interactive">
+        {number}
+      </span>
+    ) : undefined
+
   return (
-    <section
-      className={`rounded-xl border p-5 sm:p-6 shadow-sm space-y-5 ${className}`.trim()}
-      style={{
-        backgroundColor: "var(--id-surface)",
-        borderColor: "var(--id-border)",
-        color: "var(--id-text)",
-      }}
+    <AdminPanel
+      title={title}
+      description={subtitle}
+      leading={leading}
+      actions={actions}
+      className={className}
+      bodyClassName="space-y-5"
     >
-      <div
-        className="flex items-start justify-between gap-3 pb-4 border-b"
-        style={{ borderColor: "var(--id-border)" }}
-      >
-        <div className="flex items-start gap-3 min-w-0">
-          {number !== undefined ? (
-            <span
-              className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold shrink-0"
-              style={{
-                backgroundColor: "var(--id-tint)",
-                color: "var(--id-primary)",
-                border: "1px solid var(--id-badge-blue-border)",
-              }}
-            >
-              {number}
-            </span>
-          ) : null}
-
-          <div className="min-w-0">
-            <h2
-              className="text-base font-bold leading-snug"
-              style={{ color: "var(--id-heading)" }}
-            >
-              {title}
-            </h2>
-            {subtitle ? (
-              <p
-                className="text-xs mt-0.5 leading-relaxed"
-                style={{ color: "var(--id-text-muted)" }}
-              >
-                {subtitle}
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        {actions ? <div className="shrink-0">{actions}</div> : null}
-      </div>
-
       {children}
-    </section>
+    </AdminPanel>
   )
 }

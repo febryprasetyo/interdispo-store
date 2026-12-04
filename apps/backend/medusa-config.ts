@@ -41,6 +41,10 @@ module.exports = defineConfig({
           "127.0.0.1",
           "interdispo-api.cahayamascemerlang.co.id",
           "interdispo-staging.cahayamascemerlang.co.id",
+          "interdispo.co.id",
+          "www.interdispo.co.id",
+          "staging.interdispo.co.id",
+          "api.interdispo.co.id",
         ],
       },
       plugins: [

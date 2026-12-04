@@ -13,7 +13,7 @@
 	admin off
 }
 
-http://interdispo-staging.cahayamascemerlang.co.id:8088 {
+http://interdispo-staging.cahayamascemerlang.co.id:8088, http://interdispo.co.id:8088, http://www.interdispo.co.id:8088, http://staging.interdispo.co.id:8088 {
 	encode zstd gzip
 
 	# Healthcheck
@@ -72,7 +72,7 @@ http://interdispo-staging.cahayamascemerlang.co.id:8088 {
 	}
 }
 
-http://interdispo-api.cahayamascemerlang.co.id:8088 {
+http://interdispo-api.cahayamascemerlang.co.id:8088, http://api.interdispo.co.id:8088 {
 	encode zstd gzip
 
 	# Garage S3 Public Media (strip /media prefix -> 127.0.0.1:3902)

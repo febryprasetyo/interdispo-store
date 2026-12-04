@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { useState } from "react"
 import "../../../styles/interdispo-admin.css"
 import { ArticlesTable } from "../../../components/cms/health-articles/articles-table"
@@ -20,7 +21,6 @@ type HealthArticlesTab = "articles" | "settings"
 function HealthArticlesContent() {
   const h = useHealthArticles()
   const [activeTab, setActiveTab] = useState<HealthArticlesTab>("articles")
-  const ghost = { backgroundColor: "rgba(255, 255, 255, 0.16)", border: "1px solid rgba(255, 255, 255, 0.28)", color: "#ffffff" }
 
   return (
     <div className="w-full flex flex-col gap-y-5">
@@ -31,20 +31,14 @@ function HealthArticlesContent() {
         subtitle="Tulis dan kelola artikel edukasi, serta atur tampilannya di beranda dan halaman /edukasi."
         actions={
           <>
-            <button type="button" onClick={() => navigateAdmin("/app/settings/storefront")} className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer" style={ghost}>
+            <Button variant="secondary" size="small" onClick={() => navigateAdmin("/app/settings/storefront")}>
               <ArrowLeftIcon className="w-3.5 h-3.5" />
               Ringkasan
-            </button>
-            <button
-              type="button"
-              disabled={!h.canEdit}
-              onClick={() => navigateAdmin("/app/cms/health-articles/new")}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{ backgroundColor: "#ffffff", color: "#01244d" }}
-            >
+            </Button>
+            <Button size="small" disabled={!h.canEdit} onClick={() => navigateAdmin("/app/cms/health-articles/new")}>
               <Plus className="w-4 h-4" />
               Tulis Artikel
-            </button>
+            </Button>
           </>
         }
       />

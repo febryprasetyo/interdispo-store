@@ -1,13 +1,19 @@
+import { Button } from "@medusajs/ui"
 import { navigateAdmin } from "../../../lib/admin-navigation"
 import { RoutePermissionGuard } from "../../rbac/route-permission-guard"
-import { AdminFeedbackBanner, AdminPageHeader, ArrowLeftIcon, DocumentText, SpinnerIcon } from "../../ui"
+import {
+  AdminFeedbackBanner,
+  AdminPageHeader,
+  ArrowLeftIcon,
+  DocumentText,
+  SpinnerIcon,
+  AdminStatusBadge,
+} from "../../ui"
 import { CmsTextField } from "../shared"
 import { ArticleSettingsSidebar } from "./article-settings-sidebar"
 import { RichTextEditor } from "./rich-text-editor"
 import { useArticleEditor } from "./use-article-editor"
 
-const ghost = { backgroundColor: "rgba(255, 255, 255, 0.16)", border: "1px solid rgba(255, 255, 255, 0.28)", color: "#ffffff" }
-const headerBtn = "inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
 
 function ArticleEditorContent({ articleId }: { articleId?: string }) {
   const a = useArticleEditor(articleId)
@@ -23,31 +29,29 @@ function ArticleEditorContent({ articleId }: { articleId?: string }) {
         subtitle={a.form.slug ? `/edukasi/${a.form.slug}` : "Artikel tampil di /edukasi dan bagian Berita & Edukasi di beranda."}
         actions={
           <>
-            <button type="button" className={headerBtn} style={ghost} onClick={() => navigateAdmin("/app/cms/health-articles")}>
+            <Button variant="secondary" size="small" onClick={() => navigateAdmin("/app/cms/health-articles")}>
               <ArrowLeftIcon className="w-3.5 h-3.5" />
               Daftar Artikel
-            </button>
+            </Button>
             {a.canEdit ? (
               <>
-                {a.isDirty ? (
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold" style={{ backgroundColor: "#fef3c7", color: "#92400e" }}>
-                    Belum disimpan
-                  </span>
-                ) : null}
-                <button type="button" className={headerBtn} style={ghost} disabled={a.saving || a.loading} onClick={() => void a.save(isPublished ? undefined : "draft")}>
+                {a.isDirty ? <AdminStatusBadge tone="warning" label="Belum disimpan" /> : null}
+                <Button
+                  variant="secondary"
+                  size="small"
+                  disabled={a.saving || a.loading}
+                  onClick={() => void a.save(isPublished ? undefined : "draft")}
+                >
                   {isPublished ? "Simpan Perubahan" : "Simpan Draf"}
-                </button>
+                </Button>
                 {!isPublished ? (
-                  <button type="button" className={headerBtn} style={{ backgroundColor: "#ffffff", color: "#01244d" }} disabled={a.saving || a.loading} onClick={() => void a.save("published")}>
-                    {a.saving ? <SpinnerIcon className="w-3.5 h-3.5 animate-spin" /> : null}
+                  <Button size="small" disabled={a.saving || a.loading} isLoading={a.saving} onClick={() => void a.save("published")}>
                     Terbitkan
-                  </button>
+                  </Button>
                 ) : null}
               </>
             ) : (
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold" style={ghost}>
-                Hanya Lihat
-              </span>
+              <AdminStatusBadge tone="neutral" label="Hanya Lihat" />
             )}
           </>
         }

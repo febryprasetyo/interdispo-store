@@ -11,7 +11,7 @@ export interface ToggleSwitchProps {
 }
 
 /**
- * Accessible toggle switch control styled with `--id-*` clinical tokens.
+ * Accessible toggle switch on Medusa interactive / switch-off tokens.
  */
 export function ToggleSwitch({
   checked,
@@ -27,25 +27,14 @@ export function ToggleSwitch({
 
   return (
     <div
-      className={`flex items-center justify-between gap-4 rounded-lg border px-3.5 py-3 ${className}`.trim()}
-      style={{
-        backgroundColor: "var(--id-surface-subtle)",
-        borderColor: "var(--id-border)",
-      }}
+      className={`flex items-center justify-between gap-4 rounded-lg border border-ui-border-base bg-ui-bg-subtle px-3.5 py-3 ${className}`.trim()}
     >
       <div className="min-w-0">
-        <div
-          id={labelId}
-          className="text-sm font-semibold"
-          style={{ color: "var(--id-text)" }}
-        >
+        <div id={labelId} className="text-sm font-semibold text-ui-fg-base">
           {label}
         </div>
         {description ? (
-          <div
-            className="text-xs mt-0.5"
-            style={{ color: "var(--id-text-muted)" }}
-          >
+          <div className="mt-0.5 text-xs text-ui-fg-subtle">
             {description}
           </div>
         ) : null}
@@ -58,10 +47,9 @@ export function ToggleSwitch({
         aria-labelledby={labelId}
         disabled={disabled}
         onClick={() => !disabled && onChange(!checked)}
-        className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40 disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{
-          backgroundColor: checked ? "var(--id-primary)" : "var(--id-border)",
-        }}
+        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:shadow-borders-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+          checked ? "bg-ui-bg-interactive" : "bg-ui-bg-switch-off hover:bg-ui-bg-switch-off-hover"
+        }`}
       >
         <span
           className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5 ${

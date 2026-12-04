@@ -1,6 +1,7 @@
 import type { BiteshipTrackingEvent } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getPgPool } from "../../db"
 import { syncMedusaOrderFulfillment } from "../../checkout/medusa-order-sync"
+import { enqueueOrderShipmentDispatchedEmail } from "../../notifications/email-outbox-service"
 import { type ShipmentDbRow, mapShipmentRow } from "./shipment-store"
 import type { BiteshipShipmentStatus, BiteshipWebhookBody, BiteshipWebhookResult } from "./types"
 
@@ -147,6 +148,20 @@ export async function processBiteshipWebhook(
     await syncMedusaOrderFulfillment(client, existing.order_id, nextStatus)
 
     await client.query("COMMIT")
+
+    if (
+      (nextStatus === "picked" || nextStatus === "dropping_off") &&
+      updatedShipment.waybill_id
+    ) {
+      await enqueueOrderShipmentDispatchedEmail(existing.order_id, {
+        waybillId: updatedShipment.waybill_id,
+        courierName: updatedShipment.courier_name,
+        courierServiceName: updatedShipment.courier_service_code,
+      }).catch((err) => {
+        console.error("[biteship-webhook] Failed to enqueue shipment_dispatched email:", err)
+      })
+    }
+
     return {
       ok: true,
       idempotent: false,

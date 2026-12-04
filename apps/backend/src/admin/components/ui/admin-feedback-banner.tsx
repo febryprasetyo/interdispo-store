@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react"
 import { CheckCircleSolid, ExclamationCircle, XMark } from "./admin-icons"
 
 export type AdminFeedbackType = "success" | "error" | "warning" | "info"
@@ -14,32 +13,15 @@ export interface AdminFeedbackBannerProps {
   className?: string
 }
 
-const TONE_STYLES: Record<AdminFeedbackType, CSSProperties> = {
-  success: {
-    backgroundColor: "var(--id-badge-teal-bg)",
-    border: "1px solid var(--id-badge-teal-border)",
-    color: "var(--id-teal)",
-  },
-  info: {
-    backgroundColor: "var(--id-tint)",
-    border: "1px solid var(--id-badge-blue-border)",
-    color: "var(--id-primary)",
-  },
-  warning: {
-    backgroundColor: "rgba(217, 119, 6, 0.12)",
-    border: "1px solid rgba(217, 119, 6, 0.35)",
-    color: "#d97706",
-  },
-  error: {
-    backgroundColor: "rgba(239, 68, 68, 0.12)",
-    border: "1px solid rgba(239, 68, 68, 0.35)",
-    color: "#ef4444",
-  },
+/** Tone classes map to Medusa tag tokens, so banners match native badges in both modes. */
+const TONE_CLASSES: Record<AdminFeedbackType, string> = {
+  success: "bg-ui-tag-green-bg border-ui-tag-green-border text-ui-tag-green-text",
+  info: "bg-ui-tag-blue-bg border-ui-tag-blue-border text-ui-tag-blue-text",
+  warning: "bg-ui-tag-orange-bg border-ui-tag-orange-border text-ui-tag-orange-text",
+  error: "bg-ui-tag-red-bg border-ui-tag-red-border text-ui-tag-red-text",
 }
 
-/**
- * Reusable toast / alert feedback banner with Light & Dark Clinical Mode tokens.
- */
+/** Inline alert / feedback banner. */
 export function AdminFeedbackBanner({
   type,
   message,
@@ -52,29 +34,23 @@ export function AdminFeedbackBanner({
     <div
       role="alert"
       aria-live="polite"
-      className={`rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-sm font-medium ${className}`.trim()}
-      style={TONE_STYLES[type]}
+      className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm font-medium ${TONE_CLASSES[type]} ${className}`.trim()}
     >
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex min-w-0 items-center gap-2.5">
         {type === "success" ? (
-          <CheckCircleSolid className="w-4 h-4 shrink-0" />
+          <CheckCircleSolid className="h-4 w-4 shrink-0" />
         ) : (
-          <ExclamationCircle className="w-4 h-4 shrink-0" />
+          <ExclamationCircle className="h-4 w-4 shrink-0" />
         )}
         <span className="leading-snug">{message}</span>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex shrink-0 items-center gap-2">
         {actionLabel && onAction ? (
           <button
             type="button"
             onClick={onAction}
-            className="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer border"
-            style={{
-              backgroundColor: "var(--id-surface)",
-              borderColor: "var(--id-border)",
-              color: "var(--id-text)",
-            }}
+            className="cursor-pointer rounded-md border border-ui-border-base bg-ui-bg-base px-2.5 py-1 text-xs font-semibold text-ui-fg-base hover:bg-ui-bg-base-hover"
           >
             {actionLabel}
           </button>
@@ -84,11 +60,10 @@ export function AdminFeedbackBanner({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded cursor-pointer hover:opacity-80 transition-opacity"
-            style={{ color: "inherit" }}
+            className="cursor-pointer rounded p-1 transition-opacity hover:opacity-80"
             aria-label="Tutup notifikasi"
           >
-            <XMark className="w-4 h-4" />
+            <XMark className="h-4 w-4" />
           </button>
         ) : null}
       </div>

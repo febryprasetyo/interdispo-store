@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { OpnameAuditTable } from "../../components/opname/opname-audit-table"
 import {
@@ -170,35 +171,19 @@ function StockOpnameContent() {
         subtitle="Bandingkan stok sistem dengan hasil hitung fisik di rak gudang, temukan selisih otomatis, lalu unduh berita acara (CSV)."
         actions={
           <>
-            <button
-              type="button"
-              onClick={() => void loadInventory()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
-              style={{
-                backgroundColor: "rgba(255, 255, 255, 0.16)",
-                border: "1px solid rgba(255, 255, 255, 0.28)",
-                color: "#ffffff",
-              }}
-            >
+            <Button variant="secondary" size="small" onClick={() => void loadInventory()}>
               <ArrowPath className="w-3.5 h-3.5" />
               Muat Ulang Stok
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              size="small"
               onClick={handleExportCsv}
               disabled={rows.length === 0 || !canExportCsv}
-              title={
-                !canExportCsv ? "Perlu izin “Ekspor CSV Pesanan, Laporan & Opname”" : undefined
-              }
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-              style={{
-                backgroundColor: "#ffffff",
-                color: "#01244d",
-              }}
+              title={!canExportCsv ? "Perlu izin “Ekspor CSV Pesanan, Laporan & Opname”" : undefined}
             >
               <ArrowDownTray className="w-3.5 h-3.5" />
               Ekspor Berita Acara CSV
-            </button>
+            </Button>
           </>
         }
       />

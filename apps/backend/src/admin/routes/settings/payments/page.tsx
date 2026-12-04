@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { useMemo } from "react"
 import "../../../styles/interdispo-admin.css"
 import {
@@ -19,6 +20,7 @@ import {
   CreditCard,
   ShieldCheck,
   SpinnerIcon,
+  AdminStatusBadge,
 } from "../../../components/ui"
 import { useAdminAccess } from "../../../lib/admin-access"
 
@@ -55,50 +57,15 @@ function PaymentSettingsContent() {
         subtitle="Kelola kanal pembayaran aktif (QRIS, Virtual Account, E-Wallet), label biaya, urutan tampil, dan kebijakan kedaluwarsa tagihan di Storefront Interdispo."
         actions={
           <>
-            <span
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold"
-              style={{
-                backgroundColor: "rgba(255, 255, 255, 0.14)",
-                border: "1px solid rgba(255, 255, 255, 0.24)",
-                color: "#ffffff",
-              }}
-            >
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  modeInfo.isLive ? "bg-emerald-400" : "bg-amber-300"
-                }`}
-              />
-              {modeInfo.label}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => void load()}
-              disabled={loading || saving}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
-              style={{
-                backgroundColor: "rgba(255, 255, 255, 0.16)",
-                border: "1px solid rgba(255, 255, 255, 0.28)",
-                color: "#ffffff",
-              }}
-            >
+            <AdminStatusBadge tone={modeInfo.isLive ? "success" : "warning"} label={modeInfo.label} />
+            <Button variant="secondary" size="small" onClick={() => void load()} disabled={loading || saving}>
               <ArrowPath className="w-3.5 h-3.5" />
               Muat Ulang
-            </button>
-
+            </Button>
             {!readOnly ? (
-              <button
-                type="button"
-                onClick={() => void save()}
-                disabled={loading || saving || !dirty}
-                className="px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{
-                  backgroundColor: "#ffffff",
-                  color: "#01244d",
-                }}
-              >
-                {saving ? "Menyimpan..." : "Simpan Pengaturan"}
-              </button>
+              <Button size="small" onClick={() => void save()} disabled={loading || saving || !dirty} isLoading={saving}>
+                Simpan Pengaturan
+              </Button>
             ) : null}
           </>
         }

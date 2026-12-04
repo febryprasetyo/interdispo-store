@@ -1,12 +1,12 @@
 {
   "totals": {
-    "hex-color": 358,
-    "inline-style-color": 899,
-    "tiny-text": 242,
-    "uppercase-label": 84,
-    "gradient": 2,
-    "pulse": 2,
-    "heavy-radius": 64,
+    "hex-color": 303,
+    "inline-style-color": 847,
+    "tiny-text": 235,
+    "uppercase-label": 79,
+    "gradient": 1,
+    "pulse": 1,
+    "heavy-radius": 58,
     "important": 35,
     "class-contains-selector": 18
   },
@@ -69,9 +69,7 @@
       "heavy-radius": 1
     },
     "components/cms/health-articles/article-editor-page.tsx": {
-      "hex-color": 5,
-      "inline-style-color": 4,
-      "tiny-text": 2
+      "inline-style-color": 2
     },
     "components/cms/health-articles/article-form-utils.ts": {
       "hex-color": 5
@@ -129,9 +127,8 @@
       "inline-style-color": 3
     },
     "components/cms/shared/cms-page-shell.tsx": {
-      "hex-color": 5,
-      "inline-style-color": 5,
-      "tiny-text": 4,
+      "inline-style-color": 3,
+      "tiny-text": 2,
       "uppercase-label": 2
     },
     "components/cms/shared/cms-product-picker-modal.tsx": {
@@ -143,13 +140,7 @@
       "hex-color": 4
     },
     "components/cms/static-pages/static-page-editor-page.tsx": {
-      "hex-color": 5,
-      "inline-style-color": 6,
-      "tiny-text": 2
-    },
-    "components/cms/static-pages/static-pages-list-page.tsx": {
-      "hex-color": 3,
-      "inline-style-color": 1
+      "inline-style-color": 4
     },
     "components/cms/static-pages/static-pages-table.tsx": {
       "hex-color": 1,
@@ -385,43 +376,6 @@
       "uppercase-label": 2,
       "heavy-radius": 1
     },
-    "components/ui/admin-feedback-banner.tsx": {
-      "hex-color": 2,
-      "inline-style-color": 2,
-      "heavy-radius": 1
-    },
-    "components/ui/admin-kpi-strip.tsx": {
-      "hex-color": 1,
-      "inline-style-color": 5,
-      "tiny-text": 1,
-      "uppercase-label": 2,
-      "heavy-radius": 1
-    },
-    "components/ui/admin-modal.tsx": {
-      "inline-style-color": 7,
-      "heavy-radius": 1
-    },
-    "components/ui/admin-page-header.tsx": {
-      "hex-color": 4,
-      "uppercase-label": 3,
-      "gradient": 1,
-      "heavy-radius": 1
-    },
-    "components/ui/confirm-delete-modal.tsx": {
-      "hex-color": 3,
-      "inline-style-color": 7,
-      "heavy-radius": 1
-    },
-    "components/ui/section-card.tsx": {
-      "inline-style-color": 5,
-      "heavy-radius": 1
-    },
-    "components/ui/toggle-switch.tsx": {
-      "inline-style-color": 4
-    },
-    "lib/format.ts": {
-      "hex-color": 2
-    },
     "routes/catalog-products/page.tsx": {
       "inline-style-color": 2
     },
@@ -431,27 +385,20 @@
       "uppercase-label": 2
     },
     "routes/cms/health-articles/page.tsx": {
-      "hex-color": 3,
-      "inline-style-color": 3,
+      "inline-style-color": 2,
       "heavy-radius": 1
     },
     "routes/interdispo-orders/page.tsx": {
-      "hex-color": 5,
-      "inline-style-color": 21,
+      "hex-color": 4,
+      "inline-style-color": 20,
       "tiny-text": 10
     },
-    "routes/master-akd/page.tsx": {
-      "hex-color": 3,
-      "inline-style-color": 2
-    },
     "routes/opname/page.tsx": {
-      "hex-color": 5,
-      "inline-style-color": 2
+      "hex-color": 2
     },
     "routes/overview/page.tsx": {
       "hex-color": 1,
       "inline-style-color": 7,
-      "pulse": 1,
       "heavy-radius": 1
     },
     "routes/product-options/page.tsx": {
@@ -463,28 +410,17 @@
       "heavy-radius": 4
     },
     "routes/returns/page.tsx": {
-      "hex-color": 4,
-      "inline-style-color": 2
+      "hex-color": 2
     },
     "routes/settings/payments/page.tsx": {
-      "hex-color": 4,
-      "inline-style-color": 4,
+      "inline-style-color": 1,
       "heavy-radius": 1
-    },
-    "routes/settings/storefront/page.tsx": {
-      "hex-color": 1,
-      "inline-style-color": 1
-    },
-    "routes/settings/team-access/page.tsx": {
-      "hex-color": 6,
-      "inline-style-color": 1
     },
     "routes/settings/whatsapp/page.tsx": {
       "tiny-text": 1
     },
     "routes/shipping/page.tsx": {
-      "hex-color": 4,
-      "inline-style-color": 2
+      "hex-color": 2
     },
     "styles/legacy.css": {
       "important": 35,

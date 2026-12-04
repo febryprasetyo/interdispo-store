@@ -1,5 +1,6 @@
 import crypto from "crypto"
 import type {
+  NotificationChannel,
   NotificationLogStatus,
   NotificationProviderName,
   NotificationRecipientScope,
@@ -20,7 +21,7 @@ import type { OrderConfirmationItem } from "./types"
 
 const RESEND_COOLDOWN_SECONDS = 30
 
-interface OrderNotificationContextRow {
+export interface OrderNotificationContextRow {
   order_id: string
   display_id: string
   customer_id: string | null
@@ -31,9 +32,10 @@ interface OrderNotificationContextRow {
   first_name: string | null
   last_name: string | null
   phone: string | null
+  addr_metadata?: Record<string, unknown> | null
 }
 
-interface NotificationLogDbRow {
+export interface NotificationLogDbRow {
   id: string
   order_id: string
   display_id: string
@@ -42,7 +44,8 @@ interface NotificationLogDbRow {
   channel: string
   trigger_source: string
   provider: string
-  recipient_phone: string
+  recipient_phone: string | null
+  recipient_email?: string | null
   idempotency_key: string
   status: string
   attempt_count: number
@@ -80,17 +83,19 @@ function toIsoString(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString()
 }
 
-function mapNotificationLogRow(row: NotificationLogDbRow): OrderNotificationLogRecord {
+export function mapNotificationLogRow(row: NotificationLogDbRow): OrderNotificationLogRecord {
+  const channel: NotificationChannel = row.channel === "email" ? "email" : "whatsapp"
   return {
     id: row.id,
     order_id: row.order_id,
     display_id: row.display_id,
     recipient_scope: row.recipient_scope as NotificationRecipientScope,
     event_type: row.event_type,
-    channel: "whatsapp",
+    channel,
     trigger_source: row.trigger_source as NotificationTriggerSource,
     provider: row.provider as NotificationProviderName,
-    recipient_phone: row.recipient_phone,
+    recipient_phone: row.recipient_phone ?? null,
+    recipient_email: row.recipient_email ?? null,
     idempotency_key: row.idempotency_key,
     status: row.status as NotificationLogStatus,
     attempt_count: Number(row.attempt_count ?? 0),
@@ -103,6 +108,27 @@ function mapNotificationLogRow(row: NotificationLogDbRow): OrderNotificationLogR
     created_at: toIsoString(row.created_at),
     updated_at: toIsoString(row.updated_at),
   }
+}
+
+export function resolveOrderRecipientEmail(order: OrderNotificationContextRow): string | null {
+  const addrEmail =
+    order.addr_metadata && typeof order.addr_metadata.email === "string"
+      ? order.addr_metadata.email
+      : null
+  const metaEmail =
+    order.metadata && typeof order.metadata.customer_email === "string"
+      ? order.metadata.customer_email
+      : null
+  const candidates = [order.email, addrEmail, metaEmail, order.customer_contact]
+
+  for (const candidate of candidates) {
+    const trimmed = candidate?.trim()
+    if (!trimmed) continue
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      return trimmed.toLowerCase()
+    }
+  }
+  return null
 }
 
 function resolveNormalizedPhone(order: OrderNotificationContextRow): string | null {
@@ -123,7 +149,7 @@ function resolveNormalizedPhone(order: OrderNotificationContextRow): string | nu
   return null
 }
 
-async function loadOrderNotificationContext(
+export async function loadOrderNotificationContext(
   orderIdOrDisplayId: string
 ): Promise<OrderNotificationContextRow | null> {
   const pool = getPgPool()
@@ -141,7 +167,8 @@ async function loadOrderNotificationContext(
        o.metadata,
        oa.first_name,
        oa.last_name,
-       oa.phone
+       oa.phone,
+       oa.metadata AS addr_metadata
      FROM interdispo_order_meta m
      JOIN "order" o ON o.id = m.order_id
      LEFT JOIN order_address oa ON oa.id = o.shipping_address_id AND oa.deleted_at IS NULL
@@ -153,7 +180,7 @@ async function loadOrderNotificationContext(
   return res.rows[0] ?? null
 }
 
-async function loadOrderItemsAndGrossAmount(
+export async function loadOrderItemsAndGrossAmount(
   order: OrderNotificationContextRow
 ): Promise<{ items: OrderConfirmationItem[]; grossAmount: number }> {
   const pool = getPgPool()
@@ -339,12 +366,23 @@ export async function getOrderNotificationLogs(
     [order.order_id]
   )
 
+  const waybillRes = await pool.query<{ waybill_id: string | null }>(
+    `SELECT waybill_id
+     FROM interdispo_shipments
+     WHERE order_id = $1 AND status <> 'cancelled' AND waybill_id IS NOT NULL
+     ORDER BY created_at DESC
+     LIMIT 1`,
+    [order.order_id]
+  ).catch(() => ({ rows: [] as Array<{ waybill_id: string | null }> }))
+
   return {
     order_id: order.order_id,
     display_id: order.display_id,
     is_guest: order.customer_id === null,
     payment_status: order.payment_status,
+    has_waybill: Boolean(waybillRes.rows[0]?.waybill_id),
     recipient_phone: resolveNormalizedPhone(order),
+    recipient_email: resolveOrderRecipientEmail(order),
     notifications: logsRes.rows.map(mapNotificationLogRow),
   }
 }

@@ -37,8 +37,6 @@ function OverviewContent() {
   const [topSalesSort, setTopSalesSort] = useState<TopSalesSortMode>("gmv")
 
   const {
-    currentTime,
-    operatorName,
     overview,
     loading,
     error,
@@ -108,25 +106,8 @@ function OverviewContent() {
     <div className="w-full flex flex-col gap-y-5">
       <section className="flex flex-col gap-y-3">
         <AdminPageHeader
-          badge="Sistem aktif • Gudang Pusat Surabaya"
-          badgeIcon={
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          }
           title="Portal Operasional Interdispo"
           subtitle="Pantau pesanan, penjualan, stok gudang, dan izin edar produk dalam satu tempat."
-          actions={
-            <div className="lg:text-right shrink-0 space-y-1 bg-white/10 lg:bg-transparent rounded-lg p-3 lg:p-0 border border-white/15 lg:border-0">
-              <div className="text-xs text-white font-semibold">
-                {operatorName}
-              </div>
-              <div className="text-xs text-slate-200 font-mono">
-                {currentTime || "Memuat waktu WIB..."}
-              </div>
-              <div className="text-xs text-teal-200 font-medium">
-                Gudang Rungkut, Surabaya
-              </div>
-            </div>
-          }
         />
 
         {error ? (

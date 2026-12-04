@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { type ComponentType, useCallback, useEffect, useMemo, useState } from "react"
 import {
@@ -148,20 +149,10 @@ function InterdispoOrdersContent() {
         title="Pesanan Toko"
         subtitle="Pantau pembayaran dan pengiriman, lalu cetak resi pesanan dalam satu halaman."
         actions={
-          <button
-            type="button"
-            onClick={() => void fetchOrders()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 disabled:opacity-50"
-            style={{
-              backgroundColor: "rgba(255, 255, 255, 0.16)",
-              border: "1px solid rgba(255, 255, 255, 0.28)",
-              color: "#ffffff",
-            }}
-          >
+          <Button variant="secondary" size="small" onClick={() => void fetchOrders()} disabled={loading}>
             <ArrowPath className="w-3.5 h-3.5" />
             Muat Ulang
-          </button>
+          </Button>
         }
       />
 
