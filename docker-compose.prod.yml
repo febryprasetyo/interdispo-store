@@ -23,7 +23,7 @@ x-logging: &prod-logging
     max-file: "3"
 
 x-medusa-common: &medusa-common
-  image: interdispo-backend:latest
+  image: ${BACKEND_IMAGE:-interdispo-backend:latest}
   build:
     context: .
     dockerfile: apps/backend/Dockerfile
@@ -347,10 +347,19 @@ services:
   # --- Next.js 15 Storefront (XL: 768 MB RAM, 0.50 vCPU, standalone) ---
   storefront:
     container_name: interdispo-storefront
-    image: interdispo-storefront:latest
+    image: ${STOREFRONT_IMAGE:-interdispo-storefront:latest}
     build:
       context: .
       dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${APP_PUBLIC_URL:-}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_MEILISEARCH_HOST: ${NEXT_PUBLIC_MEILISEARCH_HOST:-}
+        NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY: ${NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY:-}
+        NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:-}
+        NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-true}
+        NEXT_PUBLIC_WA_CS_NUMBER: ${NEXT_PUBLIC_WA_CS_NUMBER:-}
+        NEXT_PUBLIC_CDN_URL: ${R2_PUBLIC_CDN_URL:-}
     restart: unless-stopped
     depends_on:
       medusa-server-1:

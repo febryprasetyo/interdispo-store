@@ -1,0 +1,156 @@
+name: CI/CD (Check, Build GHCR & Deploy VPS)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  ci:
+    name: Verification Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check 500-line modular rule
+        run: npm run check:lines
+
+      - name: Check Admin UI tokens
+        run: npm run check:admin-ui
+
+      - name: Typecheck shared-types
+        run: npm run typecheck:shared
+
+      - name: Typecheck storefront
+        run: npm --workspace=@interdispo/storefront run typecheck
+
+      - name: Typecheck backend
+        run: cd apps/backend && npx tsc --noEmit
+
+      - name: Verify zero forbidden terminology in UI
+        run: |
+          if grep -rni "bmhp" apps/storefront/src apps/backend/src/admin; then
+            echo "Forbidden term found in UI source"
+            exit 1
+          fi
+
+  build-and-push:
+    name: Build & Push Docker Images (GHCR)
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      backend_image: ${{ steps.meta-backend.outputs.image }}
+      storefront_image: ${{ steps.meta-storefront.outputs.image }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare image names
+        id: meta-backend
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "image=${{ env.REGISTRY }}/${OWNER}/interdispo-backend" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare storefront image name
+        id: meta-storefront
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "image=${{ env.REGISTRY }}/${OWNER}/interdispo-storefront" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/backend/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta-backend.outputs.image }}:latest
+            ${{ steps.meta-backend.outputs.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build and push storefront image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/storefront/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta-storefront.outputs.image }}:latest
+            ${{ steps.meta-storefront.outputs.image }}:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_MEDUSA_BACKEND_URL=${{ vars.APP_PUBLIC_URL }}
+            NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_MEILISEARCH_HOST=${{ vars.NEXT_PUBLIC_MEILISEARCH_HOST }}
+            NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY=${{ vars.NEXT_PUBLIC_MEILISEARCH_SEARCH_KEY }}
+            NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=${{ vars.MIDTRANS_CLIENT_KEY }}
+            NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION=${{ vars.MIDTRANS_IS_PRODUCTION || 'true' }}
+            NEXT_PUBLIC_WA_CS_NUMBER=${{ vars.NEXT_PUBLIC_WA_CS_NUMBER }}
+            NEXT_PUBLIC_CDN_URL=${{ vars.R2_PUBLIC_CDN_URL }}
+          cache-from: type=gha,scope=storefront
+          cache-to: type=gha,mode=max,scope=storefront
+
+  deploy:
+    name: Deploy to VPS XL
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          BACKEND_IMAGE: ${{ needs.build-and-push.outputs.backend_image }}:latest
+          STOREFRONT_IMAGE: ${{ needs.build-and-push.outputs.storefront_image }}:latest
+        run: |
+          if [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_HOST" ]; then
+            echo "VPS_SSH_KEY or VPS_HOST secret is not configured yet. Skipping SSH deploy."
+            exit 0
+          fi
+
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${VPS_PORT:-22}" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/deploy_key -p "${VPS_PORT:-22}" "${VPS_USER}@${VPS_HOST}" "
+            set -e
+            cd ~/apps/interdispo
+            git pull origin main
+            export BACKEND_IMAGE='${BACKEND_IMAGE}'
+            export STOREFRONT_IMAGE='${STOREFRONT_IMAGE}'
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+            docker image prune -f
+          "
