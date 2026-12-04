@@ -30,3 +30,9 @@ Sebelum menyatakan pekerjaan selesai, jalankan dan pastikan lulus:
 2. `cd apps/storefront && npm run typecheck` (dan `npm run build` untuk perubahan besar)
 3. `cd apps/backend && npx tsc --noEmit`
 4. `grep -rni "bmhp" apps/storefront/src apps/backend/src/admin` (harus `0` kemunculan)
+
+## 6. Aturan Baku Auto-Commit Git
+* Setiap kali selesai melakukan perubahan kode, konfigurasi, atau workflow **dan** Verification Gate di atas lulus, agent **wajib langsung melakukan `git commit`** secara otomatis tanpa menunggu diminta.
+* Sebelum `git add` / `git commit`, wajib periksa `git status` untuk memastikan **tidak ada** file sensitif (`.env`, private key, token, atau dump database) yang ikut ter-stage.
+* Gunakan format pesan **Conventional Commits** yang ringkas dan jelas (`feat:`, `fix:`, `chore:`, `refactor:`, `docs:`).
+* `git push` ke `origin` dilakukan setelah commit apabila diminta atau memang menjadi bagian dari alur deploy yang disetujui.
