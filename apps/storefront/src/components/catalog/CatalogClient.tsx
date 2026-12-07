@@ -33,7 +33,7 @@ export function CatalogClient() {
       : `Katalog Produk Medis ${branding.storeName}`
 
   const pageDescription = f.activeQuery
-    ? `Menampilkan produk medis resmi Kemenkes RI yang sesuai dengan kata kunci "${f.activeQuery}".`
+    ? `Menampilkan produk yang sesuai dengan kata kunci "${f.activeQuery}".`
     : f.activeCategory
       ? f.activeCategory.description
       : branding.defaultSeoDescription

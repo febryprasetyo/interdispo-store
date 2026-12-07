@@ -23,6 +23,7 @@ import {
   PAYMENT_SETTINGS_KEY,
   STORE_BRANDING_POLICIES_KEY,
   cloneUnificationDefault,
+  defaultPaymentChannelLogoUrl,
 } from "./unification-defaults"
 
 let unificationSeedPromise: Promise<void> | null = null
@@ -158,7 +159,11 @@ export async function getPaymentSettingsConfig(): Promise<PaymentSettingsConfig>
   return {
     ...def,
     ...raw,
-    channels: Array.isArray(raw.channels) ? raw.channels : def.channels,
+    // Kanal lama yang belum punya logoUrl memakai logo bawaan di Garage.
+    channels: (Array.isArray(raw.channels) ? raw.channels : def.channels).map((c) => ({
+      ...c,
+      logoUrl: c.logoUrl ?? defaultPaymentChannelLogoUrl(String(c.id)),
+    })),
   }
 }
 

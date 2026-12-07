@@ -140,6 +140,7 @@ export function PaymentSelectorModal({
                         <PaymentBrandLogo
                           channel={opt.id}
                           shortBadge={opt.shortBadge}
+                          logoUrl={opt.logoUrl}
                           size="sm"
                         />
                         <div className="min-w-0">

@@ -5,10 +5,12 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/context/AuthContext"
 import { Lock, User, ArrowRight, ShieldCheck } from "lucide-react"
+import { useStoreName } from "@/context/StoreSettingsContext"
 
 export default function LoginPage() {
   const router = useRouter()
   const { login, isAuthenticated } = useAuth()
+  const storeName = useStoreName()
   const [identity, setIdentity] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +39,7 @@ export default function LoginPage() {
     <div className="min-h-[calc(100vh-140px)] bg-[#F8FAFC] py-12 px-4 flex items-center justify-center">
       <div className="w-full max-w-md bg-white border border-[#E2E8F0] rounded-2xl shadow-sm overflow-hidden">
         <div className="bg-[#01244D] text-white px-6 py-6 text-center">
-          <h1 className="text-xl font-bold">Masuk ke Akun Interdispo</h1>
+          <h1 className="text-xl font-bold">Masuk ke Akun {storeName}</h1>
           <p className="text-xs text-slate-300 mt-1">
             Akses pesanan, riwayat belanja, dan alamat tersimpan
           </p>

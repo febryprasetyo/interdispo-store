@@ -125,7 +125,7 @@ export default async function ProductDetailPage({
                   Produk Terkait di {product.categoryName}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  Perlengkapan medis resmi Interdispo yang sering dibeli bersamaan.
+                  Produk lain dari kategori yang sama.
                 </p>
               </div>
               <Link

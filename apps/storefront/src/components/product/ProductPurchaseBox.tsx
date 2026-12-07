@@ -356,10 +356,7 @@ export function ProductPurchaseBox({ product }: ProductPurchaseBoxProps) {
               className="w-4 h-4 text-[#014EA2] shrink-0 mt-0.5"
               aria-hidden="true"
             />
-            <span>
-              Stok real-time anti batal &amp; garansi penggantian dengan video
-              unboxing
-            </span>
+            <span>{policies.pdpGuaranteeSummary}</span>
           </div>
         </div>
       </div>

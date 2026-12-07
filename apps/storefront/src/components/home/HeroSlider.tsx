@@ -4,13 +4,15 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import type { HeroSlideData } from "@/lib/api/types"
+import { useStoreName } from "@/context/StoreSettingsContext"
 
 export interface HeroSliderProps {
   slides: HeroSlideData[]
-  autoplayMs?: number
+  autoplayMs: number
 }
 
-export function HeroSlider({ slides, autoplayMs = 6500 }: HeroSliderProps) {
+export function HeroSlider({ slides, autoplayMs }: HeroSliderProps) {
+  const storeName = useStoreName()
   const [curSlide, setCurSlide] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({})
@@ -35,7 +37,7 @@ export function HeroSlider({ slides, autoplayMs = 6500 }: HeroSliderProps) {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Sorotan Produk Medis Interdispo"
+      aria-label={`Sorotan Produk Medis ${storeName}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       className="relative"
@@ -138,7 +140,7 @@ export function HeroSlider({ slides, autoplayMs = 6500 }: HeroSliderProps) {
             <div className="relative w-full max-w-[440px] h-[250px] rounded-xl overflow-hidden border-2 border-white/25 bg-white shadow-lg">
               {brokenImages[slide.id] ? (
                 <div className="w-full h-full flex items-center justify-center bg-[#EEF5FC] text-[#014EA2] text-xs font-semibold">
-                  Interdispo Store
+                  {storeName}
                 </div>
               ) : (
                 <img

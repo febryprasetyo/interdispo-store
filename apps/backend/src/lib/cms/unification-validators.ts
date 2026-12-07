@@ -66,6 +66,14 @@ export const storeBrandingPoliciesSchema = z.object({
     checkoutTermsDescription: requiredText(600),
     returnReviewSla: requiredText(80),
     returnReasons: z.array(requiredText(160)).min(1).max(12),
+    cartFreeShippingUnlockedText: requiredText(200),
+    cartEmptyDescription: requiredText(300),
+    pdpGuaranteeSummary: requiredText(240),
+    shippingInsuranceTitle: requiredText(120),
+    shippingInsuranceDescription: requiredText(300),
+    instantCourierPinpointHint: requiredText(300),
+    orderPaidStatusNote: requiredText(160),
+    loyaltyPointsLabel: requiredText(60),
   }),
 })
 

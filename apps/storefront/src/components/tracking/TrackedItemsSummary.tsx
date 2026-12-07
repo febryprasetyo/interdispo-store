@@ -5,6 +5,7 @@ import { MessageCircle } from "lucide-react"
 import { formatRupiah } from "@/lib/data/format"
 import { useCmsContact } from "@/context/CmsContactContext"
 import { buildWhatsAppHref } from "@/lib/whatsapp"
+import { useStoreName } from "@/context/StoreSettingsContext"
 
 export interface TrackedItemsSummaryProps {
   displayId: string
@@ -26,6 +27,7 @@ export function TrackedItemsSummary({
   grossAmount,
 }: TrackedItemsSummaryProps) {
   const contact = useCmsContact()
+  const storeName = useStoreName()
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
       <h2 className="text-base font-bold text-[#01244D] mb-4">
@@ -91,7 +93,7 @@ export function TrackedItemsSummary({
         <a
           href={buildWhatsAppHref(
             contact.whatsappNumber,
-            `Halo Interdispo CS, saya ingin menanyakan status pesanan ${displayId}.`
+            `Halo ${storeName} CS, saya ingin menanyakan status pesanan ${displayId}.`
           )}
           target="_blank"
           rel="noopener noreferrer"

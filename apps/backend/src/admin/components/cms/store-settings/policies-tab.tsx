@@ -2,6 +2,7 @@ import type { StorePoliciesConfig } from "@interdispo/shared-types" with { "reso
 import { SectionCard } from "../../ui"
 import { CmsAddButton, CmsTextField, cmsInputClass, cmsInputStyle } from "../shared"
 import { ReturnClaimPolicyCard } from "./return-claim-policy-card"
+import { StorefrontCopyCard } from "./storefront-copy-card"
 
 interface Props {
   value: StorePoliciesConfig
@@ -198,6 +199,8 @@ export function PoliciesTab({ value, disabled, onChange }: Props) {
       </SectionCard>
 
       <ReturnClaimPolicyCard value={value} disabled={disabled} set={set} />
+
+      <StorefrontCopyCard value={value} disabled={disabled} set={set} />
     </div>
   )
 }

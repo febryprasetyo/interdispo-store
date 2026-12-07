@@ -4,6 +4,8 @@ import { useEffect } from "react"
 import Link from "next/link"
 import { User, UserPlus } from "lucide-react"
 import type { Category } from "@/lib/api/types"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
+import { isSafeHref } from "@/lib/cms/icon-map"
 
 interface MobileCategoryMenuProps {
   isOpen: boolean
@@ -23,6 +25,12 @@ export function MobileCategoryMenu({
   userName,
   onOpenLogin,
 }: MobileCategoryMenuProps) {
+  // Menu navigasi sama dengan header desktop: dari CMS Brand & Navigasi.
+  const { headerNavLinks } = useStoreSettings()
+  const navLinks = headerNavLinks
+    .filter((item) => item.isActive !== false && isSafeHref(item.href))
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+
   useEffect(() => {
     if (!isOpen) return
 
@@ -43,36 +51,22 @@ export function MobileCategoryMenu({
       aria-label="Menu"
       className="md:hidden bg-white border-t border-[#E2E8F0] px-4 py-3 space-y-1 text-sm"
     >
-      <div className="pb-2 border-b border-slate-100 grid grid-cols-2 gap-2 text-xs font-bold">
-        <Link
-          href="/katalog"
-          onClick={onClose}
-          className="p-2.5 rounded-lg bg-[#EEF5FC] text-[#014EA2] text-center"
-        >
-          Semua Katalog
-        </Link>
-        <Link
-          href="/katalog?sort=popular"
-          onClick={onClose}
-          className="p-2.5 rounded-lg bg-[#EEF5FC] text-[#014EA2] text-center"
-        >
-          Produk Terlaris
-        </Link>
-        <Link
-          href="/katalog?sort=discount"
-          onClick={onClose}
-          className="p-2.5 rounded-lg bg-[#EEF5FC] text-[#014EA2] text-center"
-        >
-          Promo Spesial
-        </Link>
-        <Link
-          href="/lokasi-toko"
-          onClick={onClose}
-          className="p-2.5 rounded-lg bg-[#EEF5FC] text-[#014EA2] text-center"
-        >
-          Lokasi Gudang
-        </Link>
-      </div>
+      {navLinks.length > 0 && (
+        <div className="pb-2 border-b border-slate-100 grid grid-cols-2 gap-2 text-xs font-bold">
+          {navLinks.map((item) => (
+            <Link
+              key={item.id}
+              href={item.href}
+              onClick={onClose}
+              target={item.openInNewTab ? "_blank" : undefined}
+              rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+              className="p-2.5 rounded-lg bg-[#EEF5FC] text-[#014EA2] text-center"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="pt-2">
         <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 py-1">

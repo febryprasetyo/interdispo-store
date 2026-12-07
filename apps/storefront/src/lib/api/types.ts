@@ -147,11 +147,11 @@ export interface HomepageFooterData {
 
 export interface HomepagePayload {
   heroSlides: HeroSlideData[]
-  heroAutoplayMs?: number
+  heroAutoplayMs: number
   trustPillars: TrustPillarData[]
   categories: Category[]
-  featuredCategoriesMeta?: FeaturedCategoriesMeta
-  bestDealsConfig?: BestDealsConfig
+  featuredCategoriesMeta: FeaturedCategoriesMeta
+  bestDealsConfig: BestDealsConfig
   deals: Product[]
   bestSellersConfig?: BestSellersConfig
   bestSellers: Product[]

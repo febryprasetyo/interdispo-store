@@ -24,6 +24,7 @@ const channelConfigSchema = z.object({
   feeLabel: z.string().trim(),
   settlement: z.string().trim(),
   description: z.string().trim(),
+  logoUrl: z.string().trim().max(1000).optional(),
   enabled: z.boolean(),
   sortOrder: z.number().int().min(0),
 })

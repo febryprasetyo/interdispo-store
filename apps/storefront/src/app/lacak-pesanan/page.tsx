@@ -9,8 +9,10 @@ import { OrderStatusCard } from "@/components/tracking/OrderStatusCard"
 import { TrackingTimelineCard } from "@/components/tracking/TrackingTimelineCard"
 import { TrackedItemsSummary } from "@/components/tracking/TrackedItemsSummary"
 import type { LiveTrackedOrder } from "@/components/tracking/types"
+import { useStoreName } from "@/context/StoreSettingsContext"
 
 function LacakPesananContent() {
+  const storeName = useStoreName()
   const searchParams = useSearchParams()
   const { pendingOrder } = useCart()
 
@@ -146,7 +148,7 @@ function LacakPesananContent() {
             Tanpa Perlu Masuk Akun
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#01244D] tracking-tight">
-            Lacak Pesanan Interdispo
+            Lacak Pesanan {storeName}
           </h1>
           <p className="text-sm text-slate-600 mt-2 max-w-xl mx-auto">
             Pantau status pembayaran, pengemasan, hingga nomor resi pengiriman secara real-time.

@@ -28,7 +28,7 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
       mono: true,
     },
     {
-      label: "Kode SKU Interdispo",
+      label: "Kode SKU",
       value: product.sku,
       mono: true,
     },

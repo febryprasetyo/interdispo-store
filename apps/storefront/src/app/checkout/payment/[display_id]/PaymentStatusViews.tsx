@@ -6,6 +6,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Clock, Loader2, XCircle } from "
 import { formatRupiah } from "@/lib/data/format"
 import type { PaymentChannel } from "@/lib/api/types"
 import { getPaymentChannelLabel } from "@/components/checkout/PaymentMethodList"
+import { useStoreName } from "@/context/StoreSettingsContext"
 
 export function OrderLoadingView({ displayId }: { displayId: string }) {
   return (
@@ -87,6 +88,7 @@ export function OrderSettledView({
   grossAmount: number
   channels?: PaymentChannelConfig[]
 }) {
+  const storeName = useStoreName()
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 pb-24 lg:pb-12">
       <div className="rounded-2xl border border-[#15803D]/30 bg-[#ECFDF5] p-6 sm:p-8 text-center">
@@ -100,7 +102,7 @@ export function OrderSettledView({
           Terima Kasih, Pesanan Anda Sedang Diproses!
         </h1>
         <p className="mx-auto mt-2 max-w-lg text-sm text-slate-700">
-          Bukti pembayaran resmi dan invoice Interdispo telah dikirimkan ke{" "}
+          Bukti pembayaran resmi dan invoice {storeName} telah dikirimkan ke{" "}
           <span className="font-semibold text-[#01244D]">{customerEmail}</span>{" "}
           dan WhatsApp{" "}
           <span className="font-mono font-semibold text-[#01244D]">

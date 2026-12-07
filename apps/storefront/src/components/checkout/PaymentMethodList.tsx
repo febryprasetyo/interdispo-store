@@ -18,17 +18,12 @@ export interface PaymentExpiryDurations {
   vaExpiryMinutes?: number
 }
 
-const GROUP_META: Record<
-  PaymentChannelGroup,
-  { title: string; defaultMinutes: number }
-> = {
-  qris: { title: "QRIS (Instan)", defaultMinutes: 15 },
-  va: { title: "Virtual Account (Cek Otomatis)", defaultMinutes: 120 },
-  ewallet: { title: "E-Wallet Instan", defaultMinutes: 15 },
-  card: { title: "Kartu Kredit / Debit", defaultMinutes: 30 },
+const GROUP_TITLES: Record<PaymentChannelGroup, string> = {
+  qris: "QRIS (Instan)",
+  va: "Virtual Account (Cek Otomatis)",
+  ewallet: "E-Wallet Instan",
+  card: "Kartu Kredit / Debit",
 }
-
-const GROUP_ORDER: PaymentChannelGroup[] = ["qris", "ewallet", "va", "card"]
 
 function formatExpiryLabel(minutes: number): string {
   if (minutes >= 60 && minutes % 60 === 0) {
@@ -37,20 +32,15 @@ function formatExpiryLabel(minutes: number): string {
   return `Berlaku ${minutes} menit`
 }
 
+/** Masa berlaku dari CMS Pengaturan Pembayaran; null bila tidak diatur (label disembunyikan). */
 function getGroupExpiryMinutes(
   group: PaymentChannelGroup,
   expiryMinutes?: PaymentExpiryDurations
-): number {
-  if (group === "qris") {
-    return expiryMinutes?.qrisExpiryMinutes ?? GROUP_META.qris.defaultMinutes
-  }
-  if (group === "ewallet") {
-    return expiryMinutes?.ewalletExpiryMinutes ?? GROUP_META.ewallet.defaultMinutes
-  }
-  if (group === "va") {
-    return expiryMinutes?.vaExpiryMinutes ?? GROUP_META.va.defaultMinutes
-  }
-  return GROUP_META.card.defaultMinutes
+): number | null {
+  if (group === "qris") return expiryMinutes?.qrisExpiryMinutes ?? null
+  if (group === "ewallet") return expiryMinutes?.ewalletExpiryMinutes ?? null
+  if (group === "va") return expiryMinutes?.vaExpiryMinutes ?? null
+  return null
 }
 
 export function getPaymentChannelLabel(
@@ -59,6 +49,14 @@ export function getPaymentChannelLabel(
 ): string {
   const found = channels?.find((opt) => opt.id === channel)
   return found ? found.label : channel.toUpperCase()
+}
+
+/** Badge singkat kanal (mis. "BCA") dari CMS Pengaturan Pembayaran. */
+export function getPaymentChannelShortBadge(
+  channel: PaymentChannel,
+  channels?: PaymentChannelConfig[]
+): string {
+  return channels?.find((opt) => opt.id === channel)?.shortBadge || channel.toUpperCase()
 }
 
 export interface PaymentMethodListProps {
@@ -98,16 +96,17 @@ export function PaymentMethodList({
   }, [loadedChannels])
 
   const grouped = useMemo(() => {
-    return GROUP_ORDER.map((groupId) => {
-      const options = activeChannels.filter((ch) => ch.group === groupId)
+    // Urutan grup mengikuti urutan kanal (sortOrder) dari CMS.
+    const groupOrder = [...new Set(activeChannels.map((ch) => ch.group))]
+    return groupOrder.map((groupId) => {
       const mins = getGroupExpiryMinutes(groupId, expiryMinutes)
       return {
         id: groupId,
-        title: GROUP_META[groupId].title,
-        expiryLabel: formatExpiryLabel(mins),
-        options,
+        title: GROUP_TITLES[groupId] ?? groupId,
+        expiryLabel: mins ? formatExpiryLabel(mins) : null,
+        options: activeChannels.filter((ch) => ch.group === groupId),
       }
-    }).filter((g) => g.options.length > 0)
+    })
   }, [activeChannels, expiryMinutes])
 
   return (
@@ -205,6 +204,7 @@ export function PaymentMethodList({
                       <PaymentBrandLogo
                         channel={opt.id}
                         shortBadge={opt.shortBadge}
+                        logoUrl={opt.logoUrl}
                         size="md"
                       />
 

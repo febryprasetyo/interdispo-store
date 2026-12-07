@@ -3,6 +3,7 @@
 import { Check, MapPin, Package, Truck } from "lucide-react"
 import type { BiteshipTrackingEvent } from "@interdispo/shared-types"
 import { formatTrackingDateTime } from "./types"
+import { useStoreName } from "@/context/StoreSettingsContext"
 
 export interface TrackingTimelineCardProps {
   trackingHistory: BiteshipTrackingEvent[]
@@ -30,6 +31,7 @@ export function TrackingTimelineCard({
   courierName,
   serviceName,
 }: TrackingTimelineCardProps) {
+  const storeName = useStoreName()
   const hasHistory = trackingHistory.length > 0
   const isPaid = paymentStatus === "paid" || paymentStatus === "settlement" || paymentStatus === "capture"
 
@@ -114,7 +116,7 @@ export function TrackingTimelineCard({
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Pesanan Anda telah tercatat di sistem Interdispo.
+                Pesanan Anda telah tercatat di sistem {storeName}.
               </p>
             </div>
           </li>

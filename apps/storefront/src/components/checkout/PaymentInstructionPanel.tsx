@@ -8,7 +8,7 @@ import type {
 import { RefreshCw, Repeat2, ShieldCheck } from "lucide-react"
 import type { PaymentChannel, PaymentInstruction } from "@/lib/api/types"
 import { StatusBadge } from "@/components/ui"
-import { getPaymentChannelLabel } from "./PaymentMethodList"
+import { getPaymentChannelLabel, getPaymentChannelShortBadge } from "./PaymentMethodList"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import {
   buildVaDetailsFromInstruction,
@@ -69,13 +69,7 @@ export function PaymentInstructionPanel({
   )
 
   const channelLabel = getPaymentChannelLabel(channel, channels)
-  const channelShortBadge =
-    vaDetails?.bankShort ??
-    (channel === "qris"
-      ? "QRIS"
-      : channel === "gopay"
-        ? "GOPAY"
-        : "SHOPEEPAY")
+  const channelShortBadge = getPaymentChannelShortBadge(channel, channels)
 
   return (
     <div className="space-y-5">

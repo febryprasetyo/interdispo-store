@@ -10,7 +10,7 @@ export function TrustPillars({ pillars }: TrustPillarsProps) {
   if (pillars.length === 0) return null
 
   return (
-    <section aria-label="Keunggulan Interdispo Store">
+    <section aria-label="Keunggulan toko">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {pillars.map((pillar) => {
           const Icon = resolveCmsIcon(pillar.iconName, ShieldCheck)

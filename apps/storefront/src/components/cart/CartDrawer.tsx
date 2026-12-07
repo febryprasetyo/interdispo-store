@@ -27,7 +27,7 @@ export function CartDrawer() {
     updateQuantity,
     removeItem,
   } = useCart()
-  const { businessRules } = useStoreSettings()
+  const { businessRules, policies } = useStoreSettings()
   const freeShippingThreshold = businessRules.freeShippingThreshold
 
   useEffect(() => {
@@ -110,7 +110,7 @@ export function CartDrawer() {
                 <>
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
                   <span className="text-[#15803D]">
-                    Stok aman (Zero Oversell) • Gratis Ongkir Reguler aktif!
+                    {policies.cartFreeShippingUnlockedText}
                   </span>
                 </>
               ) : (
@@ -148,7 +148,7 @@ export function CartDrawer() {
                 Keranjang Belanja Masih Kosong
               </h3>
               <p className="mt-1.5 max-w-xs text-sm text-slate-600">
-                Temukan perlengkapan medis steril resmi Kemenkes RI (AKD/AKL) untuk kebutuhan rumah & klinik Anda.
+                {policies.cartEmptyDescription}
               </p>
               <Link
                 href="/katalog"

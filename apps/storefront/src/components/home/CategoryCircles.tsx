@@ -5,16 +5,10 @@ import { isSafeHref, resolveCmsIcon } from "@/lib/cms/icon-map"
 
 export interface CategoryCirclesProps {
   categories: Category[]
-  meta?: FeaturedCategoriesMeta
+  meta: FeaturedCategoriesMeta
 }
 
-const DEFAULT_META: FeaturedCategoriesMeta = {
-  heading: "Kategori Produk Resmi Interdispo",
-  ctaLabel: "Lihat Semua Katalog",
-  ctaHref: "/katalog",
-}
-
-export function CategoryCircles({ categories, meta = DEFAULT_META }: CategoryCirclesProps) {
+export function CategoryCircles({ categories, meta }: CategoryCirclesProps) {
   if (categories.length === 0) return null
 
   return (

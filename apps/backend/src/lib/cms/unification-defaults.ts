@@ -126,6 +126,22 @@ export const DEFAULT_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
       "Segel / kemasan steril terbuka",
       "Produk mendekati / lewat kedaluwarsa",
     ],
+    cartFreeShippingUnlockedText:
+      "Stok aman (Zero Oversell) • Gratis Ongkir Reguler aktif!",
+    cartEmptyDescription:
+      "Temukan perlengkapan medis steril resmi Kemenkes RI (AKD/AKL) untuk kebutuhan rumah & klinik Anda.",
+    pdpGuaranteeSummary:
+      "Stok real-time anti batal & garansi penggantian dengan video unboxing",
+    shippingInsuranceTitle:
+      "Asuransi Pengiriman Produk Medis",
+    shippingInsuranceDescription:
+      "Proteksi penuh 100% terhadap kerusakan kemasan steril atau kehilangan selama perjalanan kurir.",
+    instantCourierPinpointHint:
+      "Kurir instan Gojek & Grab memerlukan titik maps agar driver langsung menuju pintu masuk tujuan tanpa tersasar.",
+    orderPaidStatusNote:
+      "Paket dikemas steril di Gudang Pusat",
+    loyaltyPointsLabel:
+      "Poin Dispo",
   },
 }
 
@@ -150,6 +166,30 @@ export const DEFAULT_EDUKASI_SETTINGS: EdukasiSettingsConfig = {
   seoTitle: "Berita & Edukasi Kesehatan | Interdispo Store",
   seoDescription:
     "Artikel edukasi kesehatan dari Tim Klinis Interdispo: perawatan luka, terapi pernapasan, perlengkapan P3K, dan tips homecare.",
+}
+
+/** Logo bawaan tiap kanal pembayaran (Garage `storefront-assets/payment/`). */
+export const PAYMENT_CHANNEL_LOGO_FILES: Record<string, string> = {
+  qris: "qris.svg",
+  gopay: "gopay.svg",
+  shopeepay: "shopeepay.svg",
+  va_bca: "bca.svg",
+  va_mandiri: "mandiri.svg",
+  va_bni: "bni.svg",
+  va_bri: "bri.svg",
+  va_permata: "permata.svg",
+  va_cimb: "cimb-niaga.svg",
+  va_bsi: "bsi.svg",
+  va_danamon: "danamon.svg",
+  va_seabank: "seabank.svg",
+  va_saqu: "bank-saqu.svg",
+  va_other: "other.svg",
+}
+
+/** URL logo bawaan untuk kanal; string kosong bila kanal tidak dikenal. */
+export function defaultPaymentChannelLogoUrl(channelId: string): string {
+  const file = PAYMENT_CHANNEL_LOGO_FILES[channelId]
+  return file ? storefrontAssetUrl(`payment/${file}`) : ""
 }
 
 export const DEFAULT_PAYMENT_SETTINGS: PaymentSettingsConfig = {

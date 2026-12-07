@@ -4,6 +4,7 @@ import { ShoppingBag, Package, Coins } from "lucide-react"
 import type { CustomerOrderSummary, UserProfile } from "@/context/AuthContext"
 import { formatRupiah } from "@/lib/data/format"
 import { StatusBadge } from "@/components/ui"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 export interface AccountDashboardTabProps {
   user: UserProfile
@@ -18,6 +19,7 @@ export function AccountDashboardTab({
   onViewAllOrders,
   onSelectOrder,
 }: AccountDashboardTabProps) {
+  const { policies } = useStoreSettings()
   return (
     <div className="space-y-6">
       <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 shadow-xs">
@@ -62,7 +64,7 @@ export function AccountDashboardTab({
             <p className="font-mono text-base sm:text-lg font-bold text-[#01244D]">
               {user.points} Points
             </p>
-            <p className="text-xs text-slate-500">Total Poin Dispo</p>
+            <p className="text-xs text-slate-500">Total {policies.loyaltyPointsLabel}</p>
           </div>
         </div>
       </div>

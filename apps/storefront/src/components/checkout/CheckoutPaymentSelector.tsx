@@ -11,8 +11,6 @@ import {
   usePaymentChannels,
 } from "./usePaymentChannels"
 
-const QUICK_ORDER: PaymentChannel[] = ["qris", "gopay", "va_bca", "va_mandiri"]
-
 export interface CheckoutPaymentSelectorProps {
   selected: PaymentChannel
   onSelect: (channel: PaymentChannel) => void
@@ -30,26 +28,16 @@ export function CheckoutPaymentSelector({
   const channels = useMemo(() => loadedChannels ?? [], [loadedChannels])
   const [isModalOpen, setIsModalOpen] = useState(false)
 
+  // 4 kanal teratas sesuai urutan (sortOrder) di CMS; kanal terpilih selalu ikut tampil.
   const quickChannels = useMemo(() => {
-    const enabled = channels.filter((c) => c.enabled !== false)
-    const quickList: PaymentChannelConfig[] = []
+    const enabled = channels
+      .filter((c) => c.enabled !== false)
+      .slice()
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+    const top = enabled.slice(0, 4)
     const selectedOpt = enabled.find((c) => c.id === selected)
-
-    if (selectedOpt && !QUICK_ORDER.includes(selected)) {
-      quickList.push(selectedOpt)
-    }
-    for (const id of QUICK_ORDER) {
-      if (quickList.length >= 4) break
-      const found = enabled.find((c) => c.id === id)
-      if (found && !quickList.some((q) => q.id === found.id)) {
-        quickList.push(found)
-      }
-    }
-    for (const ch of enabled) {
-      if (quickList.length >= 4) break
-      if (!quickList.some((q) => q.id === ch.id)) quickList.push(ch)
-    }
-    return quickList
+    if (selectedOpt && !top.includes(selectedOpt)) return [selectedOpt, ...top.slice(0, 3)]
+    return top
   }, [channels, selected])
 
   return (
@@ -91,6 +79,7 @@ export function CheckoutPaymentSelector({
                 <PaymentBrandLogo
                   channel={opt.id}
                   shortBadge={opt.shortBadge}
+                  logoUrl={opt.logoUrl}
                   size="sm"
                 />
                 <span className="truncate text-xs font-semibold text-[#01244D]">

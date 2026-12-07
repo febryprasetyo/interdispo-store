@@ -6,6 +6,7 @@ import { RotateCcw } from "lucide-react"
 import type { CustomerOrderSummary } from "@/context/AuthContext"
 import { formatRupiah } from "@/lib/data/format"
 import { ReturnClaimModal } from "@/components/tracking/ReturnClaimModal"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 export interface OrderDetailViewProps {
   order: CustomerOrderSummary
@@ -13,6 +14,7 @@ export interface OrderDetailViewProps {
 }
 
 export function OrderDetailView({ order, onBack }: OrderDetailViewProps) {
+  const { policies } = useStoreSettings()
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false)
 
   return (
@@ -123,7 +125,7 @@ export function OrderDetailView({ order, onBack }: OrderDetailViewProps) {
             <div className="relative">
               <div className="absolute -left-[31px] top-0.5 w-3.5 h-3.5 rounded-full bg-[#048987] border-2 border-white ring-2 ring-[#048987]/30" />
               <p className="text-xs font-bold text-[#048987]">PEMBAYARAN TERVERIFIKASI</p>
-              <p className="text-[11px] text-slate-500">Paket dikemas steril di Gudang Pusat</p>
+              <p className="text-[11px] text-slate-500">{policies.orderPaidStatusNote}</p>
             </div>
           )}
         </div>

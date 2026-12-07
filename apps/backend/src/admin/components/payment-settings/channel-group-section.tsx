@@ -218,6 +218,26 @@ export function ChannelGroupSection({
                     />
                   </div>
 
+                  <div className="sm:col-span-2 flex flex-col gap-1">
+                    <label
+                      className="text-xs font-semibold"
+                      style={{ color: "var(--id-heading)" }}
+                    >
+                      URL Logo Kanal (Garage)
+                    </label>
+                    <input
+                      type="url"
+                      disabled={readOnly || saving}
+                      value={ch.logoUrl ?? ""}
+                      placeholder="Kosongkan untuk menampilkan badge teks"
+                      onChange={(e) =>
+                        onUpdateChannel(ch.id, { logoUrl: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-lg text-xs border disabled:opacity-60"
+                      style={INPUT_STYLE}
+                    />
+                  </div>
+
                   <div className="flex flex-col gap-1">
                     <label
                       className="text-xs font-semibold"

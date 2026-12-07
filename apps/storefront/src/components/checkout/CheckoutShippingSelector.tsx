@@ -44,7 +44,7 @@ export function CheckoutShippingSelector({
   ratesError = null,
   shippingMode,
 }: CheckoutShippingSelectorProps) {
-  const { businessRules } = useStoreSettings()
+  const { businessRules, policies } = useStoreSettings()
   const resolvedInsuranceFee = insuranceFeeAmount ?? businessRules.shippingInsuranceFee
 
   return (
@@ -203,10 +203,10 @@ export function CheckoutShippingSelector({
           <div className="space-y-0.5">
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#01244D]">
               <ShieldCheck className="h-4 w-4 text-[#048987]" />
-              Asuransi Pengiriman Produk Medis
+              {policies.shippingInsuranceTitle}
             </span>
             <p className="text-xs text-slate-600">
-              Proteksi penuh 100% terhadap kerusakan kemasan steril atau kehilangan selama perjalanan kurir.
+              {policies.shippingInsuranceDescription}
             </p>
           </div>
           <span className="font-mono text-sm font-bold tabular-nums text-[#01244D]">

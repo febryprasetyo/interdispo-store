@@ -44,3 +44,8 @@ export function useStoreSettings(): StoreSettingsContextValue {
   if (!value) throw new Error("useStoreSettings harus dipakai di dalam StoreSettingsProvider")
   return value
 }
+
+/** Nama toko dari CMS Brand (pengganti teks nama toko yang ditulis langsung). */
+export function useStoreName(): string {
+  return useStoreSettings().branding.storeName
+}

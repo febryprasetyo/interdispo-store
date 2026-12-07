@@ -10,22 +10,6 @@ export interface VaDetails {
   rawNumber: string
   formattedNumber: string
   billerCode?: string
-  bankShort: string
-  badgeClass: string
-}
-
-const VA_BADGE_MAP: Record<string, { bankShort: string; badgeClass: string }> = {
-  va_bca: { bankShort: "BCA", badgeClass: "bg-[#014EA2] text-white" },
-  va_mandiri: { bankShort: "MANDIRI BILL", badgeClass: "bg-[#01244D] text-white" },
-  va_bni: { bankShort: "BNI", badgeClass: "bg-[#048987] text-white" },
-  va_bri: { bankShort: "BRIVA", badgeClass: "bg-[#014EA2] text-white" },
-  va_permata: { bankShort: "PERMATA", badgeClass: "bg-[#15803D] text-white" },
-  va_cimb: { bankShort: "CIMB NIAGA", badgeClass: "bg-[#B91C1C] text-white" },
-  va_bsi: { bankShort: "BSI", badgeClass: "bg-[#048987] text-white" },
-  va_danamon: { bankShort: "DANAMON", badgeClass: "bg-[#D97706] text-white" },
-  va_seabank: { bankShort: "SEABANK", badgeClass: "bg-[#EA580C] text-white" },
-  va_saqu: { bankShort: "BANK SAQU", badgeClass: "bg-[#0F172A] text-white" },
-  va_other: { bankShort: "BANK LAINNYA", badgeClass: "bg-[#15803D] text-white" },
 }
 
 export function buildVaDetailsFromInstruction(
@@ -33,9 +17,6 @@ export function buildVaDetailsFromInstruction(
   instruction?: PaymentInstruction | null
 ): VaDetails | null {
   if (!instruction) return null
-  const meta = VA_BADGE_MAP[channel]
-  if (!meta) return null
-
   const rawNumber =
     channel === "va_mandiri"
       ? instruction.bill_key ?? instruction.va_number
@@ -48,8 +29,6 @@ export function buildVaDetailsFromInstruction(
     rawNumber,
     formattedNumber: formatGroupedDigits(rawNumber),
     billerCode: channel === "va_mandiri" ? instruction.biller_code : undefined,
-    bankShort: meta.bankShort,
-    badgeClass: meta.badgeClass,
   }
 }
 

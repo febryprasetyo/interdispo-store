@@ -7,20 +7,6 @@ import type { BestDealsConfig, Product } from "@/lib/api/types"
 import { ProductCard } from "@/components/product/ProductCard"
 import { isSafeHref } from "@/lib/cms/icon-map"
 
-const DEFAULT_CONFIG: BestDealsConfig = {
-  enabled: true,
-  badgeLabel: "PROMO SPESIAL",
-  heading: "Penawaran Spesial Minggu Ini",
-  ctaLabel: "Lihat Semua →",
-  ctaHref: "/katalog?sort=discount",
-  selectionMode: "auto_discount",
-  productIds: [],
-  maxItems: 5,
-  countdownMode: "daily_midnight",
-  countdownEndAt: null,
-  expiredBehavior: "hide_timer",
-}
-
 /** Seconds left until the countdown target, or null when no timer should be shown. */
 function getSecondsLeft(config: BestDealsConfig): number | null {
   const now = Date.now()
@@ -45,10 +31,10 @@ function formatCountdown(totalSeconds: number) {
 
 export interface BestDealsProps {
   deals: Product[]
-  config?: BestDealsConfig
+  config: BestDealsConfig
 }
 
-export function BestDeals({ deals, config = DEFAULT_CONFIG }: BestDealsProps) {
+export function BestDeals({ deals, config }: BestDealsProps) {
   const visibleDeals = deals.slice(0, Math.min(Math.max(config.maxItems, 1), 5))
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
 

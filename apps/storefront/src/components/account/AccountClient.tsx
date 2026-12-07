@@ -15,6 +15,7 @@ import { AddressBookTab } from "./AddressBookTab"
 import { AddressFormModal, type AddressFormValues } from "./AddressFormModal"
 import { ProfileSettingsTab } from "./ProfileSettingsTab"
 import { PasswordSettingsTab } from "./PasswordSettingsTab"
+import { useStoreName } from "@/context/StoreSettingsContext"
 
 const TAB_LABELS: Record<AccountTab, string> = {
   dashboard: "Akun Saya",
@@ -26,6 +27,7 @@ const TAB_LABELS: Record<AccountTab, string> = {
 
 export function AccountClient() {
   const router = useRouter()
+  const storeName = useStoreName()
   const {
     user,
     isAuthenticated,
@@ -63,7 +65,7 @@ export function AccountClient() {
     setAccountErrorMsg(null)
     const res = editingAddress
       ? await updateAddress(editingAddress.id, values)
-      : await addAddress({ ...values, province: "DKI Jakarta" })
+      : await addAddress(values)
 
     if (res.success) {
       setIsAddressModalOpen(false)
@@ -86,7 +88,7 @@ export function AccountClient() {
         <EmptyStateCard
           className="max-w-md mx-auto shadow-xs"
           icon={<User className="w-7 h-7" />}
-          title="Akses Akun Interdispo"
+          title={`Akses Akun ${storeName}`}
           description="Masuk atau daftar untuk memantau pesanan, menyimpan alamat pengiriman, dan mengumpulkan poin belanja."
           actions={
             <div className="w-full space-y-3">

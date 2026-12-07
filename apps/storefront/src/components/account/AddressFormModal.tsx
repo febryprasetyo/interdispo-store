@@ -11,6 +11,7 @@ export interface AddressFormValues {
   addressLine: string
   district: string
   city: string
+  province: string
   postalCode: string
   isDefault: boolean
 }
@@ -40,6 +41,7 @@ export function AddressFormModal({
   const [addressLine, setAddressLine] = useState("")
   const [district, setDistrict] = useState("")
   const [city, setCity] = useState("")
+  const [province, setProvince] = useState("")
   const [postalCode, setPostalCode] = useState("")
   const [isDefault, setIsDefault] = useState(false)
 
@@ -52,15 +54,17 @@ export function AddressFormModal({
       setAddressLine(editingAddress.addressLine)
       setDistrict(editingAddress.district)
       setCity(editingAddress.city)
+      setProvince(editingAddress.province ?? "")
       setPostalCode(editingAddress.postalCode)
       setIsDefault(editingAddress.isDefault)
     } else {
-      setLabel("Klinik / Rumah")
+      setLabel("")
       setRecipientName(defaultRecipientName)
       setPhone(defaultPhone)
       setAddressLine("")
       setDistrict("")
       setCity("")
+      setProvince("")
       setPostalCode("")
       setIsDefault(defaultIsPrimary)
     }
@@ -75,6 +79,7 @@ export function AddressFormModal({
       addressLine,
       district,
       city,
+      province,
       postalCode,
       isDefault,
     })
@@ -140,6 +145,20 @@ export function AddressFormModal({
             onChange={(e) => setAddressLine(e.target.value)}
             placeholder="Nama jalan, nomor bangunan, RT/RW, lantai gedung"
             className="w-full p-2.5 rounded-lg border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:border-[#014EA2] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-[#0F172A] mb-1">
+            Provinsi
+          </label>
+          <input
+            type="text"
+            required
+            value={province}
+            onChange={(e) => setProvince(e.target.value)}
+            placeholder="Nama provinsi"
+            className="w-full min-h-[38px] px-3 rounded-lg border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] focus:border-[#014EA2] focus:outline-none"
           />
         </div>
 

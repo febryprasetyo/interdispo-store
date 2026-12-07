@@ -4,6 +4,7 @@ import { MapPin } from "lucide-react"
 import type { BiteshipAreaOption, BiteshipRateOption } from "@/lib/api/types"
 import { CascadingAreaPicker } from "./CascadingAreaPicker"
 import type { CheckoutFormErrors } from "./useCheckoutForm"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 export interface ShippingAddressSectionProps {
   allAreas: BiteshipAreaOption[]
@@ -51,6 +52,7 @@ export function ShippingAddressSection({
   onOrderNoteChange,
   onOpenPinpointModal,
 }: ShippingAddressSectionProps) {
+  const { policies } = useStoreSettings()
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
       <div className="mb-4 flex items-center gap-2.5 border-b border-slate-100 pb-3">
@@ -202,7 +204,7 @@ export function ShippingAddressSection({
               <p className="text-xs text-slate-600">
                 {isPinpointConfirmed
                   ? `Titik koordinat (${selectedArea?.latitude ?? -6.2425}, ${selectedArea?.longitude ?? 106.7978}) telah terpasang akurat untuk driver kurir.`
-                  : "Kurir instan Gojek & Grab memerlukan titik maps agar driver langsung menuju pintu masuk tujuan tanpa tersasar."}
+                  : policies.instantCourierPinpointHint}
               </p>
             </div>
 

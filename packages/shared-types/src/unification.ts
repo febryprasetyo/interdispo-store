@@ -58,6 +58,22 @@ export interface StorePoliciesConfig {
   returnReviewSla: string
   /** Pilihan alasan di formulir klaim retur (urut sesuai tampilan). */
   returnReasons: string[]
+  /** Keranjang: teks saat gratis ongkir tercapai. */
+  cartFreeShippingUnlockedText: string
+  /** Keranjang: deskripsi saat keranjang kosong. */
+  cartEmptyDescription: string
+  /** Halaman produk: ringkasan jaminan. */
+  pdpGuaranteeSummary: string
+  /** Checkout: judul asuransi pengiriman. */
+  shippingInsuranceTitle: string
+  /** Checkout: deskripsi asuransi pengiriman. */
+  shippingInsuranceDescription: string
+  /** Checkout: petunjuk pinpoint kurir instan. */
+  instantCourierPinpointHint: string
+  /** Riwayat pesanan: keterangan setelah pembayaran terverifikasi. */
+  orderPaidStatusNote: string
+  /** Akun: nama program poin loyalitas. */
+  loyaltyPointsLabel: string
 }
 
 export interface StoreBrandingPoliciesConfig {
@@ -105,6 +121,8 @@ export interface PaymentChannelConfig {
   feeLabel: string
   settlement: string
   description: string
+  /** URL logo kanal (Garage `storefront-assets/payment/*`); kosong = tampil shortBadge. */
+  logoUrl?: string
   enabled: boolean
   sortOrder: number
 }
