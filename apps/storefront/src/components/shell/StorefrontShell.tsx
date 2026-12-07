@@ -48,6 +48,7 @@ export function StorefrontShell({
       businessRules: { ...(shellCms.businessRules ?? {}), ...storeSettings.businessRules },
       policies: storeSettings.policies,
       edukasiSettings: storeSettings.edukasiSettings,
+      trustPillars: shellCms.trustPillars ?? [],
     }),
     [shellCms, storeSettings]
   )

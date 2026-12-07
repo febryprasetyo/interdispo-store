@@ -5,6 +5,7 @@ import { ShoppingCart } from "lucide-react"
 import type { Product } from "@/lib/data/types"
 import { formatRupiah } from "@/lib/data/format"
 import { useCart } from "@/context/CartContext"
+import { ProductImage } from "./ProductImage"
 
 export function ProductCard({
   product,
@@ -17,9 +18,9 @@ export function ProductCard({
   const isOutOfStock = product.stock <= 0
   const isLowStock = product.stock > 0 && product.stock < 10
 
-  const permitType = product.metadata.nie_akd_akl?.toUpperCase().startsWith("AKL")
-    ? "AKL"
-    : "AKD"
+  // Jenis izin edar hanya ditampilkan bila nomor izin edar tersedia.
+  const nie = product.metadata.nie_akd_akl?.trim()
+  const permitType = nie ? (nie.toUpperCase().startsWith("AKL") ? "AKL" : "AKD") : null
 
   function handleAddToCart(e: React.MouseEvent<HTMLButtonElement>) {
     e.preventDefault()
@@ -38,7 +39,7 @@ export function ProductCard({
             className="relative h-36 rounded-xl bg-[#F8FAFC] flex items-center justify-center overflow-hidden"
             aria-label={`Lihat detail ${product.title}`}
           >
-            <img
+            <ProductImage
               src={product.imageUrl}
               alt={product.title}
               className="w-full h-full object-contain p-2"
@@ -51,7 +52,8 @@ export function ProductCard({
             </h4>
           </Link>
           <p className="text-[11.5px] text-[#64748B] mt-0.5 truncate">
-            {product.metadata.kemasan_unit} &bull; {permitType}
+            {product.metadata.kemasan_unit}
+            {permitType ? <> &bull; {permitType}</> : null}
           </p>
         </div>
 
@@ -91,8 +93,8 @@ export function ProductCard({
 
   const sterilitasLower = product.metadata.sterilitas?.toLowerCase() ?? ""
   const isSteril = sterilitasLower.includes("steril") && !sterilitasLower.includes("non")
-  const topLeftBadge = isSteril ? "STERIL" : "HIGIENIS"
-  const permitBadge = `${permitType} KEMENKES`
+  const topLeftBadge = sterilitasLower ? (isSteril ? "STERIL" : "HIGIENIS") : null
+  const permitBadge = permitType ? `${permitType} KEMENKES` : null
 
   const variantBadge =
     product.variants && product.variants.length > 0
@@ -110,18 +112,22 @@ export function ProductCard({
           className="relative block h-44 sm:h-48 rounded-xl bg-[#F8FAFC] flex items-center justify-center overflow-hidden"
           aria-label={`Lihat detail ${product.title}`}
         >
-          <img
+          <ProductImage
             src={product.imageUrl}
             alt={product.title}
             className="w-full h-full object-contain p-3"
           />
           <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
+            {topLeftBadge ? (
             <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#014EA2] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wide shrink-0">
               {topLeftBadge}
             </span>
+            ) : <span />}
+            {permitBadge ? (
             <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#E0F7F6] text-[#048987] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wide truncate min-w-0">
               {permitBadge}
             </span>
+            ) : null}
           </div>
         </Link>
 

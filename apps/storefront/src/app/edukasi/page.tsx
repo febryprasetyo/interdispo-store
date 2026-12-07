@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getEdukasiSettings()
   const edu = settings.edukasiSettings
   return {
-    title: edu.seoTitle || edu.pageTitle,
+    title: edu.seoTitle ? { absolute: edu.seoTitle } : edu.pageTitle,
     description: edu.seoDescription || undefined,
   }
 }

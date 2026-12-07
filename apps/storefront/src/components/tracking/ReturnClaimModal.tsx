@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { CheckCircle2, Film, Loader2, Upload, X } from "lucide-react"
 import type { ReturnClaimRecord } from "@interdispo/shared-types"
 import { ModalDialog } from "@/components/ui"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 export interface ReturnClaimItemOption {
   sku: string
@@ -21,14 +22,6 @@ export interface ReturnClaimModalProps {
   onSubmitted?: (claim: ReturnClaimRecord) => void
 }
 
-const RETURN_REASONS = [
-  "Barang rusak / pecah saat diterima",
-  "Produk tidak sesuai pesanan",
-  "Jumlah barang kurang",
-  "Segel / kemasan steril terbuka",
-  "Produk mendekati / lewat kedaluwarsa",
-]
-
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024
 
 export function ReturnClaimModal({
@@ -40,7 +33,10 @@ export function ReturnClaimModal({
   defaultContact = "",
   onSubmitted,
 }: ReturnClaimModalProps) {
-  const [reason, setReason] = useState(RETURN_REASONS[0])
+  const { branding, policies } = useStoreSettings()
+  // Alasan retur & SLA tinjauan dikelola di CMS Kebijakan.
+  const returnReasons = policies.returnReasons ?? []
+  const [reason, setReason] = useState(returnReasons[0] ?? "")
   const [description, setDescription] = useState("")
   const [contact, setContact] = useState(defaultContact)
   const [videoFile, setVideoFile] = useState<File | null>(null)
@@ -183,8 +179,8 @@ export function ReturnClaimModal({
               </span>
             </p>
             <p className="text-xs text-slate-600 mt-2">
-              Tim QA &amp; Layanan Pelanggan Interdispo akan meninjau video unboxing Anda
-              dalam 1x24 jam kerja.
+              Tim QA &amp; Layanan Pelanggan {branding.storeName} akan meninjau video unboxing Anda
+              {policies.returnReviewSla ? ` dalam ${policies.returnReviewSla}` : ""}.
             </p>
           </div>
           <button
@@ -208,11 +204,12 @@ export function ReturnClaimModal({
               Alasan Komplain / Retur
             </label>
             <select
+              required
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               className="w-full min-h-[40px] px-3 rounded-lg border border-[#CBD5E1] text-xs sm:text-sm text-[#0F172A] bg-white focus:border-[#014EA2] focus:outline-none"
             >
-              {RETURN_REASONS.map((r) => (
+              {returnReasons.map((r) => (
                 <option key={r} value={r}>
                   {r}
                 </option>

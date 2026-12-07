@@ -118,6 +118,14 @@ export const DEFAULT_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
     checkoutTermsLabel: "Saya menyetujui Syarat & Ketentuan serta Kebijakan Video Unboxing Paket.",
     checkoutTermsDescription:
       "Demi standar mutu perlengkapan medis steril, komplain kekurangan atau kerusakan wajib menyertakan video unboxing utuh tanpa jeda sejak paket tersegel.",
+    returnReviewSla: "1x24 jam kerja",
+    returnReasons: [
+      "Barang rusak / pecah saat diterima",
+      "Produk tidak sesuai pesanan",
+      "Jumlah barang kurang",
+      "Segel / kemasan steril terbuka",
+      "Produk mendekati / lewat kedaluwarsa",
+    ],
   },
 }
 

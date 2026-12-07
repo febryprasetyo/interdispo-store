@@ -90,7 +90,7 @@ export function AddressFormModal({
       <form onSubmit={handleFormSubmit} className="space-y-3.5">
         <div>
           <label className="block text-xs font-bold text-[#0F172A] mb-1">
-            Label Alamat (Contoh: Klinik Pulogadung, Rumah, Apotek)
+            Label Alamat (Contoh: Rumah, Kantor, Apotek)
           </label>
           <input
             type="text"

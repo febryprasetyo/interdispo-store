@@ -18,12 +18,13 @@ type TabKey = "specs" | "storage" | "warranty"
 
 export function ProductAttributes({ product }: ProductAttributesProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("specs")
-  const { businessRules, policies } = useStoreSettings()
+  const { branding, businessRules, policies } = useStoreSettings()
 
   const baseSpecRows: { label: string; value: string; mono?: boolean }[] = [
+    // Baris tanpa data (izin edar, merek, sterilitas) disembunyikan — tidak ada klaim tanpa data.
     {
       label: "Nomor Izin Edar (Kemenkes RI)",
-      value: product.metadata.nie_akd_akl ?? "Terdaftar Kemenkes RI",
+      value: product.metadata.nie_akd_akl ?? "",
       mono: true,
     },
     {
@@ -41,7 +42,7 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
     },
     {
       label: "Status Sterilitas",
-      value: product.metadata.sterilitas ?? "Standar Medis",
+      value: product.metadata.sterilitas ?? "",
     },
     ...(product.material ? [{ label: "Material", value: product.material }] : []),
     {
@@ -53,7 +54,7 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
       label: "Garansi & Kebijakan Retur",
       value: product.metadata.requires_unboxing_video
         ? "Garansi Ganti Baru (Wajib Video Unboxing Tanpa Jeda)"
-        : "Garansi Produk Resmi Interdispo",
+        : `Garansi Produk Resmi ${branding.storeName}`,
     },
   ]
 
@@ -64,7 +65,7 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
       value: s.value,
       mono: false,
     })),
-  ]
+  ].filter((row) => Boolean(row.value?.trim()))
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">

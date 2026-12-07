@@ -12,17 +12,18 @@ export interface TransferGuide {
 export function getTransferGuides(
   channel: PaymentChannel,
   vaFormatted: string,
+  storeName: string,
   billerCode?: string
 ): TransferGuide[] {
-  if (channel === "va_mandiri") {
+  if (channel === "va_mandiri" && billerCode) {
     return [
       {
         title: "Panduan Livin' by Mandiri",
         steps: [
           "Buka aplikasi Livin' by Mandiri dan masuk ke akun Anda.",
-          "Pilih menu Bayar, lalu ketik kode perusahaan 70012.",
+          `Pilih menu Bayar, lalu ketik kode perusahaan ${billerCode}.`,
           `Masukkan Kode Bayar / Bill Key: ${vaFormatted}.`,
-          "Periksa nama penerima INTERDISPO STORE dan total tagihan, lalu konfirmasi dengan PIN.",
+          `Periksa nama penerima ${storeName} dan total tagihan, lalu konfirmasi dengan PIN.`,
         ],
       },
       {
@@ -30,7 +31,7 @@ export function getTransferGuides(
         steps: [
           "Masukkan kartu ATM dan PIN Mandiri Anda.",
           "Pilih Bayar/Beli > Lainnya > Lainnya > Multi Payment.",
-          `Masukkan Kode Perusahaan ${billerCode ?? "70012"} lalu tekan Benar.`,
+          `Masukkan Kode Perusahaan ${billerCode} lalu tekan Benar.`,
           `Masukkan Kode Bayar ${vaFormatted}, pastikan nominal sesuai, lalu konfirmasi.`,
         ],
       },
@@ -47,7 +48,8 @@ export function getTransferGuides(
     va_permata: { bankName: "Permata", mobileApp: "PermataME" },
   }
 
-  const { bankName, mobileApp } = bankInfo[channel] ?? bankInfo.va_permata
+  // Bank tanpa panduan khusus memakai langkah umum (bukan panduan bank lain).
+  const { bankName, mobileApp } = bankInfo[channel] ?? { bankName: "bank Anda", mobileApp: "mobile banking" }
 
   return [
     {
@@ -55,7 +57,7 @@ export function getTransferGuides(
       steps: [
         `Buka aplikasi ${mobileApp} dan pilih menu Transfer > Virtual Account.`,
         `Masukkan Nomor Virtual Account: ${vaFormatted}.`,
-        "Pastikan nama merchant INTERDISPO STORE dan nominal tagihan sudah sesuai.",
+        `Pastikan nama merchant ${storeName} dan nominal tagihan sudah sesuai.`,
         "Masukkan PIN transaksi Anda untuk menyelesaikan pembayaran.",
       ],
     },

@@ -35,7 +35,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const [shellCms, , , storeSettings] = await getShellBootstrap()
   const branding = shellCms.branding ?? storeSettings.branding
   return {
-    title: branding.defaultSeoTitle || branding.storeName,
+    // Judul halaman lain otomatis berakhiran nama toko dari CMS Brand.
+    title: {
+      default: branding.defaultSeoTitle || branding.storeName,
+      template: `%s | ${branding.storeName}`,
+    },
     description: branding.defaultSeoDescription || undefined,
   }
 }

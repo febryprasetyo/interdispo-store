@@ -5,20 +5,22 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/context/AuthContext"
 import {
-  ShieldCheck,
   User,
   Mail,
   Phone,
   Lock,
   ArrowRight,
-  Gift,
-  Truck,
   Sparkles,
 } from "lucide-react"
+import { useCmsContact } from "@/context/CmsContactContext"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
+import { resolveCmsIcon } from "@/lib/cms/icon-map"
 
 export default function RegisterPage() {
   const router = useRouter()
   const { register, isAuthenticated } = useAuth()
+  const contact = useCmsContact()
+  const { branding, trustPillars } = useStoreSettings()
 
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
@@ -77,55 +79,40 @@ export default function RegisterPage() {
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-              Daftar Akun Interdispo
+              Daftar Akun {branding.storeName}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
-              Belanja perlengkapan medis resmi langsung dari distributornya, dengan harga terbaik.
-            </p>
+            {branding.footerTagline && (
+              <p className="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
+                {branding.footerTagline}
+              </p>
+            )}
 
-            <div className="mt-8 space-y-4">
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[#048987] shrink-0">
-                  <Gift className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">Bonus 100 Poin Member Baru</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">
-                    Poin langsung masuk dan bisa dipakai untuk potongan belanja berikutnya.
-                  </p>
-                </div>
+            {trustPillars.length > 0 && (
+              <div className="mt-8 space-y-4">
+                {trustPillars.map((pillar) => {
+                  const Icon = resolveCmsIcon(pillar.iconName)
+                  return (
+                    <div key={pillar.id} className="flex items-start gap-3.5">
+                      <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[#048987] shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-white">{pillar.title}</h3>
+                        <p className="text-xs text-slate-300 mt-0.5">{pillar.description}</p>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
+            )}
+          </div>
 
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[#048987] shrink-0">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">100% Produk Steril &amp; AKD/AKL</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">
-                    Seluruh produk terdaftar resmi di Kemenkes RI dengan nomor izin edar tertera.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5">
-                <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-[#048987] shrink-0">
-                  <Truck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">Lacak &amp; Kirim Cepat</h3>
-                  <p className="text-xs text-slate-300 mt-0.5">
-                    Lacak paket dan simpan beberapa alamat pengiriman.
-                  </p>
-                </div>
-              </div>
+          {contact.whatsappDisplay && (
+            <div className="mt-8 pt-6 border-t border-white/10 text-xs text-slate-400">
+              Pusat Bantuan &amp; WhatsApp Support:{" "}
+              <span className="font-mono text-white font-bold">{contact.whatsappDisplay}</span>
             </div>
-          </div>
-
-          <div className="mt-8 pt-6 border-t border-white/10 text-xs text-slate-400">
-            Pusat Bantuan &amp; WhatsApp Support:{" "}
-            <span className="font-mono text-white font-bold">0878-3492-8999</span>
-          </div>
+          )}
         </div>
 
         {/* Right Side: Clean Clinical Registration Form */}
@@ -284,7 +271,7 @@ export default function RegisterPage() {
                   >
                     Kebijakan Privasi
                   </Link>{" "}
-                  Interdispo Store.
+                  {branding.storeName}.
                 </span>
               </label>
             </div>

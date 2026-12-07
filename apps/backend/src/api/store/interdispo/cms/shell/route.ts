@@ -6,10 +6,11 @@ import { sendCmsError } from "../../../../cms-http"
 /** GET /store/interdispo/cms/shell — Top Utility Bar, CS contact, branding, nav links & business rules. */
 export async function GET(_req: MedusaRequest, res: MedusaResponse) {
   try {
-    const [bar, location, brandingPolicies] = await Promise.all([
+    const [bar, location, brandingPolicies, pillars] = await Promise.all([
       getCmsSectionPayload("top_utility_bar"),
       getCmsSectionPayload("store_location"),
       getStoreBrandingPolicies(),
+      getCmsSectionPayload("trust_pillars"),
     ])
     const payload: CmsShellPayload = {
       topUtilityBar: {
@@ -28,6 +29,10 @@ export async function GET(_req: MedusaRequest, res: MedusaResponse) {
         .filter((i) => i.isActive)
         .sort((a, b) => a.sortOrder - b.sortOrder),
       businessRules: brandingPolicies.businessRules,
+      trustPillars: pillars.items
+        .filter((i) => i.isActive)
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map(({ isActive: _a, sortOrder: _s, ...rest }) => rest),
     }
     res.setHeader("Cache-Control", "no-store")
     res.status(200).json(payload)

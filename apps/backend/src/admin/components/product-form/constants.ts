@@ -40,7 +40,7 @@ export const INITIAL_PRODUCT_FIELDS: ProductFormFields = {
   collectionId: "",
   discountable: true,
   nieAkdAkl: "",
-  brand: "INTERDISPO",
+  brand: "",
   kemasanUnit: "",
   sterilitas: "Non-Steril (Higienis)",
   material: "",

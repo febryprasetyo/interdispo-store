@@ -54,6 +54,10 @@ export interface StorePoliciesConfig {
   unboxingPolicyPoints: string[]
   checkoutTermsLabel: string
   checkoutTermsDescription: string
+  /** Janji waktu tinjauan klaim retur, mis. "1x24 jam kerja". */
+  returnReviewSla: string
+  /** Pilihan alasan di formulir klaim retur (urut sesuai tampilan). */
+  returnReasons: string[]
 }
 
 export interface StoreBrandingPoliciesConfig {

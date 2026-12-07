@@ -23,15 +23,21 @@ export async function generateMetadata({
 
   if (!data) {
     return {
-      title: "Produk Tidak Ditemukan | Interdispo Store",
+      title: "Produk Tidak Ditemukan",
     }
   }
 
   const { product } = data
 
   return {
-    title: `${product.title} | Interdispo Store`,
-    description: `${product.shortName} (${product.metadata.kemasan_unit}) — ${product.metadata.nie_akd_akl ?? "Resmi Kemenkes RI"}. ${product.description}`,
+    title: product.title,
+    description: [
+      `${product.shortName} (${product.metadata.kemasan_unit})`,
+      product.metadata.nie_akd_akl,
+      product.description,
+    ]
+      .filter(Boolean)
+      .join(" — "),
   }
 }
 

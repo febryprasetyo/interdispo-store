@@ -263,6 +263,7 @@ export interface CmsShellPayload {
   footerServiceLinks?: StoreNavLinkItem[]
   footerInfoLinks?: StoreNavLinkItem[]
   businessRules?: StoreBusinessRulesConfig
+  trustPillars?: Omit<TrustPillarConfigItem, "isActive" | "sortOrder">[]
 }
 
 export interface CmsSectionSummary {

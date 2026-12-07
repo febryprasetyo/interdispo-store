@@ -9,8 +9,8 @@ import { RefreshCw, Repeat2, ShieldCheck } from "lucide-react"
 import type { PaymentChannel, PaymentInstruction } from "@/lib/api/types"
 import { StatusBadge } from "@/components/ui"
 import { getPaymentChannelLabel } from "./PaymentMethodList"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 import {
-  buildMockVaDetails,
   buildVaDetailsFromInstruction,
   ChannelInstructionBody,
 } from "./payment/ChannelInstructionBody"
@@ -60,14 +60,13 @@ export function PaymentInstructionPanel({
   statusMessage = null,
 }: PaymentInstructionPanelProps) {
   const isVa = channel.startsWith("va_")
+  const { branding } = useStoreSettings()
 
-  const vaDetails = useMemo(() => {
-    if (!isVa) return null
-    return (
-      buildVaDetailsFromInstruction(channel, instruction) ??
-      buildMockVaDetails(channel, midtransOrderId)
-    )
-  }, [channel, instruction, isVa, midtransOrderId])
+  // Nomor VA hanya dari respons Midtrans; null berarti kode belum tersedia.
+  const vaDetails = useMemo(
+    () => (isVa ? buildVaDetailsFromInstruction(channel, instruction) : null),
+    [channel, instruction, isVa]
+  )
 
   const channelLabel = getPaymentChannelLabel(channel, channels)
   const channelShortBadge =
@@ -110,6 +109,7 @@ export function PaymentInstructionPanel({
             remainingFormatted={remainingFormatted}
             vaDetails={vaDetails}
             instruction={instruction}
+            storeName={branding.storeName}
           />
 
           <div aria-live="polite" className="min-h-[20px]">

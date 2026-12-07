@@ -64,6 +64,8 @@ export const storeBrandingPoliciesSchema = z.object({
     unboxingPolicyPoints: z.array(requiredText(300)).min(1).max(8),
     checkoutTermsLabel: requiredText(240),
     checkoutTermsDescription: requiredText(600),
+    returnReviewSla: requiredText(80),
+    returnReasons: z.array(requiredText(160)).min(1).max(12),
   }),
 })
 

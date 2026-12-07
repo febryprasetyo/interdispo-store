@@ -1,6 +1,7 @@
 import type { StorePoliciesConfig } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { SectionCard } from "../../ui"
 import { CmsAddButton, CmsTextField, cmsInputClass, cmsInputStyle } from "../shared"
+import { ReturnClaimPolicyCard } from "./return-claim-policy-card"
 
 interface Props {
   value: StorePoliciesConfig
@@ -195,6 +196,8 @@ export function PoliciesTab({ value, disabled, onChange }: Props) {
           </div>
         </div>
       </SectionCard>
+
+      <ReturnClaimPolicyCard value={value} disabled={disabled} set={set} />
     </div>
   )
 }

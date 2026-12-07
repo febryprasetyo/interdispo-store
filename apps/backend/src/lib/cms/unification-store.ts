@@ -106,6 +106,9 @@ function mergeBrandingPolicies(raw: Partial<StoreBrandingPoliciesConfig>): Store
       unboxingPolicyPoints: Array.isArray(raw.policies?.unboxingPolicyPoints)
         ? raw.policies.unboxingPolicyPoints
         : def.policies.unboxingPolicyPoints,
+      returnReasons: Array.isArray(raw.policies?.returnReasons)
+        ? raw.policies.returnReasons
+        : def.policies.returnReasons,
     },
   }
 }

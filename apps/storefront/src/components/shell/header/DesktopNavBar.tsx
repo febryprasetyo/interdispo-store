@@ -8,13 +8,6 @@ import type { StoreNavLinkItem } from "@/lib/api/types"
 
 const UTILITY_SERVICE_HREFS = new Set(["/lokasi-toko", "/lacak-pesanan", "/edukasi"])
 
-const FALLBACK_PRIMARY_LINKS: StoreNavLinkItem[] = [
-  { id: "nav-all", label: "Semua Katalog", href: "/katalog", isActive: true, sortOrder: 1 },
-  { id: "nav-popular", label: "Produk Terlaris", href: "/katalog?sort=popular", isActive: true, sortOrder: 2 },
-  { id: "nav-promo", label: "Promo Spesial", href: "/katalog?sort=discount", isActive: true, sortOrder: 3 },
-  { id: "nav-newest", label: "Produk Terbaru", href: "/katalog?sort=newest", isActive: true, sortOrder: 4 },
-]
-
 function renderNavLink(item: StoreNavLinkItem, className: string) {
   const isExternal = Boolean(item.openInNewTab) || /^https?:\/\//i.test(item.href)
   const content = (
@@ -60,7 +53,8 @@ export function DesktopNavBar() {
 
   const primaryLinks = activeLinks.filter((item) => !UTILITY_SERVICE_HREFS.has(item.href))
   const serviceLinks = activeLinks.filter((item) => UTILITY_SERVICE_HREFS.has(item.href))
-  const leftLinks = primaryLinks.length > 0 ? primaryLinks : FALLBACK_PRIMARY_LINKS
+  // Menu tampil apa adanya dari CMS (tanpa menu cadangan).
+  const leftLinks = primaryLinks
 
   return (
     <nav

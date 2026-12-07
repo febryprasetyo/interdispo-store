@@ -15,6 +15,7 @@ import {
   ZoomIn,
 } from "lucide-react"
 import type { Product } from "@/lib/data/types"
+import { ProductImage } from "./ProductImage"
 
 interface ProductGalleryProps {
   product: Product
@@ -28,6 +29,8 @@ const VIEW_TABS = [
 ] as const
 
 type ViewTabId = (typeof VIEW_TABS)[number]["id"]
+
+const TAB_GRID_COLS: Record<number, string> = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" }
 
 function getCategoryVisual(categorySlug: string) {
   switch (categorySlug) {
@@ -85,9 +88,15 @@ function getCategoryVisual(categorySlug: string) {
 
 export function ProductGallery({ product }: ProductGalleryProps) {
   const [activeView, setActiveView] = useState<ViewTabId>("product")
-  const images = product.images?.length ? product.images : [product.imageUrl]
+  const images = product.images?.length ? product.images : product.imageUrl ? [product.imageUrl] : []
+  const nie = product.metadata.nie_akd_akl?.trim()
+  const brand = product.metadata.brand?.trim()
+  // Tab "Izin Edar" & "Sterilitas" hanya muncul bila datanya ada di CMS.
+  const viewTabs = VIEW_TABS.filter(
+    (tab) => (tab.id !== "akd" || Boolean(nie)) && (tab.id !== "sterility" || Boolean(product.metadata.sterilitas))
+  )
   const [activeImage, setActiveImage] = useState(0)
-  const mainImage = images[Math.min(activeImage, images.length - 1)]
+  const mainImage = images[Math.min(activeImage, images.length - 1)] ?? ""
   const [zoomOpen, setZoomOpen] = useState(false)
 
   const visual = getCategoryVisual(product.categorySlug)
@@ -135,10 +144,10 @@ export function ProductGallery({ product }: ProductGalleryProps) {
             Terdaftar Resmi Kemenkes RI
           </p>
           <p className="font-mono tabular-nums text-lg sm:text-xl font-extrabold text-[#01244D] bg-white px-4 py-2 rounded-lg border border-slate-200 mb-2">
-            {product.metadata.nie_akd_akl ?? "Standar Medis Kemenkes RI"}
+            {nie}
           </p>
           <p className="text-xs text-slate-600 max-w-xs">
-            100% Original {product.metadata.brand} dengan nomor batch & tanggal
+            {brand ? `100% Original ${brand} ` : "Produk original "}dengan nomor batch &amp; tanggal
             kedaluwarsa tercetak pada kemasan.
           </p>
         </div>
@@ -178,14 +187,14 @@ export function ProductGallery({ product }: ProductGalleryProps) {
             large ? "max-w-[340px] h-[240px]" : "max-w-[260px] h-[200px] sm:max-w-[300px] sm:h-[230px]"
           } rounded-xl bg-white border border-slate-200 flex items-center justify-center p-4 mb-3`}
         >
-          <img
+          <ProductImage
             src={mainImage}
             alt={product.title}
             className="w-full h-full object-contain"
           />
         </div>
         <p className="font-mono tabular-nums text-[11px] text-slate-500">
-          {product.metadata.brand} &bull; SKU: {product.sku}
+          {brand ? <>{brand} &bull; </> : null}SKU: {product.sku}
         </p>
       </div>
     )
@@ -263,11 +272,11 @@ export function ProductGallery({ product }: ProductGalleryProps) {
 
         {/* 4 Interactive Clinical Thumbnails */}
         <div
-          className="grid grid-cols-4 gap-2 mt-3"
+          className={`grid ${TAB_GRID_COLS[viewTabs.length] ?? "grid-cols-4"} gap-2 mt-3`}
           role="tablist"
           aria-label="Pilihan tampilan visual produk"
         >
-          {VIEW_TABS.map((tab) => {
+          {viewTabs.map((tab) => {
             const isActive = activeView === tab.id
             return (
               <button
@@ -289,7 +298,8 @@ export function ProductGallery({ product }: ProductGalleryProps) {
         </div>
       </div>
 
-      {/* AKD/AKL Verification Strip */}
+      {/* AKD/AKL Verification Strip — hanya bila nomor izin edar tersedia */}
+      {nie ? (
       <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3.5 flex items-start gap-3">
         <CheckCircle2
           className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5"
@@ -297,17 +307,18 @@ export function ProductGallery({ product }: ProductGalleryProps) {
         />
         <div className="text-xs leading-relaxed">
           <p className="font-bold text-[#01244D]">
-            Jaminan Produk Resmi {product.metadata.brand}
+            Jaminan Produk Resmi{brand ? ` ${brand}` : ""}
           </p>
           <p className="text-slate-700 mt-0.5">
             Izin Edar Kemenkes RI{" "}
             <span className="font-mono tabular-nums font-bold text-[#15803D]">
-              {product.metadata.nie_akd_akl ?? "Terverifikasi"}
+              {nie}
             </span>{" "}
             • Kemasan {product.metadata.kemasan_unit}.
           </p>
         </div>
       </div>
+      ) : null}
 
       {/* Zoom Lightbox Modal */}
       {zoomOpen && (

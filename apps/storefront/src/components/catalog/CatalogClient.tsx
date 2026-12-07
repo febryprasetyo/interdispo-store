@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import { Filter, MessageCircle, RotateCcw, Search, SlidersHorizontal } from "lucide-react"
 import { ProductCard } from "@/components/product/ProductCard"
 import { useWhatsAppHref } from "@/context/CmsContactContext"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { Breadcrumb, EmptyStateCard, StatusBadge, type BreadcrumbItem } from "@/components/ui"
 import { ActiveFilterChips } from "./ActiveFilterChips"
 import { CatalogFilterPanel } from "./CatalogFilterPanel"
@@ -13,7 +14,8 @@ import { SORT_LABELS, useCatalogFilters, type SortOption } from "./useCatalogFil
 export function CatalogClient() {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
   const f = useCatalogFilters()
-  const waCatalogHref = useWhatsAppHref("Halo Interdispo, saya sedang mencari produk medis di katalog.")
+  const { branding } = useStoreSettings()
+  const waCatalogHref = useWhatsAppHref(`Halo ${branding.storeName}, saya sedang mencari produk medis di katalog.`)
 
   const breadcrumbItems = useMemo<BreadcrumbItem[]>(() => {
     const items: BreadcrumbItem[] = [
@@ -28,13 +30,13 @@ export function CatalogClient() {
     ? `Hasil Pencarian "${f.activeQuery}"`
     : f.activeCategory
       ? f.activeCategory.name
-      : "Katalog Produk Medis Interdispo"
+      : `Katalog Produk Medis ${branding.storeName}`
 
   const pageDescription = f.activeQuery
     ? `Menampilkan produk medis resmi Kemenkes RI yang sesuai dengan kata kunci "${f.activeQuery}".`
     : f.activeCategory
       ? f.activeCategory.description
-      : "Perlengkapan medis & alat kesehatan resmi Kemenkes RI untuk kebutuhan P3K, keluarga, dan homecare."
+      : branding.defaultSeoDescription
 
   const sharedFilterPanelProps = {
     categories: f.categories,
@@ -206,7 +208,7 @@ export function CatalogClient() {
               <EmptyStateCard
                 icon={<Search className="w-7 h-7" aria-hidden="true" />}
                 title="Produk Medis Tidak Ditemukan"
-                description="Coba ubah kata kunci pencarian, hapus beberapa filter aktif, atau pilih salah satu kategori utama Interdispo di bawah ini."
+                description={`Coba ubah kata kunci pencarian, hapus beberapa filter aktif, atau pilih salah satu kategori utama ${branding.storeName} di bawah ini.`}
                 actions={
                   <>
                     <button

@@ -5,7 +5,7 @@ export const IS_EXTERNAL_API = Boolean(process.env.NEXT_PUBLIC_API_BASE_URL)
 
 /**
  * Server-side Medusa backend origin for CMS & homepage data (never exposed to the browser).
- * Empty -> storefront falls back to local mocks.
+ * Wajib diisi: storefront tidak punya data cadangan lokal.
  */
 export const SERVER_BACKEND_URL = (
   process.env.MEDUSA_BACKEND_URL ||

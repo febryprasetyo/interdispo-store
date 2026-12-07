@@ -5,6 +5,7 @@
  * (sumber tunggal kontak WhatsApp/jam operasional), dan Seksi 3 Jaminan Keaslian.
  */
 
+import { cache } from "react"
 import type { Metadata } from "next"
 import { MapPin } from "lucide-react"
 import { CustomerServiceCard } from "@/components/location/CustomerServiceCard"
@@ -14,14 +15,19 @@ import { storefrontServerApi } from "@/lib/api/server"
 
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = {
-  title: "Lokasi Toko Resmi & Gudang Pusat | Interdispo Store",
-  description:
-    "Informasi Gudang Pusat Interdispo, jam operasional layanan pelanggan, jaminan keaslian produk medis izin edar Kemenkes RI, dan kontak WhatsApp resmi.",
+const getStoreLocation = cache(() => storefrontServerApi.getStoreLocation())
+
+/** SEO memakai judul & deskripsi Seksi 1 Header dari CMS Lokasi Toko. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { header } = await getStoreLocation()
+  return {
+    title: header.title,
+    description: header.description || undefined,
+  }
 }
 
 export default async function LokasiTokoPage() {
-  const data = await storefrontServerApi.getStoreLocation()
+  const data = await getStoreLocation()
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-16">

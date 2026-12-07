@@ -145,7 +145,7 @@ export function buildProductPayloads(
     is_best_deal: fields.isBestDeal,
     is_best_seller: fields.isBestSeller,
     nie_akd_akl: fields.nieAkdAkl.trim() || null,
-    brand: fields.brand.trim() || "INTERDISPO",
+    brand: fields.brand.trim() || null,
     kemasan_unit: fields.kemasanUnit.trim() || null,
     sterilitas: fields.sterilitas.trim() || "Non-Steril (Higienis)",
     material: fields.material.trim() || null,
@@ -313,10 +313,7 @@ export function extractProductInitialData(prod: ProductApiDetail) {
     collectionId: prod.collection_id || prod.collection?.id || "",
     discountable: typeof prod.discountable === "boolean" ? prod.discountable : true,
     nieAkdAkl: typeof meta.nie_akd_akl === "string" ? meta.nie_akd_akl : "",
-    brand:
-      typeof meta.brand === "string" && meta.brand.trim()
-        ? meta.brand
-        : "INTERDISPO",
+    brand: typeof meta.brand === "string" ? meta.brand : "",
     kemasanUnit: typeof meta.kemasan_unit === "string" ? meta.kemasan_unit : "",
     sterilitas:
       typeof meta.sterilitas === "string" && meta.sterilitas.trim()

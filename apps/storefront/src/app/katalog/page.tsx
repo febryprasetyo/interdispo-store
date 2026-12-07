@@ -1,12 +1,7 @@
-import type { Metadata } from "next"
 import { Suspense } from "react"
 import { CatalogClient } from "@/components/catalog/CatalogClient"
 
-export const metadata: Metadata = {
-  title: "Katalog Produk Medis Resmi | Interdispo Store",
-  description:
-    "Jelajahi katalog lengkap Perlengkapan Medis dan alat kesehatan resmi izin edar AKD/AKL Kemenkes RI langsung dari Interdispo.",
-}
+// SEO memakai default dari CMS Brand (root layout).
 
 function CatalogSkeleton() {
   return (

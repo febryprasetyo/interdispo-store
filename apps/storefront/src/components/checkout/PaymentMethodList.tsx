@@ -1,124 +1,22 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { Building2, ChevronDown, ChevronUp, CreditCard, Loader2, QrCode, ShieldCheck, Smartphone } from "lucide-react"
 import type { PaymentChannelConfig, PaymentChannelGroup } from "@interdispo/shared-types"
 import type { PaymentChannel } from "@/lib/data/types"
 import { formatRupiah } from "@/lib/data/format"
 import { PaymentBrandLogo } from "./PaymentBrandLogo"
+import {
+  PaymentChannelsSkeleton,
+  PaymentChannelsUnavailable,
+  usePaymentChannels,
+} from "./usePaymentChannels"
 
 export interface PaymentExpiryDurations {
   qrisExpiryMinutes?: number
   ewalletExpiryMinutes?: number
   vaExpiryMinutes?: number
 }
-
-const DEFAULT_FALLBACK_CHANNELS: PaymentChannelConfig[] = [
-  {
-    id: "qris",
-    group: "qris",
-    label: "QRIS — Semua E-Wallet & m-Banking",
-    shortBadge: "QRIS",
-    badgeColor: "bg-[#01244D] text-white",
-    subtitle: "Scan langsung dari GoPay, OVO, DANA, ShopeePay, BCA Mobile, Livin', BRImo",
-    feeLabel: "Gratis",
-    settlement: "Instan",
-    description: "QRIS standar nasional",
-    enabled: true,
-    sortOrder: 1,
-  },
-  {
-    id: "va_bca",
-    group: "va",
-    label: "BCA Virtual Account",
-    shortBadge: "BCA",
-    badgeColor: "bg-[#014EA2] text-white",
-    subtitle: "Transfer via m-BCA, myBCA, KlikBCA, atau ATM BCA",
-    feeLabel: "Gratis",
-    settlement: "Otomatis",
-    description: "Virtual Account BCA",
-    enabled: true,
-    sortOrder: 2,
-  },
-  {
-    id: "va_mandiri",
-    group: "va",
-    label: "Mandiri Bill / Virtual Account",
-    shortBadge: "MANDIRI",
-    badgeColor: "bg-[#01244D] text-white",
-    subtitle: "Bayar via Livin' by Mandiri atau ATM Mandiri (Multipayment)",
-    feeLabel: "Gratis",
-    settlement: "Otomatis",
-    description: "Mandiri Bill Payment",
-    enabled: true,
-    sortOrder: 3,
-  },
-  {
-    id: "va_bni",
-    group: "va",
-    label: "BNI Virtual Account",
-    shortBadge: "BNI",
-    badgeColor: "bg-[#048987] text-white",
-    subtitle: "Transfer via wondr by BNI, BNI Mobile Banking, atau ATM BNI",
-    feeLabel: "Gratis",
-    settlement: "Otomatis",
-    description: "Virtual Account BNI",
-    enabled: true,
-    sortOrder: 4,
-  },
-  {
-    id: "va_bri",
-    group: "va",
-    label: "BRI Virtual Account (BRIVA)",
-    shortBadge: "BRI",
-    badgeColor: "bg-[#014EA2] text-white",
-    subtitle: "Transfer via BRImo, Internet Banking BRI, atau ATM BRI",
-    feeLabel: "Gratis",
-    settlement: "Otomatis",
-    description: "Virtual Account BRI",
-    enabled: true,
-    sortOrder: 5,
-  },
-  {
-    id: "va_permata",
-    group: "va",
-    label: "Permata Virtual Account",
-    shortBadge: "PERMATA",
-    badgeColor: "bg-[#15803D] text-white",
-    subtitle: "Transfer via PermataME atau jaringan ATM Bersama / Prima",
-    feeLabel: "Gratis",
-    settlement: "Otomatis",
-    description: "Virtual Account Permata",
-    enabled: true,
-    sortOrder: 6,
-  },
-  {
-    id: "gopay",
-    group: "ewallet",
-    label: "GoPay",
-    shortBadge: "GOPAY",
-    badgeColor: "bg-[#048987] text-white",
-    subtitle: "Buka langsung aplikasi Gojek/GoPay atau scan kode QR",
-    feeLabel: "Gratis",
-    settlement: "Instan",
-    description: "Pembayaran GoPay",
-    enabled: true,
-    sortOrder: 7,
-  },
-  {
-    id: "shopeepay",
-    group: "ewallet",
-    label: "ShopeePay",
-    shortBadge: "SHOPEE",
-    badgeColor: "bg-[#DD0E1A] text-white",
-    subtitle: "Buka langsung aplikasi ShopeePay atau scan kode QR",
-    feeLabel: "Gratis",
-    settlement: "Instan",
-    description: "Pembayaran ShopeePay",
-    enabled: true,
-    sortOrder: 8,
-  },
-]
 
 const GROUP_META: Record<
   PaymentChannelGroup,
@@ -159,8 +57,7 @@ export function getPaymentChannelLabel(
   channel: PaymentChannel,
   channels?: PaymentChannelConfig[]
 ): string {
-  const source = channels && channels.length > 0 ? channels : DEFAULT_FALLBACK_CHANNELS
-  const found = source.find((opt) => opt.id === channel)
+  const found = channels?.find((opt) => opt.id === channel)
   return found ? found.label : channel.toUpperCase()
 }
 
@@ -185,9 +82,7 @@ export function PaymentMethodList({
   channels,
   expiryMinutes,
 }: PaymentMethodListProps) {
-  const [fetchedChannels, setFetchedChannels] = useState<PaymentChannelConfig[] | null>(
-    null
-  )
+  const { channels: loadedChannels, error } = usePaymentChannels(channels)
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     qris: true,
     ewallet: false,
@@ -195,33 +90,12 @@ export function PaymentMethodList({
     card: false,
   })
 
-  useEffect(() => {
-    if (channels !== undefined) return
-    let cancelled = false
-    fetch("/api/store/interdispo/store-settings", { cache: "no-store" })
-      .then(async (res) => {
-        if (!res.ok) return null
-        const data = (await res.json()) as { paymentMethods?: PaymentChannelConfig[] }
-        return Array.isArray(data.paymentMethods) ? data.paymentMethods : null
-      })
-      .then((list) => {
-        if (!cancelled && list) setFetchedChannels(list)
-      })
-      .catch(() => {
-        // Keep default fallback channels
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [channels])
-
   const activeChannels = useMemo(() => {
-    const raw = channels ?? fetchedChannels ?? DEFAULT_FALLBACK_CHANNELS
-    return raw
+    return (loadedChannels ?? [])
       .filter((ch) => ch.enabled !== false)
       .slice()
       .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999))
-  }, [channels, fetchedChannels])
+  }, [loadedChannels])
 
   const grouped = useMemo(() => {
     return GROUP_ORDER.map((groupId) => {
@@ -252,10 +126,10 @@ export function PaymentMethodList({
         </p>
       </div>
 
-      {grouped.length === 0 ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Belum ada metode pembayaran yang diaktifkan oleh toko. Silakan hubungi layanan pelanggan Interdispo.
-        </div>
+      {loadedChannels === null ? (
+        <PaymentChannelsSkeleton rows={5} />
+      ) : grouped.length === 0 ? (
+        <PaymentChannelsUnavailable error={error} />
       ) : (
         <div className="space-y-3" role="radiogroup" aria-label="Metode Pembayaran">
           {grouped.map((group) => {

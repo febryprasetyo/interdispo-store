@@ -7,6 +7,7 @@ import type {
   StoreBusinessRulesConfig,
   StoreNavLinkItem,
   StorePoliciesConfig,
+  TrustPillarData,
 } from "@/lib/api/types"
 
 export interface StoreSettingsContextValue {
@@ -17,6 +18,8 @@ export interface StoreSettingsContextValue {
   businessRules: StoreBusinessRulesConfig
   policies: StorePoliciesConfig
   edukasiSettings: EdukasiSettingsConfig
+  /** Pilar Kepercayaan aktif dari CMS (urut sesuai sortOrder). */
+  trustPillars: TrustPillarData[]
 }
 
 const StoreSettingsContext = createContext<StoreSettingsContextValue | null>(null)

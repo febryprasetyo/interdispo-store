@@ -1,13 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Check, Copy, Download, ExternalLink } from "lucide-react"
+import { Check, Clock, Copy, Download, ExternalLink } from "lucide-react"
 import type { PaymentChannel, PaymentInstruction } from "@/lib/api/types"
 import { formatRupiah } from "@/lib/data/format"
-import { InlineQrSvg } from "./InlineQrSvg"
 import { BankingGuideAccordion, getTransferGuides } from "./BankingGuideAccordion"
 
-export interface MockVaDetails {
+export interface VaDetails {
   rawNumber: string
   formattedNumber: string
   billerCode?: string
@@ -32,7 +31,7 @@ const VA_BADGE_MAP: Record<string, { bankShort: string; badgeClass: string }> = 
 export function buildVaDetailsFromInstruction(
   channel: PaymentChannel,
   instruction?: PaymentInstruction | null
-): MockVaDetails | null {
+): VaDetails | null {
   if (!instruction) return null
   const meta = VA_BADGE_MAP[channel]
   if (!meta) return null
@@ -42,86 +41,38 @@ export function buildVaDetailsFromInstruction(
       ? instruction.bill_key ?? instruction.va_number
       : instruction.va_number
   if (!rawNumber) return null
+  // Mandiri Bill wajib memakai kode perusahaan (biller code) dari Midtrans — tidak ada nilai bawaan.
+  if (channel === "va_mandiri" && !instruction.biller_code) return null
 
   return {
     rawNumber,
     formattedNumber: formatGroupedDigits(rawNumber),
-    billerCode: channel === "va_mandiri" ? instruction.biller_code ?? "70012" : undefined,
+    billerCode: channel === "va_mandiri" ? instruction.biller_code : undefined,
     bankShort: meta.bankShort,
     badgeClass: meta.badgeClass,
   }
-}
-
-function hashDigits(seed: string, length: number): string {
-  let hash = 2166136261
-  for (let i = 0; i < seed.length; i++) {
-    hash ^= seed.charCodeAt(i)
-    hash = Math.imul(hash, 16777619)
-  }
-  let out = ""
-  let cur = Math.abs(hash)
-  while (out.length < length) {
-    cur = Math.abs(Math.imul(cur, 1103515245) + 12345)
-    out += String(cur % 10)
-  }
-  return out.slice(0, length)
 }
 
 function formatGroupedDigits(raw: string): string {
   return raw.replace(/(.{4})/g, "$1 ").trim()
 }
 
-export function buildMockVaDetails(
-  channel: PaymentChannel,
-  seed: string
-): MockVaDetails | null {
-  const suffix = hashDigits(`${channel}-${seed}`, 11)
-  switch (channel) {
-    case "va_bca":
-      return {
-        rawNumber: `88010${suffix}`,
-        formattedNumber: formatGroupedDigits(`88010${suffix}`),
-        bankShort: "BCA",
-        badgeClass: "bg-[#014EA2] text-white",
-      }
-    case "va_mandiri":
-      return {
-        rawNumber: `902${suffix.slice(0, 9)}`,
-        formattedNumber: formatGroupedDigits(`902${suffix.slice(0, 9)}`),
-        billerCode: "70012",
-        bankShort: "MANDIRI BILL",
-        badgeClass: "bg-[#01244D] text-white",
-      }
-    case "va_bni":
-      return {
-        rawNumber: `88100${suffix}`,
-        formattedNumber: formatGroupedDigits(`88100${suffix}`),
-        bankShort: "BNI",
-        badgeClass: "bg-[#048987] text-white",
-      }
-    case "va_bri":
-      return {
-        rawNumber: `26215${suffix}`,
-        formattedNumber: formatGroupedDigits(`26215${suffix}`),
-        bankShort: "BRIVA",
-        badgeClass: "bg-[#014EA2] text-white",
-      }
-    case "va_permata":
-    case "va_cimb":
-    case "va_bsi":
-    case "va_danamon":
-    case "va_seabank":
-    case "va_saqu":
-    case "va_other":
-      return {
-        rawNumber: `85280${suffix}`,
-        formattedNumber: formatGroupedDigits(`85280${suffix}`),
-        bankShort: VA_BADGE_MAP[channel]?.bankShort ?? "PERMATA",
-        badgeClass: VA_BADGE_MAP[channel]?.badgeClass ?? "bg-[#15803D] text-white",
-      }
-    default:
-      return null
-  }
+/** Ditampilkan selama Midtrans belum mengirim kode pembayaran (tidak pernah memakai kode buatan). */
+function PendingCodeNotice({ what }: { what: string }) {
+  return (
+    <div
+      role="status"
+      className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-center space-y-2"
+    >
+      <p className="flex items-center justify-center gap-2 text-sm font-bold text-amber-800">
+        <Clock className="h-4 w-4" aria-hidden="true" />
+        {what} belum tersedia dari Midtrans
+      </p>
+      <p className="text-xs text-amber-900/80">
+        Tekan &quot;Cek Status Pembayaran&quot; beberapa saat lagi, atau ganti metode pembayaran.
+      </p>
+    </div>
+  )
 }
 
 export interface ChannelInstructionBodyProps {
@@ -130,8 +81,10 @@ export interface ChannelInstructionBodyProps {
   midtransOrderId: string
   grossAmount: number
   remainingFormatted: string
-  vaDetails: MockVaDetails | null
+  vaDetails: VaDetails | null
   instruction?: PaymentInstruction | null
+  /** Nama toko dari CMS (Brand), ditampilkan sebagai nama penerima/merchant. */
+  storeName: string
 }
 
 /**
@@ -145,11 +98,13 @@ export function ChannelInstructionBody({
   remainingFormatted,
   vaDetails,
   instruction,
+  storeName,
 }: ChannelInstructionBodyProps) {
   const [copiedField, setCopiedField] = useState<string | null>(null)
-  const [deeplinkNotice, setDeeplinkNotice] = useState<string | null>(null)
 
-  const isVa = Boolean(vaDetails)
+  const isVa = channel.startsWith("va_")
+  const qrCodeUrl = instruction?.qr_code_url
+  const deeplinkUrl = instruction?.deeplink_url
   const isQris = channel === "qris"
   const isWallet = channel === "gopay" || channel === "shopeepay"
 
@@ -165,26 +120,12 @@ export function ChannelInstructionBody({
     }, 2200)
   }
 
-  const handleDownloadQr = () => {
-    const svgEl = document.getElementById("interdispo-qr-svg")
-    if (!svgEl) return
-    const serializer = new XMLSerializer()
-    const svgString = serializer.serializeToString(svgEl)
-    const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.href = url
-    link.download = `QRIS-${midtransOrderId}.svg`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
-  }
-
   const guides =
     isVa && vaDetails
-      ? getTransferGuides(channel, vaDetails.formattedNumber, vaDetails.billerCode)
+      ? getTransferGuides(channel, vaDetails.formattedNumber, storeName, vaDetails.billerCode)
       : []
+
+  if (isVa && !vaDetails) return <PendingCodeNotice what="Nomor Virtual Account" />
 
   if (isVa && vaDetails) {
     return (
@@ -285,7 +226,9 @@ export function ChannelInstructionBody({
     )
   }
 
-  if (isQris) {
+  if (isQris && !qrCodeUrl) return <PendingCodeNotice what="Kode QRIS" />
+
+  if (isQris && qrCodeUrl) {
     return (
       <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 text-center space-y-4">
         <div className="inline-flex items-center gap-2 rounded-full bg-[#EEF5FC] px-3.5 py-1 text-xs font-bold text-[#014EA2]">
@@ -294,12 +237,16 @@ export function ChannelInstructionBody({
         </div>
 
         <div className="mx-auto w-fit rounded-xl border border-slate-200 bg-white p-4">
-          <p className="mb-2 text-xs font-bold tracking-wider text-[#01244D]">
-            INTERDISPO STORE (PRODUK MEDIS RESMI)
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#01244D]">
+            {storeName}
           </p>
-          <InlineQrSvg
-            seed={instruction?.qr_string || midtransOrderId}
-            label={`Kode QRIS untuk pesanan ${displayId}`}
+          {/* Gambar QR resmi dari Midtrans (actions.generate-qr-code). */}
+          <img
+            src={qrCodeUrl}
+            alt={`Kode QRIS untuk pesanan ${displayId}`}
+            width={220}
+            height={220}
+            className="mx-auto h-[220px] w-[220px] object-contain"
           />
           <p className="mt-2 font-mono text-sm font-bold tabular-nums text-[#014EA2]">
             {formatRupiah(grossAmount)}
@@ -307,14 +254,16 @@ export function ChannelInstructionBody({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleDownloadQr}
+          <a
+            href={qrCodeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            download={`QRIS-${midtransOrderId}.png`}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#014EA2] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#01244D] transition-colors"
           >
             <Download className="h-4 w-4" />
             Unduh QRIS
-          </button>
+          </a>
           <button
             type="button"
             onClick={() => handleCopy("amount", String(grossAmount))}
@@ -341,62 +290,51 @@ export function ChannelInstructionBody({
     )
   }
 
+  if (isWallet && !deeplinkUrl && !qrCodeUrl) {
+    return <PendingCodeNotice what="Tautan pembayaran e-wallet" />
+  }
+
   if (isWallet) {
+    const walletName = channel === "gopay" ? "GoPay" : "ShopeePay"
     return (
       <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 space-y-4">
-        <div className="flex flex-col items-center text-center space-y-3">
-          <p className="text-sm font-semibold text-[#01244D]">
-            Lanjutkan pembayaran langsung di aplikasi{" "}
-            {channel === "gopay" ? "GoPay / Gojek" : "ShopeePay"}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              const deeplink =
-                instruction?.deeplink_url ??
-                (channel === "gopay"
-                  ? "gojek://gopay/merchanttransfer"
-                  : "shopeeid://shopeepay")
-              if (deeplink.startsWith("http://") || deeplink.startsWith("https://")) {
-                window.open(deeplink, "_blank", "noopener,noreferrer")
-              } else {
-                setDeeplinkNotice(
-                  `Aplikasi pembayaran (${deeplink}) siap dibuka di perangkat mobile.`
-                )
-              }
-            }}
-            className={`inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white transition-colors ${
-              channel === "gopay"
-                ? "bg-[#048987] hover:bg-[#01244D]"
-                : "bg-[#DD0E1A] hover:bg-[#b90b15]"
-            }`}
-          >
-            <ExternalLink className="h-4 w-4" />
-            Buka Aplikasi {channel === "gopay" ? "GoPay" : "ShopeePay"}
-          </button>
-
-          {deeplinkNotice && (
-            <p
-              role="status"
-              aria-live="polite"
-              className="rounded-lg border border-[#014EA2]/20 bg-[#EEF5FC] px-3.5 py-2 text-xs text-[#01244D]"
-            >
-              {deeplinkNotice}
+        {deeplinkUrl && (
+          <div className="flex flex-col items-center text-center space-y-3">
+            <p className="text-sm font-semibold text-[#01244D]">
+              Lanjutkan pembayaran langsung di aplikasi {walletName}
             </p>
-          )}
-        </div>
-
-        <div className="border-t border-slate-200 pt-4 text-center space-y-3">
-          <p className="text-xs font-semibold text-slate-600">
-            Atau scan QR Fallback dari HP Anda (Desktop):
-          </p>
-          <div className="mx-auto w-fit rounded-xl border border-slate-200 bg-white p-3">
-            <InlineQrSvg
-              seed={`${channel}-${midtransOrderId}`}
-              label={`QR Fallback ${channel} untuk ${displayId}`}
-            />
+            <a
+              href={deeplinkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex min-h-[48px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white transition-colors ${
+                channel === "gopay"
+                  ? "bg-[#048987] hover:bg-[#01244D]"
+                  : "bg-[#DD0E1A] hover:bg-[#b90b15]"
+              }`}
+            >
+              <ExternalLink className="h-4 w-4" />
+              Buka Aplikasi {walletName}
+            </a>
           </div>
-        </div>
+        )}
+
+        {qrCodeUrl && (
+          <div className={`text-center space-y-3 ${deeplinkUrl ? "border-t border-slate-200 pt-4" : ""}`}>
+            <p className="text-xs font-semibold text-slate-600">
+              {deeplinkUrl ? "Atau scan kode QR dari HP Anda:" : `Scan kode QR dengan aplikasi ${walletName}:`}
+            </p>
+            <div className="mx-auto w-fit rounded-xl border border-slate-200 bg-white p-3">
+              <img
+                src={qrCodeUrl}
+                alt={`Kode QR ${walletName} untuk pesanan ${displayId}`}
+                width={200}
+                height={200}
+                className="h-[200px] w-[200px] object-contain"
+              />
+            </div>
+          </div>
+        )}
       </div>
     )
   }

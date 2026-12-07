@@ -1,6 +1,5 @@
 import { getPgPool } from "../db"
 import type { StorefrontCategory, StorefrontProduct, StorefrontProductVariant } from "./catalog-types"
-import { storefrontAssetUrl } from "./media-assets"
 
 const CATEGORY_ACCENTS: Record<string, { accentColor: string; iconName: string }> = {
   "infusi-injeksi": { accentColor: "#014EA2", iconName: "Syringe" },
@@ -120,7 +119,9 @@ export function mapProductRow(row: ProductRow): StorefrontProduct {
   const originalPrice = primary?.originalPrice
   const discountPercent = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : undefined
   const images = (row.images ?? []).filter((u): u is string => typeof u === "string" && u.length > 0)
-  if (images.length === 0) images.push(row.thumbnail ?? str(meta.image_url) ?? storefrontAssetUrl("prod-firstaid.jpg"))
+  // Tanpa foto contoh: bila produk belum punya foto, storefront menampilkan "Foto belum tersedia".
+  const fallbackImage = row.thumbnail ?? str(meta.image_url)
+  if (images.length === 0 && fallbackImage) images.push(fallbackImage)
   const catSlug = row.cat_handle ?? str(meta.category_id)?.replace(/^cat-/, "") ?? ""
   return {
     id: row.id,
@@ -141,14 +142,14 @@ export function mapProductRow(row: ProductRow): StorefrontProduct {
     metadata: {
       nie_akd_akl: str(meta.nie_akd_akl) ?? null,
       kemasan_unit: str(meta.kemasan_unit) ?? "",
-      brand: str(meta.brand) ?? "INTERDISPO",
+      brand: str(meta.brand) ?? "",
       sterilitas: str(meta.sterilitas),
       requires_unboxing_video: meta.requires_unboxing_video !== false,
     },
     weightGrams: num(row.weight) ?? 0,
     dimensionsCm: str(meta.dimensions_cm) ?? "",
     description: row.description ?? "",
-    imageUrl: images[0],
+    imageUrl: images[0] ?? "",
     images,
     material: str(meta.material),
     storageGuide: str(meta.storage_guide),

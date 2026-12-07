@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle2, Search, X } from "lucide-react"
 import { storefrontApi } from "@/lib/api/client"
 import type { Product } from "@/lib/api/types"
 import { formatRupiah } from "@/lib/data/format"
+import { ProductImage } from "@/components/product/ProductImage"
 
 /**
  * Search bar with debounced product autocomplete dropdown.
@@ -154,7 +155,7 @@ export function InstantSearchBar() {
                       className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#EEF5FC]/60 transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <img
+                        <ProductImage
                           src={product.imageUrl}
                           alt={product.title}
                           className="w-10 h-10 rounded-md object-contain bg-[#F8FAFC] border border-[#E2E8F0] p-1 shrink-0"

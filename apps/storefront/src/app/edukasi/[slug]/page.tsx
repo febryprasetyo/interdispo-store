@@ -16,12 +16,12 @@ type PageProps = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const detail = await storefrontServerApi.getCmsArticleBySlug(slug)
-  if (!detail) return { title: "Artikel tidak ditemukan | Interdispo Store" }
+  if (!detail) return { title: "Artikel tidak ditemukan" }
   const { article } = detail
-  const title = article.seoTitle ?? `${article.title} | Interdispo Store`
+  const title = article.seoTitle ?? article.title
   const description = article.seoDescription ?? article.excerpt
   return {
-    title,
+    title: article.seoTitle ? { absolute: article.seoTitle } : article.title,
     description,
     openGraph: { title, description, type: "article", images: [{ url: article.coverImage }], publishedTime: article.publishedAt ?? undefined },
   }

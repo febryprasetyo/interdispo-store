@@ -19,11 +19,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const page = await getStaticPage(slug)
   if (!page) {
-    return { title: "Halaman tidak ditemukan | Interdispo Store" }
+    return { title: "Halaman tidak ditemukan" }
   }
-  const title = page.seoTitle || `${page.title} | Interdispo Store`
   return {
-    title,
+    title: page.seoTitle ? { absolute: page.seoTitle } : page.title,
     description: page.seoDescription || undefined,
   }
 }
