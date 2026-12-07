@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { SpinnerIcon } from "../ui/admin-icons"
 
 export interface DemoLoginPreset {
@@ -8,36 +9,26 @@ export interface DemoLoginPreset {
   subtitle: string
 }
 
-export const DEMO_LOGIN_PRESETS: DemoLoginPreset[] = [
-  {
-    label: "Super Admin",
-    email: "admin@interdispo.id",
-    password: "Interdispo2026!",
-    badgeColor: "#01244D",
-    subtitle: "Akses Penuh (17/17 izin)",
-  },
-  {
-    label: "Admin CS & Order",
-    email: "cs@interdispo.id",
-    password: "Interdispo2026!",
-    badgeColor: "#014EA2",
-    subtitle: "Dashboard, Pesanan, Retur, Pelanggan",
-  },
-  {
-    label: "Staf Gudang",
-    email: "gudang@interdispo.id",
-    password: "Interdispo2026!",
-    badgeColor: "#048987",
-    subtitle: "Pengiriman, Inventaris & Opname",
-  },
-  {
-    label: "Admin CS + Gudang",
-    email: "rina.ops@interdispo.id",
-    password: "Interdispo2026!",
-    badgeColor: "#0F766E",
-    subtitle: "Contoh akses gabungan (CS + Gudang)",
-  },
-]
+/**
+ * Akun demo diambil dari backend (`GET /interdispo/demo-logins`): hanya terisi di lingkungan sandbox,
+ * sehingga kredensial tidak pernah tertanam di bundle Admin maupun tampil di production.
+ */
+export function useDemoLoginPresets(): DemoLoginPreset[] {
+  const [presets, setPresets] = useState<DemoLoginPreset[]>([])
+  useEffect(() => {
+    let cancelled = false
+    fetch("/interdispo/demo-logins", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { presets: [] }))
+      .then((data: { presets?: DemoLoginPreset[] }) => {
+        if (!cancelled) setPresets(Array.isArray(data.presets) ? data.presets : [])
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  return presets
+}
 
 export interface DemoLoginPresetsProps {
   isLoading: boolean
@@ -53,6 +44,9 @@ export function DemoLoginPresets({
   activeEmail,
   onSelectPreset,
 }: DemoLoginPresetsProps) {
+  const presets = useDemoLoginPresets()
+  if (presets.length === 0) return null
+
   return (
     <div
       className="rounded-xl border p-3.5"
@@ -71,7 +65,7 @@ export function DemoLoginPresets({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        {DEMO_LOGIN_PRESETS.map((preset) => {
+        {presets.map((preset) => {
           const isThisLoading = isLoading && activeEmail === preset.email
           return (
             <button

@@ -1,8 +1,17 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { loadEnv, defineConfig } from "@medusajs/framework/utils"
+import { findEnvironmentConfigErrors } from "./src/lib/environment"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
+
+// Pengaman Production/Sandbox: tolak start bila key integrator tidak cocok dengan APP_ENVIRONMENT.
+const environmentConfigErrors = findEnvironmentConfigErrors()
+if (environmentConfigErrors.length > 0) {
+  throw new Error(`[environment] Konfigurasi tidak valid:\n- ${environmentConfigErrors.join("\n- ")}`)
+}
+
+const ENVIRONMENT_SWITCH_SCRIPT = readFileSync(join(__dirname, "src/admin/brand/environment-switch.js"), "utf8")
 
 // Admin favicon: replaces the empty placeholder <link rel="icon" href="data:,"> in Medusa's admin index.html.
 const ADMIN_FAVICON_HREF = `data:image/svg+xml;base64,${readFileSync(
@@ -33,7 +42,8 @@ module.exports = defineConfig({
   },
   admin: {
     disable: process.env.MEDUSA_WORKER_MODE === "worker",
-    backendUrl: process.env.APP_PUBLIC_URL || "http://localhost:9000",
+    // Production memakai "/" (same-origin) agar Admin jalan di domain mana pun yang melayaninya.
+    backendUrl: process.env.ADMIN_BACKEND_URL || process.env.APP_PUBLIC_URL || "http://localhost:9000",
     vite: () => ({
       server: {
         allowedHosts: [
@@ -45,6 +55,8 @@ module.exports = defineConfig({
           "www.interdispo.co.id",
           "staging.interdispo.co.id",
           "api.interdispo.co.id",
+          "sandbox.interdispo.co.id",
+          "sandbox-api.interdispo.co.id",
         ],
       },
       plugins: [
@@ -62,6 +74,13 @@ module.exports = defineConfig({
           name: "interdispo-admin-locale-lock",
           transformIndexHtml(html: string) {
             return html.replace("</head>", `<script>${ADMIN_LOCALE_LOCK_SCRIPT}</script></head>`)
+          },
+        },
+        {
+          // Dropdown Environment (Production / Sandbox) + penanda SANDBOX di semua halaman Admin.
+          name: "interdispo-admin-environment-switch",
+          transformIndexHtml(html: string) {
+            return html.replace("</body>", `<script>${ENVIRONMENT_SWITCH_SCRIPT}</script></body>`)
           },
         },
         {

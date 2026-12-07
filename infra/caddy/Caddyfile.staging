@@ -7,84 +7,109 @@
 # Catatan:
 # - Listen di HTTP :8088 (port kosong, menghindari bentrok dengan 8080/8081) karena TLS/HTTPS sudah di-terminate oleh Cloudflare Tunnel.
 # - Tidak bentrok dengan port 80/443 di host dan tidak butuh sertifikat Let's Encrypt lokal.
+#
+# Dua lingkungan terpisah (pola Midtrans):
+# - PRODUCTION: interdispo.co.id, www, api.interdispo.co.id -> backend :9200, storefront :3200, bucket interdispo-media-prod
+# - SANDBOX   : sandbox.interdispo.co.id, sandbox-api.interdispo.co.id (+ host cahayamascemerlang & staging lama)
+#               -> backend :9000, storefront :3000 (stack dev), bucket interdispo-media
 
 {
 	auto_https off
 	admin off
 }
 
-http://interdispo-staging.cahayamascemerlang.co.id:8088, http://interdispo.co.id:8088, http://www.interdispo.co.id:8088, http://staging.interdispo.co.id:8088 {
+# Proxy ke backend Medusa dengan IP asli pengunjung dari Cloudflare. Argumen: port backend.
+(backend) {
+	reverse_proxy 127.0.0.1:{args[0]} {
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		header_up X-Forwarded-Proto https
+	}
+}
+
+# Situs storefront: API Medusa di path-nya sendiri, sisanya Next.js. Argumen: port backend, port storefront.
+(storefront_site) {
 	encode zstd gzip
 
-	# Healthcheck
 	handle /health {
-		reverse_proxy 127.0.0.1:9000
+		reverse_proxy 127.0.0.1:{args[0]}
 	}
 
 	# Midtrans & Biteship Webhooks (never cached)
 	handle /webhooks/* {
 		header Cache-Control "no-store"
-		reverse_proxy 127.0.0.1:9000 {
-			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
-			header_up X-Forwarded-Proto https
-		}
+		import backend {args[0]}
 	}
 
 	# Medusa Store, Auth & Admin APIs
 	handle /store/* {
 		header Cache-Control "no-store"
-		reverse_proxy 127.0.0.1:9000 {
-			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
-			header_up X-Forwarded-Proto https
-		}
+		import backend {args[0]}
 	}
 
 	handle /auth/* {
 		header Cache-Control "no-store"
-		reverse_proxy 127.0.0.1:9000 {
-			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
-			header_up X-Forwarded-Proto https
-		}
+		import backend {args[0]}
 	}
 
 	handle /admin/* {
 		header Cache-Control "no-store"
-		reverse_proxy 127.0.0.1:9000 {
-			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
-			header_up X-Forwarded-Proto https
-		}
+		import backend {args[0]}
 	}
 
 	handle /app* {
 		header Cache-Control "no-store"
-		reverse_proxy 127.0.0.1:9000 {
-			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
-			header_up X-Forwarded-Proto https
-		}
+		import backend {args[0]}
 	}
 
-	# Next.js 15 Storefront (port 3000)
+	handle /interdispo/* {
+		header Cache-Control "no-store"
+		import backend {args[0]}
+	}
+
+	# Next.js 15 Storefront
 	handle {
-		reverse_proxy 127.0.0.1:3000 {
+		reverse_proxy 127.0.0.1:{args[1]} {
 			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
 			header_up X-Forwarded-Proto https
 		}
 	}
 }
 
-http://interdispo-api.cahayamascemerlang.co.id:8088, http://api.interdispo.co.id:8088 {
+# ---------- PRODUCTION ----------
+http://interdispo.co.id:8088, http://www.interdispo.co.id:8088 {
+	import storefront_site 9200 3200
+}
+
+http://api.interdispo.co.id:8088 {
 	encode zstd gzip
 
-	# Garage S3 Public Media (strip /media prefix -> 127.0.0.1:3902)
+	# Garage bucket production (garage-web memetakan /_prod/* ke interdispo-media-prod)
+	handle_path /media/* {
+		rewrite * /_prod{uri}
+		reverse_proxy 127.0.0.1:3902
+	}
+
+	handle {
+		header Cache-Control "no-store"
+		import backend 9200
+	}
+}
+
+# ---------- SANDBOX ----------
+http://sandbox.interdispo.co.id:8088, http://interdispo-staging.cahayamascemerlang.co.id:8088, http://staging.interdispo.co.id:8088 {
+	import storefront_site 9000 3000
+}
+
+http://sandbox-api.interdispo.co.id:8088, http://interdispo-api.cahayamascemerlang.co.id:8088 {
+	encode zstd gzip
+
+	# Garage bucket sandbox (strip /media prefix -> 127.0.0.1:3902)
 	handle_path /media/* {
 		reverse_proxy 127.0.0.1:3902
 	}
 
 	handle {
 		header Cache-Control "no-store"
-		reverse_proxy 127.0.0.1:9000 {
-			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
-			header_up X-Forwarded-Proto https
-		}
+		import backend 9000
 	}
 }

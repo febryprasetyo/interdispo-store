@@ -264,6 +264,8 @@ export interface CmsShellPayload {
   footerInfoLinks?: StoreNavLinkItem[]
   businessRules?: StoreBusinessRulesConfig
   trustPillars?: Omit<TrustPillarConfigItem, "isActive" | "sortOrder">[]
+  /** Lingkungan backend (Production / Sandbox); sandbox memunculkan banner & noindex. */
+  environment?: "production" | "sandbox"
 }
 
 export interface CmsSectionSummary {

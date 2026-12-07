@@ -2,6 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import type { CmsShellPayload } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getCmsSectionPayload, getStoreBrandingPolicies } from "../../../../../lib/cms"
 import { sendCmsError } from "../../../../cms-http"
+import { getAppEnvironment } from "../../../../../lib/environment"
 
 /** GET /store/interdispo/cms/shell — Top Utility Bar, CS contact, branding, nav links & business rules. */
 export async function GET(_req: MedusaRequest, res: MedusaResponse) {
@@ -33,6 +34,7 @@ export async function GET(_req: MedusaRequest, res: MedusaResponse) {
         .filter((i) => i.isActive)
         .sort((a, b) => a.sortOrder - b.sortOrder)
         .map(({ isActive: _a, sortOrder: _s, ...rest }) => rest),
+      environment: getAppEnvironment(),
     }
     res.setHeader("Cache-Control", "no-store")
     res.status(200).json(payload)

@@ -1,0 +1,108 @@
+# Lingkungan PRODUCTION (pola Midtrans) — berjalan berdampingan dengan stack dev/SANDBOX di server ini.
+# Data terpisah total: DB `interdispo_production`, Redis db index 1, bucket Garage `interdispo-media-prod`.
+# Memakai Postgres/PgBouncer/Redis/Garage/WAHA milik stack sandbox lewat network bmhp_internal.
+#
+#   docker compose -p interdispo-production -f docker-compose.production.yml --env-file .env.production build
+#   docker compose -p interdispo-production -f docker-compose.production.yml --env-file .env.production up -d
+#
+# Perubahan kode ke production perlu build ulang (tidak hot reload seperti sandbox).
+
+x-logging: &prod-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
+services:
+  backend-production:
+    container_name: interdispo-backend-production
+    image: interdispo-backend:production
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "9000"
+      APP_ENVIRONMENT: production
+      ENV_SWITCH_PRODUCTION_URL: ${ENV_SWITCH_PRODUCTION_URL}
+      ENV_SWITCH_SANDBOX_URL: ${ENV_SWITCH_SANDBOX_URL}
+      ADMIN_BACKEND_URL: ${ADMIN_BACKEND_URL:-/}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL}
+      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:6432/${POSTGRES_DB}?sslmode=disable"
+      DIRECT_DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable"
+      REDIS_URL: "redis://:${REDIS_CORE_PASSWORD}@redis-core:6379/1"
+      REDIS_CACHE_URL: "redis://:${REDIS_CACHE_PASSWORD}@redis-cache:6379/1"
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      GUEST_TOKEN_HMAC_SECRET: ${GUEST_TOKEN_HMAC_SECRET}
+      STORE_CORS: ${STORE_CORS}
+      ADMIN_CORS: ${ADMIN_CORS}
+      AUTH_CORS: ${AUTH_CORS}
+      MIDTRANS_PROVIDER_MODE: ${MIDTRANS_PROVIDER_MODE:-mock}
+      MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-true}
+      MIDTRANS_MERCHANT_ID: ${MIDTRANS_MERCHANT_ID:-}
+      MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:-}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
+      MIDTRANS_EXPIRY_QRIS_MINUTES: ${MIDTRANS_EXPIRY_QRIS_MINUTES:-15}
+      MIDTRANS_EXPIRY_EWALLET_MINUTES: ${MIDTRANS_EXPIRY_EWALLET_MINUTES:-15}
+      MIDTRANS_EXPIRY_VA_MINUTES: ${MIDTRANS_EXPIRY_VA_MINUTES:-120}
+      MIDTRANS_PROMO_MODE: ${MIDTRANS_PROMO_MODE:-false}
+      MAX_UNPAID_ORDERS_PER_CUSTOMER: ${MAX_UNPAID_ORDERS_PER_CUSTOMER:-3}
+      BITESHIP_PROVIDER_MODE: ${BITESHIP_PROVIDER_MODE:-mock}
+      BITESHIP_API_KEY: ${BITESHIP_API_KEY:-}
+      BITESHIP_ORIGIN_POSTAL_CODE: ${BITESHIP_ORIGIN_POSTAL_CODE:-}
+      BITESHIP_ORIGIN_LATITUDE: ${BITESHIP_ORIGIN_LATITUDE:-}
+      BITESHIP_ORIGIN_LONGITUDE: ${BITESHIP_ORIGIN_LONGITUDE:-}
+      BITESHIP_WEBHOOK_SECRET: ${BITESHIP_WEBHOOK_SECRET:-}
+      GARAGE_S3_ENDPOINT: "http://garage:3900"
+      GARAGE_S3_PUBLIC_URL: ${GARAGE_S3_PUBLIC_URL}
+      GARAGE_S3_BUCKET: ${GARAGE_S3_BUCKET}
+      GARAGE_S3_REGION: ${GARAGE_S3_REGION:-garage}
+      GARAGE_S3_ACCESS_KEY: ${GARAGE_S3_ACCESS_KEY}
+      GARAGE_S3_SECRET_KEY: ${GARAGE_S3_SECRET_KEY}
+      WA_PROVIDER: ${WA_PROVIDER:-waha}
+      WAHA_BASE_URL: "http://waha:3000"
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
+      WAHA_SESSION: ${WAHA_SESSION:-default}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-resend}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      TRACKING_TOKEN_SECRET: ${TRACKING_TOKEN_SECRET}
+      STOREFRONT_PUBLIC_URL: ${STOREFRONT_PUBLIC_URL}
+    ports:
+      - "0.0.0.0:9200:9000"
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+
+  storefront-production:
+    container_name: interdispo-storefront-production
+    image: interdispo-storefront:production
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${NEXT_PUBLIC_MEDUSA_BACKEND_URL}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY}
+    restart: unless-stopped
+    depends_on:
+      - backend-production
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      MEDUSA_BACKEND_URL: "http://backend-production:9000"
+      MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY}
+      NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${NEXT_PUBLIC_MEDUSA_BACKEND_URL}
+      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY}
+    ports:
+      - "0.0.0.0:3200:3000"
+    networks:
+      - bmhp_internal
+    logging: *prod-logging
+
+networks:
+  bmhp_internal:
+    external: true
+    name: interdispo-bmhp-dev_bmhp_internal

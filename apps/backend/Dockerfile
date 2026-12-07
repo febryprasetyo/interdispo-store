@@ -26,6 +26,11 @@ RUN if [ -d /app/node_modules/@medusajs/dashboard/node_modules/@medusajs/ui ]; t
 
 RUN npm run build
 
+# medusa-config.js membaca aset brand Admin saat start; migrasi SQL dipakai run-migrations.js.
+RUN mkdir -p .medusa/server/src/admin && \
+    cp -r src/admin/brand .medusa/server/src/admin/brand && \
+    cp src/migrations/*.sql .medusa/server/src/migrations/
+
 FROM node:22-alpine AS runner
 WORKDIR /app
 
@@ -40,7 +45,8 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/apps/backend ./apps/backend
 
-WORKDIR /app/apps/backend
+# Medusa v2 dijalankan dari hasil build (.medusa/server); dependensi di-resolve dari /app/node_modules.
+WORKDIR /app/apps/backend/.medusa/server
 EXPOSE 9000
 
-CMD ["npm", "run", "start"]
+CMD ["node", "/app/node_modules/@medusajs/cli/cli.js", "start"]

@@ -8,6 +8,7 @@ import { Footer } from "./Footer"
 import { MobileNav } from "./MobileNav"
 import { FloatingWhatsApp } from "./FloatingWhatsApp"
 import { CartDrawer } from "@/components/cart/CartDrawer"
+import { SandboxBanner } from "./SandboxBanner"
 import { CmsContactProvider } from "@/context/CmsContactContext"
 import {
   StoreSettingsProvider,
@@ -49,6 +50,7 @@ export function StorefrontShell({
       policies: storeSettings.policies,
       edukasiSettings: storeSettings.edukasiSettings,
       trustPillars: shellCms.trustPillars ?? [],
+      environment: shellCms.environment ?? "sandbox",
     }),
     [shellCms, storeSettings]
   )
@@ -57,6 +59,7 @@ export function StorefrontShell({
     <StoreSettingsProvider value={settingsValue}>
       <CmsContactProvider contact={shellCms.contact}>
         <div className="min-h-screen flex flex-col bg-canvas text-slate-900">
+          {shellCms.environment === "sandbox" && <SandboxBanner />}
           <TopUtilityBar config={shellCms.topUtilityBar} />
           <GuestRecoveryBanner />
           <Header categories={categories} />

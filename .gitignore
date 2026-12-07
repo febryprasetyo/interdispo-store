@@ -5,6 +5,8 @@ node_modules/
 
 # Environment & Secrets (NEVER commit real credentials)
 .env
+.env.production
+.production-admin-credentials
 .env.local
 .env.*.local
 apps/*/.env

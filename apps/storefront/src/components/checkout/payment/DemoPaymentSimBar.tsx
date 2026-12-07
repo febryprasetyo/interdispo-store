@@ -2,6 +2,7 @@
 
 import type { ProviderMode } from "@interdispo/shared-types"
 import { Ban, CheckCircle2, Clock, Sparkles } from "lucide-react"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 export type PaymentSimAction = "settlement" | "expire" | "cancel"
 
@@ -24,7 +25,9 @@ export function DemoPaymentSimBar({
   isSimulating = false,
   simulatingAction = null,
 }: DemoPaymentSimBarProps) {
-  if (paymentMode !== "mock") {
+  const { environment } = useStoreSettings()
+  // Simulator tidak pernah tampil di production, walau Midtrans masih mode mock.
+  if (paymentMode !== "mock" || environment === "production") {
     return null
   }
 

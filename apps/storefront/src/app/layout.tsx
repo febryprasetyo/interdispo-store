@@ -41,6 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${branding.storeName}`,
     },
     description: branding.defaultSeoDescription || undefined,
+    // Toko sandbox tidak boleh diindeks mesin pencari.
+    ...(shellCms.environment === "sandbox" ? { robots: { index: false, follow: false } } : {}),
   }
 }
 

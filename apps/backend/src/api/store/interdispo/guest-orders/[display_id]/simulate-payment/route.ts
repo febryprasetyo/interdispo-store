@@ -2,6 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "zod"
 import { GuestOrderError, simulateGuestOrderPayment } from "../../../../../../lib/payments"
 import { getPaymentMode } from "../../../../../../lib/providers/midtrans"
+import { getAppEnvironment } from "../../../../../../lib/environment"
 import { queryString } from "../../../../../cms-http"
 
 const simSchema = z.object({
@@ -11,7 +12,8 @@ const simSchema = z.object({
 
 /** POST /store/interdispo/guest-orders/:display_id/simulate-payment — mock-only simulator (403 in live). */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (getPaymentMode() === "live") {
+  // Simulator hanya untuk lingkungan sandbox, tidak pernah di production (walau Midtrans masih mock).
+  if (getPaymentMode() === "live" || getAppEnvironment() === "production") {
     res.status(403).json({
       type: "not_allowed",
       code: "SIMULATOR_DISABLED_IN_LIVE",

@@ -20,6 +20,8 @@ export interface StoreSettingsContextValue {
   edukasiSettings: EdukasiSettingsConfig
   /** Pilar Kepercayaan aktif dari CMS (urut sesuai sortOrder). */
   trustPillars: TrustPillarData[]
+  /** Lingkungan backend: sandbox menampilkan simulator & banner uji coba. */
+  environment: "production" | "sandbox"
 }
 
 const StoreSettingsContext = createContext<StoreSettingsContextValue | null>(null)

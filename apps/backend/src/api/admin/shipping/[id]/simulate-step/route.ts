@@ -1,8 +1,13 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { CheckoutError, simulateAdminShipmentStep } from "../../../../../lib/checkout"
+import { getAppEnvironment } from "../../../../../lib/environment"
 
 /** POST /admin/shipping/:id/simulate-step — advances mock shipment status via webhook pipeline. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
+  if (getAppEnvironment() === "production") {
+    res.status(403).json({ type: "not_allowed", message: "Simulasi pengiriman hanya tersedia di lingkungan sandbox." })
+    return
+  }
   const id = req.params.id
   if (!id) {
     res.status(400).json({
