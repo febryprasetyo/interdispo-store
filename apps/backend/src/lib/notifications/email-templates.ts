@@ -7,6 +7,7 @@ import type {
   ShipmentDispatchedEmailContext,
 } from "./email-types"
 import { formatOrderItemSummary, formatRupiahId } from "./templates"
+import { storefrontAssetUrl } from "../cms/media-assets"
 
 const DEFAULT_TRACKING_BASE_URL = "https://interdispo.co.id"
 const LOGO_CONTENT_ID = "interdispo-logo"
@@ -64,7 +65,7 @@ function buildTrackingUrls(
   const manualTrackingUrl = `${baseUrl}/lacak-pesanan`
   const magicLinkUrl = `${manualTrackingUrl}?order=${encodeURIComponent(displayId)}&token=${encodeURIComponent(trackingToken)}`
   const inlineLogo = loadInlineLogoAttachment()
-  const logoUrl = inlineLogo ? `cid:${LOGO_CONTENT_ID}` : `${baseUrl}/images/logo-interdispo.png`
+  const logoUrl = inlineLogo ? `cid:${LOGO_CONTENT_ID}` : storefrontAssetUrl("logo-interdispo.png")
   const attachments = inlineLogo ? [inlineLogo] : []
   return { magicLinkUrl, manualTrackingUrl, logoUrl, attachments }
 }

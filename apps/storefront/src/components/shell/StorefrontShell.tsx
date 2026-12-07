@@ -13,10 +13,6 @@ import {
   StoreSettingsProvider,
   type StoreSettingsContextValue,
 } from "@/context/StoreSettingsContext"
-import {
-  MOCK_EDUKASI_SETTINGS,
-  MOCK_STORE_BRANDING_POLICIES,
-} from "@/lib/api/mocks/unification-mock"
 import type {
   Category,
   CmsShellPayload,
@@ -32,7 +28,7 @@ export interface StorefrontShellProps {
   /** Live payment, courier, and marketplace config fetched once on the server. */
   storeConfig: StoreConfigResponse
   /** Live business rules, policies, and edukasi settings fetched once on the server. */
-  storeSettings?: StoreSettingsPublicPayload
+  storeSettings: StoreSettingsPublicPayload
 }
 
 export function StorefrontShell({
@@ -42,41 +38,19 @@ export function StorefrontShell({
   storeConfig,
   storeSettings,
 }: StorefrontShellProps) {
-  const settingsValue = useMemo<StoreSettingsContextValue>(() => {
-    const fallback = MOCK_STORE_BRANDING_POLICIES
-    return {
-      branding: {
-        ...fallback.branding,
-        ...(storeSettings?.branding ?? {}),
-        ...(shellCms.branding ?? {}),
-      },
-      headerNavLinks: Array.isArray(shellCms.headerNavLinks)
-        ? shellCms.headerNavLinks
-        : fallback.headerNavLinks,
-      footerServiceLinks: Array.isArray(shellCms.footerServiceLinks)
-        ? shellCms.footerServiceLinks
-        : fallback.footerServiceLinks,
-      footerInfoLinks: Array.isArray(shellCms.footerInfoLinks)
-        ? shellCms.footerInfoLinks
-        : fallback.footerInfoLinks,
-      businessRules: {
-        ...fallback.businessRules,
-        ...(shellCms.businessRules ?? {}),
-        ...(storeSettings?.businessRules ?? {}),
-      },
-      policies: {
-        ...fallback.policies,
-        ...(storeSettings?.policies ?? {}),
-        unboxingPolicyPoints: Array.isArray(storeSettings?.policies?.unboxingPolicyPoints)
-          ? storeSettings.policies.unboxingPolicyPoints
-          : fallback.policies.unboxingPolicyPoints,
-      },
-      edukasiSettings: {
-        ...MOCK_EDUKASI_SETTINGS,
-        ...(storeSettings?.edukasiSettings ?? {}),
-      },
-    }
-  }, [shellCms, storeSettings])
+  // Seluruh nilai berasal dari CMS (shell + store-settings); tidak ada data cadangan lokal.
+  const settingsValue = useMemo<StoreSettingsContextValue>(
+    () => ({
+      branding: { ...storeSettings.branding, ...(shellCms.branding ?? {}) },
+      headerNavLinks: shellCms.headerNavLinks ?? [],
+      footerServiceLinks: shellCms.footerServiceLinks ?? [],
+      footerInfoLinks: shellCms.footerInfoLinks ?? [],
+      businessRules: { ...(shellCms.businessRules ?? {}), ...storeSettings.businessRules },
+      policies: storeSettings.policies,
+      edukasiSettings: storeSettings.edukasiSettings,
+    }),
+    [shellCms, storeSettings]
+  )
 
   return (
     <StoreSettingsProvider value={settingsValue}>

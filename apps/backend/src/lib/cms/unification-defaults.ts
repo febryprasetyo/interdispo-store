@@ -5,6 +5,7 @@ import type {
   StoreBrandingPoliciesConfig,
   StoreNavLinkItem,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import { storefrontAssetUrl } from "./media-assets"
 
 export const STORE_BRANDING_POLICIES_KEY = "store_branding_policies"
 export const BEST_SELLERS_KEY = "best_sellers"
@@ -31,7 +32,7 @@ export const DEFAULT_FOOTER_INFO_LINKS: StoreNavLinkItem[] = [
 export const DEFAULT_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
   branding: {
     storeName: "Interdispo Store",
-    logoUrl: "/images/logo-interdispo.png",
+    logoUrl: storefrontAssetUrl("logo-interdispo.png"),
     logoAlt: "Interdispo",
     footerTagline:
       "Toko resmi Perlengkapan & Alat Kesehatan berizin edar AKD & AKL Kemenkes RI dengan stok real-time langsung dari Gudang Pusat.",

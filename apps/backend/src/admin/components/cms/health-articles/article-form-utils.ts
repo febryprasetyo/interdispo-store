@@ -30,7 +30,7 @@ export function emptyArticle(): CmsArticleUpsertPayload {
     title: "",
     tag: "EDUKASI",
     tagColor: "#014EA2",
-    coverImage: "/images/hero-editorial.jpg",
+    coverImage: "",
     excerpt: "",
     contentMarkdown: "",
     contentHtml: "",

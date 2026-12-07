@@ -5,6 +5,7 @@ import type {
   BiteshipTrackingEvent,
   ProviderMode,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import { getCmsSectionPayload } from "../../cms/sections-store"
 import { getPublicStoreConfig } from "../../cms/store-config"
 import { getStoreBrandingPolicies } from "../../cms/unification-store"
 import { getPgPool } from "../../db"
@@ -100,6 +101,16 @@ export async function loadShippingConfigFromDb(overrides?: {
   }
 }
 
+/** Nomor kontak pickup gudang: WhatsApp CS dari CMS "Lokasi Toko & CS" (format lokal 08…). */
+async function resolveCmsWarehousePhone(): Promise<string> {
+  try {
+    const digits = (await getCmsSectionPayload("store_location")).csCard.whatsappNumber.replace(/\D/g, "")
+    return digits.startsWith("62") ? `0${digits.slice(2)}` : digits
+  } catch {
+    return ""
+  }
+}
+
 export async function resolveWarehouseOrigin(): Promise<WarehouseOriginConfig> {
   const envLat = Number(process.env.BITESHIP_ORIGIN_LATITUDE)
   const envLng = Number(process.env.BITESHIP_ORIGIN_LONGITUDE)
@@ -124,7 +135,7 @@ export async function resolveWarehouseOrigin(): Promise<WarehouseOriginConfig> {
     if (row) {
       return {
         contactName: row.name || "Gudang Pusat Interdispo Jakarta",
-        contactPhone: row.phone || "0215550199",
+        contactPhone: row.phone || (await resolveCmsWarehousePhone()),
         address:
           row.address_1 ||
           "Jl. Rawagelam II No.3, RW.9, Jatinegara, Kec. Cakung, Jakarta Timur",
@@ -139,7 +150,7 @@ export async function resolveWarehouseOrigin(): Promise<WarehouseOriginConfig> {
   }
   return {
     contactName: "Gudang Pusat Interdispo Jakarta",
-    contactPhone: "0215550199",
+    contactPhone: await resolveCmsWarehousePhone(),
     address: "Jl. Rawagelam II No.3, RW.9, Jatinegara, Kec. Cakung, Jakarta Timur",
     postalCode: process.env.BITESHIP_ORIGIN_POSTAL_CODE || "13930",
     areaId: "area_jkt_cakung",

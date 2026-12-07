@@ -9,3 +9,6 @@ export type { StatusBadgeProps, StatusTone } from "./StatusBadge"
 
 export { EmptyStateCard } from "./EmptyStateCard"
 export type { EmptyStateCardProps } from "./EmptyStateCard"
+
+export { ServiceUnavailable, SERVICE_RETRY_SECONDS } from "./ServiceUnavailable"
+export type { ServiceUnavailableProps } from "./ServiceUnavailable"

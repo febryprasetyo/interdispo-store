@@ -34,7 +34,7 @@ function newSlide(sortOrder: number): HeroSlideConfigItem {
     cta1Href: "/katalog",
     cta2Label: "",
     cta2Href: "",
-    imgSrc: "/images/hero-main.jpg",
+    imgSrc: "",
     imgAlt: "Banner Interdispo",
     isActive: false,
     sortOrder,

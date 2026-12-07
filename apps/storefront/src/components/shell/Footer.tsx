@@ -30,9 +30,7 @@ export function Footer({ categories, storeConfig }: FooterProps) {
   )
 
   const currentYear = String(new Date().getFullYear())
-  const copyrightLine = (
-    branding.copyrightText || "© {{year}} Interdispo Store. Seluruh hak cipta dilindungi."
-  ).replace(/\{\{\s*year\s*\}\}/gi, currentYear)
+  const copyrightLine = branding.copyrightText.replace(/\{\{\s*year\s*\}\}/gi, currentYear)
 
   return (
     <footer className="bg-[#01244D] text-white mt-12 border-t border-[#01356e]">
@@ -42,8 +40,8 @@ export function Footer({ categories, storeConfig }: FooterProps) {
         <div className="md:col-span-6 lg:col-span-4 space-y-3">
           <div className="inline-block bg-white px-3 py-1.5 rounded-lg">
             <img
-              src={branding.logoUrl || "/images/logo-interdispo.png"}
-              alt={branding.logoAlt || branding.storeName || "Interdispo"}
+              src={branding.logoUrl}
+              alt={branding.logoAlt || branding.storeName}
               className="h-6 w-auto object-contain"
             />
           </div>

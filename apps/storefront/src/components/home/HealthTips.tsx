@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { MOCK_EDUKASI_SETTINGS } from "@/lib/api/mocks/unification-mock"
 import type { EdukasiSettingsConfig, HealthTipData } from "@/lib/api/types"
 
 export interface HealthTipsProps {
@@ -9,9 +8,9 @@ export interface HealthTipsProps {
 
 export function HealthTips({
   tips,
-  settings = MOCK_EDUKASI_SETTINGS,
+  settings,
 }: HealthTipsProps) {
-  if (tips.length === 0) return null
+  if (!settings || tips.length === 0) return null
 
   return (
     <section

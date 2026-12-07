@@ -1,4 +1,5 @@
 import type { CmsArticleUpsertPayload } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import { storefrontAssetUrl } from "./media-assets"
 
 /**
  * Baseline health education articles (zero brand-restricted wording).
@@ -10,7 +11,7 @@ export const DEFAULT_CMS_ARTICLES: CmsArticleUpsertPayload[] = [
     title: "Panduan Merawat Luka Steril di Rumah dengan Kasa & Plester Non Woven",
     tag: "PERAWATAN LUKA",
     tagColor: "#014EA2",
-    coverImage: "/images/hero-editorial.jpg",
+    coverImage: storefrontAssetUrl("hero-editorial.jpg"),
     excerpt:
       "Pelajari langkah membersihkan luka dengan alcohol swab 70% hingga menutupnya menggunakan kasa steril dan plester anti iritasi.",
     contentMarkdown: [
@@ -55,7 +56,7 @@ export const DEFAULT_CMS_ARTICLES: CmsArticleUpsertPayload[] = [
     title: "Cara Memilih Ukuran Nebulizer Mask & Nasal Oxygen Cannula yang Tepat",
     tag: "TERAPI PERNAPASAN",
     tagColor: "#048987",
-    coverImage: "/images/prod-nebulizer.jpg",
+    coverImage: storefrontAssetUrl("prod-nebulizer.jpg"),
     excerpt:
       "Kenali perbedaan ukuran masker dewasa dan anak serta kapan memakai selang nasal cannula untuk terapi oksigen di rumah.",
     contentMarkdown: [
@@ -98,7 +99,7 @@ export const DEFAULT_CMS_ARTICLES: CmsArticleUpsertPayload[] = [
     title: "Checklist Perlengkapan P3K & Homecare Wajib untuk Perlindungan di Rumah",
     tag: "TIPS HOMECARE",
     tagColor: "#01244D",
-    coverImage: "/images/prod-firstaid.jpg",
+    coverImage: storefrontAssetUrl("prod-firstaid.jpg"),
     excerpt:
       "Daftar perlengkapan medis dasar berizin AKD/AKL Kemenkes seperti masker 3-ply, sarung tangan, underpad, dan perban yang wajib tersedia.",
     contentMarkdown: [

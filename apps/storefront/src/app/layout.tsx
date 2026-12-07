@@ -4,7 +4,6 @@ import { Plus_Jakarta_Sans, Roboto_Mono } from "next/font/google"
 import { CartProvider } from "@/context/CartContext"
 import { AuthProvider } from "@/context/AuthContext"
 import { StorefrontShell } from "@/components/shell/StorefrontShell"
-import { MOCK_STORE_BRANDING_POLICIES } from "@/lib/api/mocks/unification-mock"
 import { storefrontServerApi } from "@/lib/api/server"
 import "./globals.css"
 
@@ -34,11 +33,10 @@ const getShellBootstrap = cache(async () =>
 
 export async function generateMetadata(): Promise<Metadata> {
   const [shellCms, , , storeSettings] = await getShellBootstrap()
-  const branding = shellCms.branding ?? storeSettings.branding ?? MOCK_STORE_BRANDING_POLICIES.branding
+  const branding = shellCms.branding ?? storeSettings.branding
   return {
-    title: branding.defaultSeoTitle || MOCK_STORE_BRANDING_POLICIES.branding.defaultSeoTitle,
-    description:
-      branding.defaultSeoDescription || MOCK_STORE_BRANDING_POLICIES.branding.defaultSeoDescription,
+    title: branding.defaultSeoTitle || branding.storeName,
+    description: branding.defaultSeoDescription || undefined,
   }
 }
 

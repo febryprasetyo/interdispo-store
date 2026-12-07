@@ -46,7 +46,7 @@ export function Header({ categories }: { categories: Category[] }) {
             aria-label={`${branding.storeName} Beranda`}
           >
             <img
-              src={branding.logoUrl || "/images/logo-interdispo.png"}
+              src={branding.logoUrl}
               alt={branding.logoAlt || branding.storeName}
               className="h-9 sm:h-10 w-auto object-contain shrink-0"
             />

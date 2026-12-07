@@ -9,6 +9,7 @@ import type {
   TrustPillarsConfig,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { DEFAULT_CMS_ARTICLES } from "./default-articles"
+import { storefrontAssetUrl } from "./media-assets"
 
 export { DEFAULT_CMS_ARTICLES }
 
@@ -78,7 +79,7 @@ const HERO_SLIDER: HeroSliderConfig = {
       cta1Href: "/katalog",
       cta2Label: "Jelajahi 6 Kategori",
       cta2Href: "/katalog",
-      imgSrc: "/images/hero-main.jpg",
+      imgSrc: storefrontAssetUrl("hero-main.jpg"),
       imgAlt: "Perlengkapan Medis Steril Interdispo",
       isActive: true,
       sortOrder: 1,
@@ -94,7 +95,7 @@ const HERO_SLIDER: HeroSliderConfig = {
       cta1Href: "/katalog?kategori=wound-care-bedah",
       cta2Label: "Panduan Perawatan Luka",
       cta2Href: "/edukasi/panduan-merawat-luka-steril",
-      imgSrc: "/images/hero-editorial.jpg",
+      imgSrc: storefrontAssetUrl("hero-editorial.jpg"),
       imgAlt: "Perlengkapan P3K & Perawatan Luka",
       isActive: true,
       sortOrder: 2,
@@ -110,7 +111,7 @@ const HERO_SLIDER: HeroSliderConfig = {
       cta1Href: "/katalog?kategori=respirasi-oksigen",
       cta2Label: "Cek Area Kirim Instan",
       cta2Href: "/lokasi-toko",
-      imgSrc: "/images/hero-nebulizer.jpg",
+      imgSrc: storefrontAssetUrl("hero-nebulizer.jpg"),
       imgAlt: "Terapi Pernapasan & Homecare Interdispo",
       isActive: true,
       sortOrder: 3,
@@ -207,7 +208,7 @@ const CATEGORY_SHOWCASES: CategoryShowcasesConfig = {
       sectionTitle: "Perlengkapan P3K & Perawatan Luka",
       kiker: "Perlengkapan",
       bannerTitle: "P3K & Luka",
-      bannerImage: "/images/showcase-p3k-luka.jpg",
+      bannerImage: storefrontAssetUrl("showcase-p3k-luka.jpg"),
       categorySlug: "wound-care-bedah",
       variant: "blue",
       selectionMode: "auto_category",
@@ -221,7 +222,7 @@ const CATEGORY_SHOWCASES: CategoryShowcasesConfig = {
       sectionTitle: "Kesehatan Keluarga & Terapi Pernapasan",
       kiker: "Kesehatan &",
       bannerTitle: "Terapi Napas",
-      bannerImage: "/images/showcase-terapi-napas.jpg",
+      bannerImage: storefrontAssetUrl("showcase-terapi-napas.jpg"),
       categorySlug: "respirasi-oksigen",
       variant: "teal",
       selectionMode: "auto_category",
@@ -235,7 +236,7 @@ const CATEGORY_SHOWCASES: CategoryShowcasesConfig = {
       sectionTitle: "Perlindungan Harian & Perawatan Homecare",
       kiker: "Perlindungan",
       bannerTitle: "Homecare",
-      bannerImage: "/images/showcase-homecare.jpg",
+      bannerImage: storefrontAssetUrl("showcase-homecare.jpg"),
       categorySlug: "kateter-perawatan",
       variant: "navy",
       selectionMode: "auto_category",

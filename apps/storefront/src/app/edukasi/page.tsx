@@ -3,7 +3,6 @@ import type { Metadata } from "next"
 import { BookOpen } from "lucide-react"
 import { ArticlesListClient } from "@/components/edukasi/ArticlesListClient"
 import { Breadcrumb } from "@/components/ui"
-import { MOCK_EDUKASI_SETTINGS } from "@/lib/api/mocks/unification-mock"
 import { storefrontServerApi } from "@/lib/api/server"
 
 export const dynamic = "force-dynamic"
@@ -12,10 +11,10 @@ const getEdukasiSettings = cache(() => storefrontServerApi.getStoreSettings())
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getEdukasiSettings()
-  const edu = settings.edukasiSettings ?? MOCK_EDUKASI_SETTINGS
+  const edu = settings.edukasiSettings
   return {
-    title: edu.seoTitle || MOCK_EDUKASI_SETTINGS.seoTitle,
-    description: edu.seoDescription || MOCK_EDUKASI_SETTINGS.seoDescription,
+    title: edu.seoTitle || edu.pageTitle,
+    description: edu.seoDescription || undefined,
   }
 }
 
@@ -24,7 +23,7 @@ export default async function EdukasiPage() {
     storefrontServerApi.getCmsArticles(),
     getEdukasiSettings(),
   ])
-  const edu = storeSettings.edukasiSettings ?? MOCK_EDUKASI_SETTINGS
+  const edu = storeSettings.edukasiSettings
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-16">

@@ -212,7 +212,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
                   id: generateCmsId("mp"),
                   code: "marketplace",
                   name: "Marketplace Baru",
-                  icon_url: "/images/mp-tokopedia.png",
+                  icon_url: "",
                   url: "https://",
                   is_active: true,
                   sort_order: marketplaces.length + 1,

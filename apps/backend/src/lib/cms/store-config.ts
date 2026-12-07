@@ -7,6 +7,7 @@ import { getPgPool } from "../db"
 import { CmsStoreError } from "./articles-store"
 import { ensureCmsSeeded } from "./sections-store"
 import { validateStoreConfigPayload } from "./unification-validators"
+import { storefrontAssetUrl } from "./media-assets"
 
 export const STORE_CONFIG_SECTION_KEY = "store_config"
 
@@ -35,7 +36,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfigPayload = {
       id: "mp-tokopedia",
       code: "tokopedia",
       name: "Tokopedia",
-      icon_url: "/images/mp-tokopedia.png",
+      icon_url: storefrontAssetUrl("mp-tokopedia.png"),
       url: "https://www.tokopedia.com/interdispo",
       is_active: true,
       sort_order: 1,
@@ -44,7 +45,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfigPayload = {
       id: "mp-shopee",
       code: "shopee",
       name: "Shopee",
-      icon_url: "/images/mp-shopee.png",
+      icon_url: storefrontAssetUrl("mp-shopee.png"),
       url: "https://shopee.co.id/interdispo",
       is_active: true,
       sort_order: 2,
@@ -53,7 +54,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfigPayload = {
       id: "mp-tiktok-shop",
       code: "tiktok_shop",
       name: "TikTok Shop",
-      icon_url: "/images/mp-tiktok-shop.png",
+      icon_url: storefrontAssetUrl("mp-tiktok-shop.png"),
       url: "https://shop.tiktok.com",
       is_active: true,
       sort_order: 3,

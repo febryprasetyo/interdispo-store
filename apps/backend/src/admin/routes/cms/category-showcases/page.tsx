@@ -24,7 +24,7 @@ function newShowcase(sortOrder: number, slug: string): CategoryShowcaseConfigIte
     sectionTitle: "Showcase Kategori Baru",
     kiker: "Pilihan",
     bannerTitle: "Judul Banner",
-    bannerImage: "/images/showcase-p3k-luka.jpg",
+    bannerImage: "",
     categorySlug: slug,
     variant: "blue",
     selectionMode: "auto_category",

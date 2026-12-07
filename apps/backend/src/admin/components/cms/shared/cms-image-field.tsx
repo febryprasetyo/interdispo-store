@@ -58,7 +58,7 @@ export function CmsImageField({ label, value, onChange, sizeGuide, aspectRatio, 
           <input
             value={value}
             disabled={disabled}
-            placeholder="/images/nama-file.jpg atau https://..."
+            placeholder="Upload gambar atau tempel URL https://..."
             onChange={(e) => {
               setBroken(false)
               onChange(e.target.value)

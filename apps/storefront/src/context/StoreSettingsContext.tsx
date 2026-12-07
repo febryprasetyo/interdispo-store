@@ -1,10 +1,6 @@
 "use client"
 
 import { createContext, useContext, type ReactNode } from "react"
-import {
-  MOCK_EDUKASI_SETTINGS,
-  MOCK_STORE_BRANDING_POLICIES,
-} from "@/lib/api/mocks/unification-mock"
 import type {
   EdukasiSettingsConfig,
   StoreBrandingConfig,
@@ -23,19 +19,7 @@ export interface StoreSettingsContextValue {
   edukasiSettings: EdukasiSettingsConfig
 }
 
-const DEFAULT_STORE_SETTINGS_CONTEXT: StoreSettingsContextValue = {
-  branding: MOCK_STORE_BRANDING_POLICIES.branding,
-  headerNavLinks: MOCK_STORE_BRANDING_POLICIES.headerNavLinks,
-  footerServiceLinks: MOCK_STORE_BRANDING_POLICIES.footerServiceLinks,
-  footerInfoLinks: MOCK_STORE_BRANDING_POLICIES.footerInfoLinks,
-  businessRules: MOCK_STORE_BRANDING_POLICIES.businessRules,
-  policies: MOCK_STORE_BRANDING_POLICIES.policies,
-  edukasiSettings: MOCK_EDUKASI_SETTINGS,
-}
-
-const StoreSettingsContext = createContext<StoreSettingsContextValue>(
-  DEFAULT_STORE_SETTINGS_CONTEXT
-)
+const StoreSettingsContext = createContext<StoreSettingsContextValue | null>(null)
 
 export function StoreSettingsProvider({
   value,
@@ -51,6 +35,9 @@ export function StoreSettingsProvider({
   )
 }
 
+/** Pengaturan toko dari CMS; wajib dipakai di dalam `StoreSettingsProvider` (StorefrontShell). */
 export function useStoreSettings(): StoreSettingsContextValue {
-  return useContext(StoreSettingsContext)
+  const value = useContext(StoreSettingsContext)
+  if (!value) throw new Error("useStoreSettings harus dipakai di dalam StoreSettingsProvider")
+  return value
 }

@@ -4,7 +4,6 @@ import { useRef, useState } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import type { BestSellersConfig, Product } from "@/lib/api/types"
-import { MOCK_BEST_SELLERS } from "@/lib/api/mocks/unification-mock"
 import { isSafeHref } from "@/lib/cms/icon-map"
 import { ProductCard } from "@/components/product/ProductCard"
 
@@ -15,15 +14,15 @@ export interface BestSellersSliderProps {
 
 export function BestSellersSlider({
   products,
-  config = MOCK_BEST_SELLERS,
+  config,
 }: BestSellersSliderProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [pageIndex, setPageIndex] = useState(0)
 
-  const maxItems = Math.min(Math.max(config.maxItems || 10, 1), 12)
+  const maxItems = Math.min(Math.max(config?.maxItems || 10, 1), 12)
   const topProducts = products.slice(0, maxItems)
 
-  if (!config.enabled || topProducts.length === 0) {
+  if (!config || !config.enabled || topProducts.length === 0) {
     return null
   }
 

@@ -43,26 +43,33 @@ export async function fetchBackendJson<T>(
   return (await res.json()) as T
 }
 
+/** Backend/CMS tidak dapat dihubungi (URL belum diset, timeout, atau 5xx). Ditangkap oleh `app/error.tsx`. */
+export class BackendUnavailableError extends Error {
+  constructor(path: string, cause?: string) {
+    super(`Backend tidak dapat dihubungi: ${path}${cause ? ` (${cause})` : ""}`)
+    this.name = "BackendUnavailableError"
+  }
+}
+
 /**
- * Fetches CMS data from the backend; on any failure (unset URL, timeout, 5xx) logs a
- * non-blocking warning and returns the local mock so visitors never see an error page.
- * A backend 404 is propagated as `null` via `onNotFound` when provided.
+ * Mengambil data dari backend/CMS — satu-satunya sumber data storefront (tanpa mock/data cadangan).
+ * 404 diteruskan lewat `onNotFound` (mis. halaman tidak ada); kegagalan lain melempar
+ * `BackendUnavailableError` sehingga pengunjung melihat halaman gangguan.
  */
 export async function serverCmsFetch<T>(
   path: string,
-  fallbackFn: () => T | Promise<T>,
   onNotFound?: () => T,
   options?: { treatAny404AsNotFound?: boolean }
 ): Promise<T> {
-  if (!SERVER_BACKEND_URL) return fallbackFn()
+  if (!SERVER_BACKEND_URL) throw new BackendUnavailableError(path, "SERVER_BACKEND_URL belum diset")
   try {
     return await fetchBackendJson<T>(path, options)
   } catch (err) {
     if (err instanceof BackendNotFoundError && onNotFound) return onNotFound()
-    console.warn(`[storefront-cms] Falling back to mock for ${path}:`, (err as Error).message)
-    return fallbackFn()
+    console.error(`[storefront] Backend tidak dapat dihubungi untuk ${path}:`, (err as Error).message)
+    throw new BackendUnavailableError(path, (err as Error).message)
   }
 }
 
-/** Generic name for backend reads with mock fallback (CMS, catalog, ...). */
+/** Nama generik untuk pembacaan backend (CMS, katalog, ...). */
 export const serverBackendFetch = serverCmsFetch

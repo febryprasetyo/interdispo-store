@@ -1,5 +1,6 @@
 import { getPgPool } from "../db"
 import type { StorefrontCategory, StorefrontProduct, StorefrontProductVariant } from "./catalog-types"
+import { storefrontAssetUrl } from "./media-assets"
 
 const CATEGORY_ACCENTS: Record<string, { accentColor: string; iconName: string }> = {
   "infusi-injeksi": { accentColor: "#014EA2", iconName: "Syringe" },
@@ -119,7 +120,7 @@ export function mapProductRow(row: ProductRow): StorefrontProduct {
   const originalPrice = primary?.originalPrice
   const discountPercent = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : undefined
   const images = (row.images ?? []).filter((u): u is string => typeof u === "string" && u.length > 0)
-  if (images.length === 0) images.push(row.thumbnail ?? str(meta.image_url) ?? "/images/prod-firstaid.jpg")
+  if (images.length === 0) images.push(row.thumbnail ?? str(meta.image_url) ?? storefrontAssetUrl("prod-firstaid.jpg"))
   const catSlug = row.cat_handle ?? str(meta.category_id)?.replace(/^cat-/, "") ?? ""
   return {
     id: row.id,
