@@ -14,7 +14,7 @@
 import /etc/caddy/upstreams.caddy
 
 # Internal healthcheck listener for Docker healthcheck
-:2019 {
+:8081 {
 	respond /caddy-health "ok" 200
 }
 

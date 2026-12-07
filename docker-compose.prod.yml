@@ -469,7 +469,7 @@ services:
           cpus: "0.15"
           memory: 192M
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:2019/caddy-health || exit 1"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8081/caddy-health || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5
