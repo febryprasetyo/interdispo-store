@@ -3,6 +3,7 @@ import type { CategoryShowcaseConfigItem } from "../shared"
 import { type CmsLookupProduct, searchAdminProducts, usePickedProducts } from "../shared"
 import { ScaledFrame } from "./scaled-frame"
 import { resolveShowcaseColors } from "./showcase-colors"
+import { resolveShowcaseCtaLabel } from "../../../../lib/cms/showcase-filter-url"
 
 /** Storefront desktop content width used for the preview (sizes below mirror CategoryShowcase.tsx at lg). */
 const DESIGN_WIDTH = 1280
@@ -81,7 +82,7 @@ export function ShowcaseStorefrontPreview({ item }: { item: CategoryShowcaseConf
                       <div style={{ fontSize: 23, fontWeight: 800, lineHeight: 1.25, letterSpacing: "-0.025em", marginTop: 2, color: colors.title }}>{item.bannerTitle}</div>
                     </div>
                     <span style={{ display: "inline-flex", alignItems: "center", minHeight: 40, padding: "8px 16px", boxSizing: "border-box", borderRadius: 9999, fontSize: 11, fontWeight: 800, letterSpacing: "0.025em", background: colors.buttonBg, color: colors.buttonText, boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}>
-                      LIHAT PRODUK
+                      {resolveShowcaseCtaLabel(item.ctaLabel).toUpperCase()}
                     </span>
                   </div>
                 </div>

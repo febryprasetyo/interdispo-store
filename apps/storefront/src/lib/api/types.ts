@@ -102,6 +102,8 @@ export interface TrustPillarData {
   iconName: string
   iconBg: string
   iconColor: string
+  /** Optional link; unset = card is not clickable. */
+  href?: string | null
 }
 
 export interface ShowcaseConfigData {
@@ -116,6 +118,10 @@ export interface ShowcaseConfigData {
   titleColor?: string | null
   buttonBgColor?: string | null
   buttonTextColor?: string | null
+  /** Banner button text from CMS; unset = "LIHAT PRODUK". */
+  ctaLabel?: string | null
+  /** Resolved `/katalog?...` link from CMS; unset = `/katalog?kategori=<slug>`. */
+  filterUrl?: string | null
   products: Product[]
 }
 

@@ -4,6 +4,7 @@ import type {
   CmsSectionConfigMap,
   CmsSectionKey,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import { isValidShowcaseFilterOverride } from "./showcase-filter-url"
 
 const UNSAFE_SCHEME = /^\s*(javascript|vbscript|data|file):/i
 
@@ -123,6 +124,7 @@ const trustPillarsSchema = z.object({
         iconName: iconNameSchema,
         iconBg: classTokenSchema,
         iconColor: classTokenSchema,
+        href: nullableHrefSchema.optional(),
         isActive: z.boolean(),
         sortOrder: sortOrderSchema,
       })
@@ -174,6 +176,21 @@ const bestDealsSchema = z
     }
   })
 
+const showcaseFilterParamsSchema = z
+  .union([
+    z.object({
+      sort: z.union([z.enum(["popular", "discount", "price-asc", "price-desc"]), z.null()]).optional(),
+      izin: z.union([z.enum(["akd", "akl"]), z.null()]).optional(),
+      inStock: z.union([z.boolean(), z.null()]).optional(),
+      q: z
+        .union([z.string(), z.null()])
+        .optional()
+        .transform((v) => (v && v.trim() ? v.trim().slice(0, 80) : null)),
+    }),
+    z.null(),
+  ])
+  .optional()
+
 const categoryShowcasesSchema = z.object({
   items: z
     .array(
@@ -194,6 +211,20 @@ const categoryShowcasesSchema = z.object({
         titleColor: optionalHexSchema,
         buttonBgColor: optionalHexSchema,
         buttonTextColor: optionalHexSchema,
+        ctaLabel: z
+          .union([z.string(), z.null()])
+          .optional()
+          .transform((v) => (v && v.trim() ? v.trim() : null))
+          .refine((v) => v === null || v.length <= 30, "Teks tombol maksimal 30 karakter"),
+        filterParams: showcaseFilterParamsSchema,
+        filterUrlOverride: z
+          .union([z.string(), z.null()])
+          .optional()
+          .transform((v) => (v && v.trim() ? v.trim() : null))
+          .refine(
+            (v) => v === null || (v.length <= 300 && isValidShowcaseFilterOverride(v)),
+            "Tautan harus diawali /katalog (contoh: /katalog?kategori=masker&sort=discount)"
+          ),
         isActive: z.boolean(),
         sortOrder: sortOrderSchema,
       })

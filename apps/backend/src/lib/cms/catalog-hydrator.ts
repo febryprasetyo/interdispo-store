@@ -11,6 +11,7 @@ import { listCmsArticles } from "./articles-store"
 import { loadActiveCategories, loadPublishedProducts } from "./catalog-queries"
 import type { HealthTipPayload, StorefrontCategory, StorefrontProduct } from "./catalog-types"
 import { getCmsSectionPayload } from "./sections-store"
+import { resolveShowcaseCtaLabel, resolveShowcaseFilterUrl } from "./showcase-filter-url"
 import { getBestSellersConfig, getEdukasiSettings } from "./unification-store"
 
 const SHOWCASE_MAX_PRODUCTS = 4
@@ -211,6 +212,8 @@ export async function buildPublicHomepagePayload() {
       titleColor: item.titleColor ?? null,
       buttonBgColor: item.buttonBgColor ?? null,
       buttonTextColor: item.buttonTextColor ?? null,
+      ctaLabel: resolveShowcaseCtaLabel(item.ctaLabel),
+      filterUrl: resolveShowcaseFilterUrl(item),
       products: resolveShowcaseProducts(item, catalog),
     })),
     healthTips: articles.items.map(mapArticleToHealthTip),

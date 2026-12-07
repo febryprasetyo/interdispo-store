@@ -60,6 +60,17 @@ export function TrustPillarsEditor({ value, disabled, onChange }: TrustPillarsEd
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <CmsTextField label="Judul" value={item.title} maxLength={60} disabled={disabled} onChange={(v) => patch(index, { title: v })} />
                 <CmsTextField label="Deskripsi" value={item.description} maxLength={160} disabled={disabled} onChange={(v) => patch(index, { description: v })} />
+                <CmsTextField
+                  label="Tautan Kartu (opsional)"
+                  value={item.href ?? ""}
+                  placeholder="/lokasi-toko"
+                  href
+                  optional
+                  maxLength={500}
+                  disabled={disabled}
+                  hint="Kosongkan agar kartu tidak bisa diklik. Contoh: /lokasi-toko, /katalog, /edukasi."
+                  onChange={(v) => patch(index, { href: v.trim() === "" ? null : v })}
+                />
               </div>
               <CmsIconPicker value={item.iconName} disabled={disabled} onChange={(v) => patch(index, { iconName: v })} />
               <CmsFieldShell label="Palet Warna Ikon">

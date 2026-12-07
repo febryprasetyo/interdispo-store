@@ -15,6 +15,17 @@ export interface CategoryShowcaseProps {
   titleColor?: string | null
   buttonBgColor?: string | null
   buttonTextColor?: string | null
+  /** Banner button text; unset = "LIHAT PRODUK". */
+  ctaLabel?: string | null
+  /** Link for "Lihat Semua" + banner button; unset = category catalog link. */
+  filterUrl?: string | null
+}
+
+/** Accepts only relative catalog links from the CMS (defense in depth). */
+function safeCatalogHref(filterUrl: string | null | undefined, categorySlug: string): string {
+  const url = filterUrl?.trim()
+  if (url && /^\/katalog(?:[?#][^\s]*)?$/.test(url)) return url
+  return `/katalog?kategori=${categorySlug}`
 }
 
 const BANNER_STYLES = {
@@ -50,8 +61,12 @@ export function CategoryShowcase({
   titleColor,
   buttonBgColor,
   buttonTextColor,
+  ctaLabel,
+  filterUrl,
 }: CategoryShowcaseProps) {
   const st = BANNER_STYLES[variant]
+  const href = safeCatalogHref(filterUrl, categorySlug)
+  const buttonLabel = ctaLabel?.trim() || "LIHAT PRODUK"
   const showcaseProducts = products.slice(0, 4)
 
   if (showcaseProducts.length === 0) return null
@@ -61,7 +76,7 @@ export function CategoryShowcase({
       <div className="flex items-center justify-between">
         <h2 className="text-[17px] font-bold text-[#0F172A]">{sectionTitle}</h2>
         <Link
-          href={`/katalog?kategori=${categorySlug}`}
+          href={href}
           className="text-xs font-semibold text-[#014EA2] hover:text-[#01244D] transition-colors"
         >
           Lihat Semua →
@@ -95,7 +110,7 @@ export function CategoryShowcase({
                 </h3>
               </div>
               <Link
-                href={`/katalog?kategori=${categorySlug}`}
+                href={href}
                 className={`inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full ${
                   buttonBgColor || buttonTextColor ? "hover:opacity-90" : st.btnClass
                 } text-[11px] font-extrabold tracking-wide uppercase shadow-sm cursor-pointer transition`}
@@ -105,7 +120,7 @@ export function CategoryShowcase({
                     : undefined
                 }
               >
-                LIHAT PRODUK
+                {buttonLabel}
               </Link>
             </div>
           </div>

@@ -73,6 +73,8 @@ export interface TrustPillarConfigItem {
   iconName: string
   iconBg: string
   iconColor: string
+  /** Optional link target; null/undefined = card is not clickable (legacy behavior). */
+  href?: string | null
   isActive: boolean
   sortOrder: number
 }
@@ -124,6 +126,17 @@ export interface ShowcaseSourceCategory {
   limit: number
 }
 
+export type ShowcaseFilterSort = "popular" | "discount" | "price-asc" | "price-desc"
+export type ShowcaseFilterIzin = "akd" | "akl"
+
+/** Extra `/katalog` query params appended after `kategori=<categorySlug>`. */
+export interface ShowcaseFilterParams {
+  sort?: ShowcaseFilterSort | null
+  izin?: ShowcaseFilterIzin | null
+  inStock?: boolean | null
+  q?: string | null
+}
+
 export interface CategoryShowcaseConfigItem {
   id: string
   sectionTitle: string
@@ -141,6 +154,12 @@ export interface CategoryShowcaseConfigItem {
   titleColor?: string | null
   buttonBgColor?: string | null
   buttonTextColor?: string | null
+  /** Banner button text; empty/undefined = "LIHAT PRODUK". */
+  ctaLabel?: string | null
+  /** Builder params for the "Lihat Semua" + banner button link. */
+  filterParams?: ShowcaseFilterParams | null
+  /** Manual relative `/katalog?...` link; overrides `filterParams` when set. */
+  filterUrlOverride?: string | null
   isActive: boolean
   sortOrder: number
 }

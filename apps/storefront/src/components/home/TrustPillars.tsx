@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { ShieldCheck } from "lucide-react"
 import type { TrustPillarData } from "@/lib/api/types"
 import { resolveCmsIcon } from "@/lib/cms/icon-map"
@@ -14,11 +15,8 @@ export function TrustPillars({ pillars }: TrustPillarsProps) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {pillars.map((pillar) => {
           const Icon = resolveCmsIcon(pillar.iconName, ShieldCheck)
-          return (
-            <div
-              key={pillar.id}
-              className="flex items-start gap-3.5 p-4 rounded-xl bg-surface border border-border"
-            >
+          const content = (
+            <>
               <span
                 className={`w-11 h-11 rounded-lg ${pillar.iconBg} ${pillar.iconColor} flex items-center justify-center shrink-0`}
               >
@@ -32,6 +30,20 @@ export function TrustPillars({ pillars }: TrustPillarsProps) {
                   {pillar.description}
                 </p>
               </div>
+            </>
+          )
+          const baseClass = "flex items-start gap-3.5 p-4 rounded-xl bg-surface border border-border"
+          return pillar.href ? (
+            <Link
+              key={pillar.id}
+              href={pillar.href}
+              className={`${baseClass} transition hover:border-brand-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary`}
+            >
+              {content}
+            </Link>
+          ) : (
+            <div key={pillar.id} className={baseClass}>
+              {content}
             </div>
           )
         })}

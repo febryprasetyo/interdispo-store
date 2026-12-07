@@ -46,6 +46,8 @@ export default async function HomePage() {
             titleColor={showcase.titleColor}
             buttonBgColor={showcase.buttonBgColor}
             buttonTextColor={showcase.buttonTextColor}
+            ctaLabel={showcase.ctaLabel}
+            filterUrl={showcase.filterUrl}
           />
         ))}
       </div>

@@ -27,6 +27,11 @@ export function TrustPillarsPreview({ value }: { value: TrustPillarsConfig }) {
               <p className="text-[11px] mt-0.5 leading-relaxed" style={{ color: "#475569" }}>
                 {item.description}
               </p>
+              {item.href ? (
+                <p className="text-[10px] mt-1 font-mono truncate" style={{ color: "#014EA2" }}>
+                  &rarr; {item.href}
+                </p>
+              ) : null}
             </div>
           </div>
         )

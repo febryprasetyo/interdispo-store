@@ -13,6 +13,7 @@ import {
   usePickedProducts,
 } from "../shared"
 import { SHOWCASE_VARIANT_DEFAULTS } from "./showcase-colors"
+import { ShowcaseLinkEditor } from "./showcase-link-editor"
 
 interface Props {
   item: CategoryShowcaseConfigItem
@@ -115,6 +116,8 @@ export function ShowcaseCardEditor({ item, categories, disabled, onPatch }: Prop
           <OptionalColorField label="Warna Teks Tombol" value={item.buttonTextColor} fallback={defaults.buttonText} disabled={disabled} onChange={(v) => setColor("buttonTextColor", v)} />
         </div>
       </CmsFieldShell>
+
+      <ShowcaseLinkEditor item={item} disabled={disabled} onPatch={onPatch} />
 
       {item.selectionMode === "auto_category" ? (
         <p className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: "var(--id-tint)", color: "var(--id-primary)" }}>
