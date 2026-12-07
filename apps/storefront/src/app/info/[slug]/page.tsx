@@ -1,7 +1,7 @@
 import { cache } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import { FileText } from "lucide-react"
 import { Breadcrumb } from "@/components/ui"
 import { storefrontServerApi } from "@/lib/api/server"
@@ -30,6 +30,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function StaticInfoPage({ params }: PageProps) {
   const { slug } = await params
+  if (slug === "pengiriman-instan-cargo" || slug === "kebijakan-retur-garansi") {
+    permanentRedirect("/info/kebijakan-pengiriman")
+  }
   const page = await getStaticPage(slug)
   if (!page) notFound()
 

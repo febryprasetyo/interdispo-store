@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 export interface UnboxingPolicySectionProps {
@@ -51,7 +52,28 @@ export function UnboxingPolicySection({
             <span className="font-mono tabular-nums font-semibold text-[#01244D]">
               {businessRules.returnClaimWindowHours} jam
             </span>{" "}
-            setelah paket diterima.)
+            setelah paket diterima.){" "}
+            <span className="inline-flex flex-wrap gap-x-2">
+              <Link
+                href="/info/syarat-ketentuan"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="font-semibold text-[#014EA2] hover:underline"
+              >
+                Syarat &amp; Ketentuan
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link
+                href="/info/kebijakan-pengiriman"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="font-semibold text-[#014EA2] hover:underline"
+              >
+                Kebijakan Pengiriman &amp; Pengembalian
+              </Link>
+            </span>
           </span>
         </div>
       </label>

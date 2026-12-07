@@ -124,7 +124,7 @@ export default function RegisterPage() {
 
           <div className="mt-8 pt-6 border-t border-white/10 text-xs text-slate-400">
             Pusat Bantuan &amp; WhatsApp Support:{" "}
-            <span className="font-mono text-white font-bold">0812-8166-2045</span>
+            <span className="font-mono text-white font-bold">0878-3492-8999</span>
           </div>
         </div>
 
@@ -264,7 +264,27 @@ export default function RegisterPage() {
                   className="mt-0.5 w-4 h-4 rounded text-[#014EA2] focus:ring-[#014EA2]"
                 />
                 <span>
-                  Saya menyetujui Ketentuan Layanan &amp; Kebijakan Privasi Interdispo Store.
+                  Saya menyetujui{" "}
+                  <Link
+                    href="/info/syarat-ketentuan"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-semibold text-[#014EA2] hover:underline"
+                  >
+                    Ketentuan Layanan
+                  </Link>{" "}
+                  &amp;{" "}
+                  <Link
+                    href="/info/kebijakan-privasi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-semibold text-[#014EA2] hover:underline"
+                  >
+                    Kebijakan Privasi
+                  </Link>{" "}
+                  Interdispo Store.
                 </span>
               </label>
             </div>

@@ -18,7 +18,7 @@ export const DEFAULT_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
     logoAlt: "Interdispo",
     footerTagline:
       "Toko resmi Perlengkapan & Alat Kesehatan berizin edar AKD & AKL Kemenkes RI dengan stok real-time langsung dari Gudang Pusat.",
-    copyrightText: "© {{year}} Interdispo Store. Seluruh hak cipta dilindungi.",
+    copyrightText: "© {{year}} PT Internusa Jaya Raya — Interdispo Store. Seluruh hak cipta dilindungi.",
     defaultSeoTitle: "Interdispo Store — Toko Resmi Produk Medis & Alat Kesehatan",
     defaultSeoDescription:
       "Perlengkapan Medis dan Alat Kesehatan Resmi Kemenkes RI (AKD/AKL) langsung dari Interdispo untuk kebutuhan keluarga, P3K, dan homecare.",
@@ -67,38 +67,31 @@ export const DEFAULT_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
     },
     {
       id: "fsl-shipping",
-      label: "Pengiriman Instan Kurir & Cargo Luar Kota",
-      href: "/info/pengiriman-instan-cargo",
+      label: "Kebijakan Pengiriman & Pengembalian",
+      href: "/info/kebijakan-pengiriman",
       isActive: true,
       sortOrder: 3,
-    },
-    {
-      id: "fsl-returns",
-      label: "Kebijakan Retur Kemasan Steril & Garansi",
-      href: "/info/kebijakan-retur-garansi",
-      isActive: true,
-      sortOrder: 4,
     },
     {
       id: "fsl-terms",
       label: "Syarat & Ketentuan Belanja",
       href: "/info/syarat-ketentuan",
       isActive: true,
-      sortOrder: 5,
+      sortOrder: 4,
     },
     {
       id: "fsl-privacy",
       label: "Kebijakan Privasi Pelanggan",
       href: "/info/kebijakan-privasi",
       isActive: true,
-      sortOrder: 6,
+      sortOrder: 5,
     },
     {
       id: "fsl-warehouse",
       label: "Lokasi Gudang Logistik & Pusat Pengambilan",
       href: "/lokasi-toko",
       isActive: true,
-      sortOrder: 7,
+      sortOrder: 6,
     },
     {
       id: "fsl-edukasi",
@@ -370,46 +363,37 @@ export const DEFAULT_STATIC_PAGES: StaticPageUpsertPayload[] = [
     status: "published",
   },
   {
-    slug: "pengiriman-instan-cargo",
-    title: "Pengiriman Instan Kurir & Cargo Luar Kota",
-    badge: "Logistik Medis",
+    slug: "kebijakan-pengiriman",
+    title: "Kebijakan Pengiriman & Pengembalian",
+    badge: "Pengiriman & Pengembalian",
     contentHtml:
-      "<p>Seluruh pesanan dikirim langsung dari Gudang Pusat Interdispo di Kawasan Industri Pulogadung, Jakarta Timur sesuai standar penyimpanan alat kesehatan yang baik (CDAKB).</p>" +
-      "<h2>Jadwal Pengiriman Hari yang Sama (Same-Day)</h2>" +
-      "<ul><li><strong>Gojek &amp; Grab Instant (Jabodetabek):</strong> Pembayaran terkonfirmasi sebelum pukul 15.00 WIB diproses dan dikirim di hari yang sama.</li>" +
-      "<li><strong>Ekspedisi Reguler &amp; Cargo (JNE, SiCepat, J&amp;T, Paxel):</strong> Pembayaran sebelum pukul 17.00 WIB dikirim pada hari kerja yang sama.</li></ul>" +
-      "<h2>Asuransi &amp; Ketentuan Gratis Ongkir</h2>" +
-      "<p>Tersedia subsidi atau gratis ongkos kirim sesuai ambang belanja aktif toko, serta opsi asuransi pengiriman medis untuk menjaga perlindungan paket selama transit.</p>",
-    seoTitle: "Pengiriman Instan & Cargo Luar Kota | Interdispo Store",
+      "<h2>PENGIRIMAN</h2>" +
+      "<p>Seluruh pesanan online dikirim langsung dari <strong>Gudang Pusat Interdispo Store (PT Internusa Jaya Raya)</strong> di Kawasan Industri Pulogadung, Jakarta Timur sesuai standar Cara Distribusi Alat Kesehatan yang Baik (CDAKB).</p>" +
+      "<h2>JADWAL PENGIRIMAN</h2>" +
+      "<ul><li><strong>Pengiriman Instan (Gojek &amp; Grab — Jabodetabek):</strong> Pembayaran terkonfirmasi sebelum pukul <strong>15.00 WIB</strong> dikirim di hari yang sama (estimasi tiba ± 2 jam setelah pickup).</li>" +
+      "<li><strong>Ekspedisi Reguler &amp; Cargo (JNE, SiCepat, J&amp;T, Paxel):</strong> Pembayaran terkonfirmasi sebelum pukul <strong>17.00 WIB</strong> dikirim pada hari kerja yang sama. Estimasi tiba Jabodetabek <strong>1–3 hari kerja</strong>; Luar Jabodetabek <strong>3–7 hari kerja</strong>.</li>" +
+      "<li><strong>Asuransi Pengiriman Produk Medis:</strong> Opsi asuransi saat checkout (+ Rp 3.500) menjamin penggantian 100% atas kerusakan kemasan steril atau kehilangan barang selama transit kurir.</li></ul>" +
+      "<h2>KETENTUAN PENGEMBALIAN, RETUR KEMASAN STERIL, &amp; REFUND</h2>" +
+      "<ul><li><strong>Refund Stok Kosong / Pembatalan Disetujui:</strong> Proses pengembalian dana memerlukan waktu <strong>1–3 hari kerja</strong> (kartu kredit <strong>14–30 hari</strong> sesuai bank penerbit) tanpa biaya tambahan.</li>" +
+      "<li><strong>Klaim Retur &amp; Video Unboxing:</strong> Maksimal <strong>48 jam (2 × 24 jam)</strong> setelah status diterima dan wajib menyertakan <strong>video unboxing utuh tanpa jeda</strong> sejak paket masih tersegel beserta label resi terbaca jelas.</li>" +
+      "<li><strong>Kemasan Steril:</strong> Produk medis steril yang segel pabriknya sudah dibuka oleh pembeli tidak dapat dikembalikan kecuali terdapat cacat produksi resmi. Hubungi WhatsApp CS <strong>0878-3492-8999</strong> atau ajukan lewat <strong>/lacak-pesanan</strong>.</li></ul>",
+    seoTitle: "Kebijakan Pengiriman & Pengembalian | Interdispo Store",
     seoDescription:
-      "Informasi jadwal pengiriman Same-Day Gojek/Grab Instant dan ekspedisi reguler/cargo seluruh Indonesia dari Gudang Pusat Interdispo.",
-    status: "published",
-  },
-  {
-    slug: "kebijakan-retur-garansi",
-    title: "Kebijakan Retur Kemasan Steril & Garansi",
-    badge: "Garansi Mutu",
-    contentHtml:
-      "<p>Interdispo menjamin seluruh produk yang dikirim dalam kondisi baru, tersegel pabrik, dan memiliki masa kedaluwarsa panjang.</p>" +
-      "<h2>Syarat Klaim Retur &amp; Penggantian Unit</h2>" +
-      "<ul><li>Klaim kekurangan item, kerusakan kemasan saat pengiriman, atau kesalahan varian wajib diajukan maksimal <strong>48 jam (2 × 24 jam)</strong> setelah status paket diterima kurir.</li>" +
-      "<li>Wajib menyertakan <strong>video unboxing utuh tanpa jeda</strong> sejak paket masih tersegel beserta label resi pengiriman yang terbaca jelas.</li>" +
-      "<li>Demi menjaga standar higienitas klinis, produk medis steril yang segel kemasannya sudah dibuka oleh pembeli tidak dapat dikembalikan kecuali terdapat cacat produksi resmi.</li></ul>" +
-      "<p>Pengajuan klaim dapat dilakukan langsung melalui halaman <strong>Lacak Pesanan</strong> atau menghubungi tim CS WhatsApp Interdispo.</p>",
-    seoTitle: "Kebijakan Retur & Garansi Video Unboxing | Interdispo Store",
-    seoDescription:
-      "Ketentuan garansi penggantian unit dan prosedur klaim retur produk medis dengan bukti video unboxing di Interdispo Store.",
+      "Informasi jadwal pengiriman instan Gojek/Grab, ekspedisi reguler/cargo, retur kemasan steril, dan refund di Interdispo Store.",
     status: "published",
   },
   {
     slug: "syarat-ketentuan",
-    title: "Syarat & Ketentuan Belanja",
+    title: "Syarat & Ketentuan",
     badge: "Ketentuan Layanan",
     contentHtml:
-      "<p>Dengan melakukan pemesanan di Interdispo Store, pembeli menyatakan telah membaca, memahami, dan menyetujui ketentuan transaksi berikut:</p>" +
-      "<ol><li><strong>Ketersediaan Stok:</strong> Stok dikunci secara real-time saat pesanan dibuat dan wajib diselesaikan sebelum batas waktu pembayaran berakhir.</li>" +
-      "<li><strong>Penggunaan Produk Medis:</strong> Pembeli bertanggung jawab memastikan produk digunakan sesuai petunjuk kemasan atau arahan tenaga medis berwenang.</li>" +
-      "<li><strong>Kepatuhan Video Unboxing:</strong> Penyelesaian sengketa kekurangan atau kerusakan barang mengacu pada rekaman video unboxing tanpa jeda sesuai SOP gudang.</li></ol>",
+      "<h2>INFORMASI MENGENAI KAMI</h2>" +
+      "<p>Situs resmi <strong>Interdispo Store</strong> (interdispo.id) dioperasikan oleh <strong>PT Internusa Jaya Raya</strong> dari Gudang Pusat berstandar CDAKB di Kawasan Industri Pulogadung, Jakarta Timur. Seluruh produk medis dan alat kesehatan memiliki izin edar resmi <strong>Kemenkes RI (AKD/AKL)</strong>. Pertanyaan dapat dikirim ke <strong>cs@interdispo.id</strong> atau WhatsApp <strong>0878-3492-8999</strong> (Senin–Jumat 08.00–17.00 WIB | Sabtu 08.00–14.00 WIB).</p>" +
+      "<h2>KETENTUAN TRANSAKSI &amp; PENGIRIMAN</h2>" +
+      "<ol><li><strong>Stok Real-Time:</strong> Stok dikunci otomatis saat checkout dan wajib dibayar sebelum batas waktu pembayaran berakhir.</li>" +
+      "<li><strong>Penggunaan Produk Medis:</strong> Pembeli bertanggung jawab penuh menggunakan produk sesuai petunjuk kemasan dan/atau arahan tenaga medis profesional.</li>" +
+      "<li><strong>Pembatalan &amp; Penukaran:</strong> Pembatalan manual diajukan sebelum paket diserahkan ke kurir. Retur produk diproses terpusat ke Gudang Pulogadung sesuai Kebijakan Pengiriman &amp; Pengembalian (/info/kebijakan-pengiriman).</li>" +
+      "<li><strong>Kepatuhan Video Unboxing:</strong> Segala klaim kekurangan, kesalahan varian, atau kerusakan kemasan wajib diajukan maksimal 48 jam dan disertai video unboxing tanpa jeda.</li></ol>",
     seoTitle: "Syarat & Ketentuan Belanja | Interdispo Store",
     seoDescription:
       "Syarat dan ketentuan resmi transaksi pembelian produk medis dan alat kesehatan di Interdispo Store.",
@@ -417,17 +401,17 @@ export const DEFAULT_STATIC_PAGES: StaticPageUpsertPayload[] = [
   },
   {
     slug: "kebijakan-privasi",
-    title: "Kebijakan Privasi Pelanggan",
+    title: "Kebijakan Privasi (Privacy Policy)",
     badge: "Keamanan Data",
     contentHtml:
-      "<p>Interdispo Store berkomitmen melindungi data pribadi dan informasi transaksi setiap pelanggan maupun institusi layanan kesehatan.</p>" +
-      "<h2>Data yang Kami Kumpulkan</h2>" +
-      "<p>Kami hanya memproses informasi yang diperlukan untuk pemenuhan pesanan, penerbitan resi pengiriman, verifikasi pembayaran, dan layanan purna jual (nama penerima, nomor WhatsApp/telepon, email, dan alamat pengiriman).</p>" +
-      "<h2>Keamanan Pembayaran &amp; Transaksi</h2>" +
-      "<p>Seluruh transaksi pembayaran diproses melalui kanal gateway terenkripsi resmi dan Interdispo tidak pernah menyimpan nomor kartu pembayaran pelanggan secara langsung.</p>",
+      "<p>Kebijakan Privasi ini mengatur pelindungan data pribadi pengguna situs <strong>Interdispo Store</strong> yang dikelola oleh <strong>PT Internusa Jaya Raya</strong>, selaras dengan <strong>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>.</p>" +
+      "<h2>DATA YANG KAMI KUMPULKAN</h2>" +
+      "<p>Kami memproses data yang diperlukan untuk pemesanan (Guest Checkout maupun Member), penerbitan resi, titik pinpoint koordinat GPS (untuk pengiriman instan), data NPWP/email pajak (opsional B2B e-Faktur PPN), verifikasi pembayaran, dan layanan purnajual.</p>" +
+      "<h2>KEAMANAN PEMBAYARAN &amp; HAK PENGGUNA</h2>" +
+      "<p>Seluruh transaksi pembayaran diproses melalui payment gateway terenkripsi resmi; Interdispo Store tidak pernah menyimpan nomor kartu, PIN, maupun OTP pelanggan. Pengguna berhak mengakses, memperbarui, atau meminta penghapusan data akun melalui <strong>cs@interdispo.id</strong> atau WhatsApp <strong>0878-3492-8999</strong>.</p>",
     seoTitle: "Kebijakan Privasi Pelanggan | Interdispo Store",
     seoDescription:
-      "Kebijakan perlindungan data pribadi dan keamanan transaksi pelanggan Interdispo Store.",
+      "Kebijakan perlindungan data pribadi sesuai UU PDP dan keamanan transaksi pelanggan Interdispo Store.",
     status: "published",
   },
 ]

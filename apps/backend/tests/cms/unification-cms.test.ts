@@ -60,7 +60,7 @@ describe("unification CMS defaults", () => {
   test("default static pages cover footerServiceLinks /info/[slug] targets", () => {
     const slugs = new Set(DEFAULT_STATIC_PAGES.map((p) => p.slug))
     expect(slugs.has("cara-pemesanan-faktur-pajak")).toBe(true)
-    expect(slugs.has("kebijakan-retur-garansi")).toBe(true)
+    expect(slugs.has("kebijakan-pengiriman")).toBe(true)
     expect(slugs.has("syarat-ketentuan")).toBe(true)
     expect(slugs.has("kebijakan-privasi")).toBe(true)
   })
