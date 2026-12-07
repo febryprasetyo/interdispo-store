@@ -14,7 +14,7 @@ export interface MasterAkdRecord {
 }
 
 const DEFAULT_DB_URL =
-  "postgres://interdispo:915d9a019bb69333d823a421a85546e4@127.0.0.1:5436/bmhp_ecommerce"
+  "postgres://interdispo@127.0.0.1:5436/interdispo_sandbox"
 
 let pool: Pool | null = null
 

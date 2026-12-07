@@ -1,5 +1,5 @@
 -- Migration: 001_safety_constraints.sql
--- Interdispo Store — BMHP High-Concurrency B2C E-Commerce Platform
+-- Interdispo Store — High-Concurrency B2C E-Commerce Platform
 -- 1. Hard constraint anti-oversell pada tabel inventory_level
 -- 2. Tabel app_idempotency_keys (anti-double-order)
 -- 3. Tabel app_payment_attempts (Midtrans Core API 2-State deterministik)

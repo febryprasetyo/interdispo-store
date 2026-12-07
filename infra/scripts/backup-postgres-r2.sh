@@ -4,7 +4,7 @@
 # Reference: docs/ops/vps-rumahweb-runbook.md Section 5
 #
 # Cron example (VPS Rumahweb XL / X2L):
-#   0 */6 * * * /home/cmc/app/interdispo/infra/scripts/backup-postgres-r2.sh >> /var/log/bmhp-backup.log 2>&1
+#   0 */6 * * * /home/cmc/app/interdispo/infra/scripts/backup-postgres-r2.sh >> /var/log/interdispo-backup.log 2>&1
 
 set -euo pipefail
 
@@ -25,7 +25,7 @@ POSTGRES_USER="${POSTGRES_USER:?POSTGRES_USER is required}"
 POSTGRES_DB="${POSTGRES_DB:?POSTGRES_DB is required}"
 
 R2_ENDPOINT_URL="${R2_ENDPOINT_URL:?R2_ENDPOINT_URL is required (e.g. https://<account_id>.r2.cloudflarestorage.com)}"
-R2_BACKUP_BUCKET="${R2_BACKUP_BUCKET:-bmhp-db-backups}"
+R2_BACKUP_BUCKET="${R2_BACKUP_BUCKET:-interdispo-db-backups}"
 R2_BACKUP_ACCESS_KEY_ID="${R2_BACKUP_ACCESS_KEY_ID:?R2_BACKUP_ACCESS_KEY_ID is required}"
 R2_BACKUP_SECRET_ACCESS_KEY="${R2_BACKUP_SECRET_ACCESS_KEY:?R2_BACKUP_SECRET_ACCESS_KEY is required}"
 
@@ -34,7 +34,7 @@ RETENTION_DAILY_DAYS="${BACKUP_RETENTION_DAILY_DAYS:-30}"
 
 TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 HOUR_UTC="$(date -u +%H)"
-TMP_DIR="$(mktemp -d /tmp/bmhp-pg-backup.XXXXXX)"
+TMP_DIR="$(mktemp -d /tmp/interdispo-pg-backup.XXXXXX)"
 
 cleanup() {
   rm -rf "${TMP_DIR}"

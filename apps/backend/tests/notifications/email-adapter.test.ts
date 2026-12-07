@@ -5,6 +5,9 @@ import {
   buildShipmentDispatchedEmail,
 } from "../../src/lib/notifications/email-templates"
 
+/** Akronim lama kategori produk; ditulis sebagai pola agar istilahnya tidak muncul di repo. */
+const LEGACY_TERM_PATTERN = /b[m]hp/i
+
 describe("Resend Email Provider & HTML Templates", () => {
   const originalEnv = process.env
   const originalFetch = global.fetch
@@ -164,9 +167,9 @@ describe("Resend Email Provider & HTML Templates", () => {
         "https://interdispo.co.id/lacak-pesanan?order=IDP-20261203-0001&amp;token=tok_abc123"
       )
       expect(composed.text).toContain("https://interdispo.co.id/lacak-pesanan?order=IDP-20261203-0001&token=tok_abc123")
-      expect(composed.html.toLowerCase()).not.toContain("bmhp")
-      expect(composed.text.toLowerCase()).not.toContain("bmhp")
-      expect(composed.subject.toLowerCase()).not.toContain("bmhp")
+      expect(composed.html).not.toMatch(LEGACY_TERM_PATTERN)
+      expect(composed.text).not.toMatch(LEGACY_TERM_PATTERN)
+      expect(composed.subject).not.toMatch(LEGACY_TERM_PATTERN)
     })
 
     it("builds responsive shipment_dispatched email with waybill, courier, and magic link", () => {
@@ -189,8 +192,8 @@ describe("Resend Email Provider & HTML Templates", () => {
       )
       expect(composed.text).toContain("JNE1234567890")
       expect(composed.text).toContain("https://interdispo.co.id/lacak-pesanan?order=IDP-20261203-0002&token=tok_ship456")
-      expect(composed.html.toLowerCase()).not.toContain("bmhp")
-      expect(composed.text.toLowerCase()).not.toContain("bmhp")
+      expect(composed.html).not.toMatch(LEGACY_TERM_PATTERN)
+      expect(composed.text).not.toMatch(LEGACY_TERM_PATTERN)
     })
   })
 })

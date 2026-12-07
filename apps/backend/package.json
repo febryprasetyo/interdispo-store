@@ -2,7 +2,7 @@
   "name": "@interdispo/backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Interdispo BMHP E-Commerce Backend (Medusa.js v2)",
+  "description": "Interdispo E-Commerce Backend (Medusa.js v2)",
   "scripts": {
     "build": "medusa build",
     "seed": "medusa exec ./src/scripts/seed.ts",

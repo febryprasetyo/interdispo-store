@@ -45,10 +45,10 @@ jobs:
       - name: Typecheck backend
         run: cd apps/backend && npx tsc --noEmit
 
-      - name: Verify zero forbidden terminology in UI
+      - name: Verify zero legacy product acronym in repository
         run: |
-          if grep -rni "bmhp" apps/storefront/src apps/backend/src/admin; then
-            echo "Forbidden term found in UI source"
+          if git grep -niE "b[m]hp"; then
+            echo "Forbidden legacy term found in repository"
             exit 1
           fi
 

@@ -1,6 +1,6 @@
 # Lingkungan PRODUCTION (pola Midtrans) — berjalan berdampingan dengan stack dev/SANDBOX di server ini.
 # Data terpisah total: DB `interdispo_production`, Redis db index 1, bucket Garage `interdispo-media-prod`.
-# Memakai Postgres/PgBouncer/Redis/Garage/WAHA milik stack sandbox lewat network bmhp_internal.
+# Memakai Postgres/PgBouncer/Redis/Garage/WAHA milik stack sandbox lewat network interdispo_internal.
 #
 #   docker compose -p interdispo-production -f docker-compose.production.yml --env-file .env.production build
 #   docker compose -p interdispo-production -f docker-compose.production.yml --env-file .env.production up -d
@@ -73,7 +73,7 @@ services:
     ports:
       - "0.0.0.0:9200:9000"
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *prod-logging
 
   storefront-production:
@@ -99,10 +99,10 @@ services:
     ports:
       - "0.0.0.0:3200:3000"
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *prod-logging
 
 networks:
-  bmhp_internal:
+  interdispo_internal:
     external: true
-    name: interdispo-bmhp-dev_bmhp_internal
+    name: interdispo-dev_interdispo_internal

@@ -3,8 +3,8 @@
  * and apps/storefront (Next.js 15 App Router).
  *
  * Source of truth:
- * - docs/superpowers/specs/2026-11-26-bmhp-ecommerce-design.md (SDD v1.1.0)
- * - docs/superpowers/plans/2026-11-26-bmhp-ecommerce.md
+ * - docs/superpowers/specs/2026-11-26-interdispo-ecommerce-design.md (SDD v1.1.0)
+ * - docs/superpowers/plans/2026-11-26-interdispo-ecommerce.md
  * - docs/superpowers/specs/2026-12-01-storefront-unification-sdd.md
  */
 

@@ -1,6 +1,6 @@
-# Interdispo Store — BMHP E-Commerce Platform Repository
+# Interdispo Store — E-Commerce Platform Repository
 
-Dokumentasi perencanaan, desain, dan infrastruktur pengembangan ulang (*rebuild*) platform e-commerce **Interdispo Store — BMHP (Bahan Medis Habis Pakai) & Alat Kesehatan** (100% Single-Brand Consumer B2C, baseline navigasi [onemedstore.id](https://onemedstore.id/)), menggunakan arsitektur modern non-WordPress (**Medusa.js v2 + Next.js 15 + PostgreSQL 16 + PgBouncer + Dual Redis 7 + Meilisearch + Caddy + Midtrans Core API + Biteship**).
+Dokumentasi perencanaan, desain, dan infrastruktur pengembangan ulang (*rebuild*) platform e-commerce **Interdispo Store — Produk Medis & Alat Kesehatan** (100% Single-Brand Consumer B2C, baseline navigasi [onemedstore.id](https://onemedstore.id/)), menggunakan arsitektur modern non-WordPress (**Medusa.js v2 + Next.js 15 + PostgreSQL 16 + PgBouncer + Dual Redis 7 + Meilisearch + Caddy + Midtrans Core API + Biteship**).
 
 ### Ringkasan Arsitektur & Keputusan Kunci
 - **Model Bisnis:** 100% Single-Brand B2C Ritel Interdispo — **6 kategori utama (47 SKU awal)**, 1 Gudang Pusat (*Dedicated Web Stock*, siap multi-gudang v2.0).
@@ -19,9 +19,9 @@ Dokumentasi perencanaan, desain, dan infrastruktur pengembangan ulang (*rebuild*
 | No | Dokumen | Path | Fokus Utama |
 |---:|---|---|---|
 | 1 | **Master Design (UI/UX & Design System)** | [2026-11-26-master-design.md](./docs/design/2026-11-26-master-design.md) | Visual flat clinical Interdispo (`#014EA2`), Design Tokens (Tailwind v4), 6 kategori (47 SKU), Wireframe 8 layar utama, Midtrans Core API 2-State Inline & Figma Source of Truth |
-| 2 | **Product Requirements Document (PRD)** | [2026-11-26-bmhp-ecommerce-prd.md](./docs/prd/2026-11-26-bmhp-ecommerce-prd.md) | Audit gap `onemedstore.id`, persona, kebutuhan fungsional & non-fungsional, strategi XL → X2L, KPI & kriteria penerimaan |
-| 3 | **Software Design Document (SDD Spec)** | [2026-11-26-bmhp-ecommerce-design.md](./docs/superpowers/specs/2026-11-26-bmhp-ecommerce-design.md) | Arsitektur sistem multi-tier, ERD & SQL constraints, kontrak API (Midtrans Core API, Biteship, Guest Recovery), Notification Adapter (Email + WAHA/Meta) |
-| 4 | **Implementation & Task Plan (SDD Plan)** | [2026-11-26-bmhp-ecommerce.md](./docs/superpowers/plans/2026-11-26-bmhp-ecommerce.md) | Shared TypeScript interfaces, checklist fase 0–4 (TDD), strategi concurrency test (Vitest) & load test (k6) |
+| 2 | **Product Requirements Document (PRD)** | [2026-11-26-interdispo-ecommerce-prd.md](./docs/prd/2026-11-26-interdispo-ecommerce-prd.md) | Audit gap `onemedstore.id`, persona, kebutuhan fungsional & non-fungsional, strategi XL → X2L, KPI & kriteria penerimaan |
+| 3 | **Software Design Document (SDD Spec)** | [2026-11-26-interdispo-ecommerce-design.md](./docs/superpowers/specs/2026-11-26-interdispo-ecommerce-design.md) | Arsitektur sistem multi-tier, ERD & SQL constraints, kontrak API (Midtrans Core API, Biteship, Guest Recovery), Notification Adapter (Email + WAHA/Meta) |
+| 4 | **Implementation & Task Plan (SDD Plan)** | [2026-11-26-interdispo-ecommerce.md](./docs/superpowers/plans/2026-11-26-interdispo-ecommerce.md) | Shared TypeScript interfaces, checklist fase 0–4 (TDD), strategi concurrency test (Vitest) & load test (k6) |
 | 5 | **VPS Rumahweb Ops & Scale-Up Runbook** | [vps-rumahweb-runbook.md](./docs/ops/vps-rumahweb-runbook.md) | Alokasi Docker XL (8 GB) & X2L (16 GB), tuning PostgreSQL/PgBouncer/Dual Redis/Caddy, Scale-Up Playbook, DNS Email, WAHA → Meta & backup R2 |
 | 6 | **Session Handover Context** | [HANDOVER_CONTEXT.md](./docs/HANDOVER_CONTEXT.md) | Ringkasan padat seluruh keputusan terkunci & titik lanjut implementasi untuk agent/developer |
 | 7 | **Arsip Transcript Chat** | [transcript-2026-11-26.jsonl](./docs/session-archive/transcript-2026-11-26.jsonl) | Log lengkap sesi diskusi & perencanaan awal |

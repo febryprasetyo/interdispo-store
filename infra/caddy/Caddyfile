@@ -1,4 +1,4 @@
-# Caddy Reverse Proxy — Interdispo Store BMHP E-Commerce
+# Caddy Reverse Proxy — Interdispo Store E-Commerce
 # Auto-HTTPS (Let's Encrypt) + HTTP/3 + Dynamic Upstream Profile (XL 1x server / X2L 2x server)
 # Reference: docs/ops/vps-rumahweb-runbook.md & SDD Section 3
 {

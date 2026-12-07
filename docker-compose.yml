@@ -1,4 +1,4 @@
-# Local Development Docker Compose — Interdispo BMHP E-Commerce
+# Local Development Docker Compose — Interdispo E-Commerce
 # Core infrastructure services run on localhost-bound ports (configurable via .env)
 # to avoid collisions with host services.
 #
@@ -7,7 +7,7 @@
 #   docker compose up -d postgres pgbouncer redis-core redis-cache meilisearch
 #   docker compose --profile waha up -d waha   # optional WhatsApp WAHA (GOWS)
 
-name: interdispo-bmhp-dev
+name: interdispo-dev
 
 x-logging: &default-logging
   driver: json-file
@@ -38,7 +38,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
@@ -57,14 +57,14 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env}
-    entrypoint: ["/usr/local/bin/bmhp-pgbouncer-entrypoint.sh"]
+    entrypoint: ["/usr/local/bin/interdispo-pgbouncer-entrypoint.sh"]
     ports:
       - "127.0.0.1:${PGBOUNCER_PORT:-6432}:6432"
     volumes:
       - ./infra/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
-      - ./infra/pgbouncer/entrypoint.sh:/usr/local/bin/bmhp-pgbouncer-entrypoint.sh:ro
+      - ./infra/pgbouncer/entrypoint.sh:/usr/local/bin/interdispo-pgbouncer-entrypoint.sh:ro
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 6432 -U ${POSTGRES_USER}"]
@@ -98,7 +98,7 @@ services:
     volumes:
       - redis_core_data:/data
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -128,7 +128,7 @@ services:
     ports:
       - "127.0.0.1:${REDIS_CACHE_PORT:-6380}:6379"
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -150,7 +150,7 @@ services:
     volumes:
       - meilisearch_data:/meili_data
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:7700/health || exit 1"]
@@ -176,7 +176,7 @@ services:
     volumes:
       - waha_sessions:/app/.sessions
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
 
   # Garage S3-Compatible Object Storage (Product Media)
@@ -191,7 +191,7 @@ services:
       - garage_meta:/var/lib/garage/meta
       - garage_data:/var/lib/garage/data
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
     healthcheck:
       test: ["CMD", "/garage", "status"]
@@ -213,7 +213,7 @@ services:
     volumes:
       - ./infra/garage/nginx-web.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
 
   # Medusa v2 Backend (Development Server & Built-in Admin Dashboard)
@@ -294,7 +294,7 @@ services:
       - ./apps/backend/medusa-config.ts:/app/apps/backend/medusa-config.ts
       - ./packages/shared-types:/app/packages/shared-types
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
 
   # Storefront (Next.js 15 App Router B2C)
@@ -323,7 +323,7 @@ services:
       - ./apps/storefront/public:/app/apps/storefront/public
       - ./packages/shared-types:/app/packages/shared-types
     networks:
-      - bmhp_internal
+      - interdispo_internal
     logging: *default-logging
 
 volumes:
@@ -335,5 +335,5 @@ volumes:
   garage_data:
 
 networks:
-  bmhp_internal:
+  interdispo_internal:
     driver: bridge
