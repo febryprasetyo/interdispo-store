@@ -63,6 +63,9 @@ function normalizeCmsShellPayload(raw: CmsShellPayload): CmsShellPayload {
     footerServiceLinks: Array.isArray(raw.footerServiceLinks)
       ? raw.footerServiceLinks
       : MOCK_STORE_BRANDING_POLICIES.footerServiceLinks,
+    footerInfoLinks: Array.isArray(raw.footerInfoLinks)
+      ? raw.footerInfoLinks
+      : MOCK_STORE_BRANDING_POLICIES.footerInfoLinks,
     businessRules: { ...MOCK_STORE_BRANDING_POLICIES.businessRules, ...(raw.businessRules ?? {}) },
   }
 }

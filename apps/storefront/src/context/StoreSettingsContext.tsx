@@ -17,6 +17,7 @@ export interface StoreSettingsContextValue {
   branding: StoreBrandingConfig
   headerNavLinks: StoreNavLinkItem[]
   footerServiceLinks: StoreNavLinkItem[]
+  footerInfoLinks: StoreNavLinkItem[]
   businessRules: StoreBusinessRulesConfig
   policies: StorePoliciesConfig
   edukasiSettings: EdukasiSettingsConfig
@@ -26,6 +27,7 @@ const DEFAULT_STORE_SETTINGS_CONTEXT: StoreSettingsContextValue = {
   branding: MOCK_STORE_BRANDING_POLICIES.branding,
   headerNavLinks: MOCK_STORE_BRANDING_POLICIES.headerNavLinks,
   footerServiceLinks: MOCK_STORE_BRANDING_POLICIES.footerServiceLinks,
+  footerInfoLinks: MOCK_STORE_BRANDING_POLICIES.footerInfoLinks,
   businessRules: MOCK_STORE_BRANDING_POLICIES.businessRules,
   policies: MOCK_STORE_BRANDING_POLICIES.policies,
   edukasiSettings: MOCK_EDUKASI_SETTINGS,

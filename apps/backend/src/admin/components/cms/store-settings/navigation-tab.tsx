@@ -34,6 +34,16 @@ export function NavigationTab({ policies, storeConfig, disabled, onChangePolicie
         onChange={(next) => onChangePolicies((cur) => ({ ...cur, footerServiceLinks: next }))}
       />
 
+      <NavLinksEditor
+        number={3}
+        title="Tautan Informasi (Footer)"
+        subtitle="Daftar tautan pada kolom Informasi di Footer: Tentang Interdispo, Syarat & Ketentuan, Kebijakan Pengiriman & Pengembalian, Kebijakan Privasi, Lokasi Gudang, dan Hubungi Kami."
+        items={policies.footerInfoLinks}
+        disabled={disabled}
+        addLabel="Tambah Tautan Informasi"
+        onChange={(next) => onChangePolicies((cur) => ({ ...cur, footerInfoLinks: next }))}
+      />
+
       <FooterStripEditor value={storeConfig} disabled={disabled} onChange={onChangeConfig} />
     </div>
   )

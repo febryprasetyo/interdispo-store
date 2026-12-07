@@ -98,6 +98,7 @@ function mergeBrandingPolicies(raw: Partial<StoreBrandingPoliciesConfig>): Store
     footerServiceLinks: Array.isArray(raw.footerServiceLinks)
       ? raw.footerServiceLinks
       : def.footerServiceLinks,
+    footerInfoLinks: Array.isArray(raw.footerInfoLinks) ? raw.footerInfoLinks : def.footerInfoLinks,
     businessRules: { ...def.businessRules, ...(raw.businessRules ?? {}) },
     policies: {
       ...def.policies,

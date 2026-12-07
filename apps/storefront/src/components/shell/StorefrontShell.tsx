@@ -56,6 +56,9 @@ export function StorefrontShell({
       footerServiceLinks: Array.isArray(shellCms.footerServiceLinks)
         ? shellCms.footerServiceLinks
         : fallback.footerServiceLinks,
+      footerInfoLinks: Array.isArray(shellCms.footerInfoLinks)
+        ? shellCms.footerInfoLinks
+        : fallback.footerInfoLinks,
       businessRules: {
         ...fallback.businessRules,
         ...(shellCms.businessRules ?? {}),

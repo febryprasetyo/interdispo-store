@@ -24,6 +24,9 @@ export async function GET(_req: MedusaRequest, res: MedusaResponse) {
       footerServiceLinks: brandingPolicies.footerServiceLinks
         .filter((i) => i.isActive)
         .sort((a, b) => a.sortOrder - b.sortOrder),
+      footerInfoLinks: brandingPolicies.footerInfoLinks
+        .filter((i) => i.isActive)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
       businessRules: brandingPolicies.businessRules,
     }
     res.setHeader("Cache-Control", "no-store")

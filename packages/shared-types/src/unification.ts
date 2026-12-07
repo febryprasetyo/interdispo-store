@@ -60,6 +60,8 @@ export interface StoreBrandingPoliciesConfig {
   branding: StoreBrandingConfig
   headerNavLinks: StoreNavLinkItem[]
   footerServiceLinks: StoreNavLinkItem[]
+  /** Kolom "Informasi" di Footer (Tentang, kebijakan, lokasi, kontak). */
+  footerInfoLinks: StoreNavLinkItem[]
   businessRules: StoreBusinessRulesConfig
   policies: StorePoliciesConfig
 }

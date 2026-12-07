@@ -261,6 +261,7 @@ export interface CmsShellPayload {
   branding?: StoreBrandingConfig
   headerNavLinks?: StoreNavLinkItem[]
   footerServiceLinks?: StoreNavLinkItem[]
+  footerInfoLinks?: StoreNavLinkItem[]
   businessRules?: StoreBusinessRulesConfig
 }
 

@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import type { Category, StoreConfigResponse } from "@/lib/api/types"
+import type { Category, StoreConfigResponse, StoreNavLinkItem } from "@/lib/api/types"
 import { useCmsContact, useWhatsAppHref } from "@/context/CmsContactContext"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { isSafeHref } from "@/lib/cms/icon-map"
+import { FooterLinkColumn } from "./FooterLinkColumn"
 
 export interface FooterProps {
   categories: Category[]
@@ -14,16 +15,19 @@ export interface FooterProps {
 export function Footer({ categories, storeConfig }: FooterProps) {
   const contact = useCmsContact()
   const waHref = useWhatsAppHref()
-  const { branding, footerServiceLinks } = useStoreSettings()
+  const { branding, footerServiceLinks, footerInfoLinks } = useStoreSettings()
 
   const activePayments = storeConfig.paymentMethods.filter((m) => m.is_active)
   const activeCouriers = storeConfig.shippingPartners.filter((s) => s.is_active)
   const activeMarketplaces = storeConfig.marketplaces.filter(
     (mp) => mp.is_active && Boolean(mp.url)
   )
-  const activeServiceLinks = footerServiceLinks
-    .filter((item) => item.isActive !== false && isSafeHref(item.href))
-    .sort((a, b) => a.sortOrder - b.sortOrder)
+  const activeInfoLinks = visibleLinks(footerInfoLinks)
+  const infoHrefs = new Set(activeInfoLinks.map((link) => canonicalHref(link.href)))
+  // Hindari tautan ganda bila data CMS lama masih menaruh tautan kebijakan di kolom Layanan.
+  const activeServiceLinks = visibleLinks(footerServiceLinks).filter(
+    (link) => !infoHrefs.has(canonicalHref(link.href))
+  )
 
   const currentYear = String(new Date().getFullYear())
   const copyrightLine = (
@@ -32,10 +36,10 @@ export function Footer({ categories, storeConfig }: FooterProps) {
 
   return (
     <footer className="bg-[#01244D] text-white mt-12 border-t border-[#01356e]">
-      {/* Top Section: 3 Balanced Columns (Brand Info + Categories + Customer Service) */}
+      {/* Top Section: Brand Info + Kategori + Layanan & Bantuan + Informasi */}
       <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs">
-        {/* Col 1: Brand Logo & Description (5 cols on md/lg) */}
-        <div className="md:col-span-5 space-y-3">
+        {/* Col 1: Brand Logo & Description */}
+        <div className="md:col-span-6 lg:col-span-4 space-y-3">
           <div className="inline-block bg-white px-3 py-1.5 rounded-lg">
             <img
               src={branding.logoUrl || "/images/logo-interdispo.png"}
@@ -63,8 +67,8 @@ export function Footer({ categories, storeConfig }: FooterProps) {
           </div>
         </div>
 
-        {/* Col 2: Kategori Produk Resmi (3 cols) */}
-        <div className="md:col-span-3 space-y-2 text-slate-300">
+        {/* Col 2: Kategori Produk Resmi */}
+        <div className="md:col-span-6 lg:col-span-2 space-y-2 text-slate-300">
           <div className="font-bold text-white mb-2 text-sm tracking-wide">
             Kategori Produk Resmi
           </div>
@@ -80,33 +84,19 @@ export function Footer({ categories, storeConfig }: FooterProps) {
           ))}
         </div>
 
-        {/* Col 3: Layanan & Bantuan Pelanggan (4 cols) */}
-        <div className="md:col-span-4 space-y-2 text-slate-300">
-          <div className="font-bold text-white mb-2 text-sm tracking-wide">
-            Layanan &amp; Bantuan
-          </div>
-          {activeServiceLinks.map((link) => {
-            const isExternal = Boolean(link.openInNewTab) || /^https?:\/\//i.test(link.href)
-            return (
-              <div key={link.id}>
-                {isExternal ? (
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition-colors"
-                  >
-                    {link.label}
-                  </a>
-                ) : (
-                  <Link href={link.href} className="hover:text-white transition-colors">
-                    {link.label}
-                  </Link>
-                )}
-              </div>
-            )
-          })}
-        </div>
+        {/* Col 3: Layanan & Bantuan Pelanggan */}
+        <FooterLinkColumn
+          title="Layanan & Bantuan"
+          links={activeServiceLinks}
+          className="md:col-span-6 lg:col-span-3"
+        />
+
+        {/* Col 4: Informasi (Tentang, kebijakan, lokasi, kontak) */}
+        <FooterLinkColumn
+          title="Informasi"
+          links={activeInfoLinks}
+          className="md:col-span-6 lg:col-span-3"
+        />
       </div>
 
       {/* Horizontal Strip for Payments, Shipping, and Marketplaces */}
@@ -186,4 +176,20 @@ export function Footer({ categories, storeConfig }: FooterProps) {
       </div>
     </footer>
   )
+}
+
+function visibleLinks(links: StoreNavLinkItem[]): StoreNavLinkItem[] {
+  return links
+    .filter((item) => item.isActive !== false && isSafeHref(item.href))
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+}
+
+/** Rute kebijakan lama yang sudah di-redirect 301 ke `/info/kebijakan-pengiriman`. */
+const LEGACY_HREF_ALIASES: Record<string, string> = {
+  "/info/pengiriman-instan-cargo": "/info/kebijakan-pengiriman",
+  "/info/kebijakan-retur-garansi": "/info/kebijakan-pengiriman",
+}
+
+function canonicalHref(href: string): string {
+  return LEGACY_HREF_ALIASES[href] ?? href
 }

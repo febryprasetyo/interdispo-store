@@ -64,6 +64,21 @@ describe("unification CMS defaults", () => {
     expect(slugs.has("syarat-ketentuan")).toBe(true)
     expect(slugs.has("kebijakan-privasi")).toBe(true)
   })
+
+  test("every footer /info/[slug] link has a default static page", () => {
+    const slugs = new Set(DEFAULT_STATIC_PAGES.map((p) => p.slug))
+    const links = [
+      ...DEFAULT_STORE_BRANDING_POLICIES.footerServiceLinks,
+      ...DEFAULT_STORE_BRANDING_POLICIES.footerInfoLinks,
+    ]
+    for (const link of links) {
+      if (link.href.startsWith("/info/")) {
+        expect(slugs.has(link.href.slice("/info/".length))).toBe(true)
+      }
+    }
+    expect(slugs.has("tentang-interdispo")).toBe(true)
+    expect(slugs.has("hubungi-kami")).toBe(true)
+  })
 })
 
 describe("unification CMS validators", () => {

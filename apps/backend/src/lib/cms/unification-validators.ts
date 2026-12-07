@@ -47,6 +47,7 @@ export const storeBrandingPoliciesSchema = z.object({
   }),
   headerNavLinks: z.array(navLinkSchema).max(15),
   footerServiceLinks: z.array(navLinkSchema).max(15),
+  footerInfoLinks: z.array(navLinkSchema).max(15),
   businessRules: z.object({
     freeShippingThreshold: z.number().int().min(0).max(100_000_000),
     shippingInsuranceFee: z.number().int().min(0).max(10_000_000),

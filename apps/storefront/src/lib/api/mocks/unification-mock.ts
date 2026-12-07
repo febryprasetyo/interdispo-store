@@ -49,40 +49,27 @@ export const MOCK_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
       sortOrder: 2,
     },
     {
-      id: "fsl-shipping",
+      id: "fsl-edukasi",
+      label: "Artikel & Edukasi Kesehatan",
+      href: "/edukasi",
+      isActive: true,
+      sortOrder: 3,
+    },
+  ],
+  footerInfoLinks: [
+    { id: "fil-about", label: "Tentang Interdispo", href: "/info/tentang-interdispo", isActive: true, sortOrder: 1 },
+    { id: "fil-terms", label: "Syarat & Ketentuan", href: "/info/syarat-ketentuan", isActive: true, sortOrder: 2 },
+    {
+      id: "fil-shipping",
       label: "Kebijakan Pengiriman & Pengembalian",
       href: "/info/kebijakan-pengiriman",
       isActive: true,
       sortOrder: 3,
     },
-    {
-      id: "fsl-terms",
-      label: "Syarat & Ketentuan Belanja",
-      href: "/info/syarat-ketentuan",
-      isActive: true,
-      sortOrder: 4,
-    },
-    {
-      id: "fsl-privacy",
-      label: "Kebijakan Privasi Pelanggan",
-      href: "/info/kebijakan-privasi",
-      isActive: true,
-      sortOrder: 5,
-    },
-    {
-      id: "fsl-warehouse",
-      label: "Lokasi Gudang Logistik & Pusat Pengambilan",
-      href: "/lokasi-toko",
-      isActive: true,
-      sortOrder: 7,
-    },
-    {
-      id: "fsl-edukasi",
-      label: "Artikel & Edukasi Kesehatan",
-      href: "/edukasi",
-      isActive: true,
-      sortOrder: 8,
-    },
+    { id: "fil-privacy", label: "Kebijakan Privasi", href: "/info/kebijakan-privasi", isActive: true, sortOrder: 4 },
+    { id: "fil-claim", label: "Klaim Retur & Garansi", href: "/lacak-pesanan", isActive: true, sortOrder: 5 },
+    { id: "fil-location", label: "Lokasi Gudang", href: "/lokasi-toko", isActive: true, sortOrder: 6 },
+    { id: "fil-contact", label: "Hubungi Kami", href: "/info/hubungi-kami", isActive: true, sortOrder: 7 },
   ],
   businessRules: {
     freeShippingThreshold: 250000,
@@ -211,6 +198,38 @@ export const MOCK_STATIC_PAGES: StaticPageRecord[] = [
     updatedBy: null,
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt: "2026-12-01T00:00:00.000Z",
+  },
+  {
+    id: "mock-page-about",
+    slug: "tentang-interdispo",
+    title: "Tentang Interdispo Store",
+    badge: "Profil Perusahaan",
+    contentHtml:
+      "<p><strong>Interdispo Store</strong> (interdispo.id) adalah toko online resmi perlengkapan medis dan alat kesehatan yang dimiliki dan dioperasikan oleh <strong>PT Internusa Jaya Raya</strong>.</p>" +
+      "<h2>GUDANG PUSAT BERSTANDAR CDAKB</h2><p>Pesanan dikirim langsung dari Gudang Pusat di Kawasan Industri Pulogadung, Jakarta Timur sesuai standar Cara Distribusi Alat Kesehatan yang Baik (CDAKB).</p>" +
+      "<h2>PRODUK RESMI BERIZIN EDAR</h2><p>Seluruh produk memiliki izin edar resmi Kemenkes RI (AKD/AKL), baru, dan tersegel pabrik, untuk kebutuhan individu maupun fasilitas kesehatan (B2B, e-Faktur PPN).</p>",
+    seoTitle: "Tentang Interdispo Store | PT Internusa Jaya Raya",
+    seoDescription: "Profil Interdispo Store oleh PT Internusa Jaya Raya: toko resmi alat kesehatan berizin AKD/AKL Kemenkes RI.",
+    status: "published",
+    updatedBy: null,
+    createdAt: "2026-12-07T00:00:00.000Z",
+    updatedAt: "2026-12-07T00:00:00.000Z",
+  },
+  {
+    id: "mock-page-contact",
+    slug: "hubungi-kami",
+    title: "Hubungi Kami",
+    badge: "Layanan Pelanggan",
+    contentHtml:
+      "<h2>KONTAK RESMI</h2><ul><li><strong>WhatsApp CS:</strong> 0878-3492-8999</li><li><strong>Email:</strong> cs@interdispo.id</li></ul>" +
+      "<h2>JAM OPERASIONAL</h2><ul><li><strong>Senin – Jumat:</strong> 08.00 – 17.00 WIB</li><li><strong>Sabtu:</strong> 08.00 – 14.00 WIB</li><li><strong>Minggu &amp; Hari Libur Nasional:</strong> Tutup</li></ul>" +
+      "<h2>ALAMAT GUDANG PUSAT</h2><p><strong>PT Internusa Jaya Raya — Interdispo Store</strong><br>Jl. Rw. Terate II No.6, Kawasan Industri Pulogadung, RW.9, Jatinegara, Kec. Cakung, Kota Jakarta Timur, DKI Jakarta 13920</p>",
+    seoTitle: "Hubungi Kami | Interdispo Store",
+    seoDescription: "Kontak resmi Interdispo Store: WhatsApp CS, email, jam operasional, dan alamat Gudang Pusat.",
+    status: "published",
+    updatedBy: null,
+    createdAt: "2026-12-07T00:00:00.000Z",
+    updatedAt: "2026-12-07T00:00:00.000Z",
   },
 ]
 
