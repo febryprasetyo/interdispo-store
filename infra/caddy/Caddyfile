@@ -66,6 +66,11 @@ import /etc/caddy/upstreams.caddy
 		import medusa_upstream
 	}
 
+	handle /interdispo/* {
+		header Cache-Control "no-store"
+		import medusa_upstream
+	}
+
 	handle /app* {
 		header Cache-Control "no-store"
 		import medusa_upstream
@@ -79,11 +84,24 @@ import /etc/caddy/upstreams.caddy
 	}
 }
 
+# www -> apex (permanent redirect)
+www.{$APP_DOMAIN:localhost} {
+	redir https://{$APP_DOMAIN:localhost}{uri} permanent
+}
+
 # Dedicated API Subdomain (Optional / Medusa Admin & Mobile Clients)
 {$API_DOMAIN:api.localhost} {
 	import security_headers
 	encode zstd gzip
 
-	header Cache-Control "no-store"
-	import medusa_upstream
+	# Media publik (Garage bucket website), boleh di-cache edge Cloudflare
+	handle_path /media/* {
+		header Cache-Control "public, max-age=86400"
+		reverse_proxy garage-web:3902
+	}
+
+	handle {
+		header Cache-Control "no-store"
+		import medusa_upstream
+	}
 }
