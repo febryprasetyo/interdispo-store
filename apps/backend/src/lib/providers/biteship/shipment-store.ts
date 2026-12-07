@@ -127,8 +127,8 @@ export async function resolveWarehouseOrigin(): Promise<WarehouseOriginConfig> {
         contactPhone: row.phone || "0215550199",
         address:
           row.address_1 ||
-          "Jl. Rw. Terate II No.6 Kw. Industri Pulogadung, Cakung, Jakarta Timur",
-        postalCode: row.postal_code || process.env.BITESHIP_ORIGIN_POSTAL_CODE || "13920",
+          "Jl. Rawagelam II No.3, RW.9, Jatinegara, Kec. Cakung, Jakarta Timur",
+        postalCode: row.postal_code || process.env.BITESHIP_ORIGIN_POSTAL_CODE || "13930",
         areaId: "area_jkt_cakung",
         latitude,
         longitude,
@@ -140,8 +140,8 @@ export async function resolveWarehouseOrigin(): Promise<WarehouseOriginConfig> {
   return {
     contactName: "Gudang Pusat Interdispo Jakarta",
     contactPhone: "0215550199",
-    address: "Jl. Rw. Terate II No.6 Kw. Industri Pulogadung, Cakung, Jakarta Timur",
-    postalCode: process.env.BITESHIP_ORIGIN_POSTAL_CODE || "13920",
+    address: "Jl. Rawagelam II No.3, RW.9, Jatinegara, Kec. Cakung, Jakarta Timur",
+    postalCode: process.env.BITESHIP_ORIGIN_POSTAL_CODE || "13930",
     areaId: "area_jkt_cakung",
     latitude,
     longitude,

@@ -29,7 +29,7 @@ export const MOCK_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
     { id: "nav-popular", label: "Produk Terlaris", href: "/katalog?sort=popular", isActive: true, sortOrder: 2 },
     { id: "nav-promo", label: "Promo Spesial", href: "/katalog?sort=discount", isActive: true, sortOrder: 3 },
     { id: "nav-newest", label: "Produk Terbaru", href: "/katalog?sort=newest", isActive: true, sortOrder: 4 },
-    { id: "nav-warehouse", label: "Lokasi Gudang", href: "/lokasi-toko", isActive: true, sortOrder: 5 },
+    { id: "nav-warehouse", label: "Lokasi Toko", href: "/lokasi-toko", isActive: true, sortOrder: 5 },
     { id: "nav-tracking", label: "Lacak Pesanan", href: "/lacak-pesanan", isActive: true, sortOrder: 6 },
     { id: "nav-edukasi", label: "Edukasi", href: "/edukasi", isActive: true, sortOrder: 7 },
   ],
@@ -66,9 +66,9 @@ export const MOCK_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
       isActive: true,
       sortOrder: 3,
     },
-    { id: "fil-privacy", label: "Kebijakan Privasi", href: "/info/kebijakan-privasi", isActive: true, sortOrder: 4 },
+    { id: "fil-privacy", label: "Privacy Policy", href: "/info/kebijakan-privasi", isActive: true, sortOrder: 4 },
     { id: "fil-claim", label: "Klaim Retur & Garansi", href: "/lacak-pesanan", isActive: true, sortOrder: 5 },
-    { id: "fil-location", label: "Lokasi Gudang", href: "/lokasi-toko", isActive: true, sortOrder: 6 },
+    { id: "fil-location", label: "Lokasi Toko", href: "/lokasi-toko", isActive: true, sortOrder: 6 },
     { id: "fil-contact", label: "Hubungi Kami", href: "/info/hubungi-kami", isActive: true, sortOrder: 7 },
   ],
   businessRules: {
@@ -159,7 +159,7 @@ export const MOCK_STATIC_PAGES: StaticPageRecord[] = [
     title: "Kebijakan Pengiriman & Pengembalian",
     badge: "Pengiriman & Pengembalian",
     contentHtml:
-      "<h2>Pengiriman</h2><p>Pesanan dikirim langsung dari Gudang Pusat Interdispo (PT Internusa Jaya Raya) di Kawasan Industri Pulogadung, Jakarta Timur dengan standar penyimpanan CDAKB.</p><ul><li><strong>Gojek / Grab Instant (Jabodetabek):</strong> Pembayaran terkonfirmasi sebelum 15.00 WIB dikirim di hari yang sama.</li><li><strong>Ekspedisi Reguler &amp; Cargo (JNE, SiCepat, J&amp;T, Paxel):</strong> Pembayaran sebelum 17.00 WIB diproses di hari kerja yang sama (Jabodetabek 1–3 hari kerja; Luar Jabodetabek 3–7 hari kerja).</li></ul><h2>Ketentuan Pengembalian, Retur Kemasan Steril, &amp; Refund</h2><ul><li><strong>Refund Stok Habis / Pembatalan:</strong> Proses 1–3 hari kerja (kartu kredit 14–30 hari).</li><li><strong>Klaim Retur:</strong> Maksimal 48 jam setelah diterima dan wajib video unboxing utuh tanpa jeda. Produk steril yang segel pabriknya sudah dibuka tidak dapat dikembalikan kecuali cacat produksi resmi. Hubungi WhatsApp CS 0878-3492-8999.</li></ul>",
+      "<h2>Pengiriman</h2><p>Pesanan dikirim langsung dari Gudang Pusat Interdispo (PT Internusa Jaya Raya) di Cakung, Jakarta Timur dengan standar penyimpanan CDAKB.</p><ul><li><strong>Gojek / Grab Instant (Jabodetabek):</strong> Pembayaran terkonfirmasi sebelum 15.00 WIB dikirim di hari yang sama.</li><li><strong>Ekspedisi Reguler &amp; Cargo (JNE, SiCepat, J&amp;T, Paxel):</strong> Pembayaran sebelum 17.00 WIB diproses di hari kerja yang sama (Jabodetabek 1–3 hari kerja; Luar Jabodetabek 3–7 hari kerja).</li></ul><h2>Ketentuan Pengembalian, Retur Kemasan Steril, &amp; Refund</h2><ul><li><strong>Refund Stok Habis / Pembatalan:</strong> Proses 1–3 hari kerja (kartu kredit 14–30 hari).</li><li><strong>Klaim Retur:</strong> Maksimal 48 jam setelah diterima dan wajib video unboxing utuh tanpa jeda. Produk steril yang segel pabriknya sudah dibuka tidak dapat dikembalikan kecuali cacat produksi resmi. Hubungi WhatsApp CS 0878-3492-8999.</li></ul>",
     seoTitle: "Kebijakan Pengiriman & Pengembalian | Interdispo Store",
     seoDescription: "Informasi jadwal pengiriman instan Gojek/Grab, ekspedisi reguler/cargo, retur kemasan steril, dan refund di Interdispo Store.",
     status: "published",
@@ -173,8 +173,8 @@ export const MOCK_STATIC_PAGES: StaticPageRecord[] = [
     title: "Syarat & Ketentuan",
     badge: "Ketentuan Layanan",
     contentHtml:
-      "<h2>INFORMASI MENGENAI KAMI</h2><p>Situs resmi <strong>Interdispo Store</strong> (interdispo.id) dimiliki dan dioperasikan oleh <strong>PT Internusa Jaya Raya</strong> dari Gudang Pusat berstandar CDAKB di Jl. Rw. Terate II No.6, Kawasan Industri Pulogadung, Jakarta Timur. Pertanyaan dapat dikirim ke <strong>cs@interdispo.id</strong> atau WhatsApp <strong>0878-3492-8999</strong>.</p>" +
-      "<h2>SISTEM PELAYANAN</h2><p>Pemesanan online buka 24 jam (Guest Checkout maupun Member). Customer Service melayani <strong>Senin – Jumat: 08.00 – 17.00 WIB | Sabtu: 08.00 – 14.00 WIB</strong>. Stok dikunci otomatis secara real-time saat checkout. Pembatalan diajukan manual sebelum diserahkan ke kurir; penukaran/retur diproses terpusat ke Gudang Pulogadung sesuai Kebijakan Pengiriman &amp; Pengembalian (/info/kebijakan-pengiriman).</p>" +
+      "<h2>INFORMASI MENGENAI KAMI</h2><p>Situs resmi <strong>Interdispo Store</strong> (interdispo.id) dimiliki dan dioperasikan oleh <strong>PT Internusa Jaya Raya</strong> dari Gudang Pusat berstandar CDAKB di Jl. Rawagelam II No.3, RW.9, Jatinegara, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13930. Pertanyaan dapat dikirim ke <strong>cs@interdispo.id</strong> atau WhatsApp <strong>0878-3492-8999</strong>.</p>" +
+      "<h2>SISTEM PELAYANAN</h2><p>Pemesanan online buka 24 jam (Guest Checkout maupun Member). Customer Service melayani <strong>Senin – Jumat: 08.00 – 17.00 WIB | Sabtu: 08.00 – 14.00 WIB</strong>. Stok dikunci otomatis secara real-time saat checkout. Pembatalan diajukan manual sebelum diserahkan ke kurir; penukaran/retur diproses terpusat ke Gudang Pusat Interdispo sesuai Kebijakan Pengiriman &amp; Pengembalian (/info/kebijakan-pengiriman).</p>" +
       "<h2>GAMBARAN DAN KONDISI PRODUK</h2><p>Produk dikirim baru, tersegel resmi pabrik, dan bermasa kedaluwarsa panjang. Perbedaan warna layar bukan dasar klaim. Pembeli wajib memastikan kesesuaian detail &amp; izin edar AKD/AKL sebelum checkout serta menggunakan produk sesuai petunjuk kemasan/tenaga medis.</p>" +
       "<h2>HARGA</h2><p>Jika terjadi kesalahan harga/informasi akibat typo atau perubahan pemasok, Interdispo Store berhak menolak atau membatalkan pesanan termasuk yang sudah dibayar (dengan pengembalian dana penuh).</p>" +
       "<h2>PENGIRIMAN</h2><p>Pembayaran terkonfirmasi sebelum 15.00 WIB (Instan Gojek/Grab Jabodetabek) atau 17.00 WIB (Reguler/Cargo JNE, SiCepat, J&amp;T, Paxel) dikirim di hari kerja yang sama. Tersedia opsi Asuransi Pengiriman Produk Medis (+ Rp 3.500). Klaim wajib diajukan maksimal 48 jam disertai video unboxing tanpa jeda. Resi dapat dilacak di /lacak-pesanan.</p>",
@@ -202,11 +202,11 @@ export const MOCK_STATIC_PAGES: StaticPageRecord[] = [
   {
     id: "mock-page-about",
     slug: "tentang-interdispo",
-    title: "Tentang Interdispo Store",
+    title: "Tentang Interdispo",
     badge: "Profil Perusahaan",
     contentHtml:
       "<p><strong>Interdispo Store</strong> (interdispo.id) adalah toko online resmi perlengkapan medis dan alat kesehatan yang dimiliki dan dioperasikan oleh <strong>PT Internusa Jaya Raya</strong>.</p>" +
-      "<h2>GUDANG PUSAT BERSTANDAR CDAKB</h2><p>Pesanan dikirim langsung dari Gudang Pusat di Kawasan Industri Pulogadung, Jakarta Timur sesuai standar Cara Distribusi Alat Kesehatan yang Baik (CDAKB).</p>" +
+      "<h2>GUDANG PUSAT BERSTANDAR CDAKB</h2><p>Pesanan dikirim langsung dari Gudang Pusat di Cakung, Jakarta Timur sesuai standar Cara Distribusi Alat Kesehatan yang Baik (CDAKB).</p>" +
       "<h2>PRODUK RESMI BERIZIN EDAR</h2><p>Seluruh produk memiliki izin edar resmi Kemenkes RI (AKD/AKL), baru, dan tersegel pabrik, untuk kebutuhan individu maupun fasilitas kesehatan (B2B, e-Faktur PPN).</p>",
     seoTitle: "Tentang Interdispo Store | PT Internusa Jaya Raya",
     seoDescription: "Profil Interdispo Store oleh PT Internusa Jaya Raya: toko resmi alat kesehatan berizin AKD/AKL Kemenkes RI.",
@@ -223,7 +223,7 @@ export const MOCK_STATIC_PAGES: StaticPageRecord[] = [
     contentHtml:
       "<h2>KONTAK RESMI</h2><ul><li><strong>WhatsApp CS:</strong> 0878-3492-8999</li><li><strong>Email:</strong> cs@interdispo.id</li></ul>" +
       "<h2>JAM OPERASIONAL</h2><ul><li><strong>Senin – Jumat:</strong> 08.00 – 17.00 WIB</li><li><strong>Sabtu:</strong> 08.00 – 14.00 WIB</li><li><strong>Minggu &amp; Hari Libur Nasional:</strong> Tutup</li></ul>" +
-      "<h2>ALAMAT GUDANG PUSAT</h2><p><strong>PT Internusa Jaya Raya — Interdispo Store</strong><br>Jl. Rw. Terate II No.6, Kawasan Industri Pulogadung, RW.9, Jatinegara, Kec. Cakung, Kota Jakarta Timur, DKI Jakarta 13920</p>",
+      "<h2>ALAMAT GUDANG PUSAT</h2><p><strong>PT Internusa Jaya Raya — Interdispo Store</strong><br>Jl. Rawagelam II No.3, RW.9, Jatinegara, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13930</p>",
     seoTitle: "Hubungi Kami | Interdispo Store",
     seoDescription: "Kontak resmi Interdispo Store: WhatsApp CS, email, jam operasional, dan alamat Gudang Pusat.",
     status: "published",

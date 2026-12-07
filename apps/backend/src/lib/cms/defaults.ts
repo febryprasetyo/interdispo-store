@@ -259,7 +259,7 @@ const STORE_LOCATION: StoreLocationConfig = {
     subtitle: "Pengiriman Langsung Standar Klinis",
     locationName: "Interdispo — Jakarta",
     address:
-      "Jl. Rw. Terate II No.6 Kw. Industri Pulogadung, RW.9, Jatinegara, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13920",
+      "Jl. Rawagelam II No.3, RW.9, Jatinegara, Kec. Cakung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13930",
     sameDayHeading: "Jadwal Pengiriman Hari yang Sama (Same-Day)",
     sameDayRules: [
       {

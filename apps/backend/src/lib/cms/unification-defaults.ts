@@ -22,9 +22,9 @@ export const DEFAULT_FOOTER_INFO_LINKS: StoreNavLinkItem[] = [
     isActive: true,
     sortOrder: 3,
   },
-  { id: "fil-privacy", label: "Kebijakan Privasi", href: "/info/kebijakan-privasi", isActive: true, sortOrder: 4 },
+  { id: "fil-privacy", label: "Privacy Policy", href: "/info/kebijakan-privasi", isActive: true, sortOrder: 4 },
   { id: "fil-claim", label: "Klaim Retur & Garansi", href: "/lacak-pesanan", isActive: true, sortOrder: 5 },
-  { id: "fil-location", label: "Lokasi Gudang", href: "/lokasi-toko", isActive: true, sortOrder: 6 },
+  { id: "fil-location", label: "Lokasi Toko", href: "/lokasi-toko", isActive: true, sortOrder: 6 },
   { id: "fil-contact", label: "Hubungi Kami", href: "/info/hubungi-kami", isActive: true, sortOrder: 7 },
 ]
 
@@ -63,7 +63,7 @@ export const DEFAULT_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
       isActive: true,
       sortOrder: 4,
     },
-    { id: "nav-location", label: "Lokasi Gudang", href: "/lokasi-toko", isActive: true, sortOrder: 5 },
+    { id: "nav-location", label: "Lokasi Toko", href: "/lokasi-toko", isActive: true, sortOrder: 5 },
     { id: "nav-tracking", label: "Lacak Pesanan", href: "/lacak-pesanan", isActive: true, sortOrder: 6 },
     { id: "nav-edukasi", label: "Edukasi", href: "/edukasi", isActive: true, sortOrder: 7 },
   ],

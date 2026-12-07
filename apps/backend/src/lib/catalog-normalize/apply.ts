@@ -6,10 +6,10 @@ import { type CatalogNormalizationReport, DEFAULT_CATEGORY_STYLE } from "./repor
 export const WAREHOUSE = {
   name: "Gudang Pusat Interdispo Jakarta",
   address: {
-    address_1: "Jl. Rw. Terate II No.6 Kw. Industri Pulogadung, RW.9, Jatinegara, Kec. Cakung",
+    address_1: "Jl. Rawagelam II No.3, RW.9, Jatinegara, Kec. Cakung",
     city: "Kota Jakarta Timur",
     province: "DKI Jakarta",
-    postal_code: "13920",
+    postal_code: "13930",
     country_code: "id",
   },
 }

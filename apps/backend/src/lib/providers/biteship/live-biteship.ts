@@ -85,7 +85,7 @@ export class LiveBiteshipProvider implements ShippingProvider {
       ...(origin.areaId && origin.areaId.startsWith("IDN")
         ? { origin_area_id: origin.areaId }
         : {}),
-      origin_postal_code: Number(origin.postalCode) || 13920,
+      origin_postal_code: Number(origin.postalCode) || 13930,
       ...(typeof origin.latitude === "number" && typeof origin.longitude === "number"
         ? { origin_latitude: origin.latitude, origin_longitude: origin.longitude }
         : {}),
@@ -186,7 +186,7 @@ export class LiveBiteshipProvider implements ShippingProvider {
       origin_contact_name: origin.contactName,
       origin_contact_phone: origin.contactPhone,
       origin_address: origin.address,
-      origin_postal_code: Number(origin.postalCode) || 13920,
+      origin_postal_code: Number(origin.postalCode) || 13930,
       ...(typeof origin.latitude === "number" && typeof origin.longitude === "number"
         ? { origin_coordinate: { latitude: origin.latitude, longitude: origin.longitude } }
         : {}),
