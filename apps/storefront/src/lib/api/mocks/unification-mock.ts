@@ -183,10 +183,14 @@ export const MOCK_STATIC_PAGES: StaticPageRecord[] = [
   {
     id: "mock-page-terms",
     slug: "syarat-ketentuan",
-    title: "Syarat & Ketentuan Belanja Interdispo Store",
+    title: "Syarat & Ketentuan",
     badge: "Ketentuan Layanan",
     contentHtml:
-      "<h2>Ketentuan Umum</h2><p>Dengan melakukan pemesanan melalui situs Interdispo Store, pelanggan menyetujui seluruh ketentuan transaksi, ketersediaan stok real-time, serta aturan pengiriman perlengkapan medis resmi.</p>",
+      "<h2>INFORMASI MENGENAI KAMI</h2><p>Situs resmi <strong>Interdispo Store</strong> (interdispo.id) dimiliki dan dioperasikan oleh <strong>PT Internusa Jaya Raya</strong> dari Gudang Pusat berstandar CDAKB di Jl. Rw. Terate II No.6, Kawasan Industri Pulogadung, Jakarta Timur. Pertanyaan dapat dikirim ke <strong>cs@interdispo.id</strong> atau WhatsApp <strong>0878-3492-8999</strong>.</p>" +
+      "<h2>SISTEM PELAYANAN</h2><p>Pemesanan online buka 24 jam (Guest Checkout maupun Member). Customer Service melayani <strong>Senin – Jumat: 08.00 – 17.00 WIB | Sabtu: 08.00 – 14.00 WIB</strong>. Stok dikunci otomatis secara real-time saat checkout. Pembatalan diajukan manual sebelum diserahkan ke kurir; penukaran/retur diproses terpusat ke Gudang Pulogadung sesuai Kebijakan Pengiriman &amp; Pengembalian (/info/kebijakan-pengiriman).</p>" +
+      "<h2>GAMBARAN DAN KONDISI PRODUK</h2><p>Produk dikirim baru, tersegel resmi pabrik, dan bermasa kedaluwarsa panjang. Perbedaan warna layar bukan dasar klaim. Pembeli wajib memastikan kesesuaian detail &amp; izin edar AKD/AKL sebelum checkout serta menggunakan produk sesuai petunjuk kemasan/tenaga medis.</p>" +
+      "<h2>HARGA</h2><p>Jika terjadi kesalahan harga/informasi akibat typo atau perubahan pemasok, Interdispo Store berhak menolak atau membatalkan pesanan termasuk yang sudah dibayar (dengan pengembalian dana penuh).</p>" +
+      "<h2>PENGIRIMAN</h2><p>Pembayaran terkonfirmasi sebelum 15.00 WIB (Instan Gojek/Grab Jabodetabek) atau 17.00 WIB (Reguler/Cargo JNE, SiCepat, J&amp;T, Paxel) dikirim di hari kerja yang sama. Tersedia opsi Asuransi Pengiriman Produk Medis (+ Rp 3.500). Klaim wajib diajukan maksimal 48 jam disertai video unboxing tanpa jeda. Resi dapat dilacak di /lacak-pesanan.</p>",
     seoTitle: "Syarat & Ketentuan | Interdispo Store",
     seoDescription: "Syarat dan ketentuan transaksi, reservasi stok, pembayaran, dan penggunaan produk medis di Interdispo Store.",
     status: "published",
