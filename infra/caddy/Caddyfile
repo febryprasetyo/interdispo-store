@@ -30,7 +30,8 @@ import /etc/caddy/upstreams.caddy
 }
 
 # Main Storefront + Unified API/Webhook Routing
-{$APP_DOMAIN:localhost} {
+# Apex & www dilayani sama; redirect kanonis apex -> www diatur di Cloudflare Redirect Rules
+{$APP_DOMAIN:localhost}, www.{$APP_DOMAIN:localhost} {
 	import security_headers
 	encode zstd gzip
 
@@ -82,11 +83,6 @@ import /etc/caddy/upstreams.caddy
 			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
 		}
 	}
-}
-
-# www -> apex (permanent redirect)
-www.{$APP_DOMAIN:localhost} {
-	redir https://{$APP_DOMAIN:localhost}{uri} permanent
 }
 
 # Dedicated API Subdomain (Optional / Medusa Admin & Mobile Clients)
