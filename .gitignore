@@ -55,3 +55,6 @@ apps/e2e/reports/
 
 # k6 load-test output
 tests/load/results/
+
+# Sandbox golden snapshots (QA A10) — local only
+infra/sandbox/snapshots/
