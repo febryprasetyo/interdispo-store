@@ -28,3 +28,19 @@ export async function refreshCartItems(items: CartItem[]): Promise<{ items: Cart
   const kept = refreshed.filter((i): i is CartItem => i !== null)
   return { items: kept, removed: items.length - kept.length }
 }
+
+/**
+ * Applies a finished re-sync to the cart as it is NOW. The re-sync started from the stored snapshot,
+ * so the user may have changed the cart meanwhile: keep their quantities, additions and removals,
+ * only refresh product data / prices and drop lines whose product disappeared from the catalog.
+ */
+export function mergeRefreshedCart(current: CartItem[], snapshot: CartItem[], fresh: CartItem[]): CartItem[] {
+  const freshBySku = new Map(fresh.map((item) => [item.sku, item]))
+  const vanished = new Set(snapshot.filter((item) => !freshBySku.has(item.sku)).map((item) => item.sku))
+  return current
+    .filter((item) => !vanished.has(item.sku))
+    .map((item) => {
+      const live = freshBySku.get(item.sku)
+      return live ? { ...item, product: live.product, unitPrice: live.unitPrice } : item
+    })
+}

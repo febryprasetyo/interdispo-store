@@ -2,7 +2,8 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import type { Product, ProductVariant } from "@/lib/data/types"
-import { CART_STORAGE_KEY, CART_STORAGE_KEY_V1, refreshCartItems } from "@/lib/cart/refresh-cart"
+import { CART_STORAGE_KEY, CART_STORAGE_KEY_V1, mergeRefreshedCart, refreshCartItems } from "@/lib/cart/refresh-cart"
+import { clearOrderCartBackup, mergeRestoredItems } from "@/lib/cart/order-cart-backup"
 
 export interface CartItem {
   product: Product
@@ -32,6 +33,8 @@ interface CartContextValue {
   updateQuantity: (sku: string, quantity: number) => void
   removeItem: (sku: string) => void
   clearCart: () => void
+  /** Puts the lines of a cancelled order back into the cart ("Batalkan & Kembalikan Cart"). */
+  restoreItems: (items: CartItem[]) => void
   pendingOrder: PendingOrderPointer | null
   setPendingOrderPointer: (pointer: PendingOrderPointer | null) => void
   clearPendingOrder: () => void
@@ -59,8 +62,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(rawCart)
         if (Array.isArray(parsed) && parsed.length > 0) {
           setItems(parsed)
-          void refreshCartItems(parsed as CartItem[]).then(({ items: fresh, removed }) => {
-            setItems(fresh)
+          const snapshot = parsed as CartItem[]
+          void refreshCartItems(snapshot).then(({ items: fresh, removed }) => {
+            // Merge into the current cart: a plain setItems(fresh) reverted edits made while loading.
+            setItems((current) => mergeRefreshedCart(current, snapshot, fresh))
             if (removed > 0) {
               console.info(`[cart] ${removed} item tidak lagi tersedia dan dihapus dari keranjang.`)
             }
@@ -183,6 +188,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([])
   }, [])
 
+  const restoreItems = useCallback((restored: CartItem[]) => {
+    setItems((prev) => mergeRestoredItems(prev, restored))
+  }, [])
+
   const totalItems = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
     [items]
@@ -199,6 +208,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearPendingOrder = useCallback(() => {
     setPendingOrder(null)
+    clearOrderCartBackup()
   }, [])
 
   const value = useMemo<CartContextValue>(
@@ -213,6 +223,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       updateQuantity,
       removeItem,
       clearCart,
+      restoreItems,
       pendingOrder,
       setPendingOrderPointer,
       clearPendingOrder,
@@ -228,6 +239,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       updateQuantity,
       removeItem,
       clearCart,
+      restoreItems,
       pendingOrder,
       setPendingOrderPointer,
       clearPendingOrder,

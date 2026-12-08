@@ -24,6 +24,7 @@ import {
 } from "./checkout-api"
 import { useSavedAddressCheckout } from "./useSavedAddressCheckout"
 import { validateCheckoutForm } from "./checkout-validation"
+import { saveOrderCartBackup } from "@/lib/cart/order-cart-backup"
 
 export type { AppliedPromo, AvailablePromoOption, CheckoutFormErrors }
 
@@ -396,6 +397,7 @@ export function useCheckoutForm() {
       setPendingOrderPointer({ displayId: result.data.displayId, guestToken: result.data.guestToken })
       await chargeGuestOrderPayment(result.data.displayId, result.data.guestToken, selectedPaymentChannel)
       redirected = true
+      saveOrderCartBackup(result.data.displayId, items)
       clearCart()
       router.replace(`/checkout/payment/${encodeURIComponent(result.data.displayId)}?token=${encodeURIComponent(result.data.guestToken)}`)
     } catch {

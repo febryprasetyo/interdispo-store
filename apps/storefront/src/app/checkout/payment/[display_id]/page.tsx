@@ -18,6 +18,7 @@ import {
 import { PaymentInstructionPanel } from "@/components/checkout/PaymentInstructionPanel"
 import type { PaymentSimAction } from "@/components/checkout/payment/DemoPaymentSimBar"
 import { PaymentOrderSidebar } from "./PaymentOrderSidebar"
+import { takeOrderCartBackup } from "@/lib/cart/order-cart-backup"
 import {
   OrderLoadingView,
   OrderNotFoundView,
@@ -49,6 +50,7 @@ export default function DedicatedPaymentPage() {
     pendingOrder,
     clearPendingOrder,
     openDrawer,
+    restoreItems,
   } = useCart()
 
   const displayIdParam = decodeURIComponent(params?.display_id ?? "")
@@ -263,6 +265,8 @@ export default function DedicatedPaymentPage() {
         if (data.code === "ORDER_ALREADY_PAID") await refreshOrder()
         throw new Error(data.error ?? `Gagal membatalkan pesanan (${res.status}).`)
       }
+      const restored = takeOrderCartBackup(displayIdParam)
+      if (restored) restoreItems(restored)
       clearPendingOrder()
       router.push("/katalog")
       window.setTimeout(() => {
