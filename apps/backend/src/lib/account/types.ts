@@ -59,6 +59,8 @@ export interface AccountPaymentAttemptSummary {
 export interface AccountOrderSummary {
   /** Poin Dispo earned by this order (net of clawbacks); null when it earns none. */
   pointsEarned?: OrderPointsEarned | null
+  /** Poin Dispo discount (Rupiah) applied to this order. */
+  pointsDiscountAmount?: number
   orderId: string
   displayId: string
   status: string

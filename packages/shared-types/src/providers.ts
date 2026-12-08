@@ -130,6 +130,8 @@ export interface GuestOrderPayload {
   shipping_mode: ProviderMode
   subtotal: number
   discount_amount: number
+  /** Poin Dispo discount (Rupiah), separate from the promo discount. */
+  points_discount_amount?: number
   shipping_fee: number
   insurance_fee: number
   gross_amount: number

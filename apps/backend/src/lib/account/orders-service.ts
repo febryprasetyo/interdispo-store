@@ -172,10 +172,11 @@ function buildOrderSummary(
     Number(meta.subtotal ?? items.reduce((sum, item) => sum + item.subtotal, 0))
   )
   const discountAmount = Math.round(Number(meta.discount_amount ?? 0))
+  const pointsDiscountAmount = Math.round(Number(meta.points_discount_amount ?? 0))
   const shippingFee = Math.round(Number(shipment?.shipping_fee ?? meta.shipping_fee ?? 0))
   const insuranceFee = Math.round(Number(shipment?.insurance_fee ?? meta.insurance_fee ?? 0))
   const grossAmount = Math.round(
-    Number(meta.gross_amount ?? Math.max(0, subtotal - discountAmount + shippingFee + insuranceFee))
+    Number(meta.gross_amount ?? Math.max(0, subtotal - discountAmount - pointsDiscountAmount + shippingFee + insuranceFee))
   )
 
   return {
@@ -187,6 +188,7 @@ function buildOrderSummary(
     createdAt: toIso(row.created_at),
     subtotal,
     discountAmount,
+    pointsDiscountAmount,
     shippingFee,
     insuranceFee,
     grossAmount,

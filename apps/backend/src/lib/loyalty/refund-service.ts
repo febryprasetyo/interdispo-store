@@ -3,6 +3,7 @@ import { computeClawbackPoints } from "./calc"
 import { PAYMENT_REFUND_REASON, returnClaimReason } from "./constants"
 import { lockOrderEarn, voidPendingOrderEarn } from "./earn-service"
 import { newLedgerId, refreshPointsAccount, withTransaction } from "./ledger-store"
+import { reverseRedeemInTx } from "./redeem-service"
 
 /**
  * Takes back earned points for a refund on an order, once per `reason`.
@@ -56,7 +57,10 @@ export async function applyOrderClawback(
   })
 }
 
-/** Clawback for a return claim that was marked `refunded` (proportional to its refund amount). */
+/**
+ * A return claim was marked `refunded`: take back the refunded share of the points earned and
+ * give back the same share of the points used on the order. Returns the points taken back.
+ */
 export async function applyReturnClaimRefund(claimId: string): Promise<number> {
   const res = await getPgPool().query<{ order_id: string; status: string; refund_amount: string }>(
     `SELECT order_id, status, refund_amount::text AS refund_amount
@@ -65,12 +69,17 @@ export async function applyReturnClaimRefund(claimId: string): Promise<number> {
   )
   const claim = res.rows[0]
   if (!claim || claim.status !== "refunded") return 0
-  const amount = Number(claim.refund_amount)
-  return applyOrderClawback(claim.order_id, returnClaimReason(claimId), amount > 0 ? amount : null)
+  const amount = Number(claim.refund_amount) > 0 ? Number(claim.refund_amount) : null
+  const reason = returnClaimReason(claimId)
+  const taken = await applyOrderClawback(claim.order_id, reason, amount)
+  await withTransaction((client) => reverseRedeemInTx(client, claim.order_id, reason, amount))
+  return taken
 }
 
-/** Whole payment refunded at Midtrans: void a pending earn, or take back an active one in full. */
+/** Whole payment refunded at Midtrans: earned points are voided or taken back, used points returned. */
 export async function applyPaymentRefund(orderId: string): Promise<void> {
-  if (await voidPendingOrderEarn(orderId)) return
-  await applyOrderClawback(orderId, PAYMENT_REFUND_REASON, null)
+  if (!(await voidPendingOrderEarn(orderId))) {
+    await applyOrderClawback(orderId, PAYMENT_REFUND_REASON, null)
+  }
+  await withTransaction((client) => reverseRedeemInTx(client, orderId, PAYMENT_REFUND_REASON, null))
 }

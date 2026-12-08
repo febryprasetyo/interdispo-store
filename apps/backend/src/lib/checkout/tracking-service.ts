@@ -210,6 +210,7 @@ export async function trackOrder(input: TrackOrderInput): Promise<TrackOrderResu
     shippingSummary,
     subtotal: Math.round(Number(meta.subtotal ?? items.reduce((s, i) => s + i.subtotal, 0))),
     discountAmount: Math.round(Number(meta.discount_amount ?? 0)),
+    pointsDiscountAmount: Math.round(Number(meta.points_discount_amount ?? 0)),
     shippingFee: Math.round(Number(shipment?.shipping_fee ?? meta.shipping_fee ?? 0)),
     insuranceFee: Math.round(Number(shipment?.insurance_fee ?? meta.insurance_fee ?? 0)),
     grossAmount: Math.round(Number(meta.gross_amount ?? 0)),

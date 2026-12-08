@@ -1,3 +1,5 @@
+import type { LoyaltySettings } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+
 /**
  * Pure Poin Dispo arithmetic (no I/O), shared by the ledger services and unit tests.
  */
@@ -48,6 +50,47 @@ export function computeClawbackPoints(params: {
   const refund = params.refundAmount ?? 0
   const isFull = !(refund > 0) || !(params.basis > 0)
   const target = isFull ? earned : Math.round(earned * Math.min(1, refund / params.basis))
+  return Math.min(left, Math.max(0, target))
+}
+
+export interface RedeemCap {
+  usablePoints: number
+  reasonIfZero: "disabled" | "below_minimum" | "negative_balance" | null
+}
+
+/**
+ * Most points usable on a cart: limited by the balance and by `maxRedeemPercent` of the product
+ * amount (subtotal after the order-level promo). Below `minRedeemPoints` nothing is usable.
+ */
+export function computeRedeemCap(params: {
+  productAmount: number
+  activeBalance: number
+  settings: Pick<LoyaltySettings, "pointsEnabled" | "pointValueRupiah" | "minRedeemPoints" | "maxRedeemPercent">
+}): RedeemCap {
+  const { settings } = params
+  if (!settings.pointsEnabled) return { usablePoints: 0, reasonIfZero: "disabled" }
+  if (params.activeBalance < 0) return { usablePoints: 0, reasonIfZero: "negative_balance" }
+  const pct = Math.min(100, Math.max(0, settings.maxRedeemPercent))
+  const value = Math.max(1, settings.pointValueRupiah)
+  const maxByPercent = Math.floor((Math.max(0, params.productAmount) * pct) / 100 / value)
+  const usable = Math.min(Math.floor(params.activeBalance), maxByPercent)
+  if (usable < Math.max(1, settings.minRedeemPoints)) return { usablePoints: 0, reasonIfZero: "below_minimum" }
+  return { usablePoints: usable, reasonIfZero: null }
+}
+
+/** Share of the points used on an order to give back for a refund (null/0 refund = all). */
+export function computeRedeemReturnPoints(params: {
+  redeemedPoints: number
+  productAmount: number
+  refundAmount: number | null
+  alreadyReturned: number
+}): number {
+  const redeemed = Math.max(0, Math.round(params.redeemedPoints))
+  const left = Math.max(0, redeemed - Math.max(0, Math.round(params.alreadyReturned)))
+  if (left === 0) return 0
+  const refund = params.refundAmount ?? 0
+  const isFull = !(refund > 0) || !(params.productAmount > 0)
+  const target = isFull ? redeemed : Math.round(redeemed * Math.min(1, refund / params.productAmount))
   return Math.min(left, Math.max(0, target))
 }
 

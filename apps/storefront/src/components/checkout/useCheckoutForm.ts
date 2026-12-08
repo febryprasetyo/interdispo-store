@@ -9,6 +9,7 @@ import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { storefrontApi } from "@/lib/api/client"
 import type { BiteshipAreaOption, BiteshipRateOption, PaymentChannel } from "@/lib/api/types"
 import { getEffectiveShippingFee } from "@/components/checkout/CheckoutShippingSelector"
+import { usePointsRedeem } from "./usePointsRedeem"
 import type {
   AppliedPromo,
   AvailablePromoOption,
@@ -282,7 +283,12 @@ export function useCheckoutForm() {
   const shippingFee = getEffectiveShippingFee(selectedRate, isFreeShippingEligible)
   const insuranceFee = insuranceEnabled ? effectiveInsuranceFee : 0
   const promoDiscount = appliedPromo?.discountAmount ?? 0
-  const grandTotal = Math.max(0, subtotal + shippingFee + insuranceFee - promoDiscount)
+  const linePayload = useMemo(
+    () => items.map((item) => checkoutLinePayload({ sku: item.sku, variantId: findLineVariant(item.product, item)?.id || item.variantId, quantity: item.quantity })),
+    [items]
+  )
+  const pointsRedeem = usePointsRedeem({ isLoggedIn: Boolean(user), items: linePayload, promoCode: appliedPromo?.code })
+  const grandTotal = Math.max(0, subtotal + shippingFee + insuranceFee - promoDiscount - pointsRedeem.pointsDiscount)
 
   const clearFieldError = (field: keyof CheckoutFormErrors) => {
     if (errors[field]) {
@@ -365,13 +371,7 @@ export function useCheckoutForm() {
     let redirected = false
     try {
       const result = await submitAuthoritativeCheckout({
-        items: items.map((item) =>
-          checkoutLinePayload({
-            sku: item.sku,
-            variantId: findLineVariant(item.product, item)?.id || item.variantId,
-            quantity: item.quantity,
-          })
-        ),
+        items: linePayload,
         customer: {
           name: customerName.trim(),
           phone: customerPhone.trim(),
@@ -385,11 +385,13 @@ export function useCheckoutForm() {
           insuranceEnabled,
         },
         ...(appliedPromo?.code ? { promoCode: appliedPromo.code } : {}),
+        ...(pointsRedeem.pointsToRedeem > 0 ? { pointsToRedeem: pointsRedeem.pointsToRedeem } : {}),
         acceptedTerms: true,
         idempotencyKey: idempotencyKeyRef.current,
       })
 
       if (!result.ok) {
+        if (result.code?.startsWith("POINTS_")) pointsRedeem.resetAfterConflict()
         setSubmitError(result.error)
         return
       }
@@ -463,6 +465,8 @@ export function useCheckoutForm() {
     promoError,
     setPromoError,
     grandTotal,
+    pointsRedeem,
+    isLoggedIn: Boolean(user),
     acceptedTerms,
     setAcceptedTerms,
     errors,

@@ -189,6 +189,7 @@ function LacakPesananContent() {
               items={trackedOrder.items}
               subtotal={trackedOrder.subtotal}
               discountAmount={trackedOrder.discountAmount}
+              pointsDiscountAmount={trackedOrder.pointsDiscountAmount ?? 0}
               shippingFee={trackedOrder.shippingFee}
               insuranceFee={trackedOrder.insuranceFee}
               grossAmount={trackedOrder.grossAmount}

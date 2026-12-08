@@ -2,7 +2,7 @@ import { getPgPool } from "../db"
 import { safeError } from "../safe-error"
 import { OPEN_RETURN_CLAIM_STATUSES, PAYMENT_REFUND_REASON } from "./constants"
 import { activateOrderEarn, ensureEarnForOrder, voidPendingOrderEarn } from "./earn-service"
-import { applyOrderClawback, applyReturnClaimRefund } from "./refund-service"
+import { applyPaymentRefund, applyReturnClaimRefund } from "./refund-service"
 import { getLoyaltyConfig } from "./settings"
 
 export interface PointsMaintenanceResult {
@@ -83,43 +83,60 @@ export async function runPointsMaintenance(limit = 200): Promise<PointsMaintenan
   )
   await each(toVoid.rows.map((r) => r.order_id), voidPendingOrderEarn, "voided")
 
-  // 3. Active earns whose payment was refunded at Midtrans afterwards.
+  // 3. Orders whose payment was refunded at Midtrans after the earn activated or points were used.
   const refundedPayments = await pool.query<{ order_id: string }>(
-    `SELECT l.order_id
+    `SELECT DISTINCT l.order_id
      FROM interdispo_points_ledger l
-     WHERE l.entry_type = 'earn' AND l.status = 'active'
+     WHERE ((l.entry_type = 'earn' AND l.status = 'active') OR (l.entry_type = 'redeem' AND l.status = 'active'))
        AND EXISTS (
          SELECT 1 FROM interdispo_payment_attempts a
          WHERE a.order_id = l.order_id AND a.transaction_status = 'refunded'
        )
        AND NOT EXISTS (
          SELECT 1 FROM interdispo_points_ledger c
-         WHERE c.order_id = l.order_id AND c.entry_type = 'clawback' AND c.reason = $2
+         WHERE c.order_id = l.order_id AND c.reason = $2
+           AND c.entry_type = CASE WHEN l.entry_type = 'earn' THEN 'clawback' ELSE 'redeem_reversal' END
        )
      LIMIT $1`,
     [limit, PAYMENT_REFUND_REASON]
   )
   await each(
     refundedPayments.rows.map((r) => r.order_id),
-    (id) => applyOrderClawback(id, PAYMENT_REFUND_REASON, null),
+    async (id) => {
+      await applyPaymentRefund(id)
+      return true
+    },
     "paymentClawbacks"
   )
 
-  // 4. Refunded return claims whose clawback is not recorded yet.
+  // 4. Refunded return claims (reviewed in the last 30 days) whose points adjustment is missing.
   const refundedClaims = await pool.query<{ id: string }>(
     `SELECT r.id
      FROM interdispo_return_claims r
-     JOIN interdispo_points_ledger l
-       ON l.order_id = r.order_id AND l.entry_type = 'earn' AND l.status <> 'void'
      WHERE r.status = 'refunded'
-       AND NOT EXISTS (
-         SELECT 1 FROM interdispo_points_ledger c
-         WHERE c.order_id = r.order_id AND c.entry_type = 'clawback' AND c.reason = 'return:' || r.id
+       AND r.reviewed_at > NOW() - INTERVAL '30 days'
+       AND (
+         (EXISTS (SELECT 1 FROM interdispo_points_ledger e
+                  WHERE e.order_id = r.order_id AND e.entry_type = 'earn' AND e.status <> 'void')
+          AND NOT EXISTS (SELECT 1 FROM interdispo_points_ledger c
+                  WHERE c.order_id = r.order_id AND c.entry_type = 'clawback' AND c.reason = 'return:' || r.id))
+         OR
+         (EXISTS (SELECT 1 FROM interdispo_points_ledger d
+                  WHERE d.order_id = r.order_id AND d.entry_type = 'redeem' AND d.status = 'active')
+          AND NOT EXISTS (SELECT 1 FROM interdispo_points_ledger v
+                  WHERE v.order_id = r.order_id AND v.entry_type = 'redeem_reversal' AND v.reason = 'return:' || r.id))
        )
      LIMIT $1`,
     [limit]
   )
-  await each(refundedClaims.rows.map((r) => r.id), applyReturnClaimRefund, "returnClawbacks")
+  await each(
+    refundedClaims.rows.map((r) => r.id),
+    async (id) => {
+      await applyReturnClaimRefund(id)
+      return true
+    },
+    "returnClawbacks"
+  )
 
   // 5. Pending earns whose parcel was delivered and whose return window passed with no open claim.
   const due = await pool.query<{ order_id: string }>(

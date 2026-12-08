@@ -50,6 +50,7 @@ export interface CustomerOrderSummary {
   shippingStatus?: string
   subtotal: number
   discountAmount: number
+  pointsDiscountAmount: number
   shippingFee: number
   insuranceFee: number
   grossAmount: number
@@ -190,6 +191,7 @@ export function mapAccountOrder(raw: Record<string, unknown>): CustomerOrderSumm
     shippingStatus: raw.shippingStatus ? String(raw.shippingStatus) : undefined,
     subtotal: Number(raw.subtotal || 0),
     discountAmount: Number(raw.discountAmount || 0),
+    pointsDiscountAmount: Number(raw.pointsDiscountAmount || 0),
     shippingFee: Number(raw.shippingFee || 0),
     insuranceFee: Number(raw.insuranceFee || 0),
     grossAmount: Number(raw.grossAmount || 0),

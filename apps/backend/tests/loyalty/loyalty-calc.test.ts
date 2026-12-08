@@ -1,6 +1,8 @@
 import {
   addMonths,
   computeClawbackPoints,
+  computeRedeemCap,
+  computeRedeemReturnPoints,
   computeEarnBasis,
   computeEarnPoints,
 } from "../../src/lib/loyalty/calc"
@@ -73,6 +75,39 @@ describe("Poin Dispo calc", () => {
       expect(
         computeClawbackPoints({ earnedPoints: 12, basis: 120000, refundAmount: 999999, alreadyClawedBack: 0 })
       ).toBe(12)
+    })
+  })
+
+  describe("computeRedeemCap", () => {
+    const settings = { pointsEnabled: true, pointValueRupiah: 100, minRedeemPoints: 50, maxRedeemPercent: 50 }
+
+    test("caps at 50% of the product amount and at the balance", () => {
+      expect(computeRedeemCap({ productAmount: 50000, activeBalance: 1000, settings })).toEqual({
+        usablePoints: 250,
+        reasonIfZero: null,
+      })
+      expect(computeRedeemCap({ productAmount: 50000, activeBalance: 120, settings })).toEqual({
+        usablePoints: 120,
+        reasonIfZero: null,
+      })
+    })
+
+    test("blocks below the minimum, on a negative balance, and when the program is off", () => {
+      expect(computeRedeemCap({ productAmount: 50000, activeBalance: 49, settings }).reasonIfZero).toBe("below_minimum")
+      expect(computeRedeemCap({ productAmount: 8000, activeBalance: 500, settings }).reasonIfZero).toBe("below_minimum")
+      expect(computeRedeemCap({ productAmount: 50000, activeBalance: -3, settings }).reasonIfZero).toBe("negative_balance")
+      expect(
+        computeRedeemCap({ productAmount: 50000, activeBalance: 500, settings: { ...settings, pointsEnabled: false } })
+      ).toEqual({ usablePoints: 0, reasonIfZero: "disabled" })
+    })
+  })
+
+  describe("computeRedeemReturnPoints", () => {
+    test("returns the refunded share, all of it for a full refund, never more than left", () => {
+      expect(computeRedeemReturnPoints({ redeemedPoints: 80, productAmount: 50000, refundAmount: 25000, alreadyReturned: 0 })).toBe(40)
+      expect(computeRedeemReturnPoints({ redeemedPoints: 80, productAmount: 50000, refundAmount: null, alreadyReturned: 0 })).toBe(80)
+      expect(computeRedeemReturnPoints({ redeemedPoints: 80, productAmount: 50000, refundAmount: 50000, alreadyReturned: 40 })).toBe(40)
+      expect(computeRedeemReturnPoints({ redeemedPoints: 80, productAmount: 50000, refundAmount: 50000, alreadyReturned: 80 })).toBe(0)
     })
   })
 

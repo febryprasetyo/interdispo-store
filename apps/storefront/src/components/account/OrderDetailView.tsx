@@ -157,6 +157,14 @@ export function OrderDetailView({
             </span>
           </div>
         )}
+        {order.pointsDiscountAmount > 0 && (
+          <div className="flex justify-between text-slate-600">
+            <span>Potongan Poin</span>
+            <span className="font-mono text-emerald-600">
+              -{formatRupiah(order.pointsDiscountAmount)}
+            </span>
+          </div>
+        )}
         <div className="flex justify-between text-slate-600">
           <span>Ongkos Kirim ({courierName})</span>
           <span className="font-mono">{formatRupiah(order.shippingFee)}</span>

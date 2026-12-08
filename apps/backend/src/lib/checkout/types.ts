@@ -47,6 +47,7 @@ export interface CheckoutCompleteInput {
   customer: CheckoutCustomerInput
   shipping: CheckoutShippingInput
   promoCode?: string
+  pointsToRedeem?: number
   acceptedTerms: boolean
   idempotencyKey: string
   customerId?: string | null
@@ -60,6 +61,8 @@ export interface CheckoutCompleteResult {
   grossAmount: number
   subtotal: number
   discountAmount: number
+  pointsRedeemed?: number
+  pointsDiscountAmount?: number
   shippingFee: number
   insuranceFee: number
   expiresAt: string
@@ -87,6 +90,7 @@ export interface TrackOrderResult {
   shippingSummary: string
   subtotal: number
   discountAmount: number
+  pointsDiscountAmount?: number
   shippingFee: number
   insuranceFee: number
   grossAmount: number

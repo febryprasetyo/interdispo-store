@@ -1,4 +1,4 @@
-import type { PromotionPublicItem, ProviderMode } from "@interdispo/shared-types"
+import type { CheckoutPointsQuote, PromotionPublicItem, ProviderMode } from "@interdispo/shared-types"
 import { formatRupiah } from "@/lib/data/format"
 import type { BiteshipAreaOption, BiteshipRateOption } from "@/lib/api/types"
 import type { AvailablePromoOption } from "./checkout-constants"
@@ -32,6 +32,7 @@ export interface CheckoutCompleteRequest {
     insuranceEnabled: boolean
   }
   promoCode?: string
+  pointsToRedeem?: number
   acceptedTerms: true
   idempotencyKey: string
 }
@@ -134,7 +135,7 @@ export async function submitAuthoritativeCheckout(
   payload: CheckoutCompleteRequest
 ): Promise<
   | { ok: true; data: CheckoutCompleteApiResponse }
-  | { ok: false; error: string }
+  | { ok: false; error: string; code?: string }
 > {
   const res = await fetch("/api/store/interdispo/checkout/complete", {
     method: "POST",
@@ -165,6 +166,7 @@ export async function submitAuthoritativeCheckout(
     return {
       ok: false,
       error: data.error ?? data.message ?? `Gagal membuat pesanan (${res.status}).`,
+      code: data.code,
     }
   }
 
@@ -189,4 +191,20 @@ export async function chargeGuestOrderPayment(
   } catch {
     return false
   }
+}
+
+/** Poin Dispo usable on the cart; null when the quote cannot be loaded. */
+export async function fetchPointsQuote(payload: {
+  items: CheckoutCompleteRequest["items"]
+  promoCode?: string
+}): Promise<CheckoutPointsQuote | null> {
+  const res = await fetch("/api/store/interdispo/checkout/points-quote", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+  })
+  if (!res.ok) return null
+  const data = (await res.json().catch(() => ({}))) as { quote?: CheckoutPointsQuote }
+  return data.quote ?? null
 }

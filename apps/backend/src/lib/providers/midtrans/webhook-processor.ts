@@ -7,7 +7,7 @@ import { shouldApplyTransition } from "./payment-state-machine"
 import { enqueueOrderPaymentPaidEmail } from "../../notifications/email-outbox-service"
 import type { MidtransNotificationResult, MidtransWebhookBody } from "./types"
 import { safeError } from "../../safe-error"
-import { applyPaymentRefund, ensureEarnForOrder } from "../../loyalty"
+import { ORDER_CANCELED_REASON, applyPaymentRefund, ensureEarnForOrder, reverseRedeemInTx } from "../../loyalty"
 
 interface AttemptRow {
   id: string
@@ -159,6 +159,9 @@ export async function releaseReservationsAndCancelOrder(
      WHERE id = $1 AND deleted_at IS NULL AND status <> 'canceled'`,
     [orderId]
   )
+
+  // Poin Dispo: points used on an order that never got paid go back, in the same transaction.
+  await reverseRedeemInTx(client, orderId, ORDER_CANCELED_REASON, null)
 }
 
 /**

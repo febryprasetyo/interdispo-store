@@ -287,6 +287,7 @@ export default function DedicatedPaymentPage() {
         paymentMode: guestOrder.payment_mode,
         subtotal: guestOrder.subtotal,
         discountAmount: guestOrder.discount_amount,
+        pointsDiscountAmount: guestOrder.points_discount_amount ?? 0,
         shippingFee: guestOrder.shipping_fee,
         insuranceFee: guestOrder.insurance_fee,
         grossAmount: guestOrder.gross_amount,
@@ -460,6 +461,7 @@ export default function DedicatedPaymentPage() {
           items={resolvedView.items}
           subtotal={resolvedView.subtotal}
           discountAmount={resolvedView.discountAmount}
+          pointsDiscountAmount={resolvedView.pointsDiscountAmount}
           shippingFee={resolvedView.shippingFee}
           insuranceFee={resolvedView.insuranceFee}
           grossAmount={resolvedView.grossAmount}

@@ -113,6 +113,8 @@ export async function persistCheckoutOrder(
     subtotal: number
     discountAmount: number
     orderDiscountAmount?: number
+    pointsRedeemed?: number
+    pointsDiscountAmount?: number
     shippingFee: number
     insuranceFee: number
     grossAmount: number
@@ -196,6 +198,8 @@ export async function persistCheckoutOrder(
     subtotal: params.subtotal,
     discount_amount: params.discountAmount,
     order_discount_amount: params.orderDiscountAmount ?? params.discountAmount,
+    points_redeemed: params.pointsRedeemed ?? 0,
+    points_discount_amount: params.pointsDiscountAmount ?? 0,
     shipping_fee: params.shippingFee,
     insurance_fee: params.insuranceFee,
     gross_amount: params.grossAmount,
@@ -346,7 +350,7 @@ export async function persistCheckoutOrder(
       JSON.stringify({
         item_subtotal: params.subtotal,
         subtotal: params.subtotal,
-        discount_total: params.discountAmount,
+        discount_total: params.discountAmount + (params.pointsDiscountAmount ?? 0),
         shipping_subtotal: params.shippingFee,
         insurance_fee: params.insuranceFee,
         total: params.grossAmount,
@@ -364,8 +368,9 @@ export async function persistCheckoutOrder(
   await client.query(
     `INSERT INTO interdispo_order_meta (
        order_id, display_id, guest_token_hash, customer_contact,
-       payment_status, payment_mode, shipping_mode, expires_at, idempotency_key
-     ) VALUES ($1, $2, $3, $4, 'awaiting_method', $5, $6, $7, $8)`,
+       payment_status, payment_mode, shipping_mode, expires_at, idempotency_key,
+       points_redeemed, points_discount_amount
+     ) VALUES ($1, $2, $3, $4, 'awaiting_method', $5, $6, $7, $8, $9, $10)`,
     [
       orderId,
       displayId,
@@ -375,6 +380,8 @@ export async function persistCheckoutOrder(
       params.shippingMode,
       expiresAtDate,
       input.idempotencyKey,
+      params.pointsRedeemed ?? 0,
+      params.pointsDiscountAmount ?? 0,
     ]
   )
 

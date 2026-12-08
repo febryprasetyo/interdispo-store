@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { ArrowRight, Check, Loader2, ShieldCheck, Tag, X } from "lucide-react"
+import { useEffect, useState, type ReactNode } from "react"
+import { ArrowRight, Check, Coins, Loader2, ShieldCheck, Tag, X } from "lucide-react"
 import type { PromotionPublicItem } from "@interdispo/shared-types"
 import type { CartItem } from "@/context/CartContext"
 import type { BiteshipRateOption, PaymentChannel } from "@/lib/api/types"
@@ -28,6 +28,9 @@ export interface OrderSummarySidebarProps {
   onPromoInputChange: (value: string) => void
   onApplyPromo: (code?: string) => void
   onRemovePromo: () => void
+  /** Poin Dispo card rendered under the promo card, and the discount it applies. */
+  pointsCard?: ReactNode
+  pointsDiscount?: number
 }
 
 function formatPromoChipLabel(promo: PromotionPublicItem): string {
@@ -55,6 +58,8 @@ export function OrderSummarySidebar({
   onPromoInputChange,
   onApplyPromo,
   onRemovePromo,
+  pointsCard,
+  pointsDiscount = 0,
 }: OrderSummarySidebarProps) {
   const [livePromotions, setLivePromotions] = useState<AvailablePromoOption[]>([])
 
@@ -167,6 +172,8 @@ export function OrderSummarySidebar({
         onSelect={onSelectPaymentChannel}
       />
 
+      {pointsCard}
+
       <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="border-b border-slate-200 pb-3 text-lg font-bold text-[#01244D]">
           Ringkasan Pesanan
@@ -240,6 +247,16 @@ export function OrderSummarySidebar({
               <span className="font-mono font-bold tabular-nums">
                 -{formatRupiah(appliedPromo.discountAmount)}
               </span>
+            </div>
+          )}
+
+          {pointsDiscount > 0 && (
+            <div className="flex items-center justify-between text-amber-700 font-semibold">
+              <span className="flex items-center gap-1">
+                <Coins className="h-3.5 w-3.5" />
+                Potongan Poin
+              </span>
+              <span className="font-mono font-bold tabular-nums">-{formatRupiah(pointsDiscount)}</span>
             </div>
           )}
 

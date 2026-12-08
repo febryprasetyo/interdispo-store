@@ -5,6 +5,8 @@ import { hashGuestToken } from "../payments"
 import { validatePromotionCode } from "../promotions"
 import { getShippingAreaById, getShippingMode, getShippingProvider } from "../providers/biteship"
 import { getPaymentMode } from "../providers/midtrans"
+import { PointsRedeemError, applyRedeemInTx, getLoyaltyConfig } from "../loyalty"
+import type { LoyaltySettings } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { lockAndVerifyStock, resolveCheckoutItems } from "./checkout-items"
 import { type ResolvedCheckoutItem, persistCheckoutOrder } from "./order-persistence"
 import { CheckoutError, type CheckoutCompleteInput, type CheckoutCompleteResult } from "./types"
@@ -49,6 +51,8 @@ async function findExistingIdempotentOrder(
     grossAmount: Math.round(Number(meta.gross_amount ?? 0)),
     subtotal: Math.round(Number(meta.subtotal ?? 0)),
     discountAmount: Math.round(Number(meta.discount_amount ?? 0)),
+    pointsRedeemed: Math.round(Number(meta.points_redeemed ?? 0)),
+    pointsDiscountAmount: Math.round(Number(meta.points_discount_amount ?? 0)),
     shippingFee: Math.round(Number(meta.shipping_fee ?? 0)),
     insuranceFee: Math.round(Number(meta.insurance_fee ?? 0)),
     expiresAt:
@@ -74,6 +78,11 @@ interface CheckoutQuote {
   discountAmount: number
   /** Promo discount on products only (excludes the shipping discount); points are earned after it. */
   orderDiscountAmount: number
+  /** Product subtotal after the order-level promo: the base for the points cap and earn basis. */
+  productAmount: number
+  pointsRedeemed: number
+  pointsDiscountAmount: number
+  loyaltySettings: LoyaltySettings | null
   shippingFee: number
   insuranceFee: number
   grossAmount: number
@@ -137,6 +146,23 @@ async function buildCheckoutQuote(input: CheckoutCompleteInput): Promise<Checkou
     appliedPromoCode = promoEval.promotion?.code ?? input.promoCode.trim().toUpperCase()
   }
 
+  // Poin Dispo: priced here, spent (and re-validated against the locked balance) in the transaction.
+  const productAmount = Math.max(0, subtotal - orderDiscount)
+  let pointsRedeemed = 0
+  let pointsDiscountAmount = 0
+  let loyaltySettings: LoyaltySettings | null = null
+  if (input.pointsToRedeem && input.pointsToRedeem > 0) {
+    if (!input.customerId) {
+      throw new CheckoutError(400, "POINTS_NOT_ALLOWED", "Masuk ke akun Anda untuk memakai poin.")
+    }
+    loyaltySettings = (await getLoyaltyConfig()).settings
+    pointsRedeemed = Math.round(input.pointsToRedeem)
+    pointsDiscountAmount = pointsRedeemed * loyaltySettings.pointValueRupiah
+    if (pointsDiscountAmount > productAmount) {
+      throw new CheckoutError(409, "POINTS_BALANCE_CHANGED", "Potongan poin melebihi batas untuk keranjang ini.")
+    }
+  }
+
   return {
     resolvedItems,
     matchedRate,
@@ -144,9 +170,16 @@ async function buildCheckoutQuote(input: CheckoutCompleteInput): Promise<Checkou
     subtotal,
     discountAmount: orderDiscount + shippingDiscount,
     orderDiscountAmount: orderDiscount,
+    productAmount,
+    pointsRedeemed,
+    pointsDiscountAmount,
+    loyaltySettings,
     shippingFee,
     insuranceFee,
-    grossAmount: Math.max(0, subtotal - orderDiscount + Math.max(0, shippingFee - shippingDiscount) + insuranceFee),
+    grossAmount: Math.max(
+      0,
+      productAmount - pointsDiscountAmount + Math.max(0, shippingFee - shippingDiscount) + insuranceFee
+    ),
     appliedPromoId,
     appliedPromoCode,
   }
@@ -225,6 +258,8 @@ export async function completeServerAuthoritativeCheckout(
       subtotal: quote.subtotal,
       discountAmount: quote.discountAmount,
       orderDiscountAmount: quote.orderDiscountAmount,
+      pointsRedeemed: quote.pointsRedeemed,
+      pointsDiscountAmount: quote.pointsDiscountAmount,
       shippingFee: quote.shippingFee,
       insuranceFee: quote.insuranceFee,
       grossAmount: quote.grossAmount,
@@ -233,6 +268,23 @@ export async function completeServerAuthoritativeCheckout(
       paymentMode,
       shippingMode,
     })
+
+    if (quote.pointsRedeemed > 0 && quote.loyaltySettings) {
+      try {
+        await applyRedeemInTx(client, {
+          customerId: input.customerId,
+          orderId: persisted.orderId,
+          points: quote.pointsRedeemed,
+          productAmount: quote.productAmount,
+          settings: quote.loyaltySettings,
+        })
+      } catch (err) {
+        if (err instanceof PointsRedeemError) {
+          throw new CheckoutError(err.code === "POINTS_BALANCE_CHANGED" ? 409 : 400, err.code, err.message)
+        }
+        throw err
+      }
+    }
 
     await client.query("COMMIT")
 
@@ -243,6 +295,8 @@ export async function completeServerAuthoritativeCheckout(
       grossAmount: quote.grossAmount,
       subtotal: quote.subtotal,
       discountAmount: quote.discountAmount,
+      pointsRedeemed: quote.pointsRedeemed,
+      pointsDiscountAmount: quote.pointsDiscountAmount,
       shippingFee: quote.shippingFee,
       insuranceFee: quote.insuranceFee,
       expiresAt: persisted.expiresAt,

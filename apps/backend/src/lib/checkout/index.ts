@@ -8,6 +8,7 @@ export {
   simulateAdminShipmentStep,
 } from "./admin-shipping-service"
 export { completeServerAuthoritativeCheckout } from "./checkout-service"
+export { quoteCheckoutPoints } from "./points-quote"
 export {
   reconcilePendingPayments,
   type ReconcilePendingPaymentsOptions,
@@ -38,6 +39,7 @@ export {
 } from "./types"
 export {
   validateCheckoutInput,
+  validatePointsQuoteInput,
   validateRatesInput,
   validateTrackOrderInput,
 } from "./validators"

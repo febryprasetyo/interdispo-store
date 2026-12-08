@@ -12,6 +12,7 @@ export interface TrackedItemsSummaryProps {
   items: GuestOrderItemSummary[]
   subtotal: number
   discountAmount: number
+  pointsDiscountAmount?: number
   shippingFee: number
   insuranceFee: number
   grossAmount: number
@@ -22,6 +23,7 @@ export function TrackedItemsSummary({
   items,
   subtotal,
   discountAmount,
+  pointsDiscountAmount = 0,
   shippingFee,
   insuranceFee,
   grossAmount,
@@ -76,6 +78,12 @@ export function TrackedItemsSummary({
           <div className="flex justify-between text-[#048987] font-semibold">
             <span>Diskon Promo</span>
             <span className="font-mono tabular-nums">-{formatRupiah(discountAmount)}</span>
+          </div>
+        )}
+        {pointsDiscountAmount > 0 && (
+          <div className="flex justify-between text-[#048987] font-semibold">
+            <span>Potongan Poin</span>
+            <span className="font-mono tabular-nums">-{formatRupiah(pointsDiscountAmount)}</span>
           </div>
         )}
         <div className="flex justify-between pt-2 border-t border-slate-200 font-bold text-[#01244D]">

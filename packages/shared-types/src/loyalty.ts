@@ -63,8 +63,21 @@ export interface OrderPointsEarned {
   status: PointsEntryStatus
 }
 
+export type PointsRedeemBlockReason =
+  | "disabled"
+  | "not_logged_in"
+  | "below_minimum"
+  | "negative_balance"
+
+/** What the signed-in customer can use on the current cart (POST checkout/points-quote). */
 export interface CheckoutPointsQuote {
+  activeBalance: number
+  /** Most points usable on this cart (0 when blocked). */
   usablePoints: number
+  /** Rupiah value of `usablePoints`. */
   discountAmount: number
-  reasonIfZero: "disabled" | "not_logged_in" | "below_minimum" | "negative_balance" | null
+  pointValueRupiah: number
+  minRedeemPoints: number
+  maxRedeemPercent: number
+  reasonIfZero: PointsRedeemBlockReason | null
 }

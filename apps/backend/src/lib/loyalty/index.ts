@@ -4,4 +4,11 @@ export { getLoyaltyConfig } from "./settings"
 export { ensureEarnForOrder, activateOrderEarn, voidPendingOrderEarn } from "./earn-service"
 export { applyOrderClawback, applyReturnClaimRefund, applyPaymentRefund } from "./refund-service"
 export { runPointsMaintenance, type PointsMaintenanceResult } from "./maintenance"
+export {
+  ORDER_CANCELED_REASON,
+  PointsRedeemError,
+  applyRedeemInTx,
+  quoteRedeem,
+  reverseRedeemInTx,
+} from "./redeem-service"
 export { getPointsSummary, listPointsHistory, getOrderPointsMap } from "./account-service"

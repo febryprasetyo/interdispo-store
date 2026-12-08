@@ -1,8 +1,11 @@
 import { Client } from "pg"
 import * as dotenv from "dotenv"
 import { getPgPool } from "../../src/lib/db"
+import { withTransaction } from "../../src/lib/loyalty/ledger-store"
 import {
   activateOrderEarn,
+  applyRedeemInTx,
+  DEFAULT_LOYALTY_SETTINGS,
   applyPaymentRefund,
   applyReturnClaimRefund,
   ensureEarnForOrder,
@@ -173,6 +176,45 @@ describe("Poin Dispo ledger (migration 014)", () => {
     expect(await ledger(small.orderId)).toHaveLength(0)
   })
 
+  test("a partial return gives back the same share of the points used; a payment refund the rest", async () => {
+    const source = await seedOrder({ key: "spendsrc" })
+    await ensureEarnForOrder(source.orderId)
+    await activateOrderEarn(source.orderId, 12)
+    // Top the member up to 100 active points through the earn on a large order.
+    await client.query(
+      `UPDATE interdispo_points_ledger SET points = 100, remaining = 100 WHERE order_id = $1 AND entry_type = 'earn'`,
+      [source.orderId]
+    )
+
+    const spend = await seedOrder({ key: "spend" })
+    await client.query(`UPDATE "order" SET customer_id = $1 WHERE id = $2`, [source.customerId, spend.orderId])
+    await withTransaction((tx) =>
+      applyRedeemInTx(tx, {
+        customerId: source.customerId,
+        orderId: spend.orderId,
+        points: 80,
+        productAmount: 50000,
+        settings: DEFAULT_LOYALTY_SETTINGS,
+      })
+    )
+    await expect(getPointsSummary(source.customerId)).resolves.toMatchObject({ activeBalance: 20 })
+
+    const claimId = `${P}ret_spend`
+    await client.query(
+      `INSERT INTO interdispo_return_claims
+         (id, order_id, display_id, customer_id, customer_name, customer_contact, reason, description,
+          unboxing_video_url, items, refund_amount, status)
+       VALUES ($1, $2, 'IDP-spend', $3, 'x', 'x', 'x', 'x', 'x', '[]'::jsonb, 25000, 'refunded')`,
+      [claimId, spend.orderId, source.customerId]
+    )
+    await applyReturnClaimRefund(claimId)
+    await applyReturnClaimRefund(claimId)
+    await expect(getPointsSummary(source.customerId)).resolves.toMatchObject({ activeBalance: 60 })
+
+    await applyPaymentRefund(spend.orderId)
+    await expect(getPointsSummary(source.customerId)).resolves.toMatchObject({ activeBalance: 100 })
+  })
+
   test("the ledger rejects a second earn for the same order", async () => {
     const { customerId, orderId } = await seedOrder({ key: "unique" })
     await ensureEarnForOrder(orderId)
@@ -182,6 +224,6 @@ describe("Poin Dispo ledger (migration 014)", () => {
          VALUES ($1, $2, $3, 'earn', 'pending', 5)`,
         [`${P}dup`, customerId, orderId]
       )
-    ).rejects.toThrow(/uq_points_ledger_order_entry/)
+    ).rejects.toThrow(/uq_points_ledger_order_earn_redeem/)
   })
 })

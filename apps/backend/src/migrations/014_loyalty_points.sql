@@ -29,10 +29,17 @@ CREATE TABLE IF NOT EXISTS interdispo_points_ledger (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- One earn / redeem / redeem_reversal per order: webhook and job replays are no-ops.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_points_ledger_order_entry
+-- One earn and one redeem per order: webhook and job replays are no-ops.
+-- (An early sandbox build also covered redeem_reversal here; partial returns need several.)
+DROP INDEX IF EXISTS uq_points_ledger_order_entry;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_points_ledger_order_earn_redeem
   ON interdispo_points_ledger (order_id, entry_type)
-  WHERE order_id IS NOT NULL AND entry_type IN ('earn', 'redeem', 'redeem_reversal');
+  WHERE order_id IS NOT NULL AND entry_type IN ('earn', 'redeem');
+
+-- One points return per (order, cause): 'order_canceled', 'payment_refund', 'return:<claim_id>'.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_points_ledger_reversal_reason
+  ON interdispo_points_ledger (order_id, reason)
+  WHERE entry_type = 'redeem_reversal';
 
 -- One clawback per (order, cause), e.g. reason 'return:<claim_id>' or 'payment_refund'.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_points_ledger_clawback_reason

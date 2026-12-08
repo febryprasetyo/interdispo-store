@@ -15,6 +15,7 @@ export interface PaymentOrderSidebarProps {
   items: PaymentOrderSidebarItem[]
   subtotal: number
   discountAmount: number
+  pointsDiscountAmount?: number
   shippingFee: number
   insuranceFee: number
   grossAmount: number
@@ -33,6 +34,7 @@ export function PaymentOrderSidebar({
   items,
   subtotal,
   discountAmount,
+  pointsDiscountAmount = 0,
   shippingFee,
   insuranceFee,
   grossAmount,
@@ -102,6 +104,14 @@ export function PaymentOrderSidebar({
               <span>Diskon Promo</span>
               <span className="font-mono font-bold tabular-nums">
                 -{formatRupiah(discountAmount)}
+              </span>
+            </div>
+          )}
+          {pointsDiscountAmount > 0 && (
+            <div className="flex justify-between text-[#048987] font-semibold">
+              <span>Potongan Poin</span>
+              <span className="font-mono font-bold tabular-nums">
+                -{formatRupiah(pointsDiscountAmount)}
               </span>
             </div>
           )}

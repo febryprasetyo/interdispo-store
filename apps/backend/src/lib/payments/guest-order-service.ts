@@ -145,6 +145,7 @@ async function loadOrderItemsAndTotals(orderRow: OrderMetaJoinedRow): Promise<{
   items: GuestOrderItemSummary[]
   subtotal: number
   discountAmount: number
+  pointsDiscountAmount: number
   shippingFee: number
   insuranceFee: number
   grossAmount: number
@@ -225,10 +226,12 @@ async function loadOrderItemsAndTotals(orderRow: OrderMetaJoinedRow): Promise<{
   const ship = shipRes.rows[0]
 
   const subtotal = Number(totals.item_subtotal ?? totals.subtotal ?? meta.subtotal ?? itemsSubtotal)
-  const discountAmount = Number(totals.discount_total ?? meta.discount_amount ?? 0)
+  // discount_total includes the Poin Dispo discount; show it apart from the promo discount.
+  const pointsDiscountAmount = Number(meta.points_discount_amount ?? 0)
+  const discountAmount = Math.max(0, Number(totals.discount_total ?? meta.discount_amount ?? 0) - pointsDiscountAmount)
   const shippingFee = Number(ship?.shipping_fee ?? totals.shipping_subtotal ?? meta.shipping_fee ?? 0)
   const insuranceFee = Number(ship?.insurance_fee ?? meta.insurance_fee ?? 0)
-  const computedTotal = Math.max(0, Math.round(subtotal - discountAmount + shippingFee + insuranceFee))
+  const computedTotal = Math.max(0, Math.round(subtotal - discountAmount - pointsDiscountAmount + shippingFee + insuranceFee))
   const grossAmount = Number(totals.total ?? meta.gross_amount ?? computedTotal)
 
   const addr = addrRes.rows[0]
@@ -246,6 +249,7 @@ async function loadOrderItemsAndTotals(orderRow: OrderMetaJoinedRow): Promise<{
     items,
     subtotal: Math.round(subtotal),
     discountAmount: Math.round(discountAmount),
+    pointsDiscountAmount: Math.round(pointsDiscountAmount),
     shippingFee: Math.round(shippingFee),
     insuranceFee: Math.round(insuranceFee),
     grossAmount: Math.round(grossAmount),
@@ -317,6 +321,7 @@ export async function getGuestOrderPayload(
     shipping_mode: (orderRow.shipping_mode === "live" ? "live" : "mock") as ProviderMode,
     subtotal: financials.subtotal,
     discount_amount: financials.discountAmount,
+    points_discount_amount: financials.pointsDiscountAmount,
     shipping_fee: financials.shippingFee,
     insurance_fee: financials.insuranceFee,
     gross_amount: financials.grossAmount,

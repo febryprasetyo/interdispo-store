@@ -18,6 +18,7 @@ export interface LiveTrackedOrder {
   shippingSummary: string
   subtotal: number
   discountAmount: number
+  pointsDiscountAmount?: number
   shippingFee: number
   insuranceFee: number
   grossAmount: number

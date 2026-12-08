@@ -9,10 +9,13 @@ import { RecipientInfoSection } from "@/components/checkout/RecipientInfoSection
 import { ShippingAddressSection } from "@/components/checkout/ShippingAddressSection"
 import { UnboxingPolicySection } from "@/components/checkout/UnboxingPolicySection"
 import { OrderSummarySidebar } from "@/components/checkout/OrderSummarySidebar"
+import { PointsRedeemCard } from "@/components/checkout/PointsRedeemCard"
+import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { PinpointMapModal } from "@/components/checkout/PinpointMapModal"
 
 export default function CheckoutPage() {
   const form = useCheckoutForm()
+  const { policies } = useStoreSettings()
 
   return (
     <div className="mx-auto max-w-[1536px] px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-12">
@@ -250,6 +253,14 @@ export default function CheckoutPage() {
             }}
             onApplyPromo={form.handleApplyPromo}
             onRemovePromo={form.handleRemovePromo}
+            pointsDiscount={form.pointsRedeem.pointsDiscount}
+            pointsCard={
+              <PointsRedeemCard
+                isLoggedIn={form.isLoggedIn}
+                label={policies.loyaltyPointsLabel}
+                redeem={form.pointsRedeem}
+              />
+            }
           />
         </form>
       )}

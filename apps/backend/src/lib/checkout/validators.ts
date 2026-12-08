@@ -11,6 +11,23 @@ const checkoutItemSchema = z
     message: "Setiap item wajib memiliki variantId atau sku.",
   })
 
+const pointsQuoteSchema = z.object({
+  items: z.array(checkoutItemSchema).min(1, "Keranjang belanja tidak boleh kosong."),
+  promoCode: z.string().trim().optional(),
+})
+
+export type PointsQuoteInput = z.infer<typeof pointsQuoteSchema>
+
+export function validatePointsQuoteInput(
+  raw: unknown
+): { success: true; data: PointsQuoteInput } | { success: false; message: string } {
+  const parsed = pointsQuoteSchema.safeParse(raw)
+  if (!parsed.success) {
+    return { success: false, message: parsed.error.issues[0]?.message ?? "Data tidak valid." }
+  }
+  return { success: true, data: parsed.data }
+}
+
 const checkoutSchema = z.object({
   items: z.array(checkoutItemSchema).min(1, "Keranjang belanja tidak boleh kosong."),
   customer: z.object({
@@ -30,6 +47,8 @@ const checkoutSchema = z.object({
     insuranceEnabled: z.boolean().default(false),
   }),
   promoCode: z.string().trim().optional(),
+  /** Poin Dispo to spend on this order (signed-in customers only; validated in the transaction). */
+  pointsToRedeem: z.number().int().min(0).max(10_000_000).optional(),
   acceptedTerms: z.literal(true, {
     errorMap: () => ({ message: "Anda wajib menyetujui syarat & ketentuan unboxing paket." }),
   }),
