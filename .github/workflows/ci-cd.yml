@@ -65,9 +65,71 @@ jobs:
             exit 1
           fi
 
+  db-constraints:
+    name: DB Constraint Tests (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: interdispo
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: interdispo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U interdispo -d interdispo_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      # Medusa config loads Redis cache/event-bus/workflow modules unconditionally.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://interdispo:ci@127.0.0.1:5432/interdispo_ci
+      REDIS_URL: redis://127.0.0.1:6379
+      DIRECT_DATABASE_URL: postgres://interdispo:ci@127.0.0.1:5432/interdispo_ci
+      # @medusajs/medusa lives in apps/backend/node_modules (not hoisted); same fix as Dockerfile.
+      NODE_PATH: ${{ github.workspace }}/node_modules:${{ github.workspace }}/apps/backend/node_modules
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Medusa core migrations
+        working-directory: apps/backend
+        run: npx medusa db:migrate
+
+      - name: Apply project SQL migrations (001..NNN, in order)
+        env:
+          PGPASSWORD: ci
+        run: |
+          for f in apps/backend/src/migrations/[0-9]*.sql; do
+            echo "Applying $f"
+            psql -h 127.0.0.1 -U interdispo -d interdispo_ci -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      - name: DB constraint tests
+        run: npm --workspace=@interdispo/backend run test:db-constraints
+
   build-and-push:
     name: Build & Push Docker Images (GHCR)
-    needs: ci
+    needs: [ci, db-constraints]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
