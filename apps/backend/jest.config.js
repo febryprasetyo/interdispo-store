@@ -32,6 +32,6 @@ module.exports = {
   // Ratchet floor (raised 2026-12-08 to lines 48.3%). Raise as tests land; never lower.
   // Target (QA checklist A2): global >= 60%, domain (checkout/payment/stock/promo/RBAC) >= 80%.
   coverageThreshold: {
-    global: { lines: 48, statements: 47, functions: 46, branches: 33 },
+    global: { lines: 49, statements: 48, functions: 47, branches: 34 },
   },
 }

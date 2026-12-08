@@ -100,6 +100,10 @@ describe("chargeGuestOrder — Ganti Metode Pembayaran (PRD FR-04)", () => {
     const res = await chargeGuestOrder({ displayId: "IDP-20261208-0001", channel: "qris", token: TOKEN })
 
     expect(res.attempt.midtrans_order_id).toBe("IDP-20261208-0001-2")
+    // Deterministic gateway id: <display_id>-<attempt_no>, next attempt after MAX(attempt_no)=1
+    expect(mockCharge).toHaveBeenCalledWith(
+      expect.objectContaining({ midtransOrderId: "IDP-20261208-0001-2", attemptNo: 2, orderId: "ord_1" })
+    )
     expect(mockCancelAtGateway).toHaveBeenCalledWith("ord_1")
     expect(mockCancelAtGateway.mock.invocationCallOrder[0]).toBeLessThan(mockCharge.mock.invocationCallOrder[0])
     // The old local-only "UPDATE ... SET transaction_status = 'cancel'" is gone from this flow.

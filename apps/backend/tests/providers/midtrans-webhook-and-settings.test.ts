@@ -101,6 +101,44 @@ describe("idempotent Midtrans webhook processor", () => {
     expect(mockRelease).toHaveBeenCalledTimes(1)
   })
 
+  test.each(["expire", "cancel", "deny"])(
+    "ignores a stray '%s' notification for a paid attempt (never cancels a paid order)",
+    async (incoming) => {
+      mockQuery.mockResolvedValue({ rows: [{ payload: DEFAULT_PAYMENT_SETTINGS }] })
+      mockClientQuery
+        .mockResolvedValueOnce({ rows: [] }) // BEGIN
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              id: "pa_paid",
+              order_id: "ord_3",
+              display_id: "IDP-20261201-0003",
+              midtrans_order_id: "IDP-20261201-0003-1",
+              transaction_status: "settlement",
+              instructions: { channel: "va_bca", expires_at: "2026-12-01T12:00:00.000Z" },
+              settled_at: "2026-12-01T10:00:00.000Z",
+            },
+          ],
+        }) // SELECT ... FOR UPDATE
+        .mockResolvedValueOnce({ rows: [] }) // COMMIT
+      const warn = jest.spyOn(console, "warn").mockImplementation(() => {})
+
+      const res = await processMidtransNotification({
+        order_id: "IDP-20261201-0003-1",
+        status_code: "202",
+        gross_amount: "150000.00",
+        transaction_status: incoming,
+      })
+
+      expect(res).toMatchObject({ ok: true, idempotent: true, status: "settlement" })
+      const sqls = mockClientQuery.mock.calls.map(([sql]) => String(sql))
+      expect(sqls).toHaveLength(3)
+      expect(sqls.some((q) => q.includes('UPDATE "order"') || q.includes("reservation_item"))).toBe(false)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining(`settlement -> ${incoming}`))
+      warn.mockRestore()
+    }
+  )
+
   test.each(["cancel", "settlement", "expire"])(
     "ignores a late 'pending' notification for an attempt already in '%s' (no resurrection)",
     async (currentStatus) => {

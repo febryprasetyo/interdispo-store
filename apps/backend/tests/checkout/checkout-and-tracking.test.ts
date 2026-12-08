@@ -180,6 +180,18 @@ describe("Server-authoritative checkout & stock/idempotency guards", () => {
     expect(res.grossAmount).toBe(112000)
     expect(typeof res.guestToken).toBe("string")
     expect(res.guestToken.length).toBe(48)
+
+    // AC-2: the per-key advisory lock is taken inside the transaction, before the lookup,
+    // so a concurrent duplicate waits for the first commit instead of creating a 2nd order.
+    const sqls = mockClientQuery.mock.calls.map(([sql]) => String(sql))
+    const lockIdx = sqls.findIndex((q) => q.includes("pg_advisory_xact_lock"))
+    const lookupIdx = sqls.findIndex((q) => q.includes("idempotency_key"))
+    expect(sqls[0]).toBe("BEGIN")
+    expect(lockIdx).toBeGreaterThan(0)
+    expect(lockIdx).toBeLessThan(lookupIdx)
+    expect(mockClientQuery.mock.calls[lockIdx][1]).toEqual(["checkout:idem_replay_key_1"])
+    // replay must not insert anything
+    expect(sqls.some((q) => q.includes("INSERT INTO"))).toBe(false)
   })
 })
 

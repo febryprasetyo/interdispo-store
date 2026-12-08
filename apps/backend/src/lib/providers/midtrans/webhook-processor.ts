@@ -3,6 +3,7 @@ import type { PoolClient } from "pg"
 import { getPaymentSettingsConfig } from "../../cms/unification-store"
 import { getPgPool } from "../../db"
 import { syncMedusaOrderPayment } from "../../checkout/medusa-order-sync"
+import { shouldApplyTransition } from "./payment-state-machine"
 import { enqueueOrderPaymentPaidEmail } from "../../notifications/email-outbox-service"
 import type { MidtransNotificationResult, MidtransWebhookBody } from "./types"
 
@@ -184,17 +185,14 @@ export async function processMidtransNotification(
       return { ok: false, notFound: true, status: "not_found" }
     }
 
-    const isTerminalSame =
-      attempt.transaction_status === nextStatus &&
-      (nextStatus !== "settlement" || attempt.settled_at !== null) &&
-      nextStatus !== "pending"
-
-    // Midtrans never moves a transaction back to 'pending'. A late 'pending' notification for an
-    // attempt we already cancelled (Ganti Metode Pembayaran) or settled is stale: applying it would
-    // resurrect a second pending attempt (blocked by idx_interdispo_payment_attempts_one_pending_per_order).
-    const isStalePending = nextStatus === "pending" && attempt.transaction_status !== "pending"
-
-    if (isTerminalSame || isStalePending) {
+    // Duplicate, stale (e.g. late 'pending' after Ganti Metode) or invalid (e.g. 'expire' for a
+    // paid attempt) notifications are acknowledged without side effects. See payment-state-machine.ts.
+    if (!shouldApplyTransition(attempt.transaction_status, nextStatus, attempt.settled_at)) {
+      if (attempt.transaction_status !== nextStatus && nextStatus !== "pending") {
+        console.warn(
+          `[midtrans-webhook] ignored invalid transition ${attempt.transaction_status} -> ${nextStatus} for ${attempt.midtrans_order_id}`
+        )
+      }
       await client.query("COMMIT")
       return {
         ok: true,
