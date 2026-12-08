@@ -3,6 +3,7 @@ import { z } from "zod"
 import { resendOrderEmailNotification } from "../../../../../../lib/notifications/email-outbox-service"
 import { NotificationOutboxError } from "../../../../../../lib/notifications/outbox-service"
 import { resolveActorEmail } from "../../../../../cms-http"
+import { safeError } from "../../../../../../lib/safe-error"
 
 const resendSchema = z.object({
   event_type: z.enum(["payment_paid", "shipment_dispatched"]),
@@ -54,7 +55,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       return
     }
 
-    console.error("[admin/interdispo/orders/:id/resend-email-notification] POST error:", err)
+    console.error("[admin/interdispo/orders/:id/resend-email-notification] POST error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "RESEND_EMAIL_NOTIFICATION_ERROR",

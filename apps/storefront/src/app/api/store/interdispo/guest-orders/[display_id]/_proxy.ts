@@ -28,7 +28,7 @@ export function buildForwardedHeaders(req: NextRequest): HeadersInit {
 export async function forwardGuestOrderRequest(
   req: NextRequest,
   backendPath: string,
-  options: { method: "GET" | "POST"; body?: Record<string, unknown> }
+  options: { method: "GET" | "POST"; body?: Record<string, unknown>; guestToken?: string | null }
 ): Promise<NextResponse> {
   if (!SERVER_BACKEND_URL) {
     return NextResponse.json(
@@ -40,7 +40,12 @@ export async function forwardGuestOrderRequest(
   try {
     const res = await fetch(`${SERVER_BACKEND_URL}${backendPath}`, {
       method: options.method,
-      headers: buildForwardedHeaders(req),
+      // The guest token travels as a header, never in the backend URL: request paths (with query) are
+      // written to the backend HTTP log, and the token unlocks the buyer's name, phone and address.
+      headers: {
+        ...buildForwardedHeaders(req),
+        ...(options.guestToken ? { "x-guest-token": options.guestToken } : {}),
+      },
       ...(options.body ? { body: JSON.stringify(options.body) } : {}),
       cache: "no-store",
       signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),

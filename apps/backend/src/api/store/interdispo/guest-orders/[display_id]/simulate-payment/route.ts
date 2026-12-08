@@ -4,6 +4,7 @@ import { GuestOrderError, simulateGuestOrderPayment } from "../../../../../../li
 import { getPaymentMode } from "../../../../../../lib/providers/midtrans"
 import { getAppEnvironment } from "../../../../../../lib/environment"
 import { queryString } from "../../../../../cms-http"
+import { safeError } from "../../../../../../lib/safe-error"
 
 const simSchema = z.object({
   action: z.enum(["settlement", "expire", "cancel"]),
@@ -51,7 +52,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       res.status(error.status).json({ type: "invalid_data", code: error.code, message: error.message })
       return
     }
-    console.error("[guest-orders] simulate-payment error:", error)
+    console.error("[guest-orders] simulate-payment error:", safeError(error))
     res.status(500).json({ type: "unknown_error", code: "SIMULATION_FAILED", message: "Gagal menjalankan simulasi." })
   }
 }

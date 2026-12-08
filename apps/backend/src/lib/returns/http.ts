@@ -1,5 +1,6 @@
 import type { MedusaResponse } from "@medusajs/framework/http"
 import { ReturnsError } from "./types"
+import { safeError } from "../safe-error"
 
 export function sendReturnsError(
   res: MedusaResponse,
@@ -21,7 +22,7 @@ export function sendReturnsError(
     return
   }
 
-  console.error(`[returns/${context}] error:`, err)
+  console.error(`[returns/${context}] error:`, safeError(err))
   res.status(500).json({
     type: "server_error",
     code: "RETURNS_INTERNAL_ERROR",

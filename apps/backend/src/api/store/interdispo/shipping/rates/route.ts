@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { validateRatesInput } from "../../../../../lib/checkout"
 import { getShippingMode, getShippingProvider } from "../../../../../lib/providers/biteship"
+import { safeError } from "../../../../../lib/safe-error"
 
 /** POST /store/interdispo/shipping/rates — computes active courier rates & DB shipping rules. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -26,7 +27,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       shippingMode: getShippingMode(),
     })
   } catch (err) {
-    console.error("[store/interdispo/shipping/rates] error:", err)
+    console.error("[store/interdispo/shipping/rates] error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "SHIPPING_RATES_ERROR",

@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { CheckoutError, createAdminShipmentForOrder } from "../../../../../lib/checkout"
+import { safeError } from "../../../../../lib/safe-error"
 
 /** POST /admin/shipping/:order_id/create-shipment — creates Biteship shipment & waybill. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -30,7 +31,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       })
       return
     }
-    console.error("[admin/shipping/create-shipment] error:", err)
+    console.error("[admin/shipping/create-shipment] error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "CREATE_SHIPMENT_ERROR",

@@ -1,6 +1,7 @@
 import { getPgPool } from "../db"
 import { GuestOrderError } from "./guest-order-error"
 import { PAYMENT_IN_PROGRESS_MESSAGE } from "./payment-attempt-conflict"
+import { safeError } from "../safe-error"
 
 /** Longer than a Midtrans cancel + charge round trip; a crashed request frees the order after this. */
 export const CHARGE_LEASE_SECONDS = 45
@@ -42,7 +43,7 @@ export async function withChargeLease<T>(orderId: string, fn: () => Promise<T>):
     if (leased) {
       await pool
         .query(`UPDATE interdispo_order_meta SET charge_lease_until = NULL WHERE order_id = $1`, [orderId])
-        .catch((err) => console.error(`[payments] failed to release charge lease for ${orderId}:`, err))
+        .catch((err) => console.error(`[payments] failed to release charge lease for ${orderId}:`, safeError(err)))
     }
   }
 }

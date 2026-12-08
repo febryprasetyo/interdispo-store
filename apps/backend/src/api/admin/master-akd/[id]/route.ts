@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { Pool } from "pg"
+import { safeError } from "../../../../lib/safe-error"
 
 interface MasterAkdRecord {
   id: string
@@ -58,7 +59,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
     return res.status(200).json({ item: result.rows[0] })
   } catch (err) {
-    console.error("[GET /admin/master-akd/:id] Error:", err)
+    console.error("[GET /admin/master-akd/:id] Error:", safeError(err))
     return res.status(500).json({ message: "Gagal memuat detail izin edar." })
   }
 }
@@ -169,7 +170,7 @@ export async function PUT(req: MedusaRequest, res: MedusaResponse) {
         message: "Nomor izin edar tersebut sudah digunakan oleh data lain.",
       })
     }
-    console.error("[PUT /admin/master-akd/:id] Error:", err)
+    console.error("[PUT /admin/master-akd/:id] Error:", safeError(err))
     return res.status(500).json({
       message: "Gagal memperbarui data izin edar.",
     })
@@ -198,7 +199,7 @@ export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
       deleted: true,
     })
   } catch (err) {
-    console.error("[DELETE /admin/master-akd/:id] Error:", err)
+    console.error("[DELETE /admin/master-akd/:id] Error:", safeError(err))
     return res.status(500).json({
       message: "Gagal menghapus data izin edar.",
     })

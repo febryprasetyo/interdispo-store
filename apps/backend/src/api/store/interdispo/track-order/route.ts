@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { CheckoutError, trackOrder, validateTrackOrderInput } from "../../../../lib/checkout"
+import { safeError } from "../../../../lib/safe-error"
 
 /** POST /store/interdispo/track-order — live order, payment, and shipment tracking. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -28,7 +29,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       })
       return
     }
-    console.error("[store/interdispo/track-order] error:", err)
+    console.error("[store/interdispo/track-order] error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "TRACK_ORDER_ERROR",

@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { GuestOrderError, getGuestOrderPayload } from "../../../../../lib/payments"
 import { queryString } from "../../../../cms-http"
+import { safeError } from "../../../../../lib/safe-error"
 
 function extractAuth(req: MedusaRequest): { token?: string; customerId?: string } {
   const queryToken = queryString(req.query?.token)
@@ -15,7 +16,7 @@ function handleGuestOrderError(res: MedusaResponse, error: unknown): void {
     res.status(error.status).json({ type: "invalid_data", code: error.code, message: error.message })
     return
   }
-  console.error("[guest-orders] error:", error)
+  console.error("[guest-orders] error:", safeError(error))
   res.status(500).json({ type: "unknown_error", code: "GUEST_ORDER_ERROR", message: "Gagal memproses pesanan." })
 }
 

@@ -11,11 +11,9 @@ export async function GET(
   const { display_id } = await context.params
   const decodedId = encodeURIComponent(decodeURIComponent(display_id))
   const token = req.nextUrl.searchParams.get("token")
-  const qs = token ? `?token=${encodeURIComponent(token)}` : ""
 
-  return forwardGuestOrderRequest(
-    req,
-    `/store/interdispo/guest-orders/${decodedId}${qs}`,
-    { method: "GET" }
-  )
+  return forwardGuestOrderRequest(req, `/store/interdispo/guest-orders/${decodedId}`, {
+    method: "GET",
+    guestToken: token,
+  })
 }

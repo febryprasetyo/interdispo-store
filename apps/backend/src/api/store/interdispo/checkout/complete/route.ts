@@ -6,6 +6,7 @@ import {
   extractClientIp,
   validateCheckoutInput,
 } from "../../../../../lib/checkout"
+import { safeError } from "../../../../../lib/safe-error"
 
 /** POST /store/interdispo/checkout/complete — server-authoritative checkout & stock reservation. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -40,7 +41,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       })
       return
     }
-    console.error("[store/interdispo/checkout/complete] error:", err)
+    console.error("[store/interdispo/checkout/complete] error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "CHECKOUT_COMPLETE_ERROR",

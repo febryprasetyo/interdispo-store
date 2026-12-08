@@ -3,6 +3,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "zod"
 import { GuestOrderError, chargeGuestOrder } from "../../../../../../lib/payments"
 import { queryString } from "../../../../../cms-http"
+import { safeError } from "../../../../../../lib/safe-error"
 
 const chargeSchema = z.object({
   channel: z.enum([
@@ -58,7 +59,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       res.status(error.status).json({ type: "invalid_data", code: error.code, message: error.message })
       return
     }
-    console.error("[guest-orders] charge error:", error)
+    console.error("[guest-orders] charge error:", safeError(error))
     res.status(500).json({ type: "unknown_error", code: "CHARGE_FAILED", message: "Gagal membuat tagihan pembayaran." })
   }
 }

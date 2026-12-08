@@ -376,7 +376,7 @@ export async function requestPasswordReset(params: {
         `Gagal mengirim email reset kata sandi: ${err instanceof Error ? err.message : String(err)}`
       )
     }
-    console.warn(`[auth-identity/requestPasswordReset] Failed for ${email}:`, (err as Error).message)
+    console.warn("[auth-identity/requestPasswordReset] Failed:", (err as Error).message)
   }
 
   return { sent: true, email: customer.email ?? email }

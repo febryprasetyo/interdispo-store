@@ -1,5 +1,6 @@
 import type { MedusaResponse } from "@medusajs/framework/http"
 import { AccountError } from "./types"
+import { safeError } from "../safe-error"
 
 export function sendAccountError(
   res: MedusaResponse,
@@ -21,7 +22,7 @@ export function sendAccountError(
     return
   }
 
-  console.error(`[store/interdispo/account/${context}] error:`, err)
+  console.error(`[store/interdispo/account/${context}] error:`, safeError(err))
   res.status(500).json({
     type: "server_error",
     code: "ACCOUNT_INTERNAL_ERROR",

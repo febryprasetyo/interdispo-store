@@ -18,6 +18,7 @@ import {
 } from "./index"
 import { WA_MAX_ATTEMPTS, enqueueWaNotificationJob } from "./queue"
 import type { OrderConfirmationItem } from "./types"
+import { redactPreview } from "../compliance/redact"
 
 const RESEND_COOLDOWN_SECONDS = 30
 
@@ -269,7 +270,7 @@ async function insertAndEnqueuePaymentPaidNotification(params: {
       recipientPhone,
       idempotencyKey,
       WA_MAX_ATTEMPTS,
-      JSON.stringify(payloadPreview),
+      JSON.stringify(redactPreview(payloadPreview)),
       triggeredBy,
     ]
   )

@@ -1,6 +1,7 @@
 import crypto from "crypto"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { Pool } from "pg"
+import { safeError } from "../../../lib/safe-error"
 
 export interface MasterAkdRecord {
   id: string
@@ -99,7 +100,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       count: result.rows.length,
     })
   } catch (err) {
-    console.error("[GET /admin/master-akd] Error:", err)
+    console.error("[GET /admin/master-akd] Error:", safeError(err))
     return res.status(500).json({
       message: "Gagal memuat daftar Master Izin Edar.",
     })
@@ -173,7 +174,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
         message: "Nomor izin edar tersebut sudah terdaftar di Master Izin Edar.",
       })
     }
-    console.error("[POST /admin/master-akd] Error:", err)
+    console.error("[POST /admin/master-akd] Error:", safeError(err))
     return res.status(500).json({
       message: "Gagal menambahkan nomor izin edar.",
     })

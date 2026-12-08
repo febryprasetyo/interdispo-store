@@ -24,6 +24,7 @@ import {
   type AdminShippingListResponse,
   CheckoutError,
 } from "./types"
+import { safeError } from "../safe-error"
 
 interface AdminShippingJoinedRow {
   order_id: string
@@ -410,7 +411,7 @@ async function createAdminShipmentForOrderImpl(
       courierName: created.shipment.courier_name,
       courierServiceName: created.shipment.courier_service_code,
     }).catch((err) => {
-      console.error("[admin-shipping] Failed to enqueue mock shipment_dispatched email:", err)
+      console.error("[admin-shipping] Failed to enqueue mock shipment_dispatched email:", safeError(err))
     })
   }
 

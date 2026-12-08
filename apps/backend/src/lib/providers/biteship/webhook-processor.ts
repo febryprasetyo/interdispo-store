@@ -5,6 +5,7 @@ import { enqueueOrderShipmentDispatchedEmail } from "../../notifications/email-o
 import { type ShipmentDbRow, mapShipmentRow } from "./shipment-store"
 import { isAllowedShippingTransition } from "./shipping-state-machine"
 import type { BiteshipShipmentStatus, BiteshipWebhookBody, BiteshipWebhookResult } from "./types"
+import { safeError } from "../../safe-error"
 
 const VALID_STATUSES = new Set<string>([
   "confirmed",
@@ -172,7 +173,7 @@ export async function processBiteshipWebhook(
         courierName: updatedShipment.courier_name,
         courierServiceName: updatedShipment.courier_service_code,
       }).catch((err) => {
-        console.error("[biteship-webhook] Failed to enqueue shipment_dispatched email:", err)
+        console.error("[biteship-webhook] Failed to enqueue shipment_dispatched email:", safeError(err))
       })
     }
 

@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { CmsStoreError } from "../lib/cms"
 import { getUserEffectiveAccess } from "../lib/rbac-store"
+import { safeError } from "../lib/safe-error"
 
 /** Resolves the acting admin's email for CMS audit columns (null when unknown). */
 export async function resolveActorEmail(req: MedusaRequest): Promise<string | null> {
@@ -26,7 +27,7 @@ export function sendCmsError(res: MedusaResponse, error: unknown, context: strin
     res.status(error.status).json({ type: "invalid_data", code: error.code, message: error.message })
     return
   }
-  console.error(`[cms] ${context} failed:`, error)
+  console.error(`[cms] ${context} failed:`, safeError(error))
   res.status(500).json({ type: "unknown_error", code: "CMS_INTERNAL_ERROR", message: "Terjadi kesalahan pada server CMS." })
 }
 

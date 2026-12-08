@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { listAdminInterdispoOrders } from "../../../../lib/checkout"
+import { safeError } from "../../../../lib/safe-error"
 
 /** GET /admin/orders/interdispo — lists store orders with real payment & shipping status. */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -16,7 +17,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     res.setHeader("Cache-Control", "no-store")
     res.status(200).json(result)
   } catch (err) {
-    console.error("[admin/orders/interdispo] GET error:", err)
+    console.error("[admin/orders/interdispo] GET error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "ADMIN_ORDERS_LIST_ERROR",

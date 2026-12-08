@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { CheckoutError, simulateAdminShipmentStep } from "../../../../../lib/checkout"
 import { getAppEnvironment } from "../../../../../lib/environment"
+import { safeError } from "../../../../../lib/safe-error"
 
 /** POST /admin/shipping/:id/simulate-step — advances mock shipment status via webhook pipeline. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -36,7 +37,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       })
       return
     }
-    console.error("[admin/shipping/simulate-step] error:", err)
+    console.error("[admin/shipping/simulate-step] error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "SIMULATE_STEP_ERROR",

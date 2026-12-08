@@ -21,6 +21,7 @@ import {
   mapNotificationLogRow,
   resolveOrderRecipientEmail,
 } from "./outbox-service"
+import { redactPreview } from "../compliance/redact"
 
 const RESEND_COOLDOWN_SECONDS = 30
 
@@ -82,7 +83,7 @@ async function insertAndEnqueueEmailNotification(params: {
       recipientEmail,
       idempotencyKey,
       EMAIL_MAX_ATTEMPTS,
-      JSON.stringify(payloadPreview),
+      JSON.stringify(redactPreview(payloadPreview)),
       triggeredBy,
     ]
   )

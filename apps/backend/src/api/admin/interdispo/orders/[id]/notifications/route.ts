@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { getOrderNotificationLogs } from "../../../../../../lib/notifications/outbox-service"
+import { safeError } from "../../../../../../lib/safe-error"
 
 interface HttpLikeError {
   status?: number
@@ -48,7 +49,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       return
     }
 
-    console.error("[admin/interdispo/orders/:id/notifications] GET error:", err)
+    console.error("[admin/interdispo/orders/:id/notifications] GET error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "ADMIN_ORDER_NOTIFICATIONS_ERROR",

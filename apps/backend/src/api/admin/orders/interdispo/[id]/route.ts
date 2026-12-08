@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { CheckoutError, getAdminInterdispoOrderById } from "../../../../../lib/checkout"
+import { safeError } from "../../../../../lib/safe-error"
 
 /** GET /admin/orders/interdispo/:id — fetches Interdispo payment & shipping detail by order_id or display_id. */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -18,7 +19,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       })
       return
     }
-    console.error("[admin/orders/interdispo/:id] GET error:", err)
+    console.error("[admin/orders/interdispo/:id] GET error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "ADMIN_ORDER_DETAIL_ERROR",

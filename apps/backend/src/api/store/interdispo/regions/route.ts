@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { safeError } from "../../../../lib/safe-error"
 
 type RegionTree = Record<string, Record<string, string[]>>
 
@@ -56,7 +57,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     const districts = provinceEntry[city] ?? []
     res.status(200).json({ districts })
   } catch (error) {
-    console.error("[store/interdispo/regions] error:", error)
+    console.error("[store/interdispo/regions] error:", safeError(error))
     res.status(500).json({
       type: "server_error",
       code: "REGIONS_LOAD_FAILED",

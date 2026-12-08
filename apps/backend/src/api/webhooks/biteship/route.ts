@@ -5,6 +5,7 @@ import {
   getShippingProvider,
   processBiteshipWebhook,
 } from "../../../lib/providers/biteship"
+import { safeError } from "../../../lib/safe-error"
 
 /** POST /webhooks/biteship — idempotent Biteship shipment status webhook handler. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -69,7 +70,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       status: result.status,
     })
   } catch (err) {
-    console.error("[webhooks/biteship] processing error:", err)
+    console.error("[webhooks/biteship] processing error:", safeError(err))
     res.status(500).json({
       ok: false,
       code: "WEBHOOK_PROCESSING_ERROR",

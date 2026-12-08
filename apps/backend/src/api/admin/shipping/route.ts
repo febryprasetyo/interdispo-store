@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { listAdminShipments } from "../../../lib/checkout"
+import { safeError } from "../../../lib/safe-error"
 
 /** GET /admin/shipping — lists paid orders awaiting resi and existing Biteship shipments. */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -10,7 +11,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     res.setHeader("Cache-Control", "no-store")
     res.status(200).json(result)
   } catch (err) {
-    console.error("[admin/shipping] GET error:", err)
+    console.error("[admin/shipping] GET error:", safeError(err))
     res.status(500).json({
       type: "server_error",
       code: "ADMIN_SHIPPING_LIST_ERROR",

@@ -2,6 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "zod"
 import { GuestOrderError, cancelGuestOrder } from "../../../../../../lib/payments"
 import { queryString } from "../../../../../cms-http"
+import { safeError } from "../../../../../../lib/safe-error"
 
 const cancelSchema = z.object({ token: z.string().trim().optional() }).optional()
 
@@ -34,7 +35,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       res.status(error.status).json({ type: "invalid_data", code: error.code, message: error.message })
       return
     }
-    console.error("[guest-orders] cancel error:", error)
+    console.error("[guest-orders] cancel error:", safeError(error))
     res.status(500).json({ type: "unknown_error", code: "CANCEL_FAILED", message: "Gagal membatalkan pesanan." })
   }
 }

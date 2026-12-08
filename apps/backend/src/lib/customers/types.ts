@@ -1,5 +1,6 @@
 import type { MedusaResponse } from "@medusajs/framework/http"
 import type { AdminCustomerSegmentFilter } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import { safeError } from "../safe-error"
 
 export interface AdminCustomerListQuery {
   q?: string
@@ -41,7 +42,7 @@ export function sendAdminCustomerError(
     return
   }
 
-  console.error(`[admin/interdispo/customers/${context}] error:`, err)
+  console.error(`[admin/interdispo/customers/${context}] error:`, safeError(err))
   res.status(500).json({
     type: "server_error",
     code: "ADMIN_CUSTOMERS_INTERNAL_ERROR",

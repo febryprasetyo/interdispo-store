@@ -1,6 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "zod"
 import { validatePromotionCode } from "../../../../../lib/promotions"
+import { safeError } from "../../../../../lib/safe-error"
 
 const validateBodySchema = z.object({
   code: z.string().trim().min(1, "Kode promo wajib diisi."),
@@ -36,7 +37,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     }
     res.status(200).json(result)
   } catch (error) {
-    console.error("[promotions] validate failed:", error)
+    console.error("[promotions] validate failed:", safeError(error))
     res.status(500).json({
       type: "unknown_error",
       code: "PROMOTION_VALIDATE_FAILED",

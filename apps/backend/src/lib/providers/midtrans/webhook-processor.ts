@@ -6,6 +6,7 @@ import { syncMedusaOrderPayment } from "../../checkout/medusa-order-sync"
 import { shouldApplyTransition } from "./payment-state-machine"
 import { enqueueOrderPaymentPaidEmail } from "../../notifications/email-outbox-service"
 import type { MidtransNotificationResult, MidtransWebhookBody } from "./types"
+import { safeError } from "../../safe-error"
 
 interface AttemptRow {
   id: string
@@ -305,7 +306,7 @@ export async function processMidtransNotification(
 
     if (shouldNotifyGuestSettlement) {
       await enqueueOrderPaymentPaidEmail(attempt.order_id).catch((err) => {
-        console.error("[midtrans-webhook] Failed to enqueue payment_paid email:", err)
+        console.error("[midtrans-webhook] Failed to enqueue payment_paid email:", safeError(err))
       })
     }
 

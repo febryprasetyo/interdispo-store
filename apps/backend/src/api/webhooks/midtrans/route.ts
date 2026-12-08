@@ -4,6 +4,7 @@ import {
   getPaymentGatewayProvider,
   processMidtransNotification,
 } from "../../../lib/providers/midtrans"
+import { safeError } from "../../../lib/safe-error"
 
 /** POST /webhooks/midtrans — idempotent Midtrans Core API webhook handler. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -49,7 +50,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     }
     res.status(200).json({ ok: true, idempotent: result.idempotent, status: result.status })
   } catch (error) {
-    console.error("[webhooks/midtrans] processing error:", error)
+    console.error("[webhooks/midtrans] processing error:", safeError(error))
     res.status(500).json({ ok: false, code: "WEBHOOK_PROCESSING_ERROR", message: "Gagal memproses webhook." })
   }
 }
