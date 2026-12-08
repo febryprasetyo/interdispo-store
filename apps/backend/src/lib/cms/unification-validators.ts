@@ -112,6 +112,7 @@ const badgeItemSchema = z.object({
   id: idSchema,
   code: codeSchema,
   label: requiredText(60),
+  icon_url: safeHrefSchema.optional(),
   is_active: z.boolean(),
   sort_order: sortOrderSchema,
 })

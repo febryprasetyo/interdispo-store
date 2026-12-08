@@ -45,7 +45,7 @@ export function CheckoutShippingSelector({
   ratesError = null,
   shippingMode,
 }: CheckoutShippingSelectorProps) {
-  const { businessRules, policies } = useStoreSettings()
+  const { branding, businessRules, policies } = useStoreSettings()
   const resolvedInsuranceFee = insuranceFeeAmount ?? businessRules.shippingInsuranceFee
 
   return (
@@ -112,7 +112,7 @@ export function CheckoutShippingSelector({
               isFreeShippingEligible
             )
             const isFree = effectiveFee === 0 && rate.price > 0
-            const courierIconUrl = getCourierIconUrl(rate.courier_code)
+            const courierIconUrl = getCourierIconUrl(rate.courier_code, branding.logoUrl)
 
             return (
               <button

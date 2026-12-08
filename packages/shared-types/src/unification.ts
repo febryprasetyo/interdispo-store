@@ -169,6 +169,7 @@ export interface StoreBadgeConfigItem {
   id: string
   code: string
   label: string
+  icon_url?: string
   is_active: boolean
   sort_order: number
 }

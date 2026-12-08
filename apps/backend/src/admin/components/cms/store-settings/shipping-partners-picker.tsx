@@ -1,10 +1,15 @@
 import type { StoreBadgeConfigItem } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { SectionCard, ToggleSwitch } from "../../ui"
-import { COURIER_PRESETS, getAdminCourierIconUrl } from "../../../lib/courier-icons"
+import {
+  COURIER_PRESETS,
+  extractGarageAssetsBase,
+  resolveAdminCourierIconUrl,
+} from "../../../lib/courier-icons"
 import { CmsStatusPill } from "../shared"
 
 interface ShippingPartnersPickerProps {
   items: StoreBadgeConfigItem[]
+  assetHintUrls?: Array<string | undefined>
   disabled: boolean
   onChange: (next: StoreBadgeConfigItem[]) => void
 }
@@ -17,7 +22,16 @@ function resequence(items: StoreBadgeConfigItem[]): StoreBadgeConfigItem[] {
   return items.map((item, idx) => ({ ...item, sort_order: idx + 1 }))
 }
 
-export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPartnersPickerProps) {
+export function ShippingPartnersPicker({
+  items,
+  assetHintUrls = [],
+  disabled,
+  onChange,
+}: ShippingPartnersPickerProps) {
+  const garageAssetsBase = extractGarageAssetsBase([
+    ...items.map((i) => i.icon_url),
+    ...assetHintUrls,
+  ])
   const byCode = new Map<string, StoreBadgeConfigItem>()
   for (const item of items) {
     byCode.set(normalizeCode(item.code), item)
@@ -37,6 +51,7 @@ export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPa
       return
     }
     if (!enabled) return
+    const iconUrl = resolveAdminCourierIconUrl(code, garageAssetsBase) ?? undefined
     onChange(
       resequence([
         ...items,
@@ -44,6 +59,7 @@ export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPa
           id: `ship-${code}`,
           code,
           label,
+          ...(iconUrl ? { icon_url: iconUrl } : {}),
           is_active: true,
           sort_order: items.length + 1,
         },
@@ -61,12 +77,13 @@ export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPa
       <SectionCard
         number={3}
         title="Mitra Pengiriman Biteship (Footer & Checkout)"
-        subtitle={`Aktifkan atau nonaktifkan 21 kurir Biteship dengan sakelar ON/OFF. Kurir aktif (${activeCount}) tampil di Footer sekaligus menjadi pilihan kurir saat checkout.`}
+        subtitle={`Aktifkan atau nonaktifkan ${COURIER_PRESETS.length} kurir Biteship dengan sakelar ON/OFF. Kurir aktif (${activeCount}) tampil di Footer sekaligus menjadi pilihan kurir saat checkout.`}
       >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {COURIER_PRESETS.map((preset) => {
           const existing = byCode.get(preset.code)
           const isActive = existing?.is_active === true
+          const iconUrl = existing?.icon_url || resolveAdminCourierIconUrl(preset.code, garageAssetsBase)
           return (
             <div
               key={preset.code}
@@ -83,9 +100,9 @@ export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPa
                   className="w-12 h-10 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0"
                   style={{ border: "1px solid var(--id-border)" }}
                 >
-                  {preset.iconUrl ? (
+                  {iconUrl ? (
                     <img
-                      src={preset.iconUrl}
+                      src={iconUrl}
                       alt={preset.label}
                       className="w-full h-full object-contain"
                     />
@@ -136,7 +153,7 @@ export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPa
         })}
 
         {customItems.map((item) => {
-          const iconUrl = getAdminCourierIconUrl(item.code)
+          const iconUrl = item.icon_url || resolveAdminCourierIconUrl(item.code, garageAssetsBase)
           return (
             <div
               key={item.id}

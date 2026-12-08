@@ -128,7 +128,7 @@ export function Footer({ categories, storeConfig }: FooterProps) {
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {activeCouriers.map((sp) => {
-                  const iconUrl = getCourierIconUrl(sp.code)
+                  const iconUrl = sp.icon_url || getCourierIconUrl(sp.code)
                   if (iconUrl) {
                     return (
                       <span

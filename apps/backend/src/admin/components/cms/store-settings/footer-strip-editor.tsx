@@ -54,6 +54,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
     <div className="flex flex-col gap-5">
       <ShippingPartnersPicker
         items={shipping}
+        assetHintUrls={marketplaces.map((m) => m.icon_url)}
         disabled={disabled}
         onChange={setShipping}
       />

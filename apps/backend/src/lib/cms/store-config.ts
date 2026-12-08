@@ -13,6 +13,43 @@ export const STORE_CONFIG_SECTION_KEY = "store_config"
 
 export type { StoreBadgeConfigItem, StoreConfigPayload, StoreMarketplaceConfigItem }
 
+/** Logo bawaan kurir Biteship di Garage (`storefront-assets/courier/`). */
+export const COURIER_LOGO_FILES: Record<string, string> = {
+  grab: "grab.png",
+  grabexpress: "grab.png",
+  jne: "jne.png",
+  sicepat: "sicepat.png",
+  anteraja: "anteraja.png",
+  borzo: "borzo.png",
+  dash_express: "dash_express.png",
+  deliveree: "deliveree.png",
+  gojek: "gojek.png",
+  gosend: "gojek.png",
+  idexpress: "idexpress.png",
+  id_express: "idexpress.png",
+  jnt: "jnt.png",
+  jnt_cargo: "jnt_cargo.png",
+  jntcargo: "jnt_cargo.png",
+  lalamove: "lalamove.png",
+  lion: "lion.png",
+  paxel: "paxel.png",
+  pos: "pos.png",
+  posindonesia: "pos.png",
+  rpx: "rpx.png",
+  sap: "sap.png",
+  sentralcargo: "sentralcargo.png",
+  tiki: "tiki.png",
+  tlx: "tlx.jpg",
+  wahana: "wahana.png",
+}
+
+export function defaultCourierLogoUrl(code: string | null | undefined): string {
+  if (!code) return ""
+  const normalized = code.trim().toLowerCase().replace(/[\s-]+/g, "_")
+  const file = COURIER_LOGO_FILES[normalized]
+  return file ? storefrontAssetUrl(`courier/${file}`) : ""
+}
+
 export const DEFAULT_STORE_CONFIG: StoreConfigPayload = {
   paymentMethods: [
     { id: "pay-qris", code: "qris", label: "QRIS", is_active: true, sort_order: 1 },
@@ -72,9 +109,13 @@ function sortByOrder<T extends { sort_order?: number }>(items: unknown, activeOn
 
 function normalizeListConfig(raw: unknown, activeOnly: boolean): StoreConfigPayload {
   const src = raw && typeof raw === "object" ? (raw as Partial<StoreConfigPayload>) : DEFAULT_STORE_CONFIG
+  const shippingPartners = sortByOrder<StoreBadgeConfigItem>(src.shippingPartners, activeOnly).map((item) => {
+    const iconUrl = item.icon_url?.trim() || defaultCourierLogoUrl(item.code)
+    return iconUrl ? { ...item, icon_url: iconUrl } : item
+  })
   return {
     paymentMethods: sortByOrder<StoreBadgeConfigItem>(src.paymentMethods, activeOnly),
-    shippingPartners: sortByOrder<StoreBadgeConfigItem>(src.shippingPartners, activeOnly),
+    shippingPartners,
     marketplaces: sortByOrder<StoreMarketplaceConfigItem>(src.marketplaces, activeOnly),
   }
 }
