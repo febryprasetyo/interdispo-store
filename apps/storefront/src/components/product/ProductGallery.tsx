@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { ShieldCheck, X, ZoomIn } from "lucide-react"
+import { X } from "lucide-react"
 import type { Product } from "@/lib/data/types"
 import { ProductImage } from "./ProductImage"
 
@@ -15,41 +15,21 @@ export function ProductGallery({ product }: ProductGalleryProps) {
   const mainImage = images[Math.min(activeImage, images.length - 1)] ?? ""
   const [zoomOpen, setZoomOpen] = useState(false)
 
-  const isSterile =
-    product.metadata.sterilitas?.toLowerCase().includes("steril") &&
-    !product.metadata.sterilitas?.toLowerCase().includes("non")
-
   return (
     <div className="space-y-3">
       {/* Main Product Image Frame */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="relative aspect-square w-full bg-slate-50 flex items-center justify-center overflow-hidden">
-          {/* Top-Left AKD/AKL Ribbon */}
-          {product.metadata.nie_akd_akl && (
-            <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#01244D]/95 text-white text-[11px] font-bold font-mono tabular-nums shadow-sm">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#05B2B0]" aria-hidden="true" />
-              <span>{product.metadata.nie_akd_akl}</span>
-            </div>
-          )}
-
-          {/* Top-Right Sterilitas Badge */}
-          {product.metadata.sterilitas && (
-            <div
-              className={`absolute top-3 right-3 z-10 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm ${
-                isSterile
-                  ? "bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0]"
-                  : "bg-white/95 text-slate-700 border-slate-300"
-              }`}
-            >
-              {product.metadata.sterilitas}
-            </div>
-          )}
-
+        <button
+          type="button"
+          onClick={() => setZoomOpen(true)}
+          aria-label={`Perbesar foto ${product.title}`}
+          className="relative block aspect-square w-full bg-slate-50 overflow-hidden cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#014EA2]"
+        >
           {/* Discount Badge if applicable */}
           {product.discountPercent && product.discountPercent > 0 && (
-            <div className="absolute bottom-3 left-3 z-10 inline-flex items-center px-2.5 py-1 rounded-md bg-[#DD0E1A] text-white text-xs font-bold font-mono tabular-nums shadow-sm">
+            <span className="absolute bottom-3 left-3 z-10 inline-flex items-center px-2.5 py-1 rounded-md bg-[#DD0E1A] text-white text-xs font-bold font-mono tabular-nums shadow-sm pointer-events-none">
               HEMAT {product.discountPercent}%
-            </div>
+            </span>
           )}
 
           {/* Main Product Photo */}
@@ -58,18 +38,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
             alt={product.title}
             className="w-full h-full object-cover"
           />
-
-          {/* Zoom Badge Button */}
-          <button
-            type="button"
-            onClick={() => setZoomOpen(true)}
-            aria-label="Perbesar tampilan produk"
-            className="absolute bottom-3 right-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/95 border border-slate-300 shadow-sm text-xs font-semibold text-[#01244D] hover:bg-[#EEF5FC] hover:border-[#014EA2] transition-colors"
-          >
-            <ZoomIn className="w-4 h-4 text-[#014EA2]" aria-hidden="true" />
-            <span className="hidden sm:inline">Perbesar</span>
-          </button>
-        </div>
+        </button>
 
         {/* Product photo thumbnails (all images managed in Admin) */}
         {images.length > 1 ? (
