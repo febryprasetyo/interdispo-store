@@ -7,7 +7,8 @@
 # Policy:
 # - Required status checks (strict = branch must be up to date): the two CI gate jobs.
 #   Context names must match the `name:` of the jobs in .github/workflows/ci-cd.yml.
-# - PR + 1 approving review required for everyone except admins.
+# - PR + 0 approving reviews while solo (2 required CI checks + linear history + no force-push);
+#   raise required_approving_review_count to 1 once a second team member joins.
 # - enforce_admins=false: the owner can still push hotfixes directly to main
 #   (document every bypass in the release notes).
 # - No force-push, no branch deletion; linear history; conversations resolved before merge.
@@ -23,7 +24,7 @@ PAYLOAD='{
   },
   "enforce_admins": false,
   "required_pull_request_reviews": {
-    "required_approving_review_count": 1,
+    "required_approving_review_count": 0,
     "dismiss_stale_reviews": true
   },
   "restrictions": null,

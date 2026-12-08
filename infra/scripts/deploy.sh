@@ -64,11 +64,28 @@ apply_release() {
   docker compose -f "$COMPOSE_FILE" up -d --remove-orphans
 }
 
+run_migrations() {
+  [[ "${SKIP_MIGRATIONS:-0}" == "1" ]] && { log "melewati migrasi (SKIP_MIGRATIONS=1)"; return 0; }
+  local services
+  services="$(docker compose -f "$COMPOSE_FILE" config --services 2>/dev/null || true)"
+  grep -qx 'medusa-server-1' <<< "$services" || return 0
+  if grep -qx 'postgres' <<< "$services"; then
+    docker compose -f "$COMPOSE_FILE" up -d --wait postgres
+  fi
+  log "menjalankan migrasi SQL kustom (run-migrations.js) dari image baru..."
+  docker compose -f "$COMPOSE_FILE" run --rm --no-deps medusa-server-1 \
+    node src/migrations/run-migrations.js \
+    || die "migrasi DB gagal — deploy dibatalkan aman tanpa mengubah container berjalan"
+}
+
 cmd_deploy() {
   local backend="${1:-}" storefront="${2:-}"
   [[ -n "$backend" && -n "$storefront" ]] || die "pemakaian: deploy <backend_image:sha> <storefront_image:sha>"
   require_immutable "$backend"
   require_immutable "$storefront"
+
+  BACKEND_IMAGE="$backend" STOREFRONT_IMAGE="$storefront" docker compose -f "$COMPOSE_FILE" pull
+  BACKEND_IMAGE="$backend" STOREFRONT_IMAGE="$storefront" run_migrations
 
   local had_current=0
   rm -f "$STATE_DIR/previous.env.bak"
