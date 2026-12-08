@@ -7,11 +7,7 @@ import type { CheckoutFormErrors } from "./useCheckoutForm"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 export interface ShippingAddressSectionProps {
-  allAreas: BiteshipAreaOption[]
-  filteredAreas: BiteshipAreaOption[]
-  areaQuery: string
   selectedArea: BiteshipAreaOption | null
-  isAreaDropdownOpen: boolean
   streetAddress: string
   postalCode: string
   orderNote: string
@@ -19,8 +15,6 @@ export interface ShippingAddressSectionProps {
   isPinpointConfirmed: boolean
   selectedRate?: BiteshipRateOption
   errors: CheckoutFormErrors
-  onAreaFocus: () => void
-  onAreaQueryChange: (value: string) => void
   onSelectArea: (area: BiteshipAreaOption | null) => void
   onStreetAddressChange: (value: string) => void
   onPostalCodeChange: (value: string) => void
@@ -32,11 +26,7 @@ export interface ShippingAddressSectionProps {
  * Step 2 checkout section: Biteship area autocomplete, street address, postal code, and GPS pinpoint card.
  */
 export function ShippingAddressSection({
-  allAreas,
-  filteredAreas,
-  areaQuery,
   selectedArea,
-  isAreaDropdownOpen,
   streetAddress,
   postalCode,
   orderNote,
@@ -44,8 +34,6 @@ export function ShippingAddressSection({
   isPinpointConfirmed,
   selectedRate,
   errors,
-  onAreaFocus,
-  onAreaQueryChange,
   onSelectArea,
   onStreetAddressChange,
   onPostalCodeChange,

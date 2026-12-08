@@ -1,7 +1,6 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import type { PaymentChannelConfig } from "@interdispo/shared-types"
 import type { PaymentChannel } from "@/lib/data/types"
 import { PaymentBrandLogo } from "./PaymentBrandLogo"
 import { PaymentSelectorModal } from "./PaymentSelectorModal"

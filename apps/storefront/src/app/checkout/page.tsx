@@ -142,11 +142,7 @@ export default function CheckoutPage() {
             />
 
             <ShippingAddressSection
-              allAreas={form.allAreas}
-              filteredAreas={form.filteredAreas}
-              areaQuery={form.areaQuery}
               selectedArea={form.selectedArea}
-              isAreaDropdownOpen={form.isAreaDropdownOpen}
               streetAddress={form.streetAddress}
               postalCode={form.postalCode}
               orderNote={form.orderNote}
@@ -154,11 +150,6 @@ export default function CheckoutPage() {
               isPinpointConfirmed={form.isPinpointConfirmed}
               selectedRate={form.selectedRate}
               errors={form.errors}
-              onAreaFocus={() => form.setIsAreaDropdownOpen(true)}
-              onAreaQueryChange={(val) => {
-                form.setAreaQuery(val)
-                form.setIsAreaDropdownOpen(true)
-              }}
               onSelectArea={form.handleSelectArea}
               onStreetAddressChange={(val) => {
                 form.setStreetAddress(val)

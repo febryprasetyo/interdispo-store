@@ -106,7 +106,10 @@ export function SearchableRegionSelect({
           }}
           placeholder={placeholder}
           autoComplete="off"
-          aria-expanded={isOpen}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={isOpen && !disabled}
+          aria-controls={`${id}-options`}
           className={`min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-3 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#014EA2] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 ${
             mono ? "font-mono" : ""
           }`}
@@ -131,7 +134,7 @@ export function SearchableRegionSelect({
       </div>
 
       {isOpen && !disabled && (
-        <div className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+        <div id={`${id}-options`} className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
           {loading && filteredOptions.length === 0 ? (
             <p className="px-3 py-2.5 text-xs text-slate-500">Memuat data...</p>
           ) : filteredOptions.length === 0 ? (

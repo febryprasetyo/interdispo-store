@@ -42,6 +42,11 @@ jobs:
       - name: Typecheck storefront
         run: npm --workspace=@interdispo/storefront run typecheck
 
+      # Baseline: 13 existing <img> warnings (CMS/Garage images). Lower this number
+      # as they migrate to next/image; never raise it.
+      - name: Lint storefront
+        run: npm --workspace=@interdispo/storefront run lint -- --max-warnings=13
+
       - name: Typecheck backend
         run: cd apps/backend && npx tsc --noEmit
 

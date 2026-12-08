@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/context/AuthContext"
-import { Lock, User, ArrowRight, ShieldCheck } from "lucide-react"
+import { Lock, User } from "lucide-react"
 import { useStoreName } from "@/context/StoreSettingsContext"
 
 export default function LoginPage() {
