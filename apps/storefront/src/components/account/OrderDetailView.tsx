@@ -171,6 +171,15 @@ export function OrderDetailView({
           <span>Total Belanja</span>
           <span className="font-mono text-[#014EA2]">{formatRupiah(order.grossAmount)}</span>
         </div>
+        {order.pointsEarned && order.pointsEarned.status !== "void" && order.pointsEarned.points > 0 && (
+          <div className="flex justify-between items-center text-slate-600">
+            <span>Poin didapat</span>
+            <span className="font-mono font-semibold text-amber-600">
+              +{order.pointsEarned.points.toLocaleString("id-ID")}{" "}
+              {order.pointsEarned.status === "pending" ? "(tertunda)" : "(aktif)"}
+            </span>
+          </div>
+        )}
       </div>
 
       <div>

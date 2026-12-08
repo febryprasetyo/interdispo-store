@@ -6,6 +6,7 @@ import type {
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getStoreBrandingPolicies } from "../cms/unification-store"
 import { getPgPool } from "../db"
+import { getOrderPointsMap } from "../loyalty"
 import { type ShipmentDbRow, getShippingProvider, mapShipmentRow } from "../providers/biteship"
 import {
   AccountError,
@@ -226,23 +227,25 @@ export async function listCustomerOrders(customerId: string): Promise<AccountOrd
   ])
 
   const orderIds = ordersRes.rows.map((r) => r.order_id)
-  const [itemsMap, attemptsMap, shipmentsMap] = await Promise.all([
+  const [itemsMap, attemptsMap, shipmentsMap, pointsMap] = await Promise.all([
     fetchOrderItemsMap(orderIds),
     fetchLatestAttemptsMap(orderIds),
     fetchLatestShipmentsMap(orderIds),
+    getOrderPointsMap(orderIds),
   ])
 
   const returnClaimWindowHours = brandingPolicies.businessRules.returnClaimWindowHours || 72
 
-  return ordersRes.rows.map((row) =>
-    buildOrderSummary(
+  return ordersRes.rows.map((row) => ({
+    ...buildOrderSummary(
       row,
       itemsMap.get(row.order_id) ?? [],
       attemptsMap.get(row.order_id) ?? null,
       shipmentsMap.get(row.order_id) ?? null,
       returnClaimWindowHours
-    )
-  )
+    ),
+    pointsEarned: pointsMap.get(row.order_id) ?? null,
+  }))
 }
 
 export async function getCustomerOrderDetail(
@@ -335,8 +338,11 @@ export async function getCustomerOrderDetail(
       ? meta.shipping_summary
       : ""
 
+  const pointsMap = await getOrderPointsMap([row.order_id])
+
   return {
     ...summary,
+    pointsEarned: pointsMap.get(row.order_id) ?? null,
     customerName,
     shippingSummary,
     tracking_history: trackingHistory,

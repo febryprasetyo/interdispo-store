@@ -7,6 +7,7 @@
 import type { PaymentChannel } from "./index.js"
 import type { ProviderMode } from "./providers.js"
 import type { CustomerAccountStatus } from "./customers.js"
+import type { LoyaltySettings } from "./loyalty.js"
 
 export const UNIFICATION_SECTION_KEYS = [
   "store_config",
@@ -43,6 +44,8 @@ export interface StoreBusinessRulesConfig {
   shippingInsuranceFee: number
   lowStockThreshold: number
   returnClaimWindowHours: number
+  /** Poin Dispo parameters; missing on configs saved before the program existed. */
+  loyalty?: LoyaltySettings
 }
 
 export interface StorePoliciesConfig {

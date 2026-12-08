@@ -1,0 +1,70 @@
+/**
+ * Poin Dispo (loyalty points) contracts shared by backend and storefront.
+ * Design: docs/superpowers/specs/2026-12-08-loyalty-points-sdd.md
+ */
+
+export type PointsEntryType =
+  | "earn"
+  | "redeem"
+  | "redeem_reversal"
+  | "clawback"
+  | "expire"
+  | "adjust"
+  | "opening"
+
+export type PointsEntryStatus = "pending" | "active" | "void"
+
+/** Program parameters, stored under CMS `businessRules.loyalty`. */
+export interface LoyaltySettings {
+  pointsEnabled: boolean
+  /** Product spend (Rupiah) needed for 1 point. */
+  earnRupiahPerPoint: number
+  /** Discount value of 1 point (Rupiah) when redeemed. */
+  pointValueRupiah: number
+  /** Minimum points per redemption. */
+  minRedeemPoints: number
+  /** Max share of the product subtotal (after promo) payable with points, 1–100. */
+  maxRedeemPercent: number
+  /** Months an activated point stays valid; 0 = never expires. */
+  expiryMonths: number
+}
+
+export interface PointsSummary {
+  activeBalance: number
+  pendingBalance: number
+  /** Active points expiring in the next 30 days (earliest batch first). */
+  expiringSoon: { points: number; expiresAt: string } | null
+  earnRupiahPerPoint: number
+  pointValueRupiah: number
+  pointsEnabled: boolean
+}
+
+export interface PointsLedgerEntry {
+  id: string
+  entryType: PointsEntryType
+  status: PointsEntryStatus
+  points: number
+  orderDisplayId: string | null
+  reason: string | null
+  /** Pending earn: when it is expected to activate (null until the parcel is delivered). */
+  activatesAt: string | null
+  expiresAt: string | null
+  createdAt: string
+}
+
+export interface PointsHistoryPage {
+  entries: PointsLedgerEntry[]
+  hasMore: boolean
+}
+
+/** Points earned by one order, shown on the order detail. */
+export interface OrderPointsEarned {
+  points: number
+  status: PointsEntryStatus
+}
+
+export interface CheckoutPointsQuote {
+  usablePoints: number
+  discountAmount: number
+  reasonIfZero: "disabled" | "not_logged_in" | "below_minimum" | "negative_balance" | null
+}

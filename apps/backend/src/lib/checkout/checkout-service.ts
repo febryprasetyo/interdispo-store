@@ -72,6 +72,8 @@ interface CheckoutQuote {
   area: Awaited<ReturnType<typeof getShippingAreaById>>
   subtotal: number
   discountAmount: number
+  /** Promo discount on products only (excludes the shipping discount); points are earned after it. */
+  orderDiscountAmount: number
   shippingFee: number
   insuranceFee: number
   grossAmount: number
@@ -141,6 +143,7 @@ async function buildCheckoutQuote(input: CheckoutCompleteInput): Promise<Checkou
     area,
     subtotal,
     discountAmount: orderDiscount + shippingDiscount,
+    orderDiscountAmount: orderDiscount,
     shippingFee,
     insuranceFee,
     grossAmount: Math.max(0, subtotal - orderDiscount + Math.max(0, shippingFee - shippingDiscount) + insuranceFee),
@@ -221,6 +224,7 @@ export async function completeServerAuthoritativeCheckout(
       area: quote.area,
       subtotal: quote.subtotal,
       discountAmount: quote.discountAmount,
+      orderDiscountAmount: quote.orderDiscountAmount,
       shippingFee: quote.shippingFee,
       insuranceFee: quote.insuranceFee,
       grossAmount: quote.grossAmount,

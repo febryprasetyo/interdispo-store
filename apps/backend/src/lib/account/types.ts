@@ -1,4 +1,5 @@
 import type {
+  OrderPointsEarned,
   BiteshipShipmentRecord,
   BiteshipTrackingEvent,
   GuestOrderItemSummary,
@@ -56,6 +57,8 @@ export interface AccountPaymentAttemptSummary {
 }
 
 export interface AccountOrderSummary {
+  /** Poin Dispo earned by this order (net of clawbacks); null when it earns none. */
+  pointsEarned?: OrderPointsEarned | null
   orderId: string
   displayId: string
   status: string

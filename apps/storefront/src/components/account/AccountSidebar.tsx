@@ -8,6 +8,7 @@ import {
   User,
   KeyRound,
   LogOut,
+  Coins,
 } from "lucide-react"
 import type { UserProfile } from "@/context/AuthContext"
 import type { AccountTab } from "./types"
@@ -26,6 +27,7 @@ export interface AccountSidebarProps {
 const NAV_ITEMS: { id: AccountTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "pesanan", label: "Pesanan", icon: ShoppingBag },
+  { id: "poin", label: "Poin Saya", icon: Coins },
   { id: "retur", label: "Retur & Komplain", icon: RotateCcw },
   { id: "alamat", label: "Daftar Alamat", icon: MapPin },
   { id: "profil", label: "Akun Saya", icon: User },

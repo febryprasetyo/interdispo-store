@@ -112,6 +112,7 @@ export async function persistCheckoutOrder(
     area: { city: string; district: string; province?: string } | null
     subtotal: number
     discountAmount: number
+    orderDiscountAmount?: number
     shippingFee: number
     insuranceFee: number
     grossAmount: number
@@ -194,6 +195,7 @@ export async function persistCheckoutOrder(
     idempotency_key: input.idempotencyKey,
     subtotal: params.subtotal,
     discount_amount: params.discountAmount,
+    order_discount_amount: params.orderDiscountAmount ?? params.discountAmount,
     shipping_fee: params.shippingFee,
     insurance_fee: params.insuranceFee,
     gross_amount: params.grossAmount,

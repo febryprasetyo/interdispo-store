@@ -16,6 +16,7 @@ import { formatRupiah } from "@/lib/data/format"
 import { EmptyStateCard, StatusBadge } from "@/components/ui"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import type { AccountTab } from "./types"
+import { usePointsSummary } from "./points/usePointsSummary"
 
 export interface AccountDashboardTabProps {
   user: UserProfile
@@ -65,6 +66,7 @@ export function AccountDashboardTab({
   onSelectTab,
 }: AccountDashboardTabProps) {
   const { policies } = useStoreSettings()
+  const { summary: pointsSummary } = usePointsSummary()
   return (
     <div className="space-y-6">
       <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 shadow-xs">
@@ -101,17 +103,26 @@ export function AccountDashboardTab({
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => onSelectTab("poin")}
+          className="bg-white border border-slate-200 hover:border-[#014EA2] rounded-xl p-5 shadow-xs flex items-center gap-4 text-left transition-colors cursor-pointer"
+        >
           <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
             <Coins className="w-6 h-6" />
           </div>
           <div>
             <p className="font-mono text-base sm:text-lg font-bold text-[#01244D]">
-              {user.points} Poin
+              {pointsSummary ? `${pointsSummary.activeBalance.toLocaleString("id-ID")} Poin` : "-"}
             </p>
-            <p className="text-xs text-slate-500">Total {policies.loyaltyPointsLabel}</p>
+            <p className="text-xs text-slate-500">
+              {policies.loyaltyPointsLabel} aktif
+              {pointsSummary && pointsSummary.pendingBalance > 0
+                ? ` · +${pointsSummary.pendingBalance.toLocaleString("id-ID")} tertunda`
+                : ""}
+            </p>
           </div>
-        </div>
+        </button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

@@ -1,6 +1,7 @@
 import type {
   CustomerAddressRecord,
   CustomerProfilePayload,
+  OrderPointsEarned,
 } from "@interdispo/shared-types"
 
 export interface UserAddress {
@@ -26,7 +27,6 @@ export interface UserProfile {
   email: string
   phone: string
   companyName?: string | null
-  points: number
   totalSpend: number
   totalOrders: number
   avatarUrl?: string
@@ -61,6 +61,8 @@ export interface CustomerOrderSummary {
   shippingAddress: string
   returnEligible?: boolean
   returnClaimWindowHours?: number
+  /** Poin Dispo from this order (net of returns); null when it earns none. */
+  pointsEarned?: OrderPointsEarned | null
 }
 
 export function mapAddressRecord(rec: CustomerAddressRecord): UserAddress {
@@ -100,7 +102,6 @@ export function mapProfilePayload(
     email: raw.email,
     phone: raw.phone || "",
     companyName: raw.company_name ?? null,
-    points: Math.floor(totalSpend / 10000),
     totalSpend,
     totalOrders: orders.length,
   }
@@ -203,7 +204,19 @@ export function mapAccountOrder(raw: Record<string, unknown>): CustomerOrderSumm
       typeof raw.returnClaimWindowHours === "number"
         ? raw.returnClaimWindowHours
         : undefined,
+    pointsEarned: mapOrderPoints(raw.pointsEarned),
   }
+}
+
+function mapOrderPoints(raw: unknown): OrderPointsEarned | null {
+  if (!raw || typeof raw !== "object") return null
+  const value = raw as Record<string, unknown>
+  const points = Number(value.points)
+  const status = value.status
+  if (!Number.isFinite(points) || (status !== "pending" && status !== "active" && status !== "void")) {
+    return null
+  }
+  return { points, status }
 }
 
 export function splitName(fullName: string): {

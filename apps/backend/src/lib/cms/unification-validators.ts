@@ -53,6 +53,16 @@ export const storeBrandingPoliciesSchema = z.object({
     shippingInsuranceFee: z.number().int().min(0).max(10_000_000),
     lowStockThreshold: z.number().int().min(1).max(1000),
     returnClaimWindowHours: z.number().int().min(1).max(720),
+    loyalty: z
+      .object({
+        pointsEnabled: z.boolean(),
+        earnRupiahPerPoint: z.number().int().min(100).max(10_000_000),
+        pointValueRupiah: z.number().int().min(1).max(1_000_000),
+        minRedeemPoints: z.number().int().min(1).max(1_000_000),
+        maxRedeemPercent: z.number().int().min(1).max(100),
+        expiryMonths: z.number().int().min(0).max(120),
+      })
+      .optional(),
   }),
   policies: z.object({
     pdpShippingSummary: requiredText(240),

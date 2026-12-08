@@ -32,6 +32,11 @@ jest.mock("../../src/lib/account/address-service", () => ({
   listCustomerAddresses: (...args: unknown[]) => mockListCustomerAddresses(...args),
 }))
 
+const mockEnsureEarnForOrder = jest.fn(async () => ({ created: true, points: 1 }))
+jest.mock("../../src/lib/loyalty", () => ({
+  ensureEarnForOrder: (...args: unknown[]) => mockEnsureEarnForOrder(...(args as [])),
+}))
+
 const mockListCustomerOrders = jest.fn()
 jest.mock("../../src/lib/account/orders-service", () => ({
   listCustomerOrders: (...args: unknown[]) => mockListCustomerOrders(...args),
@@ -187,6 +192,8 @@ describe("Fase 2: Backend Auth Identity, Guest Claiming, Password Reset & Accoun
     expect(mockClientQuery.mock.calls[0][0]).toBe("BEGIN")
     expect(mockClientQuery.mock.calls[8][0]).toBe("COMMIT")
     expect(mockRelease).toHaveBeenCalledTimes(1)
+    // Poin Dispo: every claimed order is offered to the points ledger after the commit.
+    expect(mockEnsureEarnForOrder.mock.calls.map((c) => (c as unknown[])[0])).toEqual(["ord_1", "ord_2", "ord_3"])
   })
 
   test("updateCustomerProfile syncs email to provider_identity atomically and rejects 409 conflicts", async () => {

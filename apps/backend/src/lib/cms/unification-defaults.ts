@@ -97,6 +97,14 @@ export const DEFAULT_STORE_BRANDING_POLICIES: StoreBrandingPoliciesConfig = {
     shippingInsuranceFee: 3500,
     lowStockThreshold: 10,
     returnClaimWindowHours: 48,
+    loyalty: {
+      pointsEnabled: true,
+      earnRupiahPerPoint: 10000,
+      pointValueRupiah: 100,
+      minRedeemPoints: 50,
+      maxRedeemPercent: 50,
+      expiryMonths: 12,
+    },
   },
   policies: {
     pdpShippingSummary:

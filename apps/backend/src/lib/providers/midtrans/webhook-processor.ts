@@ -7,6 +7,7 @@ import { shouldApplyTransition } from "./payment-state-machine"
 import { enqueueOrderPaymentPaidEmail } from "../../notifications/email-outbox-service"
 import type { MidtransNotificationResult, MidtransWebhookBody } from "./types"
 import { safeError } from "../../safe-error"
+import { applyPaymentRefund, ensureEarnForOrder } from "../../loyalty"
 
 interface AttemptRow {
   id: string
@@ -307,6 +308,14 @@ export async function processMidtransNotification(
     if (shouldNotifyGuestSettlement) {
       await enqueueOrderPaymentPaidEmail(attempt.order_id).catch((err) => {
         console.error("[midtrans-webhook] Failed to enqueue payment_paid email:", safeError(err))
+      })
+      // Poin Dispo: best effort after the payment commit; the points-maintenance job retries.
+      await ensureEarnForOrder(attempt.order_id).catch((err) => {
+        console.error("[midtrans-webhook] Failed to record pending points:", safeError(err))
+      })
+    } else if (nextStatus === "refunded") {
+      await applyPaymentRefund(attempt.order_id).catch((err) => {
+        console.error("[midtrans-webhook] Failed to reverse points for refund:", safeError(err))
       })
     }
 

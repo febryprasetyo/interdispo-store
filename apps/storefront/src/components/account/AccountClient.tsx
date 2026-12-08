@@ -12,6 +12,7 @@ import { AccountDashboardTab } from "./AccountDashboardTab"
 import { OrderDetailView } from "./OrderDetailView"
 import { OrdersHistoryTab } from "./OrdersHistoryTab"
 import { ReturnsHistoryTab } from "./ReturnsHistoryTab"
+import { PointsTab } from "./points/PointsTab"
 import { AddressBookTab } from "./AddressBookTab"
 import { AddressFormModal, type AddressFormValues } from "./AddressFormModal"
 import { ProfileSettingsTab } from "./ProfileSettingsTab"
@@ -21,6 +22,7 @@ import { useStoreName } from "@/context/StoreSettingsContext"
 const VALID_TABS: AccountTab[] = [
   "dashboard",
   "pesanan",
+  "poin",
   "retur",
   "alamat",
   "profil",
@@ -30,6 +32,7 @@ const VALID_TABS: AccountTab[] = [
 const TAB_LABELS: Record<AccountTab, string> = {
   dashboard: "Akun Saya",
   pesanan: "Pesanan",
+  poin: "Poin Saya",
   retur: "Retur & Komplain",
   alamat: "Daftar Alamat",
   profil: "Profil",
@@ -295,6 +298,8 @@ export function AccountClient() {
                 orders={orders}
                 onSelectOrder={(displayId) => updateUrlQuery("pesanan", displayId)}
               />
+            ) : activeTab === "poin" ? (
+              <PointsTab />
             ) : activeTab === "retur" ? (
               <ReturnsHistoryTab
                 returnClaims={returnClaims}

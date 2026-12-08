@@ -6,6 +6,8 @@ import type {
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getStoreBrandingPolicies } from "../cms/unification-store"
 import { getPgPool } from "../db"
+import { applyReturnClaimRefund } from "../loyalty"
+import { safeError } from "../safe-error"
 import { verifyReturnOrderOwnership } from "./order-auth"
 import {
   type AdminReturnListCounts,
@@ -309,6 +311,13 @@ export async function updateAdminReturnClaim(
 
   if (!upd.rows[0]) {
     throw new ReturnsError(404, "RETURN_CLAIM_NOT_FOUND", "Klaim retur tidak ditemukan.")
+  }
+
+  if (input.status === "refunded") {
+    // Poin Dispo: take back points for the refunded share; the points-maintenance job retries.
+    await applyReturnClaimRefund(claimId).catch((err) => {
+      console.error("[returns] Failed to take back points for refund:", safeError(err))
+    })
   }
 
   return mapReturnClaimRow(upd.rows[0])

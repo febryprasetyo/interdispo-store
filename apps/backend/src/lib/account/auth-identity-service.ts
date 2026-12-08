@@ -2,6 +2,8 @@ import crypto from "crypto"
 import type { CustomerProfilePayload } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { kdf as scryptKdf, verify as scryptVerify } from "scrypt-kdf"
 import { getPgPool } from "../db"
+import { ensureEarnForOrder } from "../loyalty"
+import { safeError } from "../safe-error"
 import { normalizeIndonesianPhone } from "../notifications"
 import { resolveStorefrontOrigin, sendCustomerPasswordResetEmail } from "./customer-notifications"
 import { getCustomerProfile } from "./profile-service"
@@ -248,6 +250,13 @@ export async function claimGuestOrdersForCustomer(
     )
 
     await client.query("COMMIT")
+
+    // Poin Dispo: claimed paid orders now belong to a registered customer and can earn points.
+    for (const order of movedOrdersRes.rows) {
+      await ensureEarnForOrder(order.id).catch((err) => {
+        console.error("[account] Failed to record points for claimed order:", safeError(err))
+      })
+    }
     return { claimedOrdersCount: movedOrdersRes.rowCount ?? movedOrdersRes.rows.length }
   } catch (err) {
     await client.query("ROLLBACK").catch(() => undefined)
