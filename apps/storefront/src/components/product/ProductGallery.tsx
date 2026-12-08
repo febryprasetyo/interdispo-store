@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CheckCircle2, ShieldCheck, X, ZoomIn } from "lucide-react"
+import { ShieldCheck, X, ZoomIn } from "lucide-react"
 import type { Product } from "@/lib/data/types"
 import { ProductImage } from "./ProductImage"
 
@@ -11,8 +11,6 @@ interface ProductGalleryProps {
 
 export function ProductGallery({ product }: ProductGalleryProps) {
   const images = product.images?.length ? product.images : product.imageUrl ? [product.imageUrl] : []
-  const nie = product.metadata.nie_akd_akl?.trim()
-  const brand = product.metadata.brand?.trim()
   const [activeImage, setActiveImage] = useState(0)
   const mainImage = images[Math.min(activeImage, images.length - 1)] ?? ""
   const [zoomOpen, setZoomOpen] = useState(false)
@@ -95,28 +93,6 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           </div>
         ) : null}
       </div>
-
-      {/* AKD/AKL Verification Strip — hanya bila nomor izin edar tersedia */}
-      {nie ? (
-        <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3.5 flex items-start gap-3">
-          <CheckCircle2
-            className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5"
-            aria-hidden="true"
-          />
-          <div className="text-xs leading-relaxed">
-            <p className="font-bold text-[#01244D]">
-              Jaminan Produk Resmi{brand ? ` ${brand}` : ""}
-            </p>
-            <p className="text-slate-700 mt-0.5">
-              Izin Edar Kemenkes RI{" "}
-              <span className="font-mono tabular-nums font-bold text-[#15803D]">
-                {nie}
-              </span>{" "}
-              • Kemasan {product.metadata.kemasan_unit}.
-            </p>
-          </div>
-        </div>
-      ) : null}
 
       {/* Zoom Lightbox Modal */}
       {zoomOpen && (
