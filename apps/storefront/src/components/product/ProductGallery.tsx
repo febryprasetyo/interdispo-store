@@ -90,17 +90,20 @@ export function ProductGallery({ product }: ProductGalleryProps) {
             className="fixed inset-0 bg-slate-900/70"
             onClick={() => setZoomOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-4xl max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-            {/* Clean White Header */}
-            <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-100 shrink-0">
-              <h2 className="text-sm sm:text-base font-bold text-[#0F172A] truncate">
-                {product.title}
-              </h2>
+          <div className="relative z-10 w-full max-w-4xl max-h-[90vh] bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#01244D] text-white shrink-0">
+              <div className="min-w-0">
+                <p className="text-sm font-bold truncate">{product.shortName}</p>
+                <p className="text-[11px] font-mono tabular-nums text-slate-300">
+                  {product.metadata.nie_akd_akl ?? product.sku}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setZoomOpen(false)}
                 aria-label="Tutup pratinjau"
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-white/10 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
