@@ -1,6 +1,7 @@
+import { Button } from "@medusajs/ui"
 import { useState } from "react"
 import { RoutePermissionGuard } from "../../rbac/route-permission-guard"
-import { BuildingStorefront } from "../../ui"
+import { AdminStatusBadge, BuildingStorefront } from "../../ui"
 import { CmsPageShell, CmsSaveBar } from "../shared"
 import { BrandingTab } from "./branding-tab"
 import { BusinessRulesTab } from "./business-rules-tab"
@@ -109,6 +110,41 @@ function StoreSettingsContent() {
                 }
               />
             )}
+
+            {s.isDirty && s.canEdit ? (
+              <div
+                className="sticky bottom-4 z-20 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg"
+                style={{
+                  backgroundColor: "var(--id-surface)",
+                  border: "1px solid var(--id-badge-blue-border)",
+                }}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <AdminStatusBadge tone="warning" label="Belum disimpan" />
+                  <span className="text-xs font-medium" style={{ color: "var(--id-text)" }}>
+                    Klik Simpan &amp; Publikasikan agar perubahan tampil di Storefront.
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    disabled={s.saving}
+                    onClick={s.resetDraft}
+                  >
+                    Batalkan
+                  </Button>
+                  <Button
+                    size="small"
+                    disabled={s.saving}
+                    isLoading={s.saving}
+                    onClick={() => void s.handleSave()}
+                  >
+                    Simpan &amp; Publikasikan
+                  </Button>
+                </div>
+              </div>
+            ) : null}
           </div>
         ) : null
       }
