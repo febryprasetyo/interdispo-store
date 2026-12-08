@@ -13,9 +13,10 @@ jest.mock("../../src/lib/checkout/medusa-order-sync", () => ({
 }))
 
 import {
+  isAllowedShippingTransition,
   normalizeBiteshipStatus,
   processBiteshipWebhook,
-} from "../../src/lib/providers/biteship/webhook-processor"
+} from "../../src/lib/providers/biteship"
 
 function shipmentRow(overrides: Record<string, unknown> = {}) {
   return {
@@ -104,5 +105,56 @@ describe("processBiteshipWebhook — duplicate deliveries (FR-03, AC-3)", () => 
     const res = await processBiteshipWebhook({ status: "picked" } as never)
     expect(res).toMatchObject({ ok: false, notFound: true })
     expect(mockClientQuery).not.toHaveBeenCalled()
+  })
+
+  test("ignores a late regressive 'picked' webhook after shipment is 'delivered'", async () => {
+    mockClientQuery.mockImplementation(async (sql: string) =>
+      String(sql).includes("FROM interdispo_shipments")
+        ? { rows: [shipmentRow({ status: "delivered", delivered_at: "2026-12-08T05:00:00Z" })] }
+        : { rows: [] }
+    )
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {})
+
+    const res = await processBiteshipWebhook({ order_id: "bit_1", status: "picked" })
+    warn.mockRestore()
+
+    expect(res).toMatchObject({ ok: true, idempotent: true, status: "delivered" })
+    const sqls = mockClientQuery.mock.calls.map(([sql]) => String(sql))
+    expect(sqls.some((q) => /^\s*UPDATE/.test(q))).toBe(false)
+    expect(mockEnqueueDispatched).not.toHaveBeenCalled()
+    expect(mockSyncFulfillment).not.toHaveBeenCalled()
+  })
+
+  test("allows 'delivered' -> 'returned' transition for courier return", async () => {
+    mockClientQuery.mockImplementation(async (sql: string) => {
+      if (String(sql).includes("FROM interdispo_shipments")) {
+        return { rows: [shipmentRow({ status: "delivered", delivered_at: "2026-12-08T05:00:00Z" })] }
+      }
+      if (String(sql).includes("UPDATE interdispo_shipments")) {
+        return { rows: [shipmentRow({ status: "returned" })] }
+      }
+      return { rows: [] }
+    })
+
+    const res = await processBiteshipWebhook({ order_id: "bit_1", status: "returned" })
+    expect(res).toMatchObject({ ok: true, idempotent: false, status: "returned" })
+  })
+})
+
+describe("isAllowedShippingTransition (monotonic state machine)", () => {
+  test.each([
+    ["confirmed", "allocated", true],
+    ["allocated", "picked", true],
+    ["picked", "dropping_off", true],
+    ["dropping_off", "delivered", true],
+    ["delivered", "picked", false],
+    ["delivered", "dropping_off", false],
+    ["picked", "allocated", false],
+    ["delivered", "returned", true],
+    ["delivered", "cancelled", false],
+    ["returned", "delivered", false],
+    ["cancelled", "picked", false],
+  ] as const)("%s -> %s = %s", (current, next, expected) => {
+    expect(isAllowedShippingTransition(current, next)).toBe(expected)
   })
 })

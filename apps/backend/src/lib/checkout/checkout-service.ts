@@ -8,6 +8,7 @@ import { getPaymentMode } from "../providers/midtrans"
 import { lockAndVerifyStock, resolveCheckoutItems } from "./checkout-items"
 import { type ResolvedCheckoutItem, persistCheckoutOrder } from "./order-persistence"
 import { CheckoutError, type CheckoutCompleteInput, type CheckoutCompleteResult } from "./types"
+import { assertUnpaidOrderQuota } from "./unpaid-quota"
 
 async function findExistingIdempotentOrder(
   client: PoolClient,
@@ -201,6 +202,13 @@ export async function completeServerAuthoritativeCheckout(
       await client.query("COMMIT")
       return existing
     }
+
+    await assertUnpaidOrderQuota(client, {
+      phone: input.customer.phone,
+      email: input.customer.email,
+      customerId: input.customerId,
+      clientIp: input.clientIp,
+    })
 
     await lockAndVerifyStock(client, quote.resolvedItems)
 

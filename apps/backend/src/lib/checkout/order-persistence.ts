@@ -216,6 +216,7 @@ export async function persistCheckoutOrder(
     promo_code: params.appliedPromoCode,
     unboxing_terms_accepted_at: new Date().toISOString(),
     shipping_status: "awaiting_shipment",
+    ...(input.clientIp ? { client_ip: input.clientIp } : {}),
   }
 
   await client.query(

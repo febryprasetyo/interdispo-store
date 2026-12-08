@@ -224,13 +224,17 @@ export async function processMidtransNotification(
     let shouldNotifyGuestSettlement = false
 
     if (nextStatus === "settlement") {
-      const metaRes = await client.query<{ payment_status: string }>(
-        `SELECT payment_status FROM interdispo_order_meta WHERE order_id = $1 FOR UPDATE`,
+      const metaRes = await client.query<{ payment_status: string; order_status?: string }>(
+        `SELECT m.payment_status, o.status AS order_status
+         FROM interdispo_order_meta m
+         JOIN "order" o ON o.id = m.order_id
+         WHERE m.order_id = $1
+         FOR UPDATE`,
         [attempt.order_id]
       )
       const prevMetaStatus = metaRes.rows[0]?.payment_status
+      const orderStatus = metaRes.rows[0]?.order_status
       if (prevMetaStatus !== "settlement") {
-        shouldNotifyGuestSettlement = true
         const paidAtIso = new Date().toISOString()
         await client.query(
           `UPDATE interdispo_order_meta
@@ -238,15 +242,46 @@ export async function processMidtransNotification(
            WHERE order_id = $1`,
           [attempt.order_id]
         )
-        await client.query(
-          `UPDATE "order"
-           SET metadata = jsonb_set(COALESCE(metadata, '{}'::jsonb), '{paid_at}', to_jsonb($2::text)),
-               updated_at = NOW()
-           WHERE id = $1 AND deleted_at IS NULL`,
-          [attempt.order_id, paidAtIso]
-        )
-        await commitReservationsAndSoldCount(client, attempt.order_id)
-        await syncMedusaOrderPayment(client, attempt.order_id, "settlement", Number(body.gross_amount) || 0)
+
+        if (orderStatus === "canceled") {
+          // Order already expired/canceled and stock was released: never force-deduct stock
+          // (oversell risk). Record the settlement and flag the order for manual refund/review.
+          await client.query(
+            `UPDATE "order"
+             SET metadata = COALESCE(metadata, '{}'::jsonb) || $2::jsonb,
+                 updated_at = NOW()
+             WHERE id = $1 AND deleted_at IS NULL`,
+            [
+              attempt.order_id,
+              JSON.stringify({
+                paid_at: paidAtIso,
+                late_settlement_needs_refund: true,
+                late_settlement_at: paidAtIso,
+                late_settlement_midtrans_order_id: attempt.midtrans_order_id,
+              }),
+            ]
+          )
+          console.error(
+            "[midtrans-webhook] LATE_SETTLEMENT_NEEDS_REFUND",
+            JSON.stringify({
+              orderId: attempt.order_id,
+              displayId: attempt.display_id,
+              midtransOrderId: attempt.midtrans_order_id,
+              grossAmount: Number(body.gross_amount) || 0,
+            })
+          )
+        } else {
+          shouldNotifyGuestSettlement = true
+          await client.query(
+            `UPDATE "order"
+             SET metadata = jsonb_set(COALESCE(metadata, '{}'::jsonb), '{paid_at}', to_jsonb($2::text)),
+                 updated_at = NOW()
+             WHERE id = $1 AND deleted_at IS NULL`,
+            [attempt.order_id, paidAtIso]
+          )
+          await commitReservationsAndSoldCount(client, attempt.order_id)
+          await syncMedusaOrderPayment(client, attempt.order_id, "settlement", Number(body.gross_amount) || 0)
+        }
       }
     } else if (nextStatus === "expire" || nextStatus === "cancel" || nextStatus === "deny") {
       const otherPending = await client.query<{ cnt: string }>(

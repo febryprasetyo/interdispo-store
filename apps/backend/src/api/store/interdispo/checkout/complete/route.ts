@@ -3,6 +3,7 @@ import { resolveAuthenticatedCustomerId } from "../../../../../lib/account"
 import {
   CheckoutError,
   completeServerAuthoritativeCheckout,
+  extractClientIp,
   validateCheckoutInput,
 } from "../../../../../lib/checkout"
 
@@ -21,15 +22,17 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
 
   try {
     const customerId = resolveAuthenticatedCustomerId(req)
+    const clientIp = extractClientIp(req.headers as Record<string, string | string[] | undefined>, req.ip)
     const result = await completeServerAuthoritativeCheckout({
       ...parsed.data,
       customerId,
+      clientIp,
     })
     res.status(result.idempotent ? 200 : 201).json(result)
   } catch (err) {
     if (err instanceof CheckoutError) {
       res.status(err.status).json({
-        type: err.status === 409 ? "conflict" : "invalid_data",
+        type: err.status === 429 ? "rate_limit" : err.status === 409 ? "conflict" : "invalid_data",
         code: err.code,
         message: err.message,
         error: err.message,

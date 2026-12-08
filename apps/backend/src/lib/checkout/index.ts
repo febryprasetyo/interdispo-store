@@ -8,7 +8,17 @@ export {
   simulateAdminShipmentStep,
 } from "./admin-shipping-service"
 export { completeServerAuthoritativeCheckout } from "./checkout-service"
+export {
+  reconcilePendingPayments,
+  type ReconcilePendingPaymentsOptions,
+  type ReconcilePendingPaymentsResult,
+} from "./reconciliation-service"
 export { trackOrder } from "./tracking-service"
+export {
+  assertUnpaidOrderQuota,
+  extractClientIp,
+  getMaxUnpaidOrdersPerCustomer,
+} from "./unpaid-quota"
 export {
   CheckoutError,
   type AdminInterdispoOrderCounts,

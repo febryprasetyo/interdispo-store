@@ -177,6 +177,93 @@ describe("idempotent Midtrans webhook processor", () => {
       ).toBe(false)
     }
   )
+
+  test("flags late settlement on a canceled/expired order for manual refund without deducting stock or emailing", async () => {
+    mockQuery.mockResolvedValue({ rows: [{ payload: DEFAULT_PAYMENT_SETTINGS }] })
+    mockClientQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes("FROM interdispo_payment_attempts")) {
+        return {
+          rows: [
+            {
+              id: "pa_late",
+              order_id: "ord_late",
+              display_id: "IDP-20261208-LATE",
+              midtrans_order_id: "IDP-20261208-LATE-1",
+              transaction_status: "expire",
+              instructions: { channel: "va_bca", expires_at: "2026-12-08T01:00:00.000Z" },
+              settled_at: null,
+            },
+          ],
+        }
+      }
+      if (sql.includes("FROM interdispo_order_meta")) {
+        return { rows: [{ payment_status: "expire", order_status: "canceled" }] }
+      }
+      return { rows: [] }
+    })
+
+    const errSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+    const res = await processMidtransNotification({
+      order_id: "IDP-20261208-LATE-1",
+      status_code: "200",
+      gross_amount: "125000",
+      transaction_status: "settlement",
+      transaction_id: "trx_late_1",
+    })
+    errSpy.mockRestore()
+
+    expect(res).toMatchObject({ ok: true, idempotent: false, status: "settlement" })
+    const sqlCalls = mockClientQuery.mock.calls.map(([s, p]) => ({ sql: String(s), params: p }))
+    expect(sqlCalls.some((c) => c.sql.includes("inventory_level"))).toBe(false)
+    const orderUpdate = sqlCalls.find((c) => c.sql.includes('UPDATE "order"'))
+    expect(orderUpdate?.params?.[1]).toContain('"late_settlement_needs_refund":true')
+  })
+
+  test("normal settlement commits reservations and updates order metadata", async () => {
+    mockQuery.mockResolvedValue({ rows: [{ payload: DEFAULT_PAYMENT_SETTINGS }] })
+    mockClientQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes("FROM interdispo_payment_attempts")) {
+        return {
+          rows: [
+            {
+              id: "pa_ok",
+              order_id: "ord_ok",
+              display_id: "IDP-20261208-PAID",
+              midtrans_order_id: "IDP-20261208-PAID-1",
+              transaction_status: "pending",
+              instructions: { channel: "qris", expires_at: "2026-12-08T12:00:00.000Z" },
+              settled_at: null,
+            },
+          ],
+        }
+      }
+      if (sql.includes("FROM interdispo_order_meta")) {
+        return { rows: [{ payment_status: "pending", order_status: "pending" }] }
+      }
+      if (sql.includes("FROM order_item oi")) {
+        return { rows: [{ line_item_id: "oli_1", product_id: "prod_1", quantity: "2" }] }
+      }
+      if (sql.includes("FROM reservation_item")) {
+        return {
+          rows: [{ id: "res_1", inventory_item_id: "inv_1", location_id: "loc_1", quantity: "2" }],
+        }
+      }
+      return { rows: [] }
+    })
+
+    const res = await processMidtransNotification({
+      order_id: "IDP-20261208-PAID-1",
+      status_code: "200",
+      gross_amount: "90000",
+      transaction_status: "settlement",
+      transaction_id: "trx_ok_1",
+    })
+
+    expect(res).toMatchObject({ ok: true, idempotent: false, status: "settlement" })
+    const sqls = mockClientQuery.mock.calls.map(([s]) => String(s))
+    expect(sqls.some((s) => s.includes("UPDATE inventory_level"))).toBe(true)
+    expect(sqls.some((s) => s.includes("UPDATE reservation_item SET deleted_at"))).toBe(true)
+  })
 })
 
 describe("payment settings validation & store_config badge sync", () => {

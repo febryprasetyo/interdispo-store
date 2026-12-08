@@ -33,6 +33,7 @@ export type {
   ShippingProvider,
   WarehouseOriginConfig,
 } from "./types"
+export { isAllowedShippingTransition } from "./shipping-state-machine"
 export {
   SIMULATOR_STEP_ORDER,
   getNextSimulatedStatus,

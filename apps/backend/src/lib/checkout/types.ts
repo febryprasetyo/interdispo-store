@@ -50,6 +50,7 @@ export interface CheckoutCompleteInput {
   acceptedTerms: boolean
   idempotencyKey: string
   customerId?: string | null
+  clientIp?: string | null
 }
 
 export interface CheckoutCompleteResult {

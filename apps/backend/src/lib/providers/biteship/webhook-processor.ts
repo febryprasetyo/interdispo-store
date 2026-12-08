@@ -3,6 +3,7 @@ import { getPgPool } from "../../db"
 import { syncMedusaOrderFulfillment } from "../../checkout/medusa-order-sync"
 import { enqueueOrderShipmentDispatchedEmail } from "../../notifications/email-outbox-service"
 import { type ShipmentDbRow, mapShipmentRow } from "./shipment-store"
+import { isAllowedShippingTransition } from "./shipping-state-machine"
 import type { BiteshipShipmentStatus, BiteshipWebhookBody, BiteshipWebhookResult } from "./types"
 
 const VALID_STATUSES = new Set<string>([
@@ -84,6 +85,19 @@ export async function processBiteshipWebhook(
     }
 
     const mappedExisting = mapShipmentRow(existing)
+    if (!isAllowedShippingTransition(normalizeBiteshipStatus(mappedExisting.status), nextStatus)) {
+      console.warn(
+        `[biteship-webhook] ignored regressive transition ${mappedExisting.status} -> ${nextStatus} for ${existing.id}`
+      )
+      await client.query("COMMIT")
+      return {
+        ok: true,
+        idempotent: true,
+        status: mappedExisting.status,
+        shipment: mappedExisting,
+      }
+    }
+
     const note = (body.note && body.note.trim()) || DEFAULT_STATUS_NOTES[nextStatus] || `Status: ${nextStatus}`
     const updatedAt = body.updated_at || new Date().toISOString()
 

@@ -122,9 +122,10 @@ export async function checkoutInput(
     subtotal: 100000,
   })
   const rate = rates.rates[0]
+  const phoneSuffix = crypto.createHash("sha256").update(idempotencyKey).digest("hex").slice(0, 8)
   return {
     items,
-    customer: { name: "Pembeli Uji", phone: "087834928999", email: `${idempotencyKey}@example.test` },
+    customer: { name: "Pembeli Uji", phone: `0878${phoneSuffix}`, email: `${idempotencyKey}@example.test` },
     shipping: {
       areaId: "area_jkt_cakung",
       streetAddress: "Jl. Rawagelam No. 1, Cakung",

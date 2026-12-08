@@ -29,9 +29,9 @@ module.exports = {
   ],
   coverageDirectory: "reports/coverage",
   coverageReporters: ["text-summary", "json-summary", "lcov", "cobertura"],
-  // Ratchet floor (lines 49 / statements 48 / functions 47 / branches 34). Raise as tests land; never lower.
+  // Ratchet floor (raised 2026-12-08 after A3 domain tests: actual lines 63.85%). Raise as tests land; never lower.
   // Target (QA checklist A2): global >= 60%, domain (checkout/payment/stock/promo/RBAC) >= 80%.
   coverageThreshold: {
-    global: { lines: 51, statements: 50, functions: 49, branches: 35 },
+    global: { lines: 62, statements: 61, functions: 63, branches: 49 },
   },
 }
