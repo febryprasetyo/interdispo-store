@@ -170,7 +170,7 @@ export function InstantSearchBar() {
                         <ProductImage
                           src={product.imageUrl}
                           alt={product.title}
-                          className="w-10 h-10 rounded-md object-contain bg-[#F8FAFC] border border-[#E2E8F0] p-1 shrink-0"
+                          className="w-10 h-10 rounded-md object-cover bg-slate-50 border border-[#E2E8F0] shrink-0"
                         />
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-slate-900 truncate">

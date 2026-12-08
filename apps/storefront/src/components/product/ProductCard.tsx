@@ -32,32 +32,34 @@ export function ProductCard({
 
   if (compact) {
     return (
-      <article className="bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-2xl p-3 flex flex-col justify-between gap-2 transition h-full">
+      <article className="bg-white border border-[#E2E8F0] hover:border-[#CBD5E1] rounded-2xl overflow-hidden flex flex-col justify-between transition h-full">
         <div>
           <Link
             href={`/produk/${product.slug}`}
-            className="relative h-36 rounded-xl bg-[#F8FAFC] flex items-center justify-center overflow-hidden"
+            className="relative block aspect-square w-full bg-slate-50 overflow-hidden"
             aria-label={`Lihat detail ${product.title}`}
           >
             <ProductImage
               src={product.imageUrl}
               alt={product.title}
-              className="w-full h-full object-contain p-2"
+              className="w-full h-full object-cover"
             />
           </Link>
 
-          <Link href={`/produk/${product.slug}`} className="block mt-2">
-            <h4 className="text-[13px] font-bold text-[#0F172A] hover:text-[#014EA2] leading-snug line-clamp-2 transition-colors">
-              {product.title}
-            </h4>
-          </Link>
-          <p className="text-[11.5px] text-[#64748B] mt-0.5 truncate">
-            {product.metadata.kemasan_unit}
-            {permitType ? <> &bull; {permitType}</> : null}
-          </p>
+          <div className="px-3 pt-2.5">
+            <Link href={`/produk/${product.slug}`} className="block">
+              <h4 className="text-[13px] font-bold text-[#0F172A] hover:text-[#014EA2] leading-snug line-clamp-2 transition-colors">
+                {product.title}
+              </h4>
+            </Link>
+            <p className="text-[11.5px] text-[#64748B] mt-0.5 truncate">
+              {product.metadata.kemasan_unit}
+              {permitType ? <> &bull; {permitType}</> : null}
+            </p>
+          </div>
         </div>
 
-        <div className="pt-1 space-y-1">
+        <div className="px-3 pb-3 pt-2 space-y-1">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="font-mono text-[15px] font-extrabold tabular-nums text-[#014EA2]">
@@ -91,11 +93,6 @@ export function ProductCard({
     )
   }
 
-  const sterilitasLower = product.metadata.sterilitas?.toLowerCase() ?? ""
-  const isSteril = sterilitasLower.includes("steril") && !sterilitasLower.includes("non")
-  const topLeftBadge = sterilitasLower ? (isSteril ? "STERIL" : "HIGIENIS") : null
-  const permitBadge = permitType ? `${permitType} KEMENKES` : null
-
   const variantBadge =
     product.variants && product.variants.length > 0
       ? `${product.variants.length} Ukuran`
@@ -104,52 +101,42 @@ export function ProductCard({
   const hasDiscount = Boolean(product.originalPrice && product.originalPrice > product.price)
 
   return (
-    <article className="bg-white border border-[#E2E8F0] hover:border-[#014EA2]/40 rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)] flex flex-col justify-between transition h-full">
+    <article className="bg-white border border-[#E2E8F0] hover:border-[#014EA2]/40 rounded-2xl overflow-hidden shadow-[0_2px_8px_rgba(15,23,42,0.04)] flex flex-col justify-between transition h-full">
       <div>
-        {/* Image Frame with Top Pills */}
+        {/* Full-bleed 1:1 Product Image */}
         <Link
           href={`/produk/${product.slug}`}
-          className="relative block h-44 sm:h-48 rounded-xl bg-[#F8FAFC] flex items-center justify-center overflow-hidden"
+          className="relative block aspect-square w-full bg-slate-50 overflow-hidden"
           aria-label={`Lihat detail ${product.title}`}
         >
           <ProductImage
             src={product.imageUrl}
             alt={product.title}
-            className="w-full h-full object-contain p-3"
+            className="w-full h-full object-cover"
           />
-          <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1.5 pointer-events-none">
-            {topLeftBadge ? (
-            <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#014EA2] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wide shrink-0">
-              {topLeftBadge}
+        </Link>
+
+        <div className="px-3.5 pt-3">
+          {/* Meta Row: Variant Pill + Packaging Unit */}
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="px-2 py-0.5 rounded-md bg-[#EEF5FC] text-[#014EA2] text-[11px] font-semibold shrink-0">
+              {variantBadge}
             </span>
-            ) : <span />}
-            {permitBadge ? (
-            <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#E0F7F6] text-[#048987] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wide truncate min-w-0">
-              {permitBadge}
+            <span className="text-xs text-[#64748B] truncate">
+              {product.metadata.kemasan_unit}
             </span>
-            ) : null}
           </div>
-        </Link>
 
-        {/* Meta Row: Variant Pill + Packaging Unit */}
-        <div className="mt-3 flex items-center gap-2 min-w-0">
-          <span className="px-2 py-0.5 rounded-md bg-[#EEF5FC] text-[#014EA2] text-[11px] font-semibold shrink-0">
-            {variantBadge}
-          </span>
-          <span className="text-xs text-[#64748B] truncate">
-            {product.metadata.kemasan_unit}
-          </span>
+          {/* Product Title */}
+          <Link href={`/produk/${product.slug}`} className="block mt-2">
+            <h4 className="text-[14px] sm:text-[15px] font-bold text-[#0F172A] hover:text-[#014EA2] leading-snug line-clamp-2 transition-colors">
+              {product.title}
+            </h4>
+          </Link>
         </div>
-
-        {/* Product Title */}
-        <Link href={`/produk/${product.slug}`} className="block mt-2">
-          <h4 className="text-[14px] sm:text-[15px] font-bold text-[#0F172A] hover:text-[#014EA2] leading-snug line-clamp-2 transition-colors">
-            {product.title}
-          </h4>
-        </Link>
       </div>
 
-      <div className="mt-2.5">
+      <div className="px-3.5 pb-3.5 mt-2.5">
         {/* Price Row */}
         <div className="flex items-baseline flex-wrap gap-2">
           <span className="font-mono text-[18px] sm:text-[19px] font-extrabold tabular-nums text-[#014EA2]">

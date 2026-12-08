@@ -181,35 +181,26 @@ export function ProductGallery({ product }: ProductGalleryProps) {
     }
 
     return (
-      <div className="flex flex-col items-center justify-center w-full h-full p-6">
-        <div
-          className={`w-full ${
-            large ? "max-w-[340px] h-[240px]" : "max-w-[260px] h-[200px] sm:max-w-[300px] sm:h-[230px]"
-          } rounded-xl bg-white border border-slate-200 flex items-center justify-center p-4 mb-3`}
-        >
-          <ProductImage
-            src={mainImage}
-            alt={product.title}
-            className="w-full h-full object-contain"
-          />
-        </div>
-        <p className="font-mono tabular-nums text-[11px] text-slate-500">
-          {brand ? <>{brand} &bull; </> : null}SKU: {product.sku}
-        </p>
-      </div>
+      <ProductImage
+        src={mainImage}
+        alt={product.title}
+        className={`w-full h-full ${large ? "object-contain bg-white" : "object-cover"}`}
+      />
     )
   }
 
   return (
     <div className="space-y-3">
       {/* Main Clinical Frame */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4">
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
         <div
-          className={`relative aspect-[4/3] sm:aspect-square w-full rounded-xl ${visual.bgTint} border border-slate-200/80 flex items-center justify-center overflow-hidden`}
+          className={`relative aspect-square w-full ${
+            activeView === "product" ? "bg-slate-50" : visual.bgTint
+          } flex items-center justify-center overflow-hidden`}
         >
           {/* Top-Left AKD/AKL Ribbon */}
           {product.metadata.nie_akd_akl && (
-            <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#01244D] text-white text-[11px] font-bold font-mono tabular-nums">
+            <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#01244D]/95 text-white text-[11px] font-bold font-mono tabular-nums shadow-sm">
               <ShieldCheck className="w-3.5 h-3.5 text-[#05B2B0]" aria-hidden="true" />
               <span>{product.metadata.nie_akd_akl}</span>
             </div>
@@ -218,10 +209,10 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           {/* Top-Right Sterilitas Badge */}
           {product.metadata.sterilitas && (
             <div
-              className={`absolute top-3 right-3 z-10 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+              className={`absolute top-3 right-3 z-10 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm ${
                 isSterile
                   ? "bg-[#ECFDF5] text-[#15803D] border-[#A7F3D0]"
-                  : "bg-white text-slate-700 border-slate-300"
+                  : "bg-white/95 text-slate-700 border-slate-300"
               }`}
             >
               {product.metadata.sterilitas}
@@ -230,7 +221,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
 
           {/* Discount Badge if applicable */}
           {product.discountPercent && product.discountPercent > 0 && (
-            <div className="absolute bottom-3 left-3 z-10 inline-flex items-center px-2.5 py-1 rounded-md bg-[#DD0E1A] text-white text-xs font-bold font-mono tabular-nums">
+            <div className="absolute bottom-3 left-3 z-10 inline-flex items-center px-2.5 py-1 rounded-md bg-[#DD0E1A] text-white text-xs font-bold font-mono tabular-nums shadow-sm">
               HEMAT {product.discountPercent}%
             </div>
           )}
@@ -243,58 +234,60 @@ export function ProductGallery({ product }: ProductGalleryProps) {
             type="button"
             onClick={() => setZoomOpen(true)}
             aria-label="Perbesar tampilan produk"
-            className="absolute bottom-3 right-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-[#01244D] hover:bg-[#EEF5FC] hover:border-[#014EA2] transition-colors"
+            className="absolute bottom-3 right-3 z-10 min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/95 border border-slate-300 shadow-sm text-xs font-semibold text-[#01244D] hover:bg-[#EEF5FC] hover:border-[#014EA2] transition-colors"
           >
             <ZoomIn className="w-4 h-4 text-[#014EA2]" aria-hidden="true" />
             <span className="hidden sm:inline">Perbesar</span>
           </button>
         </div>
 
-        {/* Product photo thumbnails (all images managed in Admin) */}
-        {activeView === "product" && images.length > 1 ? (
-          <div className="flex gap-2 mt-3 overflow-x-auto" aria-label="Foto produk">
-            {images.map((src, idx) => (
-              <button
-                key={`${src}-${idx}`}
-                type="button"
-                onClick={() => setActiveImage(idx)}
-                aria-label={`Foto ${idx + 1}`}
-                aria-current={idx === activeImage ? "true" : undefined}
-                className={`w-16 h-16 shrink-0 rounded-lg border bg-white p-1 transition-colors ${
-                  idx === activeImage ? "border-[#014EA2]" : "border-slate-200 hover:border-[#014EA2]/50"
-                }`}
-              >
-                <img src={src} alt="" className="w-full h-full object-contain" />
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <div className="p-3 sm:p-4 border-t border-slate-100 space-y-3">
+          {/* Product photo thumbnails (all images managed in Admin) */}
+          {activeView === "product" && images.length > 1 ? (
+            <div className="flex gap-2 overflow-x-auto" aria-label="Foto produk">
+              {images.map((src, idx) => (
+                <button
+                  key={`${src}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImage(idx)}
+                  aria-label={`Foto ${idx + 1}`}
+                  aria-current={idx === activeImage ? "true" : undefined}
+                  className={`w-16 h-16 shrink-0 rounded-lg border-2 overflow-hidden bg-slate-50 transition-colors ${
+                    idx === activeImage ? "border-[#014EA2]" : "border-slate-200 hover:border-[#014EA2]/50"
+                  }`}
+                >
+                  <img src={src} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : null}
 
-        {/* 4 Interactive Clinical Thumbnails */}
-        <div
-          className={`grid ${TAB_GRID_COLS[viewTabs.length] ?? "grid-cols-4"} gap-2 mt-3`}
-          role="tablist"
-          aria-label="Pilihan tampilan visual produk"
-        >
-          {viewTabs.map((tab) => {
-            const isActive = activeView === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveView(tab.id)}
-                className={`min-h-[44px] px-2 py-2 rounded-lg border text-[11px] sm:text-xs font-semibold transition-colors text-center ${
-                  isActive
-                    ? "bg-[#EEF5FC] border-[#014EA2] text-[#014EA2]"
-                    : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                {tab.label}
-              </button>
-            )
-          })}
+          {/* 4 Interactive Clinical Thumbnails */}
+          <div
+            className={`grid ${TAB_GRID_COLS[viewTabs.length] ?? "grid-cols-4"} gap-2`}
+            role="tablist"
+            aria-label="Pilihan tampilan visual produk"
+          >
+            {viewTabs.map((tab) => {
+              const isActive = activeView === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveView(tab.id)}
+                  className={`min-h-[44px] px-2 py-2 rounded-lg border text-[11px] sm:text-xs font-semibold transition-colors text-center ${
+                    isActive
+                      ? "bg-[#EEF5FC] border-[#014EA2] text-[#014EA2]"
+                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
@@ -350,7 +343,9 @@ export function ProductGallery({ product }: ProductGalleryProps) {
               </button>
             </div>
             <div
-              className={`aspect-[4/3] w-full ${visual.bgTint} flex items-center justify-center p-6`}
+              className={`aspect-square w-full ${
+                activeView === "product" ? "bg-white" : `${visual.bgTint} p-6`
+              } flex items-center justify-center overflow-hidden`}
             >
               {renderMainStageContent(true)}
             </div>
