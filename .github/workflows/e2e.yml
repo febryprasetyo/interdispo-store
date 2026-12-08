@@ -1,0 +1,72 @@
+name: E2E (Playwright)
+
+# Runs against an already deployed stack (sandbox by default). Never on push: the suite needs a live
+# storefront + Medusa, and @write specs create real orders, so writes are opt-in per manual run.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Storefront URL (defaults to the E2E_BASE_URL secret)"
+        required: false
+      allow_writes:
+        description: "Run @write specs (creates real sandbox orders)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 19 * * *" # 02:00 WIB, read-only
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    name: Playwright (Chromium + WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      E2E_BASE_URL: ${{ inputs.base_url || secrets.E2E_BASE_URL }}
+      E2E_ADMIN_URL: ${{ secrets.E2E_ADMIN_URL }}
+      E2E_BACKEND_URL: ${{ secrets.E2E_BACKEND_URL }}
+      E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+      E2E_ADMIN_LIMITED_EMAIL: ${{ secrets.E2E_ADMIN_LIMITED_EMAIL }}
+      E2E_ADMIN_LIMITED_PASSWORD: ${{ secrets.E2E_ADMIN_LIMITED_PASSWORD }}
+      E2E_ALLOW_WRITES: ${{ inputs.allow_writes && '1' || '' }}
+      E2E_WEBKIT: "1"
+    steps:
+      - name: Require a target URL
+        run: |
+          if [ -z "$E2E_BASE_URL" ]; then
+            echo "::error::Set the E2E_BASE_URL secret or pass base_url"; exit 1
+          fi
+
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install browsers
+        run: npx --workspace=@interdispo/e2e playwright install --with-deps chromium webkit
+
+      - name: Run Playwright
+        run: npm --workspace=@interdispo/e2e test
+
+      - name: Upload report and traces
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-${{ github.run_id }}
+          path: |
+            apps/e2e/reports/html
+            apps/e2e/reports/junit
+            apps/e2e/reports/artifacts
+          retention-days: 14

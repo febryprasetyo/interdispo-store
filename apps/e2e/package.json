@@ -1,0 +1,15 @@
+{
+  "name": "@interdispo/e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright end-to-end tests for the storefront and Medusa Admin (A5).",
+  "scripts": {
+    "test": "playwright test",
+    "test:readonly": "playwright test --grep-invert @write",
+    "report": "playwright show-report reports/html",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

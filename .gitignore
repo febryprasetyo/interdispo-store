@@ -49,3 +49,6 @@ apps/backend/reports/
 
 # Deploy release state on the VPS (infra/scripts/deploy.sh)
 .deploy/
+
+# Playwright E2E output
+apps/e2e/reports/
