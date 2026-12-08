@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Lock, User } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { Eye, EyeOff, Lock, User } from "lucide-react"
 import { useAuth } from "@/context/AuthContext"
 import { ModalDialog } from "@/components/ui"
 
@@ -17,15 +17,18 @@ interface LoginModalProps {
  */
 export function LoginModal({ open, onClose }: LoginModalProps) {
   const router = useRouter()
+  const pathname = usePathname()
   const { login } = useAuth()
   const [loginIdentity, setLoginIdentity] = useState("")
   const [loginPassword, setLoginPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
   const [authSubmitting, setAuthSubmitting] = useState(false)
 
   useEffect(() => {
     if (open) {
       setAuthError(null)
+      setShowPassword(false)
     }
   }, [open])
 
@@ -38,7 +41,9 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
     if (res.success) {
       setLoginPassword("")
       onClose()
-      router.push("/akun")
+      if (pathname !== "/checkout") {
+        router.push("/akun")
+      }
     } else {
       setAuthError(res.error || "Gagal masuk. Periksa data Anda.")
     }
@@ -73,6 +78,7 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
             <input
               id="login-identity"
               type="text"
+              autoComplete="username"
               required
               value={loginIdentity}
               onChange={(e) => setLoginIdentity(e.target.value)}
@@ -90,21 +96,34 @@ export function LoginModal({ open, onClose }: LoginModalProps) {
             >
               Kata Sandi
             </label>
-            <span className="text-[11px] text-[#014EA2] hover:underline cursor-pointer">
+            <Link
+              href="/lupa-sandi"
+              onClick={onClose}
+              className="text-[11px] font-semibold text-[#014EA2] hover:underline"
+            >
               Lupa sandi?
-            </span>
+            </Link>
           </div>
           <div className="relative">
             <Lock className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
             <input
               id="login-password"
-              type="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
               required
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
-              placeholder="Minimal 4 karakter"
-              className="w-full min-h-[44px] pl-9 pr-3.5 rounded-lg border border-[#CBD5E1] text-sm text-[#0F172A] focus:border-[#014EA2] focus:outline-none focus:ring-2 focus:ring-[#014EA2]/20"
+              placeholder="Masukkan kata sandi"
+              className="w-full min-h-[44px] pl-9 pr-11 rounded-lg border border-[#CBD5E1] text-sm text-[#0F172A] focus:border-[#014EA2] focus:outline-none focus:ring-2 focus:ring-[#014EA2]/20"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-[#014EA2] cursor-pointer"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 

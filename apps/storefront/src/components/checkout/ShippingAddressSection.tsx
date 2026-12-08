@@ -1,8 +1,10 @@
 "use client"
 
 import { MapPin } from "lucide-react"
+import type { UserAddress } from "@/context/AuthContext"
 import type { BiteshipAreaOption, BiteshipRateOption } from "@/lib/api/types"
 import { CascadingAreaPicker } from "./CascadingAreaPicker"
+import { SavedAddressPicker } from "./SavedAddressPicker"
 import type { CheckoutFormErrors } from "./useCheckoutForm"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 
@@ -15,6 +17,9 @@ export interface ShippingAddressSectionProps {
   isPinpointConfirmed: boolean
   selectedRate?: BiteshipRateOption
   errors: CheckoutFormErrors
+  savedAddresses?: UserAddress[]
+  selectedSavedAddressId?: string | null
+  onSelectSavedAddress?: (addressId: string | null) => void
   onSelectArea: (area: BiteshipAreaOption | null) => void
   onStreetAddressChange: (value: string) => void
   onPostalCodeChange: (value: string) => void
@@ -34,6 +39,9 @@ export function ShippingAddressSection({
   isPinpointConfirmed,
   selectedRate,
   errors,
+  savedAddresses = [],
+  selectedSavedAddressId = null,
+  onSelectSavedAddress,
   onSelectArea,
   onStreetAddressChange,
   onPostalCodeChange,
@@ -54,11 +62,20 @@ export function ShippingAddressSection({
       </div>
 
       <div className="space-y-4">
+        {savedAddresses.length > 0 && onSelectSavedAddress && (
+          <SavedAddressPicker
+            addresses={savedAddresses}
+            selectedAddressId={selectedSavedAddressId}
+            onSelectAddress={onSelectSavedAddress}
+          />
+        )}
+
         <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4">
           <p className="mb-3 text-xs font-bold uppercase tracking-wide text-[#014EA2]">
             Pilih Wilayah Pengiriman
           </p>
           <CascadingAreaPicker
+            key={selectedSavedAddressId ?? "manual-area"}
             selectedArea={selectedArea}
             onSelectArea={onSelectArea}
           />

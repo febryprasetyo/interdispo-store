@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import {
   type AddressUpsertInput,
   deleteCustomerAddress,
-  requireCustomerAuth,
+  requireActiveCustomerAuth,
   sendAccountError,
   updateCustomerAddress,
 } from "../../../../../../lib/account"
@@ -10,7 +10,7 @@ import {
 /** PATCH /store/interdispo/account/addresses/:id — updates an address owned by customer. */
 export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
   try {
-    const customerId = requireCustomerAuth(req)
+    const customerId = await requireActiveCustomerAuth(req)
     const addressId = req.params.id
     const result = await updateCustomerAddress(
       customerId,
@@ -26,7 +26,7 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
 /** DELETE /store/interdispo/account/addresses/:id — deletes an address owned by customer. */
 export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
   try {
-    const customerId = requireCustomerAuth(req)
+    const customerId = await requireActiveCustomerAuth(req)
     const addressId = req.params.id
     const result = await deleteCustomerAddress(customerId, addressId)
     res.status(200).json(result)

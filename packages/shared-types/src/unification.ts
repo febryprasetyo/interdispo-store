@@ -6,6 +6,7 @@
 
 import type { PaymentChannel } from "./index.js"
 import type { ProviderMode } from "./providers.js"
+import type { CustomerAccountStatus } from "./customers.js"
 
 export const UNIFICATION_SECTION_KEYS = [
   "store_config",
@@ -355,6 +356,7 @@ export interface CustomerProfilePayload {
   phone: string | null
   company_name?: string | null
   has_account: boolean
+  account_status?: CustomerAccountStatus
   created_at: string
   addresses?: CustomerAddressRecord[]
 }

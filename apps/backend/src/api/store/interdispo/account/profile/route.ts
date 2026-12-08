@@ -1,7 +1,7 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import {
   getCustomerProfile,
-  requireCustomerAuth,
+  requireActiveCustomerAuth,
   sendAccountError,
   updateCustomerProfile,
 } from "../../../../../lib/account"
@@ -9,7 +9,7 @@ import {
 /** GET /store/interdispo/account/profile — reads authenticated customer profile + addresses. */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   try {
-    const customerId = requireCustomerAuth(req)
+    const customerId = await requireActiveCustomerAuth(req)
     const profile = await getCustomerProfile(customerId)
     res.status(200).json({ profile })
   } catch (err) {
@@ -20,7 +20,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 /** PATCH /store/interdispo/account/profile — updates authenticated customer profile. */
 export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
   try {
-    const customerId = requireCustomerAuth(req)
+    const customerId = await requireActiveCustomerAuth(req)
     const body = (req.body ?? {}) as Record<string, unknown>
     const profile = await updateCustomerProfile(customerId, {
       first_name: body.first_name as string | null | undefined,

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { MEDUSA_PUBLISHABLE_KEY, SERVER_BACKEND_URL } from "@/lib/api/config"
+import { getCustomerTokenFromRequest } from "../auth/_session"
 
 const PROXY_TIMEOUT_MS = 8000
 
@@ -17,6 +18,11 @@ export function buildStoreBackendHeaders(req: NextRequest): HeadersInit {
   const authorization = req.headers.get("authorization")
   if (authorization) {
     headers["authorization"] = authorization
+  } else {
+    const customerToken = getCustomerTokenFromRequest(req)
+    if (customerToken) {
+      headers["authorization"] = `Bearer ${customerToken}`
+    }
   }
   const guestToken = req.headers.get("x-guest-token")
   if (guestToken) {

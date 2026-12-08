@@ -23,7 +23,7 @@ const LANDING_ROUTE_PRIORITY: Array<{
   { permission: "module.inventory", route: "/app/inventory" },
   { permission: "module.returns", route: "/app/returns" },
   { permission: "module.products", route: "/app/catalog-products" },
-  { permission: "module.customers", route: "/app/customers" },
+  { permission: "module.customers", route: "/app/interdispo-customers" },
   { permission: "module.promotions", route: "/app/promotions" },
   { permission: "module.store_settings", route: "/app/settings/store" },
   { permission: "module.storefront_cms", route: "/app/cms/hero-slider" },

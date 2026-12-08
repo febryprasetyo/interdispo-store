@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import type { ProviderMode } from "@interdispo/shared-types"
 import { useCart } from "@/context/CartContext"
@@ -22,6 +22,7 @@ import {
   fetchShippingRatesApi,
   submitAuthoritativeCheckout,
 } from "./checkout-api"
+import { useSavedAddressCheckout } from "./useSavedAddressCheckout"
 
 export type { AppliedPromo, AvailablePromoOption, CheckoutFormErrors }
 
@@ -89,8 +90,6 @@ export function useCheckoutForm() {
   const [dismissPendingNotice, setDismissPendingNotice] = useState(false)
 
   const idempotencyKeyRef = useRef<string>(createIdempotencyKey())
-  const hasAutofilledAuthRef = useRef(false)
-  const hasAutofilledAreaRef = useRef(false)
   const cartSignature = useMemo(
     () => items.map((i) => `${i.sku}:${i.quantity}`).join("|"),
     [items]
@@ -130,44 +129,38 @@ export function useCheckoutForm() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!user || hasAutofilledAuthRef.current) return
-    hasAutofilledAuthRef.current = true
-    const defaultAddr = addresses.find((a) => a.isDefault) ?? addresses[0]
-    setCustomerName((prev) => prev || defaultAddr?.recipientName || user.name || "")
-    setCustomerPhone((prev) => prev || defaultAddr?.phone || user.phone || "")
-    setCustomerEmail((prev) => prev || user.email || "")
-    if (defaultAddr) {
-      setStreetAddress((prev) => prev || defaultAddr.addressLine || "")
-      setPostalCode((prev) => prev || defaultAddr.postalCode || "")
-      if (defaultAddr.pinpointNote) {
-        setPinpointNote((prev) => prev || defaultAddr.pinpointNote || "")
-      }
-      if (!selectedArea && defaultAddr.city && defaultAddr.district) {
-        setAreaQuery((prev) => prev || `${defaultAddr.city} — ${defaultAddr.district}`)
-      }
-    }
-  }, [user, addresses, selectedArea])
+  const clearAddressErrors = useCallback(() => {
+    setErrors((prev) => ({
+      ...prev,
+      customerName: undefined,
+      customerPhone: undefined,
+      area: undefined,
+      streetAddress: undefined,
+      postalCode: undefined,
+      rate: undefined,
+    }))
+  }, [])
 
-  useEffect(() => {
-    if (hasAutofilledAreaRef.current || selectedArea || allAreas.length === 0) return
-    const defaultAddr = addresses.find((a) => a.isDefault) ?? addresses[0]
-    if (!defaultAddr) return
-    const matched =
-      (defaultAddr.areaId && allAreas.find((a) => a.id === defaultAddr.areaId)) ||
-      allAreas.find(
-        (a) =>
-          (defaultAddr.postalCode && a.postalCode === defaultAddr.postalCode) ||
-          (defaultAddr.district &&
-            a.district.toLowerCase() === defaultAddr.district.toLowerCase())
-      )
-    if (matched) {
-      hasAutofilledAreaRef.current = true
-      setSelectedArea(matched)
-      setAreaQuery(`${matched.city} — ${matched.district}`)
-      if (!postalCode) setPostalCode(matched.postalCode)
-    }
-  }, [addresses, allAreas, selectedArea, postalCode])
+  const {
+    savedAddresses,
+    selectedSavedAddressId,
+    applySavedAddress,
+  } = useSavedAddressCheckout({
+    user,
+    addresses,
+    allAreas,
+    selectedArea,
+    postalCode,
+    setCustomerName,
+    setCustomerPhone,
+    setCustomerEmail,
+    setStreetAddress,
+    setPostalCode,
+    setPinpointNote,
+    setSelectedArea,
+    setAreaQuery,
+    clearAddressErrors,
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -493,6 +486,9 @@ export function useCheckoutForm() {
     handleApplyPromo,
     handleRemovePromo,
     handleSelectArea,
+    savedAddresses,
+    selectedSavedAddressId,
+    applySavedAddress,
     handleSubmit,
   }
 }

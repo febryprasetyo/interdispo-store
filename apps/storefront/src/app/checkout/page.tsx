@@ -150,6 +150,9 @@ export default function CheckoutPage() {
               isPinpointConfirmed={form.isPinpointConfirmed}
               selectedRate={form.selectedRate}
               errors={form.errors}
+              savedAddresses={form.savedAddresses}
+              selectedSavedAddressId={form.selectedSavedAddressId}
+              onSelectSavedAddress={form.applySavedAddress}
               onSelectArea={form.handleSelectArea}
               onStreetAddressChange={(val) => {
                 form.setStreetAddress(val)

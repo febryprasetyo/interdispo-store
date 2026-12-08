@@ -2,7 +2,16 @@
 
 import { useEffect } from "react"
 import Link from "next/link"
-import { User, UserPlus } from "lucide-react"
+import {
+  KeyRound,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Package,
+  RotateCcw,
+  User,
+  UserPlus,
+} from "lucide-react"
 import type { Category } from "@/lib/api/types"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { isSafeHref } from "@/lib/cms/icon-map"
@@ -12,8 +21,19 @@ interface MobileCategoryMenuProps {
   onClose: () => void
   categories: Category[]
   userName?: string | null
+  userEmail?: string | null
   onOpenLogin: () => void
+  onLogout?: () => void
 }
+
+const MOBILE_ACCOUNT_SHORTCUTS = [
+  { href: "/akun?tab=dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/akun?tab=pesanan", label: "Pesanan", icon: Package },
+  { href: "/akun?tab=retur", label: "Retur", icon: RotateCcw },
+  { href: "/akun?tab=alamat", label: "Alamat", icon: MapPin },
+  { href: "/akun?tab=profil", label: "Profil", icon: User },
+  { href: "/akun?tab=password", label: "Kata Sandi", icon: KeyRound },
+] as const
 
 /**
  * Collapsible mobile navigation and category drawer inside the header.
@@ -23,7 +43,9 @@ export function MobileCategoryMenu({
   onClose,
   categories,
   userName,
+  userEmail,
   onOpenLogin,
+  onLogout,
 }: MobileCategoryMenuProps) {
   // Menu navigasi sama dengan header desktop: dari CMS Brand & Navigasi.
   const { headerNavLinks } = useStoreSettings()
@@ -87,17 +109,64 @@ export function MobileCategoryMenu({
         ))}
       </div>
 
-      <div className="pt-2 border-t border-[#E2E8F0] flex gap-2">
-        {userName ? (
-          <Link
-            href="/akun"
-            onClick={onClose}
-            className="flex-1 flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-[#EEF5FC] text-xs font-bold text-[#014EA2]"
-          >
-            <User className="w-4 h-4 text-[#014EA2]" />
-            <span className="truncate">{userName}</span>
-          </Link>
-        ) : (
+      {userName ? (
+        <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
+          <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-[#EEF5FC] border border-[#C5DCFA] flex items-center justify-center shrink-0">
+                <User className="w-4 h-4 text-[#014EA2]" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#01244D] truncate">{userName}</div>
+                {userEmail && (
+                  <div className="text-[11px] text-slate-500 truncate">{userEmail}</div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {MOBILE_ACCOUNT_SHORTCUTS.map((item) => {
+                const Icon = item.icon
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={onClose}
+                    className="flex flex-col items-center justify-center gap-1 py-2 px-1.5 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#014EA2] text-[11px] font-semibold text-[#0F172A] hover:text-[#014EA2] transition-colors"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-[#014EA2]" aria-hidden="true" />
+                    <span className="truncate max-w-full">{item.label}</span>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            {onLogout && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose()
+                  onLogout()
+                }}
+                className="flex-1 flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-red-200 bg-red-50 text-[#DD0E1A] text-xs font-bold cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Keluar Akun</span>
+              </button>
+            )}
+            <Link
+              href="/lacak-pesanan"
+              onClick={onClose}
+              className="flex-1 flex items-center justify-center min-h-[44px] rounded-lg bg-[#01244D] text-white text-xs font-semibold"
+            >
+              Lacak Pesanan
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="pt-2 border-t border-[#E2E8F0] flex gap-2">
           <div className="flex-1 flex gap-1.5">
             <button
               type="button"
@@ -119,15 +188,15 @@ export function MobileCategoryMenu({
               <span>Daftar</span>
             </Link>
           </div>
-        )}
-        <Link
-          href="/lacak-pesanan"
-          onClick={onClose}
-          className="flex-1 flex items-center justify-center min-h-[44px] rounded-lg bg-[#01244D] text-white text-xs font-semibold"
-        >
-          Lacak Pesanan
-        </Link>
-      </div>
+          <Link
+            href="/lacak-pesanan"
+            onClick={onClose}
+            className="flex-1 flex items-center justify-center min-h-[44px] rounded-lg bg-[#01244D] text-white text-xs font-semibold"
+          >
+            Lacak Pesanan
+          </Link>
+        </div>
+      )}
     </nav>
   )
 }

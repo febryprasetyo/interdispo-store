@@ -1,1 +1,1 @@
-export type AccountTab = "dashboard" | "pesanan" | "alamat" | "profil" | "password"
+export type AccountTab = "dashboard" | "pesanan" | "retur" | "alamat" | "profil" | "password"

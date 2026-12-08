@@ -1,5 +1,6 @@
 import crypto from "crypto"
 import type { MedusaRequest } from "@medusajs/framework/http"
+import { getPgPool } from "../db"
 import { AccountError } from "./types"
 
 interface JwtPayloadLike {
@@ -88,5 +89,36 @@ export function requireCustomerAuth(req: MedusaRequest): string {
   if (!customerId) {
     throw new AccountError(401, "UNAUTHORIZED", "Autentikasi pelanggan diperlukan.")
   }
+  return customerId
+}
+
+/**
+ * Requires an authenticated AND active (non-suspended) customer on the request.
+ * Rejects suspended accounts with `AccountError(403, "ACCOUNT_SUSPENDED", ...)`.
+ */
+export async function requireActiveCustomerAuth(req: MedusaRequest): Promise<string> {
+  const customerId = requireCustomerAuth(req)
+  const pool = getPgPool()
+  const res = await pool.query<{ id: string; metadata: Record<string, unknown> | null }>(
+    `SELECT id, metadata
+     FROM customer
+     WHERE id = $1 AND deleted_at IS NULL
+     LIMIT 1`,
+    [customerId]
+  )
+
+  const row = res.rows[0]
+  if (!row) {
+    throw new AccountError(401, "UNAUTHORIZED", "Sesi pelanggan tidak valid atau akun tidak ditemukan.")
+  }
+
+  if (row.metadata?.account_status === "suspended") {
+    throw new AccountError(
+      403,
+      "ACCOUNT_SUSPENDED",
+      "Akun Anda sedang ditangguhkan oleh administrator. Silakan hubungi layanan pelanggan Interdispo."
+    )
+  }
+
   return customerId
 }

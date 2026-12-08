@@ -3,14 +3,14 @@ import {
   type AddressUpsertInput,
   createCustomerAddress,
   listCustomerAddresses,
-  requireCustomerAuth,
+  requireActiveCustomerAuth,
   sendAccountError,
 } from "../../../../../lib/account"
 
 /** GET /store/interdispo/account/addresses — lists customer's saved addresses. */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   try {
-    const customerId = requireCustomerAuth(req)
+    const customerId = await requireActiveCustomerAuth(req)
     const addresses = await listCustomerAddresses(customerId)
     res.status(200).json({ addresses })
   } catch (err) {
@@ -21,7 +21,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 /** POST /store/interdispo/account/addresses — creates a new customer address. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   try {
-    const customerId = requireCustomerAuth(req)
+    const customerId = await requireActiveCustomerAuth(req)
     const result = await createCustomerAddress(
       customerId,
       (req.body ?? {}) as AddressUpsertInput

@@ -20,29 +20,32 @@ export async function POST(req: NextRequest) {
   }
 
   const body = (await req.json().catch(() => null)) as LoginBody | null
-  const email = (body?.email || body?.identity || "").trim()
+  const identity = (body?.identity || body?.email || "").trim()
   const password = body?.password || ""
 
-  if (!email || !password) {
+  if (!identity || !password) {
     return NextResponse.json(
-      { error: "Email dan kata sandi wajib diisi." },
+      { error: "Email atau nomor WhatsApp dan kata sandi wajib diisi." },
       { status: 400 }
     )
   }
 
   try {
-    const authRes = await fetch(`${SERVER_BACKEND_URL}/auth/customer/emailpass`, {
+    const authRes = await fetch(`${SERVER_BACKEND_URL}/store/interdispo/auth/login`, {
       method: "POST",
       headers: buildBackendHeaders(null),
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ identity, password }),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     })
 
     const authData = (await authRes.json().catch(() => ({}))) as {
       token?: string
+      profile?: unknown
+      customer?: unknown
       message?: string
       error?: string
+      code?: string
     }
 
     if (!authRes.ok || !authData.token) {
@@ -51,42 +54,21 @@ export async function POST(req: NextRequest) {
           error:
             authData.error ||
             authData.message ||
-            "Email atau kata sandi tidak sesuai.",
+            "Email, nomor WhatsApp, atau kata sandi tidak sesuai.",
+          ...(authData.code ? { code: authData.code } : {}),
         },
-        { status: authRes.status === 401 || authRes.status === 400 ? 401 : 502 }
+        { status: authRes.status >= 400 && authRes.status < 500 ? authRes.status : 502 }
       )
     }
 
-    const profileRes = await fetch(
-      `${SERVER_BACKEND_URL}/store/interdispo/account/profile`,
-      {
-        method: "GET",
-        headers: buildBackendHeaders(authData.token),
-        cache: "no-store",
-        signal: AbortSignal.timeout(8000),
-      }
-    )
-
-    const profileData = (await profileRes.json().catch(() => ({}))) as {
-      profile?: unknown
-      customer?: unknown
-      error?: string
-      message?: string
-    }
-
-    if (!profileRes.ok) {
+    const customer = authData.profile ?? authData.customer
+    if (!customer) {
       return NextResponse.json(
-        {
-          error:
-            profileData.error ||
-            profileData.message ||
-            "Gagal memuat profil pelanggan.",
-        },
-        { status: profileRes.status >= 400 && profileRes.status < 500 ? profileRes.status : 502 }
+        { error: "Gagal memuat profil pelanggan." },
+        { status: 502 }
       )
     }
 
-    const customer = profileData.profile ?? profileData.customer ?? profileData
     const response = NextResponse.json(
       { customer },
       { status: 200, headers: { "Cache-Control": "no-store" } }

@@ -3,11 +3,12 @@
 import { useState, useCallback } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ShoppingCart, X, Menu, User, LogOut, UserPlus } from "lucide-react"
+import { ShoppingCart, X, Menu, User, UserPlus } from "lucide-react"
 import type { Category } from "@/lib/api/types"
 import { useCart } from "@/context/CartContext"
 import { useAuth } from "@/context/AuthContext"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
+import { AccountDropdown } from "./header/AccountDropdown"
 import { CategoryDropdown } from "./header/CategoryDropdown"
 import { InstantSearchBar } from "./header/InstantSearchBar"
 import { DesktopNavBar } from "./header/DesktopNavBar"
@@ -31,8 +32,8 @@ export function Header({ categories }: { categories: Category[] }) {
   const openLoginModal = useCallback(() => setIsLoginOpen(true), [])
   const closeLoginModal = useCallback(() => setIsLoginOpen(false), [])
 
-  function handleLogoutClick() {
-    logout()
+  async function handleLogoutClick() {
+    await logout()
     router.push("/")
   }
 
@@ -58,27 +59,11 @@ export function Header({ categories }: { categories: Category[] }) {
 
           <div className="flex items-center gap-2.5 shrink-0 text-xs font-semibold">
             {user ? (
-              <div className="hidden lg:inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-[#EEF5FC] text-[#014EA2] border border-[#C5DCFA]">
-                <Link
-                  href="/akun"
-                  className="flex items-center gap-1.5 hover:underline"
-                  title="Buka Dashboard Akun"
-                >
-                  <User className="w-4 h-4 shrink-0 text-[#014EA2]" aria-hidden="true" />
-                  <span className="max-w-[120px] truncate font-bold text-[#01244D]">
-                    {user.name}
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogoutClick}
-                  title="Keluar akun"
-                  aria-label="Keluar akun"
-                  className="p-1 ml-1 text-slate-400 hover:text-[#DD0E1A] transition-colors cursor-pointer"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              <AccountDropdown
+                userName={user.name}
+                userEmail={user.email}
+                onLogout={handleLogoutClick}
+              />
             ) : (
               <div className="hidden lg:inline-flex items-center gap-1.5">
                 <button
@@ -131,7 +116,9 @@ export function Header({ categories }: { categories: Category[] }) {
           onClose={closeMobileMenu}
           categories={categories}
           userName={user?.name}
+          userEmail={user?.email}
           onOpenLogin={openLoginModal}
+          onLogout={handleLogoutClick}
         />
       </header>
 

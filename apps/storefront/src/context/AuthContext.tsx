@@ -2,8 +2,11 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react"
 import type {
+  CustomerAccountReturnsResponse,
   CustomerAddressRecord,
+  CustomerEligibleReturnOrder,
   CustomerProfilePayload,
+  ReturnClaimRecord,
 } from "@interdispo/shared-types"
 import {
   mapAccountOrder,
@@ -23,21 +26,27 @@ export type {
   UserProfile,
 }
 
-interface AuthContextValue {
+export interface AuthContextValue {
   user: UserProfile | null
   isAuthenticated: boolean
   isLoading: boolean
   addresses: UserAddress[]
   orders: CustomerOrderSummary[]
+  returnClaims: ReturnClaimRecord[]
+  eligibleReturnOrders: CustomerEligibleReturnOrder[]
   login: (identity: string, pass: string) => Promise<{ success: boolean; error?: string }>
   register: (data: {
     name: string
     email: string
     phone: string
     password: string
-  }) => Promise<{ success: boolean; error?: string }>
+  }) => Promise<{ success: boolean; claimedOrdersCount?: number; error?: string }>
   logout: () => Promise<void>
   updateProfile: (data: Partial<UserProfile>) => Promise<{ success: boolean; error?: string }>
+  changePassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => Promise<{ success: boolean; error?: string }>
   addAddress: (address: Omit<UserAddress, "id">) => Promise<{ success: boolean; error?: string }>
   updateAddress: (id: string, address: Partial<UserAddress>) => Promise<{ success: boolean; error?: string }>
   deleteAddress: (id: string) => Promise<{ success: boolean; error?: string }>
@@ -52,12 +61,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
   const [addresses, setAddresses] = useState<UserAddress[]>([])
   const [orders, setOrders] = useState<CustomerOrderSummary[]>([])
+  const [returnClaims, setReturnClaims] = useState<ReturnClaimRecord[]>([])
+  const [eligibleReturnOrders, setEligibleReturnOrders] = useState<CustomerEligibleReturnOrder[]>([])
 
   const loadAddressesAndOrders = useCallback(
     async (profile: CustomerProfilePayload) => {
-      const [addrRes, ordRes] = await Promise.all([
+      const [addrRes, ordRes, returnsRes] = await Promise.all([
         fetch("/api/store/interdispo/account/addresses", { cache: "no-store" }).catch(() => null),
         fetch("/api/store/interdispo/account/orders", { cache: "no-store" }).catch(() => null),
+        fetch("/api/store/interdispo/account/returns", { cache: "no-store" }).catch(() => null),
       ])
 
       let nextAddresses: UserAddress[] = Array.isArray(profile.addresses)
@@ -82,8 +94,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
+      let nextClaims: ReturnClaimRecord[] = []
+      let nextEligibleOrders: CustomerEligibleReturnOrder[] = []
+      if (returnsRes && returnsRes.ok) {
+        const retData = (await returnsRes.json().catch(() => ({}))) as Partial<CustomerAccountReturnsResponse>
+        if (Array.isArray(retData.claims)) {
+          nextClaims = retData.claims
+        }
+        if (Array.isArray(retData.eligible_orders)) {
+          nextEligibleOrders = retData.eligible_orders
+        }
+      }
+
       setAddresses(nextAddresses)
       setOrders(nextOrders)
+      setReturnClaims(nextClaims)
+      setEligibleReturnOrders(nextEligibleOrders)
       setUser(mapProfilePayload(profile, nextOrders))
     },
     []
@@ -96,6 +122,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null)
         setAddresses([])
         setOrders([])
+        setReturnClaims([])
+        setEligibleReturnOrders([])
         return
       }
       const data = (await res.json().catch(() => ({}))) as {
@@ -105,6 +133,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null)
         setAddresses([])
         setOrders([])
+        setReturnClaims([])
+        setEligibleReturnOrders([])
         return
       }
       await loadAddressesAndOrders(data.customer)
@@ -125,15 +155,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     async (identity: string, pass: string): Promise<{ success: boolean; error?: string }> => {
-      const email = identity.trim()
-      if (!email) return { success: false, error: "Mohon isi alamat email Anda." }
+      const trimmedIdentity = identity.trim()
+      if (!trimmedIdentity) {
+        return { success: false, error: "Mohon isi alamat email atau nomor WhatsApp Anda." }
+      }
       if (!pass) return { success: false, error: "Kata sandi wajib diisi." }
 
       try {
         const res = await fetch("/api/store/interdispo/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password: pass }),
+          body: JSON.stringify({ identity: trimmedIdentity, password: pass }),
         })
         const data = (await res.json().catch(() => ({}))) as {
           customer?: CustomerProfilePayload
@@ -142,7 +174,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!res.ok || !data.customer) {
           return {
             success: false,
-            error: data.error || "Email atau kata sandi tidak sesuai.",
+            error: data.error || "Email, nomor WhatsApp, atau kata sandi tidak sesuai.",
           }
         }
         await loadAddressesAndOrders(data.customer)
@@ -160,7 +192,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: string
       phone: string
       password: string
-    }): Promise<{ success: boolean; error?: string }> => {
+    }): Promise<{ success: boolean; claimedOrdersCount?: number; error?: string }> => {
       if (!data.name.trim()) return { success: false, error: "Nama lengkap wajib diisi." }
       if (!data.email.includes("@")) return { success: false, error: "Format email tidak valid." }
       if (!data.phone.trim()) return { success: false, error: "Nomor WhatsApp wajib diisi." }
@@ -181,6 +213,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         })
         const body = (await res.json().catch(() => ({}))) as {
           customer?: CustomerProfilePayload
+          claimedOrdersCount?: number
           error?: string
         }
         if (!res.ok || !body.customer) {
@@ -190,7 +223,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         }
         await loadAddressesAndOrders(body.customer)
-        return { success: true }
+        return {
+          success: true,
+          claimedOrdersCount:
+            typeof body.claimedOrdersCount === "number" ? body.claimedOrdersCount : 0,
+        }
       } catch {
         return { success: false, error: "Gagal terhubung ke server pendaftaran." }
       }
@@ -203,6 +240,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null)
     setAddresses([])
     setOrders([])
+    setReturnClaims([])
+    setEligibleReturnOrders([])
   }, [])
 
   const updateProfile = useCallback(
@@ -348,6 +387,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [updateAddress]
   )
 
+  const changePassword = useCallback(
+    async (
+      currentPassword: string,
+      newPassword: string
+    ): Promise<{ success: boolean; error?: string }> => {
+      if (!currentPassword) {
+        return { success: false, error: "Kata sandi saat ini wajib diisi." }
+      }
+      if (!newPassword || newPassword.length < 6) {
+        return { success: false, error: "Kata sandi baru minimal 6 karakter." }
+      }
+      try {
+        const res = await fetch("/api/store/interdispo/account/password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ currentPassword, newPassword }),
+        })
+        const body = (await res.json().catch(() => ({}))) as {
+          ok?: boolean
+          error?: string
+        }
+        if (!res.ok) {
+          return {
+            success: false,
+            error: body.error || "Gagal memperbarui kata sandi.",
+          }
+        }
+        return { success: true }
+      } catch {
+        return { success: false, error: "Gagal terhubung ke server." }
+      }
+    },
+    []
+  )
+
   return (
     <AuthContext.Provider
       value={{
@@ -356,10 +430,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         addresses,
         orders,
+        returnClaims,
+        eligibleReturnOrders,
         login,
         register,
         logout,
         updateProfile,
+        changePassword,
         addAddress,
         updateAddress,
         deleteAddress,

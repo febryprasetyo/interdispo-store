@@ -126,27 +126,51 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 4. Fetch normalized profile if available
-    let customerPayload = custData.customer ?? custData
-    const profileRes = await fetch(
-      `${SERVER_BACKEND_URL}/store/interdispo/account/profile`,
+    // 4. Claim any prior guest orders and send welcome notifications
+    let customerPayload: unknown = custData.customer ?? custData
+    let claimedOrdersCount = 0
+    const postRegRes = await fetch(
+      `${SERVER_BACKEND_URL}/store/interdispo/auth/post-register`,
       {
-        method: "GET",
+        method: "POST",
         headers: buildBackendHeaders(sessionToken),
+        body: JSON.stringify({}),
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
       }
-    )
-    if (profileRes.ok) {
-      const profileData = (await profileRes.json().catch(() => ({}))) as {
+    ).catch(() => null)
+
+    if (postRegRes && postRegRes.ok) {
+      const postRegData = (await postRegRes.json().catch(() => ({}))) as {
         profile?: unknown
         customer?: unknown
+        claimedOrdersCount?: number
       }
-      customerPayload = profileData.profile ?? profileData.customer ?? profileData
+      claimedOrdersCount = Number(postRegData.claimedOrdersCount ?? 0)
+      if (postRegData.profile || postRegData.customer) {
+        customerPayload = postRegData.profile ?? postRegData.customer
+      }
+    } else {
+      const profileRes = await fetch(
+        `${SERVER_BACKEND_URL}/store/interdispo/account/profile`,
+        {
+          method: "GET",
+          headers: buildBackendHeaders(sessionToken),
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000),
+        }
+      ).catch(() => null)
+      if (profileRes && profileRes.ok) {
+        const profileData = (await profileRes.json().catch(() => ({}))) as {
+          profile?: unknown
+          customer?: unknown
+        }
+        customerPayload = profileData.profile ?? profileData.customer ?? profileData
+      }
     }
 
     const response = NextResponse.json(
-      { customer: customerPayload },
+      { customer: customerPayload, claimedOrdersCount },
       { status: 201, headers: { "Cache-Control": "no-store" } }
     )
     setCustomerTokenCookie(response, sessionToken)

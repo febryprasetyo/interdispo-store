@@ -150,6 +150,17 @@ export default defineMiddlewares({
 
     // Customers & Groups
     {
+      matcher: "/admin/interdispo/customers/export",
+      middlewares: [
+        requirePermission("module.customers", READ_METHODS),
+        requirePermission("action.export_csv", READ_METHODS),
+      ],
+    },
+    {
+      matcher: "/admin/interdispo/customers*",
+      middlewares: [requirePermission("module.customers")],
+    },
+    {
       matcher: "/admin/customers*",
       middlewares: [requirePermission("module.customers")],
     },

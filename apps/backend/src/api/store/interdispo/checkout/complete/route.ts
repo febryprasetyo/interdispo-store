@@ -1,4 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { resolveAuthenticatedCustomerId } from "../../../../../lib/account"
 import {
   CheckoutError,
   completeServerAuthoritativeCheckout,
@@ -19,8 +20,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   try {
-    const authCtx = (req as { auth_context?: { actor_id?: string; actor_type?: string } }).auth_context
-    const customerId = authCtx?.actor_type === "customer" ? authCtx.actor_id ?? null : null
+    const customerId = resolveAuthenticatedCustomerId(req)
     const result = await completeServerAuthoritativeCheckout({
       ...parsed.data,
       customerId,
