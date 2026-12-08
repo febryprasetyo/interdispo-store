@@ -73,6 +73,16 @@ export function UnboxingPolicySection({
               >
                 Kebijakan Pengiriman &amp; Pengembalian
               </Link>
+              <span aria-hidden="true">·</span>
+              <Link
+                href="/info/kebijakan-privasi"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="font-semibold text-[#014EA2] hover:underline"
+              >
+                Kebijakan Privasi
+              </Link>
             </span>
           </span>
         </div>

@@ -65,7 +65,8 @@ function RegisterFormContent() {
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [acceptTerms, setAcceptTerms] = useState(true)
+  // UU PDP: consent must be an explicit action, so the box starts unticked.
+  const [acceptTerms, setAcceptTerms] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const justRegisteredRef = useRef(false)
@@ -109,6 +110,7 @@ function RegisterFormContent() {
       email,
       phone,
       password,
+      acceptedTerms: true,
     })
     setSubmitting(false)
 

@@ -40,6 +40,8 @@ export interface AuthContextValue {
     email: string
     phone: string
     password: string
+    /** Explicit privacy / terms consent from the sign-up form (UU PDP); recorded server-side. */
+    acceptedTerms: boolean
   }) => Promise<{ success: boolean; claimedOrdersCount?: number; error?: string }>
   logout: () => Promise<void>
   updateProfile: (data: Partial<UserProfile>) => Promise<{ success: boolean; error?: string }>
@@ -192,7 +194,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email: string
       phone: string
       password: string
+      acceptedTerms: boolean
     }): Promise<{ success: boolean; claimedOrdersCount?: number; error?: string }> => {
+      if (!data.acceptedTerms) return { success: false, error: "Setujui syarat dan ketentuan untuk melanjutkan." }
       if (!data.name.trim()) return { success: false, error: "Nama lengkap wajib diisi." }
       if (!data.email.includes("@")) return { success: false, error: "Format email tidak valid." }
       if (!data.phone.trim()) return { success: false, error: "Nomor WhatsApp wajib diisi." }
@@ -209,6 +213,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             email: data.email.trim(),
             phone: data.phone.trim(),
             password: data.password,
+            acceptedTerms: true,
           }),
         })
         const body = (await res.json().catch(() => ({}))) as {

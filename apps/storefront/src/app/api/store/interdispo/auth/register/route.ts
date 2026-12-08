@@ -11,6 +11,7 @@ interface RegisterBody {
   email?: string
   phone?: string
   password?: string
+  acceptedTerms?: boolean
 }
 
 function splitFullName(fullName: string): { firstName: string; lastName: string } {
@@ -43,6 +44,14 @@ export async function POST(req: NextRequest) {
   if (!email || !password || !firstName) {
     return NextResponse.json(
       { error: "Nama lengkap, email, dan kata sandi wajib diisi." },
+      { status: 400 }
+    )
+  }
+
+  // UU PDP: an account is only created with explicit consent to the privacy policy and terms.
+  if (body?.acceptedTerms !== true) {
+    return NextResponse.json(
+      { error: "Setujui Ketentuan Layanan & Kebijakan Privasi untuk mendaftar." },
       { status: 400 }
     )
   }
@@ -134,7 +143,7 @@ export async function POST(req: NextRequest) {
       {
         method: "POST",
         headers: buildBackendHeaders(sessionToken),
-        body: JSON.stringify({}),
+        body: JSON.stringify({ acceptedTerms: true }),
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
       }

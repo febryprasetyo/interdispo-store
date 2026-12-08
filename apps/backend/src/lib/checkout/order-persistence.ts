@@ -4,6 +4,7 @@ import type { BiteshipRateOption, ProviderMode } from "@interdispo/shared-types"
 import type { PoolClient } from "pg"
 import { hashGuestToken } from "../payments"
 import type { CheckoutCompleteInput, CheckoutItemInput } from "./types"
+import { buildConsentRecord } from "../compliance/consent"
 
 export interface ResolvedCheckoutVariant {
   variant_id: string
@@ -215,6 +216,8 @@ export async function persistCheckoutOrder(
     insurance_enabled: input.shipping.insuranceEnabled,
     promo_code: params.appliedPromoCode,
     unboxing_terms_accepted_at: new Date().toISOString(),
+    // acceptedTerms is required by the checkout schema; record which policy texts it covered (UU PDP).
+    ...(await buildConsentRecord("checkout", client)),
     shipping_status: "awaiting_shipment",
     ...(input.clientIp ? { client_ip: input.clientIp } : {}),
   }
