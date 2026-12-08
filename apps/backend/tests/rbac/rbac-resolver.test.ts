@@ -19,7 +19,7 @@ describe("RBAC Pure Resolver", () => {
     expect(result.isSuperAdmin).toBe(true)
     expect(result.hasCustomOverrides).toBe(false)
     expect(result.overrides).toEqual({})
-    expect(Object.keys(result.permissions)).toHaveLength(20)
+    expect(Object.keys(result.permissions)).toHaveLength(21)
     for (const value of Object.values(result.permissions)) {
       expect(value).toBe(true)
     }

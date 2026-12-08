@@ -2,7 +2,7 @@ import type { PoolClient } from "pg"
 import type { CheckoutPointsQuote, LoyaltySettings } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getPgPool } from "../db"
 import { computeRedeemCap, computeRedeemReturnPoints } from "./calc"
-import { lockPointsAccount, newLedgerId, refreshPointsAccount } from "./ledger-store"
+import { lockPointsAccount, newLedgerId, refreshPointsAccount, spendActivePointsFifo } from "./ledger-store"
 import { getLoyaltyConfig } from "./settings"
 
 export const ORDER_CANCELED_REASON = "order_canceled"
@@ -89,26 +89,7 @@ export async function applyRedeemInTx(
     )
   }
 
-  const sources = await client.query<{ id: string; remaining: number }>(
-    `SELECT id, remaining
-     FROM interdispo_points_ledger
-     WHERE customer_id = $1 AND status = 'active' AND remaining > 0 AND points > 0
-     ORDER BY expires_at ASC NULLS LAST, created_at ASC
-     FOR UPDATE`,
-    [params.customerId]
-  )
-  let left = points
-  const spentIds: string[] = []
-  for (const src of sources.rows) {
-    if (left <= 0) break
-    const take = Math.min(left, src.remaining)
-    await client.query(
-      `UPDATE interdispo_points_ledger SET remaining = remaining - $2, updated_at = NOW() WHERE id = $1`,
-      [src.id, take]
-    )
-    spentIds.push(src.id)
-    left -= take
-  }
+  const spentIds = await spendActivePointsFifo(client, params.customerId, points)
 
   // Earliest expiry is copied in SQL: a JS Date would drop the microseconds.
   const discountAmount = points * params.settings.pointValueRupiah

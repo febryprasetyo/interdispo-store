@@ -50,6 +50,8 @@ export interface PointsLedgerEntry {
   activatesAt: string | null
   expiresAt: string | null
   createdAt: string
+  /** Who wrote the entry ('system' or an admin email); only in Admin responses. */
+  createdBy?: string | null
 }
 
 export interface PointsHistoryPage {
@@ -80,4 +82,38 @@ export interface CheckoutPointsQuote {
   minRedeemPoints: number
   maxRedeemPercent: number
   reasonIfZero: PointsRedeemBlockReason | null
+}
+
+/** Admin customer detail: balance card plus lifetime totals. */
+export interface AdminCustomerPoints extends PointsSummary {
+  lifetimeEarned: number
+  lifetimeRedeemed: number
+}
+
+/** POST /admin/interdispo/customers/:id/points/adjust */
+export interface AdminPointsAdjustInput {
+  /** Positive adds active points, negative removes them (never below the active balance). */
+  points: number
+  reason: string
+}
+
+/** GET /admin/interdispo/loyalty/overview — program KPIs. */
+export interface LoyaltyOverview {
+  pointsEnabled: boolean
+  pointValueRupiah: number
+  /** Active points customers can still spend (sum of positive balances). */
+  outstandingActivePoints: number
+  outstandingValueRupiah: number
+  pendingPoints: number
+  membersWithBalance: number
+  /** Net points used at checkout this calendar month (after returns). */
+  redeemedThisMonth: number
+  expiredThisMonth: number
+}
+
+/** Points on one order, shown in the Admin order detail. */
+export interface AdminOrderPoints {
+  earned: OrderPointsEarned | null
+  redeemed: number
+  discountAmount: number
 }

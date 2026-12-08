@@ -9,6 +9,7 @@ import {
 import { CustomerEditModal } from "../../components/customers/CustomerEditModal"
 import { CustomerListPanel } from "../../components/customers/CustomerListPanel"
 import { CustomerStatusModal } from "../../components/customers/CustomerStatusModal"
+import { LoyaltyKpiStrip } from "../../components/loyalty/LoyaltyKpiStrip"
 import type {
   AdminCustomerCounts,
   AdminCustomerDetailPayload,
@@ -192,6 +193,7 @@ function InterdispoCustomersContent() {
 
       {error ? <AdminFeedbackBanner type="error" message={error} onClose={() => setError(null)} /> : null}
       <AdminKpiStrip items={kpiItems} loading={loading && customers.length === 0} columns={4} />
+      <LoyaltyKpiStrip />
 
       <CustomerListPanel
         customers={customers}

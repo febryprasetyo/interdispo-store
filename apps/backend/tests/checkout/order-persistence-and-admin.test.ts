@@ -261,7 +261,16 @@ describe("Admin orders service (listAdminInterdispoOrders & getAdminInterdispoOr
       ],
     })
 
+    // Points lookups: no earn row yet, 120 points used for Rp12.000.
+    mockQuery.mockImplementation(async (sql: string) =>
+      sql.includes("points_redeemed")
+        ? { rows: [{ points_redeemed: 120, points_discount_amount: "12000" }] }
+        : { rows: [] }
+    )
+
     const detail = await getAdminInterdispoOrderById("IDP-9")
+    mockQuery.mockReset()
+    expect(detail.points).toEqual({ earned: null, redeemed: 120, discountAmount: 12000 })
     expect(detail.display_id).toBe("IDP-9")
     expect(detail.destination_snapshot?.city).toBe("Jakarta")
     expect(detail.subtotal).toBe(90000)

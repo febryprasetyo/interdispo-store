@@ -31,6 +31,7 @@ export const SENSITIVE_ACTION_KEYS: SensitiveActionKey[] = [
   "action.manage_store_config",
   "action.manage_storefront_cms",
   "action.erase_customer_data",
+  "action.adjust_points",
 ]
 
 export const ALL_PERMISSION_KEYS: PermissionKey[] = [
@@ -61,6 +62,7 @@ export const ACTION_PARENT_MODULES: Record<
   "action.manage_store_config": ["module.store_settings"],
   "action.manage_storefront_cms": ["module.storefront_cms"],
   "action.erase_customer_data": ["module.customers"],
+  "action.adjust_points": ["module.customers"],
 }
 
 function buildAllPermissions(defaultValue: boolean): Record<PermissionKey, boolean> {
@@ -94,6 +96,7 @@ export const ROLE_PRESETS: Record<InterdispoRole, Record<PermissionKey, boolean>
     "action.manage_store_config": false,
     "action.manage_storefront_cms": false,
     "action.erase_customer_data": false,
+    "action.adjust_points": false,
   },
   warehouse_staff: {
     "module.dashboard": false,
@@ -116,6 +119,7 @@ export const ROLE_PRESETS: Record<InterdispoRole, Record<PermissionKey, boolean>
     "action.manage_store_config": false,
     "action.manage_storefront_cms": false,
     "action.erase_customer_data": false,
+    "action.adjust_points": false,
   },
 }
 

@@ -12,3 +12,12 @@ export {
   reverseRedeemInTx,
 } from "./redeem-service"
 export { getPointsSummary, listPointsHistory, getOrderPointsMap } from "./account-service"
+export {
+  PointsAdjustError,
+  adjustCustomerPoints,
+  getAdminCustomerPoints,
+  getAdminOrderPoints,
+  getLoyaltyOverview,
+  validateAdjustInput,
+} from "./admin-service"
+export { sendAdminPointsError } from "./admin-http"

@@ -6,6 +6,7 @@ import {
   getOrderShippingMeta,
   type InterdispoOrderItem,
 } from "../components/orders/interdispo-orders-helpers"
+import { OrderPointsCard } from "../components/loyalty/OrderPointsCard"
 import { OrderEmailNotificationCard } from "../components/orders/order-email-notification-card"
 import { ShippingLabelModal } from "../components/shipping/shipping-label-modal"
 import {
@@ -276,6 +277,8 @@ export default function OrderInterdispoStatusWidget({
               </div>
             )}
           </div>
+
+          <OrderPointsCard points={order.points} />
 
           <button
             type="button"

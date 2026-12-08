@@ -155,6 +155,12 @@ export const SENSITIVE_ACTION_DESCRIPTORS: SensitiveActionDescriptor[] = [
     description: "Menganonimkan data pribadi pelanggan atas permintaan subjek data. Tidak dapat dibatalkan.",
     parentModules: ["module.customers"],
   },
+  {
+    key: "action.adjust_points",
+    label: "Koreksi Saldo Poin Pelanggan",
+    description: "Menambah atau mengurangi Poin Dispo pelanggan secara manual dengan alasan tercatat.",
+    parentModules: ["module.customers"],
+  },
 ]
 
 export const ACTION_PARENTS: Record<SensitiveActionKey, ModulePermissionKey[]> = {
@@ -167,6 +173,7 @@ export const ACTION_PARENTS: Record<SensitiveActionKey, ModulePermissionKey[]> =
   "action.manage_store_config": ["module.store_settings"],
   "action.manage_storefront_cms": ["module.storefront_cms"],
   "action.erase_customer_data": ["module.customers"],
+  "action.adjust_points": ["module.customers"],
 }
 
 export type ToggleBadgeKind = "default" | "custom_on" | "custom_off" | "parent_off"

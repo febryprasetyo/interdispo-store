@@ -23,6 +23,7 @@ export type SensitiveActionKey =
   | "action.manage_store_config"
   | "action.manage_storefront_cms"
   | "action.erase_customer_data"
+  | "action.adjust_points"
 
 export type PermissionKey = ModulePermissionKey | SensitiveActionKey
 

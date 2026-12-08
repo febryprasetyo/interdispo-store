@@ -223,6 +223,17 @@ export default defineMiddlewares({
       ],
     },
     {
+      matcher: "/admin/interdispo/customers/:id/points/adjust",
+      middlewares: [
+        requirePermission("module.customers"),
+        requirePermission("action.adjust_points"),
+      ],
+    },
+    {
+      matcher: "/admin/interdispo/loyalty*",
+      middlewares: [requirePermission("module.customers")],
+    },
+    {
       matcher: "/admin/interdispo/customers*",
       middlewares: [requirePermission("module.customers")],
     },

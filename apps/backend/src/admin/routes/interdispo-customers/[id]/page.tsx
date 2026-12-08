@@ -14,6 +14,7 @@ import {
 import { CustomerEditModal } from "../../../components/customers/CustomerEditModal"
 import { CustomerEraseModal } from "../../../components/customers/CustomerEraseModal"
 import { CustomerStatusModal } from "../../../components/customers/CustomerStatusModal"
+import { CustomerPointsSection } from "../../../components/loyalty/CustomerPointsSection"
 import {
   type AdminCustomerDetailPayload,
   type AdminCustomerUpdateInput,
@@ -57,6 +58,7 @@ function CustomerDetailContent({ customerId }: { customerId: string }) {
   const [eraseOpen, setEraseOpen] = useState(false)
   const { can } = useAdminAccess()
   const canErase = can("action.erase_customer_data")
+  const canAdjustPoints = can("action.adjust_points")
 
   const fetchDetail = useCallback(async () => {
     if (!customerId) return
@@ -219,6 +221,9 @@ function CustomerDetailContent({ customerId }: { customerId: string }) {
         <>
           <AdminKpiStrip items={kpiItems} columns={4} />
           <CustomerProfileOverviewCard customer={customer} />
+          {customer.has_account ? (
+            <CustomerPointsSection customerId={customer.id} customerName={customer.full_name} canAdjust={canAdjustPoints} />
+          ) : null}
           <CustomerDetailSections customer={customer} />
         </>
       ) : null}

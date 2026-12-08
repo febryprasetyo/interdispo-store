@@ -2,6 +2,7 @@ import type { StoreBusinessRulesConfig } from "@interdispo/shared-types" with { 
 import { formatRupiah } from "../../../lib/format"
 import { SectionCard } from "../../ui"
 import { CmsTextField } from "../shared"
+import { LoyaltyProgramCard } from "./loyalty-program-card"
 
 interface Props {
   value: StoreBusinessRulesConfig
@@ -69,6 +70,12 @@ export function BusinessRulesTab({ value, disabled, onChange }: Props) {
           />
         </div>
       </SectionCard>
+
+      <LoyaltyProgramCard
+        value={value.loyalty}
+        disabled={disabled}
+        onChange={(loyalty) => set({ loyalty })}
+      />
     </div>
   )
 }

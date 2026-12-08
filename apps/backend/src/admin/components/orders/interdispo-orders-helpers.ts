@@ -1,3 +1,4 @@
+import type { AdminOrderPoints } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import type { StatusTone } from "../../lib/format"
 import { getShipmentStatusMeta, type ShipmentStatusMeta } from "../shipping/types"
 
@@ -26,6 +27,8 @@ export interface InterdispoOrderItem {
   customer_name: string | null
   customer_email: string | null
   created_at: string
+  /** Detail endpoint only. */
+  points?: AdminOrderPoints
 }
 
 export interface InterdispoOrderCounts {

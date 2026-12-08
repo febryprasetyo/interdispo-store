@@ -57,3 +57,35 @@ export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>)
     client.release()
   }
 }
+
+/**
+ * Takes `points` from the customer's unspent active points, soonest expiry first, and returns the
+ * ids it took from. The caller has locked the account and checked the balance covers `points`.
+ */
+export async function spendActivePointsFifo(
+  client: PoolClient,
+  customerId: string,
+  points: number
+): Promise<string[]> {
+  const sources = await client.query<{ id: string; remaining: number }>(
+    `SELECT id, remaining
+     FROM interdispo_points_ledger
+     WHERE customer_id = $1 AND status = 'active' AND remaining > 0 AND points > 0
+     ORDER BY expires_at ASC NULLS LAST, created_at ASC
+     FOR UPDATE`,
+    [customerId]
+  )
+  let left = points
+  const spentIds: string[] = []
+  for (const src of sources.rows) {
+    if (left <= 0) break
+    const take = Math.min(left, src.remaining)
+    await client.query(
+      `UPDATE interdispo_points_ledger SET remaining = remaining - $2, updated_at = NOW() WHERE id = $1`,
+      [src.id, take]
+    )
+    spentIds.push(src.id)
+    left -= take
+  }
+  return spentIds
+}

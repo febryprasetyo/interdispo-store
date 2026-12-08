@@ -4,6 +4,7 @@ import type {
   ProviderMode,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getPgPool } from "../db"
+import { getAdminOrderPoints } from "../loyalty/admin-service"
 import {
   type AdminInterdispoOrderCounts,
   type AdminInterdispoOrderDetail,
@@ -334,5 +335,7 @@ export async function getAdminInterdispoOrderById(
     throw new CheckoutError(404, "ORDER_NOT_FOUND", "Pesanan tidak ditemukan.")
   }
 
-  return mapRowToOrderDetail(row)
+  const detail = mapRowToOrderDetail(row)
+  detail.points = await getAdminOrderPoints(detail.order_id)
+  return detail
 }

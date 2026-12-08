@@ -1,4 +1,5 @@
 import type {
+  AdminOrderPoints,
   BiteshipShipmentDestinationSnapshot,
   BiteshipShipmentRecord,
   BiteshipTrackingEvent,
@@ -198,4 +199,6 @@ export interface AdminInterdispoOrderDetail extends AdminInterdispoOrderItem {
   transaction_id: string | null
   destination_snapshot: BiteshipShipmentDestinationSnapshot | null
   tracking_history: BiteshipTrackingEvent[]
+  /** Poin Dispo earned and used on this order (detail endpoint only). */
+  points?: AdminOrderPoints
 }

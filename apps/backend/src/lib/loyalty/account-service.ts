@@ -57,19 +57,21 @@ interface HistoryRow {
   activates_at: string | Date | null
   expires_at: string | Date | null
   created_at: string | Date
+  created_by: string | null
 }
 
 /** Newest-first ledger entries of the customer, `limit` per page. */
 export async function listPointsHistory(
   customerId: string,
   limit: number,
-  offset: number
+  offset: number,
+  opts: { includeActor?: boolean } = {}
 ): Promise<PointsHistoryPage> {
   const safeLimit = Math.min(50, Math.max(1, Math.round(limit) || 20))
   const safeOffset = Math.max(0, Math.round(offset) || 0)
   const { returnClaimWindowHours } = await getLoyaltyConfig()
   const res = await getPgPool().query<HistoryRow>(
-    `SELECT l.id, l.entry_type, l.status, l.points, l.reason, l.activates_at, l.expires_at, l.created_at,
+    `SELECT l.id, l.entry_type, l.status, l.points, l.reason, l.activates_at, l.expires_at, l.created_at, l.created_by,
             COALESCE(m.display_id, o.custom_display_id, o.display_id::text) AS order_display_id,
             sh.delivered_at
      FROM interdispo_points_ledger l
@@ -96,10 +98,12 @@ export async function listPointsHistory(
       status: row.status,
       points: Number(row.points),
       orderDisplayId: row.order_display_id,
-      reason: row.reason,
+      // Admin correction notes are internal; customers only see that an admin adjusted points.
+      reason: opts.includeActor || row.entry_type !== "adjust" ? row.reason : null,
       activatesAt: row.status === "pending" ? pendingEta : toIso(row.activates_at),
       expiresAt: toIso(row.expires_at),
       createdAt: toIso(row.created_at)!,
+      ...(opts.includeActor ? { createdBy: row.created_by } : {}),
     }
   })
   return { entries, hasMore: res.rows.length > safeLimit }
