@@ -14,6 +14,7 @@ jest.mock("../../src/lib/db", () => ({
 }))
 
 const mockGetTracking = jest.fn()
+const mockGetRates = jest.fn()
 jest.mock("../../src/lib/providers/biteship", () => {
   const actual = jest.requireActual("../../src/lib/providers/biteship")
   return {
@@ -21,7 +22,7 @@ jest.mock("../../src/lib/providers/biteship", () => {
     getShippingProvider: () => ({
       mode: "mock",
       searchAreas: jest.fn(),
-      getRates: jest.fn(),
+      getRates: (...args: unknown[]) => mockGetRates(...args),
       createShipment: jest.fn(),
       getTracking: (...args: unknown[]) => mockGetTracking(...args),
       cancelShipment: jest.fn(),
@@ -79,12 +80,12 @@ describe("Server-authoritative checkout & stock/idempotency guards", () => {
     mockClientQuery.mockReset()
     mockRelease.mockReset()
     mockConnect.mockClear()
+    mockGetRates.mockReset()
   })
 
   test("returns 409 INSUFFICIENT_STOCK when requested quantity exceeds available stock", async () => {
-    mockClientQuery.mockImplementation(async (sql: string) => {
-      if (sql === "BEGIN" || sql === "ROLLBACK") return { rows: [] }
-      if (sql.includes("idempotency_key")) return { rows: [] }
+    mockClientQuery.mockImplementation(async () => ({ rows: [] }))
+    mockQuery.mockImplementation(async (sql: string) => {
       if (sql.includes("FROM product_variant pv")) {
         return {
           rows: [
@@ -106,9 +107,6 @@ describe("Server-authoritative checkout & stock/idempotency guards", () => {
             },
           ],
         }
-      }
-      if (sql.includes("FROM inventory_level")) {
-        return { rows: [{ stocked_quantity: "5", reserved_quantity: "3" }] }
       }
       return { rows: [] }
     })
@@ -134,7 +132,30 @@ describe("Server-authoritative checkout & stock/idempotency guards", () => {
     } satisfies Partial<CheckoutError>)
   })
 
+  const variantRow = {
+    variant_id: "var_1",
+    product_id: "prod_1",
+    product_title: "Masker Medis",
+    variant_title: "Box 50",
+    sku: "MSK-01",
+    thumbnail: null,
+    weight: 300,
+    manage_inventory: true,
+    allow_backorder: false,
+    unit_price: 100000,
+    inventory_item_id: "inv_1",
+    location_id: "loc_1",
+    stocked_quantity: 10,
+    reserved_quantity: 0,
+  }
+
   test("replays existing order on duplicate idempotencyKey without creating new rows", async () => {
+    mockQuery.mockImplementation(async (sql: string) =>
+      sql.includes("FROM product_variant pv") ? { rows: [variantRow] } : { rows: [] }
+    )
+    mockGetRates.mockResolvedValue({
+      rates: [{ courier_code: "jne", courier_service_code: "reg", price: 12000, insurance_fee: 0 }],
+    })
     mockClientQuery.mockImplementation(async (sql: string) => {
       if (sql === "BEGIN" || sql === "COMMIT") return { rows: [] }
       if (sql.includes("idempotency_key")) {
@@ -192,6 +213,49 @@ describe("Server-authoritative checkout & stock/idempotency guards", () => {
     expect(mockClientQuery.mock.calls[lockIdx][1]).toEqual(["checkout:idem_replay_key_1"])
     // replay must not insert anything
     expect(sqls.some((q) => q.includes("INSERT INTO"))).toBe(false)
+  })
+
+  test("replays the existing order even when re-validation now fails (e.g. last stock taken by the first request)", async () => {
+    mockQuery.mockImplementation(async (sql: string) =>
+      sql.includes("FROM product_variant pv")
+        ? { rows: [{ ...variantRow, stocked_quantity: 1, reserved_quantity: 1 }] }
+        : { rows: [] }
+    )
+    mockClientQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes("idempotency_key")) {
+        return {
+          rows: [
+            {
+              order_id: "ord_existing_2",
+              display_id: "IDP-20261201-BBBB",
+              payment_mode: "mock",
+              shipping_mode: "mock",
+              expires_at: null,
+              metadata: { gross_amount: 50000 },
+            },
+          ],
+        }
+      }
+      return { rows: [] }
+    })
+
+    const res = await completeServerAuthoritativeCheckout({
+      items: [{ variantId: "var_1", quantity: 1 }],
+      customer: { name: "Siti Aminah", phone: "081234567890", email: "siti@example.com" },
+      shipping: {
+        areaId: "area_jkt_cakung",
+        streetAddress: "Jl. Merdeka No 10",
+        postalCode: "13920",
+        courierCode: "jne",
+        courierServiceCode: "reg",
+        insuranceEnabled: false,
+      },
+      acceptedTerms: true,
+      idempotencyKey: "idem_replay_key_2",
+    })
+
+    expect(res).toMatchObject({ idempotent: true, displayId: "IDP-20261201-BBBB", grossAmount: 50000 })
+    expect(mockGetRates).not.toHaveBeenCalled()
   })
 })
 

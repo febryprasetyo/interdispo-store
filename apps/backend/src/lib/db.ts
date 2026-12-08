@@ -16,7 +16,10 @@ export function getPgPool(): Pool {
       DEFAULT_DB_URL
     sharedPool = new Pool({
       connectionString,
-      max: 10,
+      max: Number(process.env.PG_POOL_MAX) || 10,
+      // Fail fast instead of waiting forever when the pool is exhausted
+      // (a stuck request should surface as an error, not hang the process).
+      connectionTimeoutMillis: Number(process.env.PG_POOL_CONNECTION_TIMEOUT_MS) || 10_000,
     })
   }
   return sharedPool

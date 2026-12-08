@@ -17,7 +17,8 @@ import {
   isChannelEnabled,
   processMidtransNotification,
 } from "../providers/midtrans"
-import { isOnePendingConflict, PAYMENT_IN_PROGRESS_MESSAGE } from "./payment-attempt-conflict"
+import { isAttemptNumberConflict, isOnePendingConflict, PAYMENT_IN_PROGRESS_MESSAGE } from "./payment-attempt-conflict"
+import { withChargeLease } from "./charge-lease"
 import { cancelPendingAttemptsAtGateway } from "./attempt-cancellation"
 
 import { GuestOrderError } from "./guest-order-error"
@@ -360,82 +361,84 @@ export async function chargeGuestOrder(params: {
     throw new GuestOrderError(400, "CHANNEL_DISABLED", `Kanal pembayaran "${params.channel}" sedang tidak aktif.`)
   }
 
-  const financials = await loadOrderItemsAndTotals(orderRow)
-  const pool = getPgPool()
-  const maxRes = await pool.query<{ max_no: number | null }>(
-    `SELECT MAX(attempt_no) AS max_no FROM interdispo_payment_attempts WHERE order_id = $1`,
-    [orderRow.order_id]
-  )
-  const attemptNo = (maxRes.rows[0]?.max_no ?? 0) + 1
-  const midtransOrderId = `${orderRow.display_id}-${attemptNo}`
-  const expiryMinutes = getChannelExpiryMinutes(params.channel, paymentSettings)
+  return withChargeLease(orderRow.order_id, async () => {
+    const financials = await loadOrderItemsAndTotals(orderRow)
+    const pool = getPgPool()
+    const maxRes = await pool.query<{ max_no: number | null }>(
+      `SELECT MAX(attempt_no) AS max_no FROM interdispo_payment_attempts WHERE order_id = $1`,
+      [orderRow.order_id]
+    )
+    const attemptNo = (maxRes.rows[0]?.max_no ?? 0) + 1
+    const midtransOrderId = `${orderRow.display_id}-${attemptNo}`
+    const expiryMinutes = getChannelExpiryMinutes(params.channel, paymentSettings)
 
-  // FR-04: cancel the previous attempt at Midtrans before issuing a new payment code.
-  await cancelPendingAttemptsAtGateway(orderRow.order_id)
+    // FR-04: cancel the previous attempt at Midtrans before issuing a new payment code.
+    await cancelPendingAttemptsAtGateway(orderRow.order_id)
 
-  const provider = getPaymentGatewayProvider()
-  const chargeRes = await provider.charge({
-    orderId: orderRow.order_id,
-    displayId: orderRow.display_id,
-    attemptNo,
-    midtransOrderId,
-    channel: params.channel,
-    grossAmount: financials.grossAmount,
-    expiryMinutes,
-    customer: {
-      name: financials.customerName,
-      email: orderRow.email || "guest@interdispo.id",
-      phone: financials.customerPhone,
-    },
-    items: financials.items.map((it) => ({
-      id: it.id ?? it.sku,
-      title: it.title,
-      sku: it.sku,
-      price: it.unit_price,
-      quantity: it.quantity,
-    })),
-    cardTokenId: params.cardTokenId,
-  })
-
-  const attemptId = `pa_${crypto.randomUUID()}`
-  const insertRes = await pool.query<AttemptDbRow>(
-    `INSERT INTO interdispo_payment_attempts (
-       id, order_id, display_id, attempt_no, midtrans_order_id, channel, provider_mode,
-       transaction_id, payment_type, transaction_status, gross_amount, instructions,
-       raw_response, expires_at
-     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13::jsonb, $14)
-     RETURNING *`,
-    [
-      attemptId,
-      orderRow.order_id,
-      orderRow.display_id,
+    const provider = getPaymentGatewayProvider()
+    const chargeRes = await provider.charge({
+      orderId: orderRow.order_id,
+      displayId: orderRow.display_id,
       attemptNo,
       midtransOrderId,
-      params.channel,
-      provider.mode,
-      chargeRes.transaction_id,
-      chargeRes.payment_type,
-      "pending",
-      financials.grossAmount,
-      JSON.stringify(chargeRes.instruction),
-      JSON.stringify(chargeRes.raw_response),
-      chargeRes.expires_at,
-    ]
-  ).catch((err: unknown) => {
-    throw isOnePendingConflict(err) ? new GuestOrderError(409, "PAYMENT_IN_PROGRESS", PAYMENT_IN_PROGRESS_MESSAGE) : err
+      channel: params.channel,
+      grossAmount: financials.grossAmount,
+      expiryMinutes,
+      customer: {
+        name: financials.customerName,
+        email: orderRow.email || "guest@interdispo.id",
+        phone: financials.customerPhone,
+      },
+      items: financials.items.map((it) => ({
+        id: it.id ?? it.sku,
+        title: it.title,
+        sku: it.sku,
+        price: it.unit_price,
+        quantity: it.quantity,
+      })),
+      cardTokenId: params.cardTokenId,
+    })
+
+    const attemptId = `pa_${crypto.randomUUID()}`
+    const insertRes = await pool.query<AttemptDbRow>(
+      `INSERT INTO interdispo_payment_attempts (
+         id, order_id, display_id, attempt_no, midtrans_order_id, channel, provider_mode,
+         transaction_id, payment_type, transaction_status, gross_amount, instructions,
+         raw_response, expires_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13::jsonb, $14)
+       RETURNING *`,
+      [
+        attemptId,
+        orderRow.order_id,
+        orderRow.display_id,
+        attemptNo,
+        midtransOrderId,
+        params.channel,
+        provider.mode,
+        chargeRes.transaction_id,
+        chargeRes.payment_type,
+        "pending",
+        financials.grossAmount,
+        JSON.stringify(chargeRes.instruction),
+        JSON.stringify(chargeRes.raw_response),
+        chargeRes.expires_at,
+      ]
+    ).catch((err: unknown) => {
+      throw isOnePendingConflict(err) || isAttemptNumberConflict(err) ? new GuestOrderError(409, "PAYMENT_IN_PROGRESS", PAYMENT_IN_PROGRESS_MESSAGE) : err
+    })
+
+    await pool.query(
+      `UPDATE interdispo_order_meta
+       SET payment_status = 'pending', payment_mode = $2, expires_at = $3, updated_at = NOW()
+       WHERE order_id = $1`,
+      [orderRow.order_id, provider.mode, chargeRes.expires_at]
+    )
+
+    return {
+      attempt: mapAttemptRow(insertRes.rows[0]),
+      paymentMode: provider.mode,
+    }
   })
-
-  await pool.query(
-    `UPDATE interdispo_order_meta
-     SET payment_status = 'pending', payment_mode = $2, expires_at = $3, updated_at = NOW()
-     WHERE order_id = $1`,
-    [orderRow.order_id, provider.mode, chargeRes.expires_at]
-  )
-
-  return {
-    attempt: mapAttemptRow(insertRes.rows[0]),
-    paymentMode: provider.mode,
-  }
 }
 
 export async function simulateGuestOrderPayment(params: {

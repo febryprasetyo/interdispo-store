@@ -1,4 +1,5 @@
 import crypto from "crypto"
+import { allocateDisplayId } from "./display-id"
 import type { BiteshipRateOption, ProviderMode } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import type { PoolClient } from "pg"
 import { hashGuestToken } from "../payments"
@@ -33,15 +34,6 @@ function makeId(prefix: string): string {
 
 function makeRawNumber(val: number): string {
   return JSON.stringify({ value: String(val), precision: 20 })
-}
-
-function generateDisplayId(): string {
-  const now = new Date(Date.now() + 7 * 60 * 60 * 1000) // WIB (UTC+7)
-  const yyyy = now.getUTCFullYear()
-  const mm = String(now.getUTCMonth() + 1).padStart(2, "0")
-  const dd = String(now.getUTCDate()).padStart(2, "0")
-  const suffix = crypto.randomBytes(2).toString("hex").toUpperCase()
-  return `IDP-${yyyy}${mm}${dd}-${suffix}`
 }
 
 function splitName(fullName: string): { firstName: string; lastName: string } {
@@ -150,7 +142,7 @@ export async function persistCheckoutOrder(
   const shippingMethodId = makeId("osm")
   const orderShippingId = makeId("os")
   const summaryId = makeId("osum")
-  const displayId = generateDisplayId()
+  const displayId = await allocateDisplayId(client)
   const guestToken = crypto.randomBytes(24).toString("hex")
   const guestTokenHash = hashGuestToken(guestToken)
   const expiresAtDate = new Date(Date.now() + 24 * 60 * 60 * 1000)

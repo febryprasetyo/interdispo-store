@@ -15,3 +15,10 @@ export function isOnePendingConflict(err: unknown): boolean {
   const pgErr = err as { code?: unknown; constraint?: unknown }
   return pgErr.code === "23505" && pgErr.constraint === ONE_PENDING_INDEX
 }
+
+/** UNIQUE (midtrans_order_id) from migration 005: two charges computed the same attempt number. */
+export function isAttemptNumberConflict(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false
+  const pgErr = err as { code?: unknown; constraint?: unknown }
+  return pgErr.code === "23505" && typeof pgErr.constraint === "string" && pgErr.constraint.includes("midtrans_order_id")
+}

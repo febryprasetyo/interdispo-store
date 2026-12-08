@@ -27,8 +27,12 @@ import { GuestOrderError } from "../../src/lib/payments/guest-order-error"
 
 const TOKEN = "a".repeat(48)
 
-function routeQueries() {
+function routeQueries(opts: { leaseBusy?: boolean } = {}) {
   mockQuery.mockImplementation(async (sql: string) => {
+    if (sql.includes("SET charge_lease_until = NOW()")) {
+      return { rows: opts.leaseBusy ? [] : [{ order_id: "ord_1" }] }
+    }
+    if (sql.includes("SET charge_lease_until = NULL")) return { rows: [] }
     if (sql.includes("FROM interdispo_order_meta m")) {
       return {
         rows: [
@@ -119,6 +123,8 @@ describe("chargeGuestOrder — Ganti Metode Pembayaran (PRD FR-04)", () => {
       chargeGuestOrder({ displayId: "IDP-20261208-0001", channel: "qris", token: TOKEN })
     ).rejects.toMatchObject({ status: 502, code: "PAYMENT_CANCEL_FAILED" })
     expect(mockCharge).not.toHaveBeenCalled()
+    // The charge lease is released even when the flow fails.
+    expect(mockQuery.mock.calls.some(([sql]) => String(sql).includes("SET charge_lease_until = NULL"))).toBe(true)
   })
 
   test("issues no new charge when the previous attempt turned out to be paid", async () => {
@@ -128,5 +134,34 @@ describe("chargeGuestOrder — Ganti Metode Pembayaran (PRD FR-04)", () => {
       chargeGuestOrder({ displayId: "IDP-20261208-0001", channel: "qris", token: TOKEN })
     ).rejects.toMatchObject({ status: 409, code: "ORDER_ALREADY_PAID" })
     expect(mockCharge).not.toHaveBeenCalled()
+  })
+
+  test("returns 409 PAYMENT_IN_PROGRESS without touching the gateway while another charge holds the lease", async () => {
+    routeQueries({ leaseBusy: true })
+
+    await expect(
+      chargeGuestOrder({ displayId: "IDP-20261208-0001", channel: "qris", token: TOKEN })
+    ).rejects.toMatchObject({ status: 409, code: "PAYMENT_IN_PROGRESS" })
+    expect(mockCancelAtGateway).not.toHaveBeenCalled()
+    expect(mockCharge).not.toHaveBeenCalled()
+    expect(mockQuery.mock.calls.some(([sql]) => String(sql).includes("SET charge_lease_until = NULL"))).toBe(false)
+  })
+
+  test("maps an attempt-number collision (UNIQUE midtrans_order_id) to 409 instead of a raw 500", async () => {
+    mockCancelAtGateway.mockResolvedValue(undefined)
+    const base = mockQuery.getMockImplementation()!
+    mockQuery.mockImplementation(async (sql: string, params?: unknown[]) => {
+      if (sql.includes("INSERT INTO interdispo_payment_attempts")) {
+        throw Object.assign(new Error("duplicate key"), {
+          code: "23505",
+          constraint: "interdispo_payment_attempts_midtrans_order_id_key",
+        })
+      }
+      return base(sql, params)
+    })
+
+    await expect(
+      chargeGuestOrder({ displayId: "IDP-20261208-0001", channel: "qris", token: TOKEN })
+    ).rejects.toMatchObject({ status: 409, code: "PAYMENT_IN_PROGRESS" })
   })
 })

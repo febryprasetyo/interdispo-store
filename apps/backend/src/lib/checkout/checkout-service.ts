@@ -5,17 +5,9 @@ import { hashGuestToken } from "../payments"
 import { validatePromotionCode } from "../promotions"
 import { getShippingAreaById, getShippingMode, getShippingProvider } from "../providers/biteship"
 import { getPaymentMode } from "../providers/midtrans"
-import {
-  type ResolvedCheckoutItem,
-  type ResolvedCheckoutVariant,
-  persistCheckoutOrder,
-} from "./order-persistence"
-import {
-  CheckoutError,
-  type CheckoutCompleteInput,
-  type CheckoutCompleteResult,
-  type CheckoutItemInput,
-} from "./types"
+import { lockAndVerifyStock, resolveCheckoutItems } from "./checkout-items"
+import { type ResolvedCheckoutItem, persistCheckoutOrder } from "./order-persistence"
+import { CheckoutError, type CheckoutCompleteInput, type CheckoutCompleteResult } from "./types"
 
 async function findExistingIdempotentOrder(
   client: PoolClient,
@@ -70,138 +62,131 @@ async function findExistingIdempotentOrder(
   }
 }
 
-async function resolveAndLockItems(
-  client: PoolClient,
-  items: CheckoutItemInput[]
-): Promise<ResolvedCheckoutItem[]> {
-  const merged = new Map<string, CheckoutItemInput>()
-  for (const item of items) {
-    const key = item.variantId ? `id:${item.variantId}` : `sku:${item.sku}`
-    const prev = merged.get(key)
-    if (prev) {
-      prev.quantity += item.quantity
-    } else {
-      merged.set(key, { ...item })
-    }
-  }
+const advisoryKey = (idempotencyKey: string) => `checkout:${idempotencyKey}`
 
-  const resolved: ResolvedCheckoutItem[] = []
-  const insufficient: Array<{
-    variantId: string
-    sku: string
-    title: string
-    requested: number
-    available: number
-  }> = []
-
-  for (const item of merged.values()) {
-    const byId = Boolean(item.variantId)
-    const res = await client.query<ResolvedCheckoutVariant>(
-      `SELECT
-         pv.id AS variant_id,
-         pv.product_id,
-         p.title AS product_title,
-         pv.title AS variant_title,
-         pv.sku,
-         COALESCE(pv.thumbnail, p.thumbnail) AS thumbnail,
-         pv.weight,
-         pv.manage_inventory,
-         pv.allow_backorder,
-         (
-           SELECT pr.amount
-           FROM product_variant_price_set pvps
-           JOIN price pr ON pr.price_set_id = pvps.price_set_id AND pr.deleted_at IS NULL
-           WHERE pvps.variant_id = pv.id AND pvps.deleted_at IS NULL
-           ORDER BY CASE WHEN LOWER(pr.currency_code) = 'idr' THEN 0 ELSE 1 END, pr.created_at DESC
-           LIMIT 1
-         ) AS unit_price,
-         pvii.inventory_item_id,
-         il.location_id,
-         il.stocked_quantity,
-         il.reserved_quantity
-       FROM product_variant pv
-       JOIN product p ON p.id = pv.product_id AND p.deleted_at IS NULL
-       LEFT JOIN product_variant_inventory_item pvii
-         ON pvii.variant_id = pv.id AND pvii.deleted_at IS NULL
-       LEFT JOIN inventory_level il
-         ON il.inventory_item_id = pvii.inventory_item_id AND il.deleted_at IS NULL
-       WHERE pv.deleted_at IS NULL
-         AND ${byId ? "pv.id = $1" : "pv.sku = $1"}
-       LIMIT 1`,
-      [byId ? item.variantId : item.sku]
-    )
-
-    const variant = res.rows[0]
-    if (!variant) {
-      throw new CheckoutError(
-        400,
-        "VARIANT_NOT_FOUND",
-        `Produk ${item.sku ?? item.variantId ?? ""} tidak ditemukan.`
-      )
-    }
-
-    const unitPrice = Math.round(Number(variant.unit_price ?? 0))
-    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-      throw new CheckoutError(
-        400,
-        "INVALID_PRODUCT_PRICE",
-        `Harga produk ${variant.product_title} belum tersedia.`
-      )
-    }
-
-    if (variant.manage_inventory && !variant.allow_backorder) {
-      if (!variant.inventory_item_id || !variant.location_id) {
-        insufficient.push({
-          variantId: variant.variant_id,
-          sku: variant.sku ?? "",
-          title: variant.product_title,
-          requested: item.quantity,
-          available: 0,
-        })
-      } else {
-        const levelRes = await client.query<{
-          stocked_quantity: string
-          reserved_quantity: string
-        }>(
-          `SELECT stocked_quantity::text, reserved_quantity::text
-           FROM inventory_level
-           WHERE inventory_item_id = $1 AND location_id = $2 AND deleted_at IS NULL
-           FOR UPDATE`,
-          [variant.inventory_item_id, variant.location_id]
-        )
-        const stocked = Number(levelRes.rows[0]?.stocked_quantity ?? 0)
-        const reserved = Number(levelRes.rows[0]?.reserved_quantity ?? 0)
-        const available = Math.max(0, Math.floor(stocked - reserved))
-        if (available < item.quantity) {
-          insufficient.push({
-            variantId: variant.variant_id,
-            sku: variant.sku ?? "",
-            title: variant.product_title,
-            requested: item.quantity,
-            available,
-          })
-        }
-      }
-    }
-
-    resolved.push({ item, variant, unitPrice })
-  }
-
-  if (insufficient.length > 0) {
-    throw new CheckoutError(
-      409,
-      "INSUFFICIENT_STOCK",
-      `Stok tidak mencukupi untuk ${insufficient[0].title} (tersedia ${insufficient[0].available}, diminta ${insufficient[0].requested}).`,
-      { items: insufficient }
-    )
-  }
-
-  return resolved
+/** Everything the order needs that can be computed without a transaction (pool reads + provider calls). */
+interface CheckoutQuote {
+  resolvedItems: ResolvedCheckoutItem[]
+  matchedRate: Awaited<ReturnType<ReturnType<typeof getShippingProvider>["getRates"]>>["rates"][number]
+  area: Awaited<ReturnType<typeof getShippingAreaById>>
+  subtotal: number
+  discountAmount: number
+  shippingFee: number
+  insuranceFee: number
+  grossAmount: number
+  appliedPromoId: string | null
+  appliedPromoCode: string | null
 }
 
+async function buildCheckoutQuote(input: CheckoutCompleteInput): Promise<CheckoutQuote> {
+  const resolvedItems = await resolveCheckoutItems(input.items)
+
+  let subtotal = 0
+  let totalWeightGrams = 0
+  for (const { item, variant, unitPrice } of resolvedItems) {
+    subtotal += unitPrice * item.quantity
+    const itemWeight = variant.weight && variant.weight > 0 ? Number(variant.weight) : 250
+    totalWeightGrams += itemWeight * item.quantity
+  }
+
+  const shippingProvider = getShippingProvider()
+  const [ratesResult, area] = await Promise.all([
+    shippingProvider.getRates({
+      areaId: input.shipping.areaId,
+      destinationPostalCode: input.shipping.postalCode,
+      destinationLatitude: input.shipping.destinationLatitude,
+      destinationLongitude: input.shipping.destinationLongitude,
+      weightGrams: totalWeightGrams,
+      subtotal,
+    }),
+    getShippingAreaById(input.shipping.areaId),
+  ])
+
+  const matchedRate = ratesResult.rates.find(
+    (r) =>
+      r.courier_code.toLowerCase() === input.shipping.courierCode.trim().toLowerCase() &&
+      r.courier_service_code.toLowerCase() === input.shipping.courierServiceCode.trim().toLowerCase()
+  )
+  if (!matchedRate) {
+    throw new CheckoutError(
+      400,
+      "INVALID_SHIPPING_METHOD",
+      "Layanan pengiriman yang dipilih tidak tersedia untuk area tujuan."
+    )
+  }
+
+  const shippingFee = Math.max(0, Math.round(matchedRate.price))
+  const insuranceFee = input.shipping.insuranceEnabled ? Math.max(0, Math.round(matchedRate.insurance_fee)) : 0
+
+  let orderDiscount = 0
+  let shippingDiscount = 0
+  let appliedPromoId: string | null = null
+  let appliedPromoCode: string | null = null
+
+  if (input.promoCode && input.promoCode.trim()) {
+    const promoEval = await validatePromotionCode({ code: input.promoCode, subtotal, shippingFee })
+    if (!promoEval.is_valid) {
+      throw new CheckoutError(400, "INVALID_PROMO_CODE", promoEval.message ?? "Kode promo tidak valid.")
+    }
+    orderDiscount = Math.round(promoEval.order_discount_amount ?? 0)
+    shippingDiscount = Math.round(promoEval.shipping_discount_amount ?? 0)
+    appliedPromoId = promoEval.promotion?.id ?? null
+    appliedPromoCode = promoEval.promotion?.code ?? input.promoCode.trim().toUpperCase()
+  }
+
+  return {
+    resolvedItems,
+    matchedRate,
+    area,
+    subtotal,
+    discountAmount: orderDiscount + shippingDiscount,
+    shippingFee,
+    insuranceFee,
+    grossAmount: Math.max(0, subtotal - orderDiscount + Math.max(0, shippingFee - shippingDiscount) + insuranceFee),
+    appliedPromoId,
+    appliedPromoCode,
+  }
+}
+
+/** Returns the order already created for this Idempotency-Key, waiting for an in-flight first request. */
+async function replayExistingOrder(idempotencyKey: string): Promise<CheckoutCompleteResult | null> {
+  const client = await getPgPool().connect()
+  try {
+    await client.query("BEGIN")
+    await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [advisoryKey(idempotencyKey)])
+    const existing = await findExistingIdempotentOrder(client, idempotencyKey)
+    await client.query("COMMIT")
+    return existing
+  } catch (err) {
+    await client.query("ROLLBACK")
+    throw err
+  } finally {
+    client.release()
+  }
+}
+
+/**
+ * Server-authoritative checkout. Lookups that use the shared pool (variants, shipping rates, area,
+ * promo) run BEFORE the transaction connection is taken: holding a connection while waiting for a
+ * second one from the same pool exhausts it under load (10 concurrent checkouts hung forever).
+ * The transaction itself only uses its own client.
+ */
 export async function completeServerAuthoritativeCheckout(
   input: CheckoutCompleteInput
 ): Promise<CheckoutCompleteResult> {
+  let quote: CheckoutQuote
+  try {
+    quote = await buildCheckoutQuote(input)
+  } catch (err) {
+    // A retried request must get its order back even when re-validation now fails
+    // (e.g. the first request just used the last stock or the promo quota).
+    if (err instanceof CheckoutError) {
+      const existing = await replayExistingOrder(input.idempotencyKey)
+      if (existing) return existing
+    }
+    throw err
+  }
+
   const client = await getPgPool().connect()
   try {
     await client.query("BEGIN")
@@ -209,9 +194,7 @@ export async function completeServerAuthoritativeCheckout(
     // Serialize checkouts that share an Idempotency-Key (AC-2): a concurrent duplicate waits
     // here until the first commits, then finds its order below instead of creating another.
     // Released automatically at COMMIT/ROLLBACK. DB backstop: idx_interdispo_order_meta_idempotency_key.
-    await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
-      `checkout:${input.idempotencyKey}`,
-    ])
+    await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [advisoryKey(input.idempotencyKey)])
 
     const existing = await findExistingIdempotentOrder(client, input.idempotencyKey)
     if (existing) {
@@ -219,92 +202,22 @@ export async function completeServerAuthoritativeCheckout(
       return existing
     }
 
-    const resolvedItems = await resolveAndLockItems(client, input.items)
-
-    let subtotal = 0
-    let totalWeightGrams = 0
-    for (const { item, variant, unitPrice } of resolvedItems) {
-      subtotal += unitPrice * item.quantity
-      const itemWeight = variant.weight && variant.weight > 0 ? Number(variant.weight) : 250
-      totalWeightGrams += itemWeight * item.quantity
-    }
-
-    const shippingProvider = getShippingProvider()
-    const [ratesResult, areaInfo] = await Promise.all([
-      shippingProvider.getRates({
-        areaId: input.shipping.areaId,
-        destinationPostalCode: input.shipping.postalCode,
-        destinationLatitude: input.shipping.destinationLatitude,
-        destinationLongitude: input.shipping.destinationLongitude,
-        weightGrams: totalWeightGrams,
-        subtotal,
-      }),
-      getShippingAreaById(input.shipping.areaId),
-    ])
-
-    const matchedRate = ratesResult.rates.find(
-      (r) =>
-        r.courier_code.toLowerCase() === input.shipping.courierCode.trim().toLowerCase() &&
-        r.courier_service_code.toLowerCase() ===
-          input.shipping.courierServiceCode.trim().toLowerCase()
-    )
-    if (!matchedRate) {
-      throw new CheckoutError(
-        400,
-        "INVALID_SHIPPING_METHOD",
-        "Layanan pengiriman yang dipilih tidak tersedia untuk area tujuan."
-      )
-    }
-
-    const shippingFee = Math.max(0, Math.round(matchedRate.price))
-    const insuranceFee = input.shipping.insuranceEnabled
-      ? Math.max(0, Math.round(matchedRate.insurance_fee))
-      : 0
-
-    let orderDiscount = 0
-    let shippingDiscount = 0
-    let appliedPromoId: string | null = null
-    let appliedPromoCode: string | null = null
-
-    if (input.promoCode && input.promoCode.trim()) {
-      const promoEval = await validatePromotionCode({
-        code: input.promoCode,
-        subtotal,
-        shippingFee,
-      })
-      if (!promoEval.is_valid) {
-        throw new CheckoutError(
-          400,
-          "INVALID_PROMO_CODE",
-          promoEval.message ?? "Kode promo tidak valid."
-        )
-      }
-      orderDiscount = Math.round(promoEval.order_discount_amount ?? 0)
-      shippingDiscount = Math.round(promoEval.shipping_discount_amount ?? 0)
-      appliedPromoId = promoEval.promotion?.id ?? null
-      appliedPromoCode = promoEval.promotion?.code ?? input.promoCode.trim().toUpperCase()
-    }
-
-    const discountAmount = orderDiscount + shippingDiscount
-    const grossAmount = Math.max(
-      0,
-      subtotal - orderDiscount + Math.max(0, shippingFee - shippingDiscount) + insuranceFee
-    )
+    await lockAndVerifyStock(client, quote.resolvedItems)
 
     const paymentMode = getPaymentMode()
     const shippingMode = getShippingMode()
     const persisted = await persistCheckoutOrder(client, {
       input,
-      resolvedItems,
-      matchedRate,
-      area: areaInfo,
-      subtotal,
-      discountAmount,
-      shippingFee,
-      insuranceFee,
-      grossAmount,
-      appliedPromoId,
-      appliedPromoCode,
+      resolvedItems: quote.resolvedItems,
+      matchedRate: quote.matchedRate,
+      area: quote.area,
+      subtotal: quote.subtotal,
+      discountAmount: quote.discountAmount,
+      shippingFee: quote.shippingFee,
+      insuranceFee: quote.insuranceFee,
+      grossAmount: quote.grossAmount,
+      appliedPromoId: quote.appliedPromoId,
+      appliedPromoCode: quote.appliedPromoCode,
       paymentMode,
       shippingMode,
     })
@@ -315,11 +228,11 @@ export async function completeServerAuthoritativeCheckout(
       displayId: persisted.displayId,
       orderId: persisted.orderId,
       guestToken: persisted.guestToken,
-      grossAmount,
-      subtotal,
-      discountAmount,
-      shippingFee,
-      insuranceFee,
+      grossAmount: quote.grossAmount,
+      subtotal: quote.subtotal,
+      discountAmount: quote.discountAmount,
+      shippingFee: quote.shippingFee,
+      insuranceFee: quote.insuranceFee,
       expiresAt: persisted.expiresAt,
       paymentMode,
       shippingMode,
