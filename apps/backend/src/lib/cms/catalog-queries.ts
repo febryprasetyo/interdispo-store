@@ -1,4 +1,5 @@
 import { getPgPool } from "../db"
+import { createCachedLoader } from "./catalog-cache"
 import type { StorefrontCategory, StorefrontProduct, StorefrontProductVariant } from "./catalog-types"
 
 const CATEGORY_ACCENTS: Record<string, { accentColor: string; iconName: string }> = {
@@ -159,13 +160,32 @@ export function mapProductRow(row: ProductRow): StorefrontProduct {
   }
 }
 
-/** Loads every published product (catalog is small; callers filter in memory). */
-export async function loadPublishedProducts(): Promise<StorefrontProduct[]> {
+const productsCache = createCachedLoader(async () => {
   const res = await getPgPool().query<ProductRow>(PRODUCTS_SQL)
   return res.rows.map(mapProductRow)
+})
+
+const categoriesCache = createCachedLoader(queryActiveCategories)
+
+/**
+ * Every published product (catalog is small; callers filter in memory). Served from a short cache
+ * (see catalog-cache.ts); the array is a fresh copy, the product objects are shared and must not be mutated.
+ */
+export async function loadPublishedProducts(): Promise<StorefrontProduct[]> {
+  return [...(await productsCache.get())]
 }
 
 export async function loadActiveCategories(): Promise<StorefrontCategory[]> {
+  return [...(await categoriesCache.get())]
+}
+
+/** Drops cached catalog reads so the next request sees a just-saved change in this process. */
+export function invalidateCatalogCache(): void {
+  productsCache.invalidate()
+  categoriesCache.invalidate()
+}
+
+async function queryActiveCategories(): Promise<StorefrontCategory[]> {
   const res = await getPgPool().query<{
     id: string
     handle: string

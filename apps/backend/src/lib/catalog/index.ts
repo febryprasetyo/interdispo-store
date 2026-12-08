@@ -1,3 +1,3 @@
 export { filterAndSortProducts, parseProductQuery, relatedProducts } from "./product-filters"
 export type { ParsedProductQuery } from "./product-filters"
-export { hydrateProductsByIds, loadActiveCategories, loadPublishedProducts } from "../cms/catalog-queries"
+export { hydrateProductsByIds, invalidateCatalogCache, loadActiveCategories, loadPublishedProducts } from "../cms/catalog-queries"

@@ -25,7 +25,7 @@ export {
   listCmsArticles,
   updateCmsArticle,
 } from "./articles-store"
-export { hydrateProductsByIds, loadActiveCategories, loadPublishedProducts } from "./catalog-queries"
+export { hydrateProductsByIds, invalidateCatalogCache, loadActiveCategories, loadPublishedProducts } from "./catalog-queries"
 export {
   buildPublicHomepagePayload,
   dedupeAndCapShowcaseProducts,
