@@ -86,8 +86,17 @@ export function filterAndSortProducts(catalog: StorefrontProduct[], query: Parse
   }
 }
 
-/** Up to `limit` other published products from the same category, popular first. */
+/**
+ * Up to `limit` other published products: prioritizes the same category (popular first),
+ * then backfills with popular products from other categories so the section is always populated.
+ */
 export function relatedProducts(catalog: StorefrontProduct[], product: StorefrontProduct, limit = 4): StorefrontProduct[] {
   const sameCategory = catalog.filter((p) => p.id !== product.id && p.categorySlug === product.categorySlug)
-  return filterAndSortProducts(sameCategory, { sort: "popular", limit, offset: 0 }).products
+  const primary = filterAndSortProducts(sameCategory, { sort: "popular", limit, offset: 0 }).products
+  if (primary.length >= limit) return primary
+
+  const remaining = limit - primary.length
+  const otherCategories = catalog.filter((p) => p.id !== product.id && p.categorySlug !== product.categorySlug)
+  const fallback = filterAndSortProducts(otherCategories, { sort: "popular", limit: remaining, offset: 0 }).products
+  return [...primary, ...fallback]
 }

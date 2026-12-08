@@ -52,6 +52,12 @@ export default async function ProductDetailPage({
   }
 
   const { product, related: relatedProducts } = data
+  const allSameCategory =
+    relatedProducts.length > 0 &&
+    relatedProducts.every((item) => item.categorySlug === product.categorySlug)
+  const hasSameCategory = relatedProducts.some(
+    (item) => item.categorySlug === product.categorySlug
+  )
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-28 lg:pb-16">
@@ -113,7 +119,7 @@ export default async function ProductDetailPage({
           <ProductAttributes product={product} />
         </section>
 
-        {/* Related Products (4 from same category) */}
+        {/* Related Products (same category first, backfilled with popular products) */}
         {relatedProducts.length > 0 && (
           <section aria-labelledby="related-products-heading" className="pt-4">
             <div className="flex items-center justify-between gap-4 mb-5">
@@ -122,14 +128,18 @@ export default async function ProductDetailPage({
                   id="related-products-heading"
                   className="text-lg sm:text-xl font-bold text-[#01244D]"
                 >
-                  Produk Terkait di {product.categoryName}
+                  {allSameCategory
+                    ? `Produk Terkait di ${product.categoryName}`
+                    : "Produk Terkait Lainnya"}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  Produk lain dari kategori yang sama.
+                  {allSameCategory
+                    ? "Produk lain dari kategori yang sama."
+                    : "Rekomendasi produk medis pilihan untuk Anda."}
                 </p>
               </div>
               <Link
-                href={`/katalog?kategori=${product.categorySlug}`}
+                href={hasSameCategory ? `/katalog?kategori=${product.categorySlug}` : "/katalog"}
                 className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-bold text-[#014EA2] hover:text-[#01244D] shrink-0"
               >
                 <span>Lihat Semua</span>
