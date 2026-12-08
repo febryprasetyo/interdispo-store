@@ -2,7 +2,7 @@
 # Create/update QA triage labels on GitHub (docs/qa/qa-process.md §4).
 #
 #   infra/scripts/github-labels.sh            # dry run: list labels
-#   infra/scripts/github-labels.sh --apply    # create or update via `gh label create --force`
+#   infra/scripts/github-labels.sh --apply    # create or update via `gh api`
 set -euo pipefail
 
 REPO="${REPO:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}"
@@ -44,6 +44,13 @@ fi
 
 for entry in "${LABELS[@]}"; do
   IFS='|' read -r name color desc <<< "$entry"
-  gh label create "$name" --repo "$REPO" --color "$color" --description "$desc" --force >/dev/null
-  echo "ok  $name"
+  encoded_name=$(jq -rn --arg s "$name" '$s|@uri' 2>/dev/null || printf '%s' "${name//:/%3A}")
+  if gh api -X PATCH "repos/${REPO}/labels/${encoded_name}" \
+    -f "new_name=${name}" -f "color=${color}" -f "description=${desc}" >/dev/null 2>&1; then
+    echo "ok  $name (updated)"
+  else
+    gh api -X POST "repos/${REPO}/labels" \
+      -f "name=${name}" -f "color=${color}" -f "description=${desc}" >/dev/null
+    echo "ok  $name (created)"
+  fi
 done
