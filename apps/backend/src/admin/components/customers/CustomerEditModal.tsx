@@ -1,10 +1,10 @@
-import { Button, Checkbox, Input } from "@medusajs/ui"
-import { useEffect, useState } from "react"
+import { Button, Checkbox, Input, Label, Textarea } from "@medusajs/ui"
+import { useEffect, useState, type FormEvent } from "react"
 import type {
   AdminCustomerDetailPayload,
   AdminCustomerUpdateInput,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
-import { AdminModal } from "../ui"
+import { MedusaDrawer } from "../ui"
 
 export interface CustomerEditModalProps {
   open: boolean
@@ -15,7 +15,7 @@ export interface CustomerEditModalProps {
 }
 
 /**
- * Modal for editing customer profile fields, internal admin notes, and customer group memberships.
+ * Slide-over Medusa Drawer for editing customer profile fields, internal notes, and group memberships.
  */
 export function CustomerEditModal({
   open,
@@ -45,7 +45,8 @@ export function CustomerEditModal({
     )
   }
 
-  const handleSave = () => {
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
     void onSubmit({
       first_name: firstName.trim() || null,
       last_name: lastName.trim() || null,
@@ -56,98 +57,121 @@ export function CustomerEditModal({
   }
 
   return (
-    <AdminModal
+    <MedusaDrawer
       open={open}
-      onClose={onClose}
-      title="Edit Profil & Grup Pelanggan"
-      subtitle={customer ? `${customer.full_name} (${customer.email || customer.id})` : undefined}
-      size="lg"
-      closeDisabled={saving}
-      footer={
-        <>
-          <Button variant="secondary" size="small" onClick={onClose} disabled={saving}>
-            Batal
-          </Button>
-          <Button variant="primary" size="small" onClick={handleSave} disabled={saving}>
-            {saving ? "Menyimpan..." : "Simpan Perubahan"}
-          </Button>
-        </>
-      }
+      onOpenChange={(next) => {
+        if (!next && !saving) onClose()
+      }}
     >
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-ui-fg-subtle">Nama Depan</span>
-            <Input
-              size="small"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              placeholder="Contoh: Budi"
-            />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-ui-fg-subtle">Nama Belakang</span>
-            <Input
-              size="small"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              placeholder="Contoh: Santoso"
-            />
-          </label>
-        </div>
+      <MedusaDrawer.Content>
+        <form onSubmit={handleSubmit} className="flex h-full flex-col">
+          <MedusaDrawer.Header>
+            <MedusaDrawer.Title>Edit Profil &amp; Grup Pelanggan</MedusaDrawer.Title>
+            <MedusaDrawer.Description>
+              {customer
+                ? `${customer.full_name} (${customer.email || customer.id})`
+                : "Perbarui informasi kontak, catatan internal, dan grup pelanggan."}
+            </MedusaDrawer.Description>
+          </MedusaDrawer.Header>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-ui-fg-subtle">
-            Nomor Telepon / WhatsApp
-          </span>
-          <Input
-            size="small"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="0812xxxxxxxx atau +62812xxxxxxxx"
-          />
-        </label>
+          <MedusaDrawer.Body className="flex-1 overflow-y-auto">
+            <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="cust-edit-first-name" size="small" weight="plus">
+                    Nama Depan
+                  </Label>
+                  <Input
+                    id="cust-edit-first-name"
+                    size="small"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Contoh: Budi"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="cust-edit-last-name" size="small" weight="plus">
+                    Nama Belakang
+                  </Label>
+                  <Input
+                    id="cust-edit-last-name"
+                    size="small"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Contoh: Santoso"
+                  />
+                </div>
+              </div>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium text-ui-fg-subtle">
-            Catatan Internal Admin / CS
-          </span>
-          <textarea
-            rows={3}
-            value={adminNotes}
-            onChange={(e) => setAdminNotes(e.target.value)}
-            placeholder="Catatan preferensi pengiriman, PIC klinik/rumah sakit, atau riwayat CS..."
-            className="w-full rounded-md border border-ui-border-base bg-ui-bg-field px-3 py-2 text-sm text-ui-fg-base placeholder:text-ui-fg-muted focus:border-ui-border-interactive focus:outline-none"
-          />
-        </label>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cust-edit-phone" size="small" weight="plus">
+                  Nomor Telepon / WhatsApp
+                </Label>
+                <Input
+                  id="cust-edit-phone"
+                  size="small"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0812xxxxxxxx atau +62812xxxxxxxx"
+                />
+              </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-medium text-ui-fg-subtle">Grup Pelanggan</span>
-          {customer && customer.available_groups.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg border border-ui-border-base bg-ui-bg-subtle p-3">
-              {customer.available_groups.map((group) => {
-                const checked = selectedGroupIds.includes(group.id)
-                return (
-                  <label
-                    key={group.id}
-                    className="flex items-center gap-2.5 cursor-pointer rounded-md px-2 py-1.5 hover:bg-ui-bg-base-hover"
-                  >
-                    <Checkbox
-                      checked={checked}
-                      onCheckedChange={() => toggleGroup(group.id)}
-                    />
-                    <span className="text-sm text-ui-fg-base">{group.name}</span>
-                  </label>
-                )
-              })}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="cust-edit-notes" size="small" weight="plus">
+                  Catatan Internal Admin / CS
+                </Label>
+                <Textarea
+                  id="cust-edit-notes"
+                  rows={3}
+                  value={adminNotes}
+                  onChange={(e) => setAdminNotes(e.target.value)}
+                  placeholder="Catatan preferensi pengiriman, PIC klinik/rumah sakit, atau riwayat CS..."
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Label size="small" weight="plus">
+                  Grup Pelanggan
+                </Label>
+                {customer && customer.available_groups.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg border border-ui-border-base bg-ui-bg-subtle p-3">
+                    {customer.available_groups.map((group) => {
+                      const checked = selectedGroupIds.includes(group.id)
+                      return (
+                        <label
+                          key={group.id}
+                          className="flex items-center gap-2.5 cursor-pointer rounded-md px-2 py-1.5 hover:bg-ui-bg-base-hover"
+                        >
+                          <Checkbox
+                            checked={checked}
+                            onCheckedChange={() => toggleGroup(group.id)}
+                          />
+                          <span className="text-sm text-ui-fg-base">{group.name}</span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <p className="rounded-lg border border-ui-border-base bg-ui-bg-subtle px-3 py-2.5 text-xs text-ui-fg-muted">
+                    Belum ada grup pelanggan. Buat grup terlebih dahulu di menu Grup Pelanggan.
+                  </p>
+                )}
+              </div>
             </div>
-          ) : (
-            <p className="rounded-lg border border-ui-border-base bg-ui-bg-subtle px-3 py-2.5 text-xs text-ui-fg-muted">
-              Belum ada grup pelanggan. Buat grup terlebih dahulu di menu Grup Pelanggan.
-            </p>
-          )}
-        </div>
-      </div>
-    </AdminModal>
+          </MedusaDrawer.Body>
+
+          <MedusaDrawer.Footer>
+            <MedusaDrawer.Close asChild>
+              <Button variant="secondary" size="small" type="button" disabled={saving}>
+                Batal
+              </Button>
+            </MedusaDrawer.Close>
+            <Button variant="primary" size="small" type="submit" isLoading={saving}>
+              Simpan
+            </Button>
+          </MedusaDrawer.Footer>
+        </form>
+      </MedusaDrawer.Content>
+    </MedusaDrawer>
   )
 }

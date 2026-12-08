@@ -2,11 +2,13 @@ export {
   AlertCircleIcon,
   ArchiveBox,
   ArrowDownTray,
+  ArrowLeft,
   ArrowLeftIcon,
   ArrowPath,
   ArrowUpRightOnBox,
   ArrowUturnLeft,
   BuildingStorefront,
+  ChatBubbleLeftRight,
   CheckCircleIcon,
   CheckCircleSolid,
   ClockSolid,
@@ -15,11 +17,16 @@ export {
   DocumentText,
   DownloadIcon,
   EditIcon,
+  EllipsisHorizontal,
   ExclamationCircle,
   ExclamationCircleSolid,
+  Eye,
   GlobeEurope,
   ImageFallbackIcon,
+  Key,
   ListCheckbox,
+  LockClosedSolid,
+  LockOpenSolid,
   MagnifyingGlass,
   MapPin,
   MediaPlay,
@@ -37,6 +44,7 @@ export {
   TrashIcon,
   TruckFast,
   UploadCloudIcon,
+  Users,
   XMark,
 } from "./admin-icons"
 export type { AdminIconComponent, SvgIconProps } from "./admin-icons"
@@ -82,6 +90,15 @@ export type { AdminSegmentedControlProps, AdminSegmentedOption } from "./admin-s
 
 export { AdminEmptyState } from "./admin-empty-state"
 export type { AdminEmptyStateProps } from "./admin-empty-state"
+
+export { AdminActionMenu } from "./admin-action-menu"
+export type {
+  AdminActionMenuGroup,
+  AdminActionMenuItem,
+  AdminActionMenuProps,
+} from "./admin-action-menu"
+
+export { MedusaDrawer, MedusaPrompt, MedusaSelect } from "./medusa-primitives"
 
 export { AdminSkeleton } from "./admin-skeleton"
 export type { AdminSkeletonProps } from "./admin-skeleton"

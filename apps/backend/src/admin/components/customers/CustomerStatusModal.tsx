@@ -1,10 +1,10 @@
-import { Button } from "@medusajs/ui"
+import { Label, Textarea } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 import type {
   AdminCustomerDetailPayload,
   CustomerAccountStatus,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
-import { AdminModal } from "../ui"
+import { MedusaPrompt } from "../ui"
 
 export interface CustomerStatusModalProps {
   open: boolean
@@ -18,7 +18,7 @@ export interface CustomerStatusModalProps {
 }
 
 /**
- * Confirmation modal to suspend or reactivate a customer account with optional reason.
+ * Medusa-native Prompt confirmation dialog to suspend or reactivate a customer account.
  */
 export function CustomerStatusModal({
   open,
@@ -41,70 +41,70 @@ export function CustomerStatusModal({
   }
 
   return (
-    <AdminModal
+    <MedusaPrompt
+      variant={isCurrentlySuspended ? "confirmation" : "danger"}
       open={open}
-      onClose={onClose}
-      title={
-        isCurrentlySuspended
-          ? "Aktifkan Kembali Akun Pelanggan"
-          : "Nonaktifkan Akun Pelanggan"
-      }
-      subtitle={customer ? `${customer.full_name} (${customer.email || customer.id})` : undefined}
-      size="md"
-      closeDisabled={saving}
-      footer={
-        <>
-          <Button variant="secondary" size="small" onClick={onClose} disabled={saving}>
-            Batal
-          </Button>
-          <Button
-            variant={isCurrentlySuspended ? "primary" : "danger"}
-            size="small"
-            onClick={handleSubmit}
+      onOpenChange={(next) => {
+        if (!next && !saving) onClose()
+      }}
+    >
+      <MedusaPrompt.Content>
+        <MedusaPrompt.Header>
+          <MedusaPrompt.Title>
+            {isCurrentlySuspended
+              ? "Aktifkan Kembali Akun Pelanggan"
+              : "Nonaktifkan Akun Pelanggan"}
+          </MedusaPrompt.Title>
+          <MedusaPrompt.Description>
+            {isCurrentlySuspended
+              ? `Mengaktifkan kembali akun ${customer?.full_name ?? "pelanggan"} akan langsung memulihkan akses login dan seluruh fitur akun di Storefront.`
+              : `Akun ${customer?.full_name ?? "pelanggan"} langsung diblokir dari proses login dan seluruh endpoint akun pelanggan, termasuk sesi aktif.`}
+          </MedusaPrompt.Description>
+        </MedusaPrompt.Header>
+
+        <div className="px-6 pb-4">
+          {isCurrentlySuspended ? (
+            customer?.suspended_reason ? (
+              <div className="rounded-lg border border-ui-border-base bg-ui-bg-subtle px-3.5 py-2.5">
+                <p className="text-xs font-medium text-ui-fg-subtle">
+                  Alasan penangguhan sebelumnya
+                </p>
+                <p className="mt-1 text-sm text-ui-fg-base">{customer.suspended_reason}</p>
+              </div>
+            ) : null
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="cust-suspend-reason" size="small" weight="plus">
+                Alasan Penangguhan (opsional, untuk audit internal)
+              </Label>
+              <Textarea
+                id="cust-suspend-reason"
+                rows={3}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Contoh: Aktivitas pesanan mencurigakan / permintaan pelanggan..."
+              />
+            </div>
+          )}
+        </div>
+
+        <MedusaPrompt.Footer>
+          <MedusaPrompt.Cancel disabled={saving}>Batal</MedusaPrompt.Cancel>
+          <MedusaPrompt.Action
             disabled={saving}
+            onClick={(e) => {
+              e.preventDefault()
+              handleSubmit()
+            }}
           >
             {saving
               ? "Memproses..."
               : isCurrentlySuspended
                 ? "Aktifkan Akun"
                 : "Nonaktifkan Akun"}
-          </Button>
-        </>
-      }
-    >
-      {isCurrentlySuspended ? (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm leading-6 text-ui-fg-subtle">
-            Mengaktifkan kembali akun ini akan langsung memulihkan akses login dan seluruh fitur
-            akun pelanggan di Storefront.
-          </p>
-          {customer?.suspended_reason ? (
-            <div className="rounded-lg border border-ui-border-base bg-ui-bg-subtle px-3.5 py-2.5">
-              <p className="text-xs font-medium text-ui-fg-subtle">Alasan penangguhan sebelumnya</p>
-              <p className="mt-1 text-sm text-ui-fg-base">{customer.suspended_reason}</p>
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <p className="text-sm leading-6 text-ui-fg-subtle">
-            Akun yang dinonaktifkan langsung diblokir dari proses login dan seluruh endpoint akun
-            pelanggan, termasuk sesi yang sedang aktif.
-          </p>
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-medium text-ui-fg-subtle">
-              Alasan Penangguhan (opsional, untuk audit internal)
-            </span>
-            <textarea
-              rows={3}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Contoh: Aktivitas pesanan mencurigakan / permintaan pelanggan..."
-              className="w-full rounded-md border border-ui-border-base bg-ui-bg-field px-3 py-2 text-sm text-ui-fg-base placeholder:text-ui-fg-muted focus:border-ui-border-interactive focus:outline-none"
-            />
-          </label>
-        </div>
-      )}
-    </AdminModal>
+          </MedusaPrompt.Action>
+        </MedusaPrompt.Footer>
+      </MedusaPrompt.Content>
+    </MedusaPrompt>
   )
 }

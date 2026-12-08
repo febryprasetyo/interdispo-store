@@ -1,4 +1,4 @@
-import { Button } from "@medusajs/ui"
+import { Button, Copy } from "@medusajs/ui"
 import type {
   AdminCustomerDetailPayload,
   AdminCustomerOrderSummary,
@@ -7,10 +7,13 @@ import type {
 import { navigateAdmin } from "../../lib/admin-navigation"
 import { formatDateTimeId, formatRupiah } from "../../lib/format"
 import {
+  AdminActionMenu,
   AdminDataTable,
   type AdminDataColumn,
   AdminEmptyState,
   AdminStatusBadge,
+  ArrowUpRightOnBox,
+  Eye,
   MapPin,
   SectionCard,
 } from "../ui"
@@ -28,18 +31,19 @@ export interface CustomerDetailSectionsProps {
 }
 
 /**
- * Renders customer profile summary, internal notes, and suspended banner.
+ * Renders customer profile summary with native Copy controls, group badges, and internal notes.
  */
 export function CustomerProfileOverviewCard({ customer }: CustomerDetailSectionsProps) {
   const segMeta = getSegmentBadge(customer.has_account)
   const statusMeta = getAccountStatusBadge(customer.account_status)
+  const phoneCopy = customer.whatsapp_e164 || customer.phone || ""
 
   return (
     <SectionCard
       title="Profil & Catatan Internal Admin"
       subtitle="Ringkasan identitas pelanggan, keanggotaan grup, dan catatan tim operasional."
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="flex flex-col gap-1">
           <span className="text-xs text-ui-fg-muted">Segmen &amp; Status Akun</span>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -48,10 +52,22 @@ export function CustomerProfileOverviewCard({ customer }: CustomerDetailSections
           </div>
         </div>
         <div className="flex flex-col gap-1">
+          <span className="text-xs text-ui-fg-muted">Alamat Email</span>
+          <div className="flex items-center gap-1.5">
+            <span className="truncate text-sm font-medium text-ui-fg-base">
+              {customer.email || "—"}
+            </span>
+            {customer.email ? <Copy content={customer.email} variant="mini" /> : null}
+          </div>
+        </div>
+        <div className="flex flex-col gap-1">
           <span className="text-xs text-ui-fg-muted">Telepon / WhatsApp</span>
-          <span className="text-sm font-medium text-ui-fg-base">
-            {formatPhoneDisplay(customer.phone, customer.whatsapp_e164)}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm font-medium text-ui-fg-base">
+              {formatPhoneDisplay(customer.phone, customer.whatsapp_e164)}
+            </span>
+            {phoneCopy ? <Copy content={phoneCopy} variant="mini" /> : null}
+          </div>
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-xs text-ui-fg-muted">Terdaftar Sejak</span>
@@ -94,7 +110,7 @@ export function CustomerProfileOverviewCard({ customer }: CustomerDetailSections
 }
 
 /**
- * Renders saved addresses, order history, and return claims panels on the customer detail page.
+ * Renders saved addresses, order history, and return claims panels with Medusa-native row ActionMenus.
  */
 export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps) {
   const orderColumns: AdminDataColumn<AdminCustomerOrderSummary>[] = [
@@ -154,6 +170,33 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
         <span className="font-semibold text-ui-fg-base">{formatRupiah(row.gross_amount)}</span>
       ),
     },
+    {
+      key: "actions",
+      header: "",
+      width: 48,
+      align: "right",
+      render: (row) => (
+        <AdminActionMenu
+          ariaLabel={`Aksi pesanan ${row.display_id}`}
+          groups={[
+            {
+              actions: [
+                {
+                  label: "Lihat Detail Pesanan",
+                  icon: <Eye className="w-4 h-4" />,
+                  onClick: () => navigateAdmin(`/app/orders/${encodeURIComponent(row.order_id)}`),
+                },
+                {
+                  label: "Buka Daftar Pesanan",
+                  icon: <ArrowUpRightOnBox className="w-4 h-4" />,
+                  onClick: () => navigateAdmin("/app/interdispo-orders"),
+                },
+              ],
+            },
+          ]}
+        />
+      ),
+    },
   ]
 
   const returnColumns: AdminDataColumn<ReturnClaimRecord>[] = [
@@ -196,6 +239,28 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
       header: "Tanggal Klaim",
       render: (row) => (
         <span className="text-xs text-ui-fg-subtle">{formatDateTimeId(row.created_at)}</span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "",
+      width: 48,
+      align: "right",
+      render: () => (
+        <AdminActionMenu
+          ariaLabel="Aksi klaim retur"
+          groups={[
+            {
+              actions: [
+                {
+                  label: "Buka Retur & Refund",
+                  icon: <ArrowUpRightOnBox className="w-4 h-4" />,
+                  onClick: () => navigateAdmin("/app/returns"),
+                },
+              ],
+            },
+          ]}
+        />
       ),
     },
   ]
@@ -256,7 +321,7 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
             size="small"
             onClick={() => navigateAdmin("/app/interdispo-orders")}
           >
-            Buka Pesanan Toko
+            Lihat Semua
           </Button>
         }
       >
@@ -264,7 +329,7 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
           columns={orderColumns}
           rows={customer.orders}
           getRowId={(row) => row.order_id}
-          onRowClick={() => navigateAdmin("/app/interdispo-orders")}
+          onRowClick={(row) => navigateAdmin(`/app/orders/${encodeURIComponent(row.order_id)}`)}
           empty={
             <AdminEmptyState
               title="Belum ada riwayat pesanan"
@@ -283,7 +348,7 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
             size="small"
             onClick={() => navigateAdmin("/app/returns")}
           >
-            Buka Retur &amp; Refund
+            Lihat Semua
           </Button>
         }
       >

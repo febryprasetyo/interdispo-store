@@ -1,25 +1,36 @@
-import { Button } from "@medusajs/ui"
+import { Button, toast } from "@medusajs/ui"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
-  type AdminCustomerCounts,
-  type AdminCustomerGroupRef,
-  type AdminCustomerListItem,
-  type AdminCustomerSegmentFilter,
-  type AdminCustomersListResponse,
-} from "../../components/customers/helpers"
+  downloadCustomersCsvApi,
+  fetchCustomerDetailApi,
+  patchCustomerApi,
+  triggerCustomerResetPasswordApi,
+} from "../../components/customers/customer-api"
+import { CustomerEditModal } from "../../components/customers/CustomerEditModal"
 import { CustomerListPanel } from "../../components/customers/CustomerListPanel"
+import { CustomerStatusModal } from "../../components/customers/CustomerStatusModal"
+import type {
+  AdminCustomerCounts,
+  AdminCustomerDetailPayload,
+  AdminCustomerGroupRef,
+  AdminCustomerListItem,
+  AdminCustomerSegmentFilter,
+  AdminCustomersListResponse,
+  AdminCustomerUpdateInput,
+  CustomerAccountStatus,
+} from "../../components/customers/helpers"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
-import { UsersIcon } from "../../components/sidebar/sidebar-icons"
 import {
   AdminFeedbackBanner,
   type AdminKpiItem,
   AdminKpiStrip,
   AdminPageHeader,
+  ArrowDownTray,
   ArrowPath,
   CheckCircleSolid,
   ClockSolid,
-  DownloadIcon,
   ExclamationCircleSolid,
+  Users,
 } from "../../components/ui"
 import { rbacFetch, useAdminAccess } from "../../lib/admin-access"
 import "../../styles/interdispo-admin.css"
@@ -43,15 +54,16 @@ function InterdispoCustomersContent() {
   const [groups, setGroups] = useState<AdminCustomerGroupRef[]>([])
   const [total, setTotal] = useState(0)
   const [offset, setOffset] = useState(0)
-
   const [segment, setSegment] = useState<AdminCustomerSegmentFilter>("all")
   const [groupId, setGroupId] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
   const [debouncedQuery, setDebouncedQuery] = useState("")
-
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [activeCustomer, setActiveCustomer] = useState<AdminCustomerDetailPayload | null>(null)
+  const [modalMode, setModalMode] = useState<"edit" | "status" | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -61,13 +73,13 @@ function InterdispoCustomersContent() {
     return () => window.clearTimeout(timer)
   }, [searchQuery])
 
-  const buildQueryString = useCallback(
-    (includePaging: boolean) => {
+  const buildQueryParams = useCallback(
+    (withPaging: boolean) => {
       const params = new URLSearchParams()
       if (debouncedQuery) params.set("q", debouncedQuery)
       if (segment !== "all") params.set("segment", segment)
       if (groupId !== "all") params.set("group_id", groupId)
-      if (includePaging) {
+      if (withPaging) {
         params.set("limit", String(PAGE_LIMIT))
         params.set("offset", String(offset))
       }
@@ -80,14 +92,12 @@ function InterdispoCustomersContent() {
     setLoading(true)
     setError(null)
     try {
-      const qs = buildQueryString(true)
+      const qs = buildQueryParams(true)
       const res = await rbacFetch(`/admin/interdispo/customers${qs ? `?${qs}` : ""}`)
       const data = (await res.json().catch(() => ({}))) as Partial<AdminCustomersListResponse> & {
         message?: string
       }
-      if (!res.ok) {
-        throw new Error(data.message ?? "Gagal memuat daftar pelanggan.")
-      }
+      if (!res.ok) throw new Error(data.message ?? "Gagal memuat daftar pelanggan.")
       setCustomers(Array.isArray(data.customers) ? data.customers : [])
       setCounts(data.counts ?? EMPTY_COUNTS)
       setGroups(Array.isArray(data.groups) ? data.groups : [])
@@ -97,65 +107,64 @@ function InterdispoCustomersContent() {
     } finally {
       setLoading(false)
     }
-  }, [buildQueryString])
+  }, [buildQueryParams])
 
   useEffect(() => {
     void fetchCustomers()
   }, [fetchCustomers])
 
   const handleExportCsv = async () => {
-    if (!canExportCsv || exporting) return
     setExporting(true)
-    setError(null)
     try {
-      const qs = buildQueryString(false)
-      const res = await rbacFetch(`/admin/interdispo/customers/export${qs ? `?${qs}` : ""}`)
-      if (!res.ok) {
-        const errJson = (await res.json().catch(() => ({}))) as { message?: string }
-        throw new Error(errJson.message ?? "Gagal mengekspor data pelanggan ke CSV.")
-      }
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = url
-      link.download = `pelanggan-interdispo-${new Date().toISOString().slice(0, 10)}.csv`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
+      await downloadCustomersCsvApi(buildQueryParams(false))
+      toast.success("Data pelanggan berhasil diekspor ke CSV.")
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal mengekspor data pelanggan ke CSV.")
+      toast.error(err instanceof Error ? err.message : "Gagal mengekspor data pelanggan ke CSV.")
     } finally {
       setExporting(false)
     }
   }
 
+  const openCustomerModal = async (row: AdminCustomerListItem, mode: "edit" | "status") => {
+    try {
+      const detail = await fetchCustomerDetailApi(row.id)
+      setActiveCustomer(detail)
+      setModalMode(mode)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal memuat detail pelanggan.")
+    }
+  }
+
+  const handleSaveCustomer = async (payload: AdminCustomerUpdateInput, successMessage: string) => {
+    if (!activeCustomer) return
+    setSaving(true)
+    try {
+      await patchCustomerApi(activeCustomer.id, payload)
+      setModalMode(null)
+      toast.success(successMessage)
+      await fetchCustomers()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal memperbarui data pelanggan.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleResetPassword = async (row: AdminCustomerListItem) => {
+    try {
+      const data = await triggerCustomerResetPasswordApi(row.id)
+      toast.success(data.message ?? `Tautan reset kata sandi dikirim ke ${row.email}.`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal mengirim tautan reset kata sandi.")
+    }
+  }
+
   const kpiItems: AdminKpiItem[] = useMemo(
     () => [
-      {
-        label: "Total Pelanggan",
-        value: counts.all,
-        sub: `${counts.active_30d} aktif belanja 30 hari terakhir`,
-        icon: <UsersIcon />,
-      },
-      {
-        label: "Member Terdaftar",
-        value: counts.members,
-        sub: "Memiliki akun login Storefront",
-        icon: <CheckCircleSolid className="w-4 h-4" />,
-      },
-      {
-        label: "Pembeli Guest",
-        value: counts.guests,
-        sub: "Checkout tanpa akun terdaftar",
-        icon: <ClockSolid className="w-4 h-4" />,
-      },
-      {
-        label: "Akun Ditangguhkan",
-        value: counts.suspended,
-        sub: "Diblokir sementara oleh admin",
-        icon: <ExclamationCircleSolid className="w-4 h-4" />,
-      },
+      { label: "Total Pelanggan", value: counts.all, sub: `${counts.active_30d} aktif 30 hari`, icon: <Users className="w-4 h-4" /> },
+      { label: "Member Terdaftar", value: counts.members, sub: "Memiliki akun login", icon: <CheckCircleSolid className="w-4 h-4" /> },
+      { label: "Pembeli Guest", value: counts.guests, sub: "Checkout tanpa akun", icon: <ClockSolid className="w-4 h-4" /> },
+      { label: "Akun Ditangguhkan", value: counts.suspended, sub: "Diblokir oleh admin", icon: <ExclamationCircleSolid className="w-4 h-4" /> },
     ],
     [counts]
   )
@@ -168,33 +177,20 @@ function InterdispoCustomersContent() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {canExportCsv ? (
-              <Button
-                variant="secondary"
-                size="small"
-                onClick={() => void handleExportCsv()}
-                disabled={exporting || loading}
-              >
-                <DownloadIcon className="w-3.5 h-3.5" />
-                {exporting ? "Mengekspor..." : "Ekspor CSV"}
+              <Button variant="secondary" size="small" isLoading={exporting} disabled={loading} onClick={() => void handleExportCsv()}>
+                <ArrowDownTray className="w-4 h-4" />
+                Ekspor CSV
               </Button>
             ) : null}
-            <Button
-              variant="secondary"
-              size="small"
-              onClick={() => void fetchCustomers()}
-              disabled={loading}
-            >
-              <ArrowPath className="w-3.5 h-3.5" />
+            <Button variant="secondary" size="small" isLoading={loading} onClick={() => void fetchCustomers()}>
+              <ArrowPath className="w-4 h-4" />
               Muat Ulang
             </Button>
           </div>
         }
       />
 
-      {error ? (
-        <AdminFeedbackBanner type="error" message={error} onClose={() => setError(null)} />
-      ) : null}
-
+      {error ? <AdminFeedbackBanner type="error" message={error} onClose={() => setError(null)} /> : null}
       <AdminKpiStrip items={kpiItems} loading={loading && customers.length === 0} columns={4} />
 
       <CustomerListPanel
@@ -217,6 +213,30 @@ function InterdispoCustomersContent() {
           setOffset(0)
         }}
         onOffsetChange={setOffset}
+        onEditCustomer={(row) => void openCustomerModal(row, "edit")}
+        onToggleStatus={(row) => void openCustomerModal(row, "status")}
+        onResetPassword={(row) => void handleResetPassword(row)}
+      />
+
+      <CustomerEditModal
+        open={modalMode === "edit"}
+        customer={activeCustomer}
+        saving={saving}
+        onClose={() => setModalMode(null)}
+        onSubmit={(payload) => handleSaveCustomer(payload, "Data dan grup pelanggan berhasil diperbarui.")}
+      />
+
+      <CustomerStatusModal
+        open={modalMode === "status"}
+        customer={activeCustomer}
+        saving={saving}
+        onClose={() => setModalMode(null)}
+        onConfirm={(nextStatus: CustomerAccountStatus, suspendedReason: string | null) =>
+          handleSaveCustomer(
+            { account_status: nextStatus, suspended_reason: suspendedReason },
+            nextStatus === "suspended" ? "Akun pelanggan berhasil dinonaktifkan." : "Akun pelanggan berhasil diaktifkan kembali."
+          )
+        }
       />
     </div>
   )

@@ -1,19 +1,26 @@
 import {
   ArchiveBox as RawArchiveBox,
   ArrowDownTray as RawArrowDownTray,
+  ArrowLeft as RawArrowLeft,
   ArrowPath as RawArrowPath,
   ArrowUpRightOnBox as RawArrowUpRightOnBox,
   ArrowUturnLeft as RawArrowUturnLeft,
   BuildingStorefront as RawBuildingStorefront,
+  ChatBubbleLeftRight as RawChatBubbleLeftRight,
   CheckCircleSolid as RawCheckCircleSolid,
   ClockSolid as RawClockSolid,
   CreditCard as RawCreditCard,
   CubeSolid as RawCubeSolid,
   DocumentText as RawDocumentText,
+  EllipsisHorizontal as RawEllipsisHorizontal,
   ExclamationCircle as RawExclamationCircle,
   ExclamationCircleSolid as RawExclamationCircleSolid,
+  Eye as RawEye,
   GlobeEurope as RawGlobeEurope,
+  Key as RawKey,
   ListCheckbox as RawListCheckbox,
+  LockClosedSolid as RawLockClosedSolid,
+  LockOpenSolid as RawLockOpenSolid,
   MagnifyingGlass as RawMagnifyingGlass,
   MapPin as RawMapPin,
   MediaPlay as RawMediaPlay,
@@ -23,6 +30,7 @@ import {
   Tag as RawTag,
   Trash as RawTrash,
   TruckFast as RawTruckFast,
+  Users as RawUsers,
   XMark as RawXMark,
 } from "@medusajs/icons"
 import type { ComponentType } from "react"
@@ -33,19 +41,26 @@ export type AdminIconComponent = ComponentType<{ className?: string }>
 
 export const ArchiveBox = RawArchiveBox as unknown as AdminIconComponent
 export const ArrowDownTray = RawArrowDownTray as unknown as AdminIconComponent
+export const ArrowLeft = RawArrowLeft as unknown as AdminIconComponent
 export const ArrowPath = RawArrowPath as unknown as AdminIconComponent
 export const ArrowUpRightOnBox = RawArrowUpRightOnBox as unknown as AdminIconComponent
 export const ArrowUturnLeft = RawArrowUturnLeft as unknown as AdminIconComponent
 export const BuildingStorefront = RawBuildingStorefront as unknown as AdminIconComponent
+export const ChatBubbleLeftRight = RawChatBubbleLeftRight as unknown as AdminIconComponent
 export const CheckCircleSolid = RawCheckCircleSolid as unknown as AdminIconComponent
 export const ClockSolid = RawClockSolid as unknown as AdminIconComponent
 export const CreditCard = RawCreditCard as unknown as AdminIconComponent
 export const CubeSolid = RawCubeSolid as unknown as AdminIconComponent
 export const DocumentText = RawDocumentText as unknown as AdminIconComponent
+export const EllipsisHorizontal = RawEllipsisHorizontal as unknown as AdminIconComponent
 export const ExclamationCircle = RawExclamationCircle as unknown as AdminIconComponent
 export const ExclamationCircleSolid = RawExclamationCircleSolid as unknown as AdminIconComponent
+export const Eye = RawEye as unknown as AdminIconComponent
 export const GlobeEurope = RawGlobeEurope as unknown as AdminIconComponent
+export const Key = RawKey as unknown as AdminIconComponent
 export const ListCheckbox = RawListCheckbox as unknown as AdminIconComponent
+export const LockClosedSolid = RawLockClosedSolid as unknown as AdminIconComponent
+export const LockOpenSolid = RawLockOpenSolid as unknown as AdminIconComponent
 export const MagnifyingGlass = RawMagnifyingGlass as unknown as AdminIconComponent
 export const MapPin = RawMapPin as unknown as AdminIconComponent
 export const MediaPlay = RawMediaPlay as unknown as AdminIconComponent
@@ -55,6 +70,7 @@ export const ShieldCheck = RawShieldCheck as unknown as AdminIconComponent
 export const Tag = RawTag as unknown as AdminIconComponent
 export const Trash = RawTrash as unknown as AdminIconComponent
 export const TruckFast = RawTruckFast as unknown as AdminIconComponent
+export const Users = RawUsers as unknown as AdminIconComponent
 export const XMark = RawXMark as unknown as AdminIconComponent
 
 /* ---------- Reusable Inline Clinical SVG Icons ---------- */

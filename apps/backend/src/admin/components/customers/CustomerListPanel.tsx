@@ -1,4 +1,4 @@
-import { Button } from "@medusajs/ui"
+import { Copy, Table } from "@medusajs/ui"
 import type {
   AdminCustomerGroupRef,
   AdminCustomerListItem,
@@ -7,6 +7,8 @@ import type {
 import { navigateAdmin } from "../../lib/admin-navigation"
 import { formatDateTimeId, formatRupiah } from "../../lib/format"
 import {
+  AdminActionMenu,
+  type AdminActionMenuGroup,
   AdminDataTable,
   type AdminDataColumn,
   AdminEmptyState,
@@ -14,7 +16,13 @@ import {
   AdminPanel,
   AdminSegmentedControl,
   AdminStatusBadge,
-  ArrowUpRightOnBox,
+  ChatBubbleLeftRight,
+  Eye,
+  Key,
+  LockClosedSolid,
+  LockOpenSolid,
+  MedusaSelect,
+  PencilSquare,
 } from "../ui"
 import {
   buildWhatsAppUrl,
@@ -38,10 +46,13 @@ export interface CustomerListPanelProps {
   onSegmentChange: (next: AdminCustomerSegmentFilter) => void
   onGroupChange: (groupId: string) => void
   onOffsetChange: (nextOffset: number) => void
+  onEditCustomer: (customer: AdminCustomerListItem) => void
+  onToggleStatus: (customer: AdminCustomerListItem) => void
+  onResetPassword: (customer: AdminCustomerListItem) => void
 }
 
 /**
- * Filterable customer list table panel with segment toggle, group filter, and pagination.
+ * Filterable customer list table panel with Medusa Select, Table.Pagination, and overflow ActionMenu.
  */
 export function CustomerListPanel({
   customers,
@@ -57,6 +68,9 @@ export function CustomerListPanel({
   onSegmentChange,
   onGroupChange,
   onOffsetChange,
+  onEditCustomer,
+  onToggleStatus,
+  onResetPassword,
 }: CustomerListPanelProps) {
   const columns: AdminDataColumn<AdminCustomerListItem>[] = [
     {
@@ -73,23 +87,16 @@ export function CustomerListPanel({
       key: "phone",
       header: "WhatsApp",
       render: (row) => {
-        const waUrl = buildWhatsAppUrl(row.whatsapp_e164)
+        const copyTarget = row.whatsapp_e164 || row.phone || ""
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <span className="text-xs text-ui-fg-base">
               {formatPhoneDisplay(row.phone, row.whatsapp_e164)}
             </span>
-            {waUrl ? (
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-1 text-xs font-medium text-ui-fg-interactive hover:underline"
-              >
-                Chat WA
-                <ArrowUpRightOnBox className="w-3 h-3" />
-              </a>
+            {copyTarget ? (
+              <span onClick={(e) => e.stopPropagation()}>
+                <Copy content={copyTarget} variant="mini" />
+              </span>
             ) : null}
           </div>
         )
@@ -154,25 +161,75 @@ export function CustomerListPanel({
     },
     {
       key: "actions",
-      header: "Aksi",
+      header: "",
+      width: 48,
       align: "right",
-      render: (row) => (
-        <Button
-          variant="secondary"
-          size="small"
-          onClick={(e) => {
-            e.stopPropagation()
-            navigateAdmin(`/app/interdispo-customers/${encodeURIComponent(row.id)}`)
-          }}
-        >
-          Detail
-        </Button>
-      ),
+      render: (row) => {
+        const waUrl = buildWhatsAppUrl(row.whatsapp_e164)
+        const isSuspended = row.account_status === "suspended"
+        const primaryGroup: AdminActionMenuGroup = {
+          actions: [
+            {
+              label: "Lihat Detail",
+              icon: <Eye className="w-4 h-4" />,
+              onClick: () =>
+                navigateAdmin(`/app/interdispo-customers/${encodeURIComponent(row.id)}`),
+            },
+            {
+              label: "Edit Profil & Grup",
+              icon: <PencilSquare className="w-4 h-4" />,
+              onClick: () => onEditCustomer(row),
+            },
+            ...(waUrl
+              ? [
+                  {
+                    label: "Chat WhatsApp",
+                    icon: <ChatBubbleLeftRight className="w-4 h-4" />,
+                    href: waUrl,
+                    external: true,
+                  },
+                ]
+              : []),
+          ],
+        }
+        const securityGroup: AdminActionMenuGroup = {
+          actions: [
+            ...(row.has_account && !isSuspended
+              ? [
+                  {
+                    label: "Kirim Reset Sandi",
+                    icon: <Key className="w-4 h-4" />,
+                    onClick: () => onResetPassword(row),
+                  },
+                ]
+              : []),
+            {
+              label: isSuspended ? "Aktifkan Akun" : "Nonaktifkan Akun",
+              icon: isSuspended ? (
+                <LockOpenSolid className="w-4 h-4" />
+              ) : (
+                <LockClosedSolid className="w-4 h-4" />
+              ),
+              danger: !isSuspended,
+              onClick: () => onToggleStatus(row),
+            },
+          ],
+        }
+
+        return (
+          <AdminActionMenu
+            ariaLabel={`Aksi untuk ${row.full_name}`}
+            groups={[primaryGroup, securityGroup]}
+          />
+        )
+      },
     },
   ]
 
   const hasPrev = offset > 0
   const hasNext = offset + limit < total
+  const pageIndex = Math.floor(offset / limit)
+  const pageCount = Math.max(1, Math.ceil(total / limit))
 
   return (
     <AdminPanel padding="flush">
@@ -190,19 +247,21 @@ export function CustomerListPanel({
               value={segment}
               onChange={onSegmentChange}
             />
-            <select
-              aria-label="Filter grup pelanggan"
-              value={groupId}
-              onChange={(e) => onGroupChange(e.target.value)}
-              className="h-8 rounded-md border border-ui-border-base bg-ui-bg-field px-2.5 text-xs text-ui-fg-base focus:border-ui-border-interactive focus:outline-none"
-            >
-              <option value="all">Semua Grup</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
+            <div className="w-44">
+              <MedusaSelect size="small" value={groupId} onValueChange={onGroupChange}>
+                <MedusaSelect.Trigger aria-label="Filter grup pelanggan">
+                  <MedusaSelect.Value placeholder="Semua Grup" />
+                </MedusaSelect.Trigger>
+                <MedusaSelect.Content>
+                  <MedusaSelect.Item value="all">Semua Grup</MedusaSelect.Item>
+                  {groups.map((g) => (
+                    <MedusaSelect.Item key={g.id} value={g.id}>
+                      {g.name}
+                    </MedusaSelect.Item>
+                  ))}
+                </MedusaSelect.Content>
+              </MedusaSelect>
+            </div>
           </>
         }
       />
@@ -223,30 +282,24 @@ export function CustomerListPanel({
         }
         footer={
           total > 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ui-fg-subtle">
-              <span>
-                Menampilkan {offset + 1}–{Math.min(offset + customers.length, total)} dari {total}{" "}
-                pelanggan
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="secondary"
-                  size="small"
-                  disabled={!hasPrev || loading}
-                  onClick={() => onOffsetChange(Math.max(0, offset - limit))}
-                >
-                  Sebelumnya
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="small"
-                  disabled={!hasNext || loading}
-                  onClick={() => onOffsetChange(offset + limit)}
-                >
-                  Berikutnya
-                </Button>
-              </div>
-            </div>
+            <Table.Pagination
+              className="px-0 py-0"
+              count={total}
+              pageSize={limit}
+              pageIndex={pageIndex}
+              pageCount={pageCount}
+              canPreviousPage={hasPrev && !loading}
+              canNextPage={hasNext && !loading}
+              previousPage={() => onOffsetChange(Math.max(0, offset - limit))}
+              nextPage={() => onOffsetChange(offset + limit)}
+              translations={{
+                of: "dari",
+                results: "pelanggan",
+                pages: "halaman",
+                prev: "Sebelumnya",
+                next: "Berikutnya",
+              }}
+            />
           ) : null
         }
       />
