@@ -4,12 +4,57 @@ import {
   requireAnyPermission,
   requirePermission,
 } from "./rbac-middleware"
+import {
+  authLoginRateLimit,
+  authRegisterRateLimit,
+  authResetRateLimit,
+  checkoutRateLimit,
+  trackOrderRateLimit,
+} from "./rate-limit-middleware"
 
 const READ_METHODS = ["GET", "HEAD"]
 const WRITE_METHODS = ["POST", "PATCH", "PUT", "DELETE"]
 
 export default defineMiddlewares({
   routes: [
+    // Public Auth, Checkout & Order Tracking Rate Limits (A7 / OWASP ASVS L2)
+    {
+      matcher: "/store/interdispo/auth/login",
+      middlewares: [authLoginRateLimit],
+    },
+    {
+      matcher: "/auth/user/emailpass",
+      middlewares: [authLoginRateLimit],
+    },
+    {
+      matcher: "/auth/customer/emailpass",
+      middlewares: [authLoginRateLimit],
+    },
+    {
+      matcher: "/store/interdispo/auth/post-register",
+      middlewares: [authRegisterRateLimit],
+    },
+    {
+      matcher: "/auth/customer/emailpass/register",
+      middlewares: [authRegisterRateLimit],
+    },
+    {
+      matcher: "/store/interdispo/auth/forgot-password",
+      middlewares: [authResetRateLimit],
+    },
+    {
+      matcher: "/store/interdispo/auth/reset-password",
+      middlewares: [authResetRateLimit],
+    },
+    {
+      matcher: "/store/interdispo/checkout/complete",
+      middlewares: [checkoutRateLimit],
+    },
+    {
+      matcher: "/store/interdispo/track-order",
+      middlewares: [trackOrderRateLimit],
+    },
+
     // Custom RBAC management endpoints (/admin/rbac/me remains open to any authenticated admin)
     {
       matcher: "/admin/rbac/users",

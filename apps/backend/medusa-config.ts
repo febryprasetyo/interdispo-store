@@ -1,12 +1,16 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { loadEnv, defineConfig } from "@medusajs/framework/utils"
-import { findEnvironmentConfigErrors } from "./src/lib/environment"
+import { findEnvironmentConfigErrors, findProductionSecretErrors } from "./src/lib/environment"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
-// Pengaman Production/Sandbox: tolak start bila key integrator tidak cocok dengan APP_ENVIRONMENT.
-const environmentConfigErrors = findEnvironmentConfigErrors()
+// Pengaman Production/Sandbox: tolak start bila key integrator tidak cocok dengan APP_ENVIRONMENT
+// atau bila secret signing kosong/lemah di mode production.
+const environmentConfigErrors = [
+  ...findEnvironmentConfigErrors(),
+  ...findProductionSecretErrors(),
+]
 if (environmentConfigErrors.length > 0) {
   throw new Error(`[environment] Konfigurasi tidak valid:\n- ${environmentConfigErrors.join("\n- ")}`)
 }

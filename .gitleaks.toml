@@ -1,0 +1,17 @@
+title = "Interdispo Store Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allowlist test fixtures, example env files, and dummy tokens used only in tests"
+paths = [
+  '''^\.env\.example$''',
+  '''^apps/backend/tests/''',
+  '''^apps/storefront/tests/''',
+  '''^apps/e2e/tests/''',
+]
+regexes = [
+  '''SB-Mid-(?:server|client)-(?:test|mock|dummy|example)[A-Za-z0-9_-]*''',
+  '''supersecret-(?:jwt|cookie)-key-dev-only''',
+]

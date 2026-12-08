@@ -228,6 +228,24 @@ jobs:
           cache-from: type=gha,scope=storefront
           cache-to: type=gha,mode=max,scope=storefront
 
+      - name: Scan backend Docker image with Trivy (fail on CRITICAL)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: "${{ steps.meta-backend.outputs.image }}:${{ github.sha }}"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: "CRITICAL"
+
+      - name: Scan storefront Docker image with Trivy (fail on CRITICAL)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          image-ref: "${{ steps.meta-storefront.outputs.image }}:${{ github.sha }}"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: "CRITICAL"
+
   deploy:
     name: Deploy to VPS XL
     needs: build-and-push

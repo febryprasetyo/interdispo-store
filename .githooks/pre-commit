@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+staged_files="$(git diff --cached --name-only --diff-filter=ACM)"
+if [[ -z "$staged_files" ]]; then
+  exit 0
+fi
+
+# 1. Block committing .env files, private keys, or database dumps.
+while IFS= read -r file; do
+  [[ -z "$file" ]] && continue
+  base="$(basename "$file")"
+  if [[ "$base" == .env || ( "$base" == .env.* && "$base" != *.example ) ]]; then
+    echo "[pre-commit] BLOCKED: refusing to commit environment file '$file'" >&2
+    exit 1
+  fi
+  case "$base" in
+    *.pem|*.key|*.p12|*.sql.gz|*.dump|dump.sql)
+      echo "[pre-commit] BLOCKED: refusing to commit sensitive key/dump file '$file'" >&2
+      exit 1
+      ;;
+  esac
+done <<< "$staged_files"
+
+# 2. Scan staged diff for high-risk secret patterns (excluding test fixtures & .example files).
+non_test_files="$(printf '%s\n' "$staged_files" | grep -Ev '(^apps/(backend|storefront|e2e)/tests/|\.example$)' || true)"
+if [[ -n "$non_test_files" ]]; then
+  staged_diff="$(git diff --cached -- $non_test_files | grep '^+' | grep -v '^+++' || true)"
+  if printf '%s\n' "$staged_diff" | grep -qE -- '(-----BEGIN ([A-Z0-9]+ )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|Mid-server-[A-Za-z0-9_-]{12,})'; then
+    echo "[pre-commit] BLOCKED: potential secret/credential detected in staged diff." >&2
+    exit 1
+  fi
+fi
+
+# 3. Run gitleaks protect on staged changes if gitleaks is installed locally.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --config .gitleaks.toml --redact
+fi

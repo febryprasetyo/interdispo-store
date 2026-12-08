@@ -1,0 +1,110 @@
+name: Security Scans (Audit, CodeQL, Gitleaks)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 20 * * 0" # Monday 03:00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    name: Dependency Audit (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Fail on CRITICAL production dependency vulnerabilities
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Summarize HIGH/MODERATE production dependency advisories
+        if: always()
+        run: |
+          node -e '
+            const { execSync } = require("node:child_process");
+            const fs = require("node:fs");
+            let raw = "{}";
+            try {
+              raw = execSync("npm audit --omit=dev --json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+            } catch (err) {
+              raw = err.stdout || "{}";
+            }
+            const data = JSON.parse(raw);
+            const v = (data.metadata && data.metadata.vulnerabilities) || {};
+            const lines = [
+              "### Production Dependency Audit (`npm audit --omit=dev`)",
+              `- Critical: **${v.critical || 0}** (CI fails on >= 1)`,
+              `- High: **${v.high || 0}** (tracked via Dependabot PRs)`,
+              `- Moderate: **${v.moderate || 0}**`,
+            ];
+            const highs = Object.entries(data.vulnerabilities || {})
+              .filter(([, item]) => item && item.severity === "high")
+              .slice(0, 15)
+              .map(([name]) => `- \`${name}\``);
+            if (highs.length > 0) {
+              lines.push("", "Top HIGH advisories (non-blocking):", ...highs);
+            }
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          '
+
+  codeql:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript"
+
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full git history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks CLI
+        env:
+          GITLEAKS_VERSION: "8.24.2"
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+          gitleaks version
+
+      - name: Scan repository for secrets
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            gitleaks detect --config .gitleaks.toml --redact --verbose \
+              --log-opts="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            gitleaks detect --config .gitleaks.toml --redact --verbose
+          fi

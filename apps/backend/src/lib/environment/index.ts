@@ -62,3 +62,24 @@ export function findEnvironmentConfigErrors(env: NodeJS.ProcessEnv = process.env
   }
   return errors
 }
+
+const WEAK_SECRET_PATTERNS = ["supersecret", "dev-only", "changeme"]
+
+/**
+ * Rejects missing, short (<16 chars), or dev-default signing secrets when NODE_ENV=production.
+ */
+export function findProductionSecretErrors(env: NodeJS.ProcessEnv = process.env): string[] {
+  if (env.NODE_ENV !== "production" || env.MEDUSA_SKIP_SECRET_CHECK === "1") {
+    return []
+  }
+  const errors: string[] = []
+  const required = ["JWT_SECRET", "COOKIE_SECRET", "GUEST_TOKEN_HMAC_SECRET"] as const
+  for (const key of required) {
+    const val = (env[key] ?? "").trim()
+    const lower = val.toLowerCase()
+    if (!val || val.length < 16 || WEAK_SECRET_PATTERNS.some((p) => lower.includes(p))) {
+      errors.push(`${key} wajib diisi secret produksi yang kuat (minimal 16 karakter, bukan nilai default dev).`)
+    }
+  }
+  return errors
+}

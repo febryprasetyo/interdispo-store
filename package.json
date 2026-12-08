@@ -22,6 +22,7 @@
     "storefront:build": "npm --workspace=@interdispo/storefront run build",
     "check:lines": "node scripts/check-file-lines.mjs",
     "check:admin-ui": "node scripts/check-admin-ui.mjs",
+    "hooks:install": "git config core.hooksPath .githooks",
     "test:concurrency": "echo \"Concurrency tests will be implemented in Phase 4\""
   },
   "overrides": {

@@ -25,6 +25,8 @@ import /etc/caddy/upstreams.caddy
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://api.midtrans.com https://api.sandbox.midtrans.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src 'self' https://api.midtrans.com https://api.sandbox.midtrans.com https://challenges.cloudflare.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
 		-Server
 	}
 }
