@@ -6,6 +6,8 @@ export {
   simulateGuestOrderPayment,
 } from "./guest-order-service"
 export type { GuestOrderDetailResponse } from "./guest-order-service"
+export { cancelGuestOrder } from "./guest-order-cancel"
+export type { CancelGuestOrderResult } from "./guest-order-cancel"
 export {
   buildStorePaymentBadges,
   getPaymentSettingsWithMode,

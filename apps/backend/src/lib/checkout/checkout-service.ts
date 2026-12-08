@@ -33,7 +33,8 @@ async function findExistingIdempotentOrder(
      FROM "order" o
      JOIN interdispo_order_meta m ON m.order_id = o.id
      WHERE o.deleted_at IS NULL
-       AND o.metadata->>'idempotency_key' = $1
+       AND (m.idempotency_key = $1 OR o.metadata->>'idempotency_key' = $1)
+     ORDER BY o.created_at
      LIMIT 1
      FOR UPDATE`,
     [idempotencyKey]
@@ -204,6 +205,13 @@ export async function completeServerAuthoritativeCheckout(
   const client = await getPgPool().connect()
   try {
     await client.query("BEGIN")
+
+    // Serialize checkouts that share an Idempotency-Key (AC-2): a concurrent duplicate waits
+    // here until the first commits, then finds its order below instead of creating another.
+    // Released automatically at COMMIT/ROLLBACK. DB backstop: idx_interdispo_order_meta_idempotency_key.
+    await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
+      `checkout:${input.idempotencyKey}`,
+    ])
 
     const existing = await findExistingIdempotentOrder(client, input.idempotencyKey)
     if (existing) {

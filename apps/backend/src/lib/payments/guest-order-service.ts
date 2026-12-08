@@ -18,19 +18,13 @@ import {
   processMidtransNotification,
 } from "../providers/midtrans"
 import { isOnePendingConflict, PAYMENT_IN_PROGRESS_MESSAGE } from "./payment-attempt-conflict"
+import { cancelPendingAttemptsAtGateway } from "./attempt-cancellation"
 
-export class GuestOrderError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly code: string,
-    message: string
-  ) {
-    super(message)
-    this.name = "GuestOrderError"
-  }
-}
+import { GuestOrderError } from "./guest-order-error"
 
-interface OrderMetaJoinedRow {
+export { GuestOrderError }
+
+export interface OrderMetaJoinedRow {
   order_id: string
   display_id: string
   guest_token_hash: string
@@ -105,7 +99,7 @@ function mapAttemptRow(row: AttemptDbRow): PaymentAttemptRecord {
   }
 }
 
-async function loadAuthorizedOrder(
+export async function loadAuthorizedOrder(
   displayId: string,
   token: string | undefined,
   customerId: string | undefined
@@ -376,6 +370,9 @@ export async function chargeGuestOrder(params: {
   const midtransOrderId = `${orderRow.display_id}-${attemptNo}`
   const expiryMinutes = getChannelExpiryMinutes(params.channel, paymentSettings)
 
+  // FR-04: cancel the previous attempt at Midtrans before issuing a new payment code.
+  await cancelPendingAttemptsAtGateway(orderRow.order_id)
+
   const provider = getPaymentGatewayProvider()
   const chargeRes = await provider.charge({
     orderId: orderRow.order_id,
@@ -399,13 +396,6 @@ export async function chargeGuestOrder(params: {
     })),
     cardTokenId: params.cardTokenId,
   })
-
-  await pool.query(
-    `UPDATE interdispo_payment_attempts
-     SET transaction_status = 'cancel', updated_at = NOW()
-     WHERE order_id = $1 AND transaction_status = 'pending'`,
-    [orderRow.order_id]
-  )
 
   const attemptId = `pa_${crypto.randomUUID()}`
   const insertRes = await pool.query<AttemptDbRow>(

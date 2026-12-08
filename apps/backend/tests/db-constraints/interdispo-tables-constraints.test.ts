@@ -118,6 +118,30 @@ describe("Database Constraints — interdispo_* tables (live checkout/payment pa
       )
     })
 
+    // Migration 011: idx_interdispo_order_meta_idempotency_key (PRD AC-2 backstop).
+    async function insertMetaWithKey(orderId: string, displayId: string, key: string | null) {
+      return client.query(
+        `INSERT INTO interdispo_order_meta (
+           order_id, display_id, guest_token_hash, customer_contact, payment_status,
+           payment_mode, shipping_mode, idempotency_key
+         ) VALUES ($1, $2, 'hash', '081200000000', 'pending', 'mock', 'mock', $3)`,
+        [`${PREFIX}${orderId}`, displayId, key]
+      )
+    }
+
+    test("Harus MENOLAK Idempotency-Key checkout yang sama untuk dua order (anti order ganda)", async () => {
+      await insertMetaWithKey("order_k1", "IDP-DBTEST-0110", `${PREFIX}idem-1`)
+      await expect(insertMetaWithKey("order_k2", "IDP-DBTEST-0111", `${PREFIX}idem-1`)).rejects.toThrow(
+        /idx_interdispo_order_meta_idempotency_key/
+      )
+    })
+
+    test("Harus MEMBOLEHKAN banyak order lama tanpa Idempotency-Key (NULL)", async () => {
+      await insertMetaWithKey("order_k3", "IDP-DBTEST-0112", null)
+      const res = await insertMetaWithKey("order_k4", "IDP-DBTEST-0113", null)
+      expect(res.rowCount).toBe(1)
+    })
+
     test("Harus MENOLAK meta ganda untuk order_id yang sama", async () => {
       await insertMeta("order_c", "IDP-DBTEST-0101")
       await expect(insertMeta("order_c", "IDP-DBTEST-0102")).rejects.toThrow(

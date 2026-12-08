@@ -25,6 +25,7 @@ export interface PaymentOrderSidebarProps {
   customerEmail: string
   shippingSummary: string
   showCancelRestore: boolean
+  isCancelling?: boolean
   onCancelAndRestore: () => void
 }
 
@@ -42,6 +43,7 @@ export function PaymentOrderSidebar({
   customerEmail,
   shippingSummary,
   showCancelRestore,
+  isCancelling = false,
   onCancelAndRestore,
 }: PaymentOrderSidebarProps) {
   return (
@@ -150,10 +152,11 @@ export function PaymentOrderSidebar({
             <button
               type="button"
               onClick={onCancelAndRestore}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#DD0E1A]/40 bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#DD0E1A] hover:bg-red-50 transition-colors"
+              disabled={isCancelling}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#DD0E1A]/40 bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#DD0E1A] hover:bg-red-50 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RotateCcw className="h-4 w-4" />
-              Batalkan &amp; Kembalikan Cart
+              {isCancelling ? "Membatalkan..." : "Batalkan & Kembalikan Cart"}
             </button>
           </div>
         )}

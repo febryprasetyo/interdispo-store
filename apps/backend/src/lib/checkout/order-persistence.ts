@@ -366,8 +366,8 @@ export async function persistCheckoutOrder(
   await client.query(
     `INSERT INTO interdispo_order_meta (
        order_id, display_id, guest_token_hash, customer_contact,
-       payment_status, payment_mode, shipping_mode, expires_at
-     ) VALUES ($1, $2, $3, $4, 'awaiting_method', $5, $6, $7)`,
+       payment_status, payment_mode, shipping_mode, expires_at, idempotency_key
+     ) VALUES ($1, $2, $3, $4, 'awaiting_method', $5, $6, $7, $8)`,
     [
       orderId,
       displayId,
@@ -376,6 +376,7 @@ export async function persistCheckoutOrder(
       params.paymentMode,
       params.shippingMode,
       expiresAtDate,
+      input.idempotencyKey,
     ]
   )
 

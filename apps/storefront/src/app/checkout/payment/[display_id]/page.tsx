@@ -65,6 +65,7 @@ export default function DedicatedPaymentPage() {
   const [isChoosingMethod, setIsChoosingMethod] = useState(false)
   const [draftChannel, setDraftChannel] = useState<PaymentChannel | null>(null)
   const [isCharging, setIsCharging] = useState(false)
+  const [isCancelling, setIsCancelling] = useState(false)
   const [isCheckingStatus, setIsCheckingStatus] = useState(false)
   const [simulatingAction, setSimulatingAction] = useState<PaymentSimAction | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
@@ -244,12 +245,34 @@ export default function DedicatedPaymentPage() {
     }
   }
 
-  const handleCancelAndRestore = () => {
-    clearPendingOrder()
-    router.push("/katalog")
-    window.setTimeout(() => {
-      openDrawer()
-    }, 150)
+  // Cancels the order server-side first (Midtrans transaction + stock reservation), then
+  // returns the buyer to the cart. Items stay in the local cart for re-checkout.
+  const handleCancelAndRestore = async () => {
+    if (isCancelling) return
+    setIsCancelling(true)
+    setActionError(null)
+    try {
+      const encodedId = encodeURIComponent(displayIdParam)
+      const res = await fetch(`/api/store/interdispo/guest-orders/${encodedId}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(guestToken ? { token: guestToken } : {}),
+      })
+      const data = (await res.json().catch(() => ({}))) as { error?: string; code?: string }
+      if (!res.ok) {
+        if (data.code === "ORDER_ALREADY_PAID") await refreshOrder()
+        throw new Error(data.error ?? `Gagal membatalkan pesanan (${res.status}).`)
+      }
+      clearPendingOrder()
+      router.push("/katalog")
+      window.setTimeout(() => {
+        openDrawer()
+      }, 150)
+    } catch (err) {
+      setActionError((err as Error).message)
+    } finally {
+      setIsCancelling(false)
+    }
   }
 
   const resolvedView = useMemo(() => {
@@ -443,6 +466,7 @@ export default function DedicatedPaymentPage() {
           customerEmail={resolvedView.customerEmail}
           shippingSummary={resolvedView.shippingSummary}
           showCancelRestore={isMatchingLocalOrder}
+          isCancelling={isCancelling}
           onCancelAndRestore={handleCancelAndRestore}
         />
       </div>
