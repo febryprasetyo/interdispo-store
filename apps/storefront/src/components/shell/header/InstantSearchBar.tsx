@@ -107,7 +107,7 @@ export function InstantSearchBar() {
           }}
           placeholder="Cari masker 3-ply, spuit 3ml, kasa steril, infus set, underpad..."
           autoComplete="off"
-          className="w-full min-h-[36px] bg-transparent text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none"
+          className="w-full min-h-[36px] bg-transparent text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query.length > 0 && (
           <button
