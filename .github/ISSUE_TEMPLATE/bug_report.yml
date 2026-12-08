@@ -1,0 +1,91 @@
+name: Laporan Bug
+description: Laporkan perilaku yang salah di storefront, Admin, API, atau infra.
+title: "[Bug] "
+labels: ["type:bug", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Jangan tempel data pribadi pelanggan (nama lengkap, telepon, alamat, email), token, atau secret. Pakai nomor pesanan (display_id) saja.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity (perkiraan pelapor)
+      description: "S1 = uang/stok/data salah atau sistem down; S2 = fitur inti rusak, ada workaround; S3 = minor; S4 = kosmetik. QA akan mengonfirmasi saat triase."
+      options:
+        - S1 Critical
+        - S2 Major
+        - S3 Minor
+        - S4 Cosmetic
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - production
+        - sandbox
+        - lokal / dev
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - checkout
+        - payment (Midtrans)
+        - stock / inventory
+        - shipping (Biteship)
+        - notification (email / WA)
+        - CMS / konten
+        - Admin
+        - RBAC / akses
+        - storefront UI
+        - infra / deploy
+        - lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah reproduksi
+      placeholder: |
+        1. Buka https://…
+        2. Klik …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Yang diharapkan
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Yang terjadi
+    validations:
+      required: true
+  - type: input
+    id: order
+    attributes:
+      label: Nomor pesanan / ID terkait
+      placeholder: IDP-20261208-0001
+  - type: input
+    id: version
+    attributes:
+      label: Versi / commit SHA
+      description: "Di VPS: infra/scripts/deploy.sh status"
+  - type: input
+    id: device
+    attributes:
+      label: Perangkat & browser
+      placeholder: "Android 14, Chrome 131 / iPhone 15, Safari"
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Bukti (screenshot, log, response API)
+      description: Samarkan data pribadi sebelum menempel.
