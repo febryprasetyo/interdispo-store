@@ -5,6 +5,7 @@ import type { Category, StoreConfigResponse, StoreNavLinkItem } from "@/lib/api/
 import { useCmsContact, useWhatsAppHref } from "@/context/CmsContactContext"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { isSafeHref } from "@/lib/cms/icon-map"
+import { getCourierIconUrl } from "@/lib/couriers/courier-icons"
 import { FooterLinkColumn } from "./FooterLinkColumn"
 
 export interface FooterProps {
@@ -126,14 +127,32 @@ export function Footer({ categories, storeConfig }: FooterProps) {
                 Pengiriman:
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
-                {activeCouriers.map((sp) => (
-                  <span
-                    key={sp.id}
-                    className="rounded-md bg-[#064A62] py-1 px-2 text-[10px] font-semibold text-slate-200"
-                  >
-                    {sp.label}
-                  </span>
-                ))}
+                {activeCouriers.map((sp) => {
+                  const iconUrl = getCourierIconUrl(sp.code)
+                  if (iconUrl) {
+                    return (
+                      <span
+                        key={sp.id}
+                        title={sp.label}
+                        className="h-7 w-11 rounded-lg bg-white px-1.5 py-1 flex items-center justify-center shrink-0 shadow-sm"
+                      >
+                        <img
+                          src={iconUrl}
+                          alt={sp.label}
+                          className="w-full h-full object-contain"
+                        />
+                      </span>
+                    )
+                  }
+                  return (
+                    <span
+                      key={sp.id}
+                      className="rounded-md bg-[#064A62] py-1 px-2 text-[10px] font-semibold text-slate-200"
+                    >
+                      {sp.label}
+                    </span>
+                  )
+                })}
               </div>
             </div>
           )}

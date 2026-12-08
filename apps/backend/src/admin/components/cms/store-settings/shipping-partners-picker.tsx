@@ -1,0 +1,184 @@
+import type { StoreBadgeConfigItem } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import { SectionCard, ToggleSwitch } from "../../ui"
+import { COURIER_PRESETS, getAdminCourierIconUrl } from "../../../lib/courier-icons"
+import { CmsStatusPill } from "../shared"
+
+interface ShippingPartnersPickerProps {
+  items: StoreBadgeConfigItem[]
+  disabled: boolean
+  onChange: (next: StoreBadgeConfigItem[]) => void
+}
+
+function normalizeCode(code: string): string {
+  return code.trim().toLowerCase()
+}
+
+function resequence(items: StoreBadgeConfigItem[]): StoreBadgeConfigItem[] {
+  return items.map((item, idx) => ({ ...item, sort_order: idx + 1 }))
+}
+
+export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPartnersPickerProps) {
+  const byCode = new Map<string, StoreBadgeConfigItem>()
+  for (const item of items) {
+    byCode.set(normalizeCode(item.code), item)
+  }
+
+  const presetCodes = new Set(COURIER_PRESETS.map((p) => p.code))
+  const customItems = items.filter((item) => !presetCodes.has(normalizeCode(item.code)))
+
+  const handleTogglePreset = (code: string, label: string, enabled: boolean) => {
+    const existing = byCode.get(code)
+    if (existing) {
+      onChange(
+        items.map((x) =>
+          normalizeCode(x.code) === code ? { ...x, is_active: enabled } : x
+        )
+      )
+      return
+    }
+    if (!enabled) return
+    onChange(
+      resequence([
+        ...items,
+        {
+          id: `ship-${code}`,
+          code,
+          label,
+          is_active: true,
+          sort_order: items.length + 1,
+        },
+      ])
+    )
+  }
+
+  const handleToggleCustom = (id: string, enabled: boolean) => {
+    onChange(items.map((x) => (x.id === id ? { ...x, is_active: enabled } : x)))
+  }
+
+  const activeCount = items.filter((x) => x.is_active).length
+
+  return (
+    <SectionCard
+      number={3}
+      title="Mitra Pengiriman (Footer & Checkout)"
+      subtitle={`Aktifkan atau nonaktifkan kurir dengan klik tombol ON/OFF. Kurir aktif (${activeCount}) tampil dengan ikonnya di Footer sekaligus menjadi pilihan kurir saat checkout.`}
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {COURIER_PRESETS.map((preset) => {
+          const existing = byCode.get(preset.code)
+          const isActive = existing?.is_active === true
+          return (
+            <div
+              key={preset.code}
+              className="rounded-xl p-3 flex items-center justify-between gap-3 transition-colors"
+              style={{
+                border: isActive
+                  ? "1px solid var(--id-badge-blue-border)"
+                  : "1px solid var(--id-border)",
+                backgroundColor: isActive ? "var(--id-tint)" : "var(--id-surface-subtle)",
+              }}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className="w-12 h-10 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0"
+                  style={{ border: "1px solid var(--id-border)" }}
+                >
+                  <img
+                    src={preset.iconUrl}
+                    alt={preset.label}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div
+                    className="text-xs font-bold truncate"
+                    style={{ color: "var(--id-text)" }}
+                  >
+                    {existing?.label || preset.label}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span
+                      className="text-[10px] font-mono"
+                      style={{ color: "var(--id-text-muted)" }}
+                    >
+                      {preset.code}
+                    </span>
+                    <CmsStatusPill active={isActive} />
+                  </div>
+                </div>
+              </div>
+              <div className="shrink-0">
+                <ToggleSwitch
+                  label={isActive ? "ON" : "OFF"}
+                  checked={isActive}
+                  disabled={disabled}
+                  onChange={(v) => handleTogglePreset(preset.code, preset.label, v)}
+                />
+              </div>
+            </div>
+          )
+        })}
+
+        {customItems.map((item) => {
+          const iconUrl = getAdminCourierIconUrl(item.code)
+          return (
+            <div
+              key={item.id}
+              className="rounded-xl p-3 flex items-center justify-between gap-3 transition-colors"
+              style={{
+                border: item.is_active
+                  ? "1px solid var(--id-badge-blue-border)"
+                  : "1px solid var(--id-border)",
+                backgroundColor: item.is_active ? "var(--id-tint)" : "var(--id-surface-subtle)",
+              }}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className="w-12 h-10 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0"
+                  style={{ border: "1px solid var(--id-border)" }}
+                >
+                  {iconUrl ? (
+                    <img
+                      src={iconUrl}
+                      alt={item.label}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-[10px] font-bold text-slate-600 uppercase">
+                      {item.code.slice(0, 4)}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div
+                    className="text-xs font-bold truncate"
+                    style={{ color: "var(--id-text)" }}
+                  >
+                    {item.label || item.code}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span
+                      className="text-[10px] font-mono"
+                      style={{ color: "var(--id-text-muted)" }}
+                    >
+                      {item.code}
+                    </span>
+                    <CmsStatusPill active={item.is_active} />
+                  </div>
+                </div>
+              </div>
+              <div className="shrink-0">
+                <ToggleSwitch
+                  label={item.is_active ? "ON" : "OFF"}
+                  checked={item.is_active}
+                  disabled={disabled}
+                  onChange={(v) => handleToggleCustom(item.id, v)}
+                />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </SectionCard>
+  )
+}

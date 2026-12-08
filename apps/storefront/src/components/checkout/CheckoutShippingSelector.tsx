@@ -4,6 +4,7 @@ import { AlertCircle, Clock, Loader2, ShieldCheck, Truck, Zap } from "lucide-rea
 import type { ProviderMode } from "@interdispo/shared-types"
 import type { BiteshipRateOption } from "@/lib/data/types"
 import { formatRupiah } from "@/lib/data/format"
+import { getCourierIconUrl } from "@/lib/couriers/courier-icons"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 
 export interface CheckoutShippingSelectorProps {
@@ -111,6 +112,7 @@ export function CheckoutShippingSelector({
               isFreeShippingEligible
             )
             const isFree = effectiveFee === 0 && rate.price > 0
+            const courierIconUrl = getCourierIconUrl(rate.courier_code)
 
             return (
               <button
@@ -126,9 +128,9 @@ export function CheckoutShippingSelector({
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-start gap-3">
+                  <div className="flex items-center gap-3">
                     <span
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
                         isSelected
                           ? "border-[#014EA2] bg-[#014EA2]"
                           : "border-slate-300 bg-white"
@@ -139,14 +141,25 @@ export function CheckoutShippingSelector({
                       )}
                     </span>
 
+                    {courierIconUrl ? (
+                      <span className="h-9 w-11 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                        <img
+                          src={courierIconUrl}
+                          alt={rate.courier_name}
+                          className="w-full h-full object-contain"
+                        />
+                      </span>
+                    ) : null}
+
                     <div className="space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#01244D]">
-                          {rate.is_instant ? (
-                            <Zap className="h-4 w-4 text-[#048987]" />
-                          ) : (
-                            <Truck className="h-4 w-4 text-[#014EA2]" />
-                          )}
+                          {!courierIconUrl &&
+                            (rate.is_instant ? (
+                              <Zap className="h-4 w-4 text-[#048987]" />
+                            ) : (
+                              <Truck className="h-4 w-4 text-[#014EA2]" />
+                            ))}
                           {rate.courier_name} {rate.service_name}
                         </span>
                         {rate.is_instant && (

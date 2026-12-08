@@ -14,6 +14,7 @@ import {
   CmsTextField,
   generateCmsId,
 } from "../shared"
+import { ShippingPartnersPicker } from "./shipping-partners-picker"
 
 interface Props {
   value: StoreConfigPayload
@@ -51,80 +52,11 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
-      <SectionCard
-        number={3}
-        title="Mitra Pengiriman (Footer & Checkout)"
-        subtitle="Kurir aktif tampil di Footer sekaligus menjadi pilihan kurir saat checkout."
-      >
-        <div className="flex flex-col gap-3">
-          {shipping.map((item, idx) => (
-            <CmsItemCard
-              key={item.id}
-              title={`${idx + 1}. ${item.label || item.code}`}
-              badge={<CmsStatusPill active={item.is_active} />}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-mono" style={{ color: "var(--id-text-muted)" }}>
-                  Kode: {item.code || "-"}
-                </span>
-                <CmsItemToolbar
-                  index={idx}
-                  total={shipping.length}
-                  disabled={disabled}
-                  onMove={(from, to) => setShipping(moveSnake(shipping, from, to))}
-                  onRemove={() => setShipping(resequenceSnake(shipping.filter((x) => x.id !== item.id)))}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <CmsTextField
-                  label="Kode Kurir"
-                  mono
-                  value={item.code}
-                  maxLength={32}
-                  disabled={disabled}
-                  placeholder="jne / sicepat / gojek"
-                  onChange={(v) =>
-                    setShipping(shipping.map((x) => (x.id === item.id ? { ...x, code: v.toLowerCase().trim() } : x)))
-                  }
-                />
-                <CmsTextField
-                  label="Label Tampilan"
-                  value={item.label}
-                  maxLength={40}
-                  disabled={disabled}
-                  onChange={(v) =>
-                    setShipping(shipping.map((x) => (x.id === item.id ? { ...x, label: v } : x)))
-                  }
-                />
-              </div>
-              <ToggleSwitch
-                label="Aktifkan Kurir di Storefront & Checkout"
-                checked={item.is_active}
-                disabled={disabled}
-                onChange={(v) =>
-                  setShipping(shipping.map((x) => (x.id === item.id ? { ...x, is_active: v } : x)))
-                }
-              />
-            </CmsItemCard>
-          ))}
-          <CmsAddButton
-            label="Tambah Mitra Pengiriman"
-            disabled={disabled}
-            onClick={() =>
-              setShipping([
-                ...shipping,
-                {
-                  id: generateCmsId("ship"),
-                  code: "kurir_baru",
-                  label: "Kurir Baru",
-                  is_active: true,
-                  sort_order: shipping.length + 1,
-                },
-              ])
-            }
-          />
-        </div>
-      </SectionCard>
+      <ShippingPartnersPicker
+        items={shipping}
+        disabled={disabled}
+        onChange={setShipping}
+      />
 
       <SectionCard
         number={4}
