@@ -1,4 +1,5 @@
 import type { CartItem } from "@/context/CartContext"
+import { cartLineKey } from "./cart-line"
 
 export const ORDER_CART_BACKUP_KEY = "interdispo_storefront_order_cart_backup_v1"
 
@@ -41,11 +42,11 @@ export function clearOrderCartBackup(): void {
   }
 }
 
-/** Adds restored lines to the current cart, summing quantities for the same SKU. */
+/** Adds restored lines to the current cart, summing quantities for the same line (SKU or variant). */
 export function mergeRestoredItems(current: CartItem[], restored: CartItem[]): CartItem[] {
   const next = current.map((item) => ({ ...item }))
   for (const line of restored) {
-    const existing = next.find((item) => item.sku === line.sku)
+    const existing = next.find((item) => cartLineKey(item) === cartLineKey(line))
     if (existing) existing.quantity += line.quantity
     else next.push({ ...line })
   }

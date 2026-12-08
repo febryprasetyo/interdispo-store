@@ -128,6 +128,7 @@ export function mapProductRow(row: ProductRow): StorefrontProduct {
     id: row.id,
     slug: row.handle,
     sku: primary?.sku ?? "",
+    ...(primary?.id ? { variantId: primary.id } : {}),
     title: row.title,
     shortName: str(meta.short_name) ?? row.title,
     categoryId: catSlug ? `cat-${catSlug}` : "",

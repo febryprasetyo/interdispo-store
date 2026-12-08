@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test"
 import { ALLOW_WRITES, firstInStockProduct } from "../support"
+import { submitGuestCheckout } from "./checkout-helpers"
 
 /**
  * @write — creates ONE real order on the target stack (Midtrans sandbox charge, e-mail/WA attempts
@@ -21,14 +22,6 @@ let page: Page
 let paymentUrl = ""
 let displayId = ""
 const token = () => new URL(paymentUrl).searchParams.get("token") ?? ""
-
-async function pickRegion(label: string, query: string, option: RegExp) {
-  const box = page.getByRole("combobox", { name: label })
-  await expect(box).toBeEnabled()
-  await box.fill(query)
-  const listbox = page.locator(`#${await box.getAttribute("aria-controls")}`)
-  await listbox.getByRole("button", { name: option }).first().click()
-}
 
 async function guestOrder() {
   const res = await page.request.get(
@@ -62,27 +55,7 @@ test("@write guest checkout reaches the payment page with QRIS instructions", as
   await page.getByRole("button", { name: "Tambah ke Keranjang" }).click()
   await page.getByRole("link", { name: "Lanjut ke Checkout" }).click()
 
-  await page.getByRole("textbox", { name: "Nama Lengkap Penerima *" }).fill(contact.name)
-  await page.getByRole("textbox", { name: "No. WhatsApp Aktif *" }).fill(contact.phone)
-  await page.getByRole("textbox", { name: "Email (Invoice & Link Bayar) *" }).fill(contact.email)
-  await pickRegion("1. Provinsi *", "DKI", /DKI Jakarta/i)
-  await pickRegion("2. Kota / Kabupaten *", "Jakarta Timur", /Jakarta Timur/i)
-  await pickRegion("3. Kecamatan *", "Cakung", /Cakung/i)
-  await pickRegion("4. Kode Pos Tujuan *", "1", /\d{5}/)
-  await page.getByRole("textbox", { name: "Alamat Lengkap & Patokan *" }).fill("Jl. Uji Otomatis No. 1, patokan gerbang E2E")
-
-  // Live Biteship rates load after the area is chosen; pick the first courier explicitly.
-  const couriers = page.getByRole("radiogroup", { name: "Pilihan Kurir Pengiriman" })
-  await expect(couriers.getByRole("radio").first()).toBeVisible({ timeout: 30_000 })
-  await couriers.getByRole("radio").first().click()
-  await expect(couriers.getByRole("radio").first()).toBeChecked()
-  await page.getByRole("checkbox", { name: /Saya menyetujui Syarat & Ketentuan/ }).check()
-  await expect(page.getByRole("radio", { name: /QRIS/ })).toBeChecked()
-
-  await page.getByRole("button", { name: "Bayar Sekarang" }).click()
-  await page.waitForURL(/\/checkout\/payment\/[^/?]+\?token=/, { timeout: 30_000 })
-  paymentUrl = page.url()
-  displayId = decodeURIComponent(new URL(paymentUrl).pathname.split("/").pop() as string)
+  ;({ paymentUrl, displayId } = await submitGuestCheckout(page, contact))
 
   await expect(page.getByRole("heading", { name: "Selesaikan Pembayaran Sesuai Instruksi" })).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText(`#${displayId}`).first()).toBeVisible()

@@ -18,7 +18,7 @@ export interface ShippingRatesResponse {
 }
 
 export interface CheckoutCompleteRequest {
-  items: Array<{ variantId?: string; sku: string; quantity: number }>
+  items: Array<{ variantId?: string; sku?: string; quantity: number }>
   customer: { name: string; phone: string; email: string }
   shipping: {
     areaId: string
@@ -49,6 +49,7 @@ export interface CheckoutCompleteApiResponse {
 export interface CheckoutErrorItem {
   variantId?: string
   sku?: string
+  title?: string
   requested?: number
   available?: number
 }
@@ -153,7 +154,7 @@ export async function submitAuthoritativeCheckout(
       const detailText =
         Array.isArray(data.items) && data.items.length > 0
           ? ` (${data.items
-              .map((i) => `${i.sku ?? "Produk"}: tersedia ${i.available ?? 0}`)
+              .map((i) => `${i.sku || i.title || "Produk"}: tersedia ${i.available ?? 0}`)
               .join(", ")})`
           : ""
       return {

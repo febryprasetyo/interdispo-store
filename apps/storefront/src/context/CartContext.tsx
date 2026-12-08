@@ -4,11 +4,14 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { Product, ProductVariant } from "@/lib/data/types"
 import { CART_STORAGE_KEY, CART_STORAGE_KEY_V1, mergeRefreshedCart, refreshCartItems } from "@/lib/cart/refresh-cart"
 import { clearOrderCartBackup, mergeRestoredItems } from "@/lib/cart/order-cart-backup"
+import { cartLineKey, findLineVariant } from "@/lib/cart/cart-line"
 
 export interface CartItem {
   product: Product
   variantLabel?: string
   sku: string
+  /** Medusa variant id; required to order a variant that has no SKU. */
+  variantId?: string
   unitPrice: number
   quantity: number
 }
@@ -30,8 +33,8 @@ interface CartContextValue {
   openDrawer: () => void
   closeDrawer: () => void
   addItem: (product: Product, quantity?: number, variant?: ProductVariant) => void
-  updateQuantity: (sku: string, quantity: number) => void
-  removeItem: (sku: string) => void
+  updateQuantity: (lineKey: string, quantity: number) => void
+  removeItem: (lineKey: string) => void
   clearCart: () => void
   /** Puts the lines of a cancelled order back into the cart ("Batalkan & Kembalikan Cart"). */
   restoreItems: (items: CartItem[]) => void
@@ -134,13 +137,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addItem = useCallback(
     (product: Product, quantity = 1, variant?: ProductVariant) => {
       if (quantity <= 0) return
-      const sku = variant?.sku ?? product.sku
+      const sku = variant ? variant.sku : product.sku
+      const variantId = (variant ? variant.id : product.variantId) || undefined
+      const key = cartLineKey({ sku, variantId, product })
       const unitPrice = variant?.price ?? product.price
       const variantLabel = variant?.label
       const maxStock = variant?.stock ?? product.stock
 
       setItems((prev) => {
-        const existingIndex = prev.findIndex((item) => item.sku === sku)
+        const existingIndex = prev.findIndex((item) => cartLineKey(item) === key)
         if (existingIndex > -1) {
           const updated = [...prev]
           const current = updated[existingIndex]
@@ -154,6 +159,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             product,
             variantLabel,
             sku,
+            ...(variantId ? { variantId } : {}),
             unitPrice,
             quantity: Math.min(quantity, Math.max(1, maxStock)),
           },
@@ -163,14 +169,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     []
   )
 
-  const updateQuantity = useCallback((sku: string, quantity: number) => {
+  /** `lineKey` is `cartLineKey(item)`: the SKU, or the variant id for a variant without SKU. */
+  const updateQuantity = useCallback((lineKey: string, quantity: number) => {
     setItems((prev) => {
       if (quantity <= 0) {
-        return prev.filter((item) => item.sku !== sku)
+        return prev.filter((item) => cartLineKey(item) !== lineKey)
       }
       return prev.map((item) => {
-        if (item.sku !== sku) return item
-        const matchedVariant = item.product.variants?.find((v) => v.sku === sku)
+        if (cartLineKey(item) !== lineKey) return item
+        const matchedVariant = findLineVariant(item.product, item)
         const maxStock = matchedVariant?.stock ?? item.product.stock
         return {
           ...item,
@@ -180,8 +187,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const removeItem = useCallback((sku: string) => {
-    setItems((prev) => prev.filter((item) => item.sku !== sku))
+  const removeItem = useCallback((lineKey: string) => {
+    setItems((prev) => prev.filter((item) => cartLineKey(item) !== lineKey))
   }, [])
 
   const clearCart = useCallback(() => {

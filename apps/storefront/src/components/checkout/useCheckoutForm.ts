@@ -25,6 +25,7 @@ import {
 import { useSavedAddressCheckout } from "./useSavedAddressCheckout"
 import { validateCheckoutForm } from "./checkout-validation"
 import { saveOrderCartBackup } from "@/lib/cart/order-cart-backup"
+import { cartLineKey, checkoutLinePayload, findLineVariant } from "@/lib/cart/cart-line"
 
 export type { AppliedPromo, AvailablePromoOption, CheckoutFormErrors }
 
@@ -93,7 +94,7 @@ export function useCheckoutForm() {
 
   const idempotencyKeyRef = useRef<string>(createIdempotencyKey())
   const cartSignature = useMemo(
-    () => items.map((i) => `${i.sku}:${i.quantity}`).join("|"),
+    () => items.map((i) => `${cartLineKey(i)}:${i.quantity}`).join("|"),
     [items]
   )
 
@@ -364,14 +365,13 @@ export function useCheckoutForm() {
     let redirected = false
     try {
       const result = await submitAuthoritativeCheckout({
-        items: items.map((item) => {
-          const matchedVariant = item.product.variants?.find((v) => v.sku === item.sku)
-          return {
-            ...(matchedVariant?.id ? { variantId: matchedVariant.id } : {}),
+        items: items.map((item) =>
+          checkoutLinePayload({
             sku: item.sku,
+            variantId: findLineVariant(item.product, item)?.id || item.variantId,
             quantity: item.quantity,
-          }
-        }),
+          })
+        ),
         customer: {
           name: customerName.trim(),
           phone: customerPhone.trim(),

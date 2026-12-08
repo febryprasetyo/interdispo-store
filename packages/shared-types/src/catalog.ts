@@ -30,6 +30,8 @@ export interface Product {
   id: string
   slug: string
   sku: string
+  /** Medusa variant behind the top-level `sku` / `price`; lets a variant without SKU still be ordered. */
+  variantId?: string
   title: string
   shortName: string
   categoryId: string

@@ -16,6 +16,7 @@ import {
 import { useCart } from "@/context/CartContext"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { formatRupiah } from "@/lib/data/format"
+import { cartLineKey, findLineVariant } from "@/lib/cart/cart-line"
 
 export function CartDrawer() {
   const {
@@ -162,14 +163,12 @@ export function CartDrawer() {
           ) : (
             <ul className="divide-y divide-slate-200">
               {items.map((item) => {
-                const matchedVariant = item.product.variants?.find(
-                  (v) => v.sku === item.sku
-                )
+                const matchedVariant = findLineVariant(item.product, item)
                 const maxStock = matchedVariant?.stock ?? item.product.stock
                 const isAtMax = item.quantity >= maxStock
 
                 return (
-                  <li key={item.sku} className="py-4 first:pt-0">
+                  <li key={cartLineKey(item)} className="py-4 first:pt-0">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -204,7 +203,7 @@ export function CartDrawer() {
 
                       <button
                         type="button"
-                        onClick={() => removeItem(item.sku)}
+                        onClick={() => removeItem(cartLineKey(item))}
                         aria-label={`Hapus ${item.product.shortName}`}
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-[#DD0E1A] transition-colors"
                       >
@@ -217,7 +216,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(item.sku, item.quantity - 1)
+                            updateQuantity(cartLineKey(item), item.quantity - 1)
                           }
                           aria-label={`Kurangi jumlah ${item.product.shortName}`}
                           className="flex h-11 w-11 items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors"
@@ -231,7 +230,7 @@ export function CartDrawer() {
                           type="button"
                           disabled={isAtMax}
                           onClick={() =>
-                            updateQuantity(item.sku, item.quantity + 1)
+                            updateQuantity(cartLineKey(item), item.quantity + 1)
                           }
                           aria-label={`Tambah jumlah ${item.product.shortName}`}
                           className="flex h-11 w-11 items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors disabled:cursor-not-allowed disabled:opacity-40"

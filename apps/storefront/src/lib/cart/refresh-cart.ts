@@ -1,5 +1,6 @@
 import { storefrontApi } from "@/lib/api/client"
 import type { CartItem } from "@/context/CartContext"
+import { cartLineKey, findLineVariant } from "./cart-line"
 
 export const CART_STORAGE_KEY_V1 = "interdispo_storefront_cart_v1"
 export const CART_STORAGE_KEY = "interdispo_storefront_cart_v2"
@@ -16,10 +17,12 @@ export async function refreshCartItems(items: CartItem[]): Promise<{ items: Cart
         const detail = await storefrontApi.getProductBySlug(item.product.slug)
         if (!detail) return null
         const live = detail.product
-        const variant = live.variants?.find((v) => v.sku === item.sku)
-        const sameSku = variant || live.sku === item.sku
-        if (!sameSku) return null
-        return { ...item, product: live, unitPrice: variant?.price ?? live.price }
+        const variant = findLineVariant(live, item)
+        if (variant) return { ...item, product: live, variantId: variant.id || item.variantId, unitPrice: variant.price }
+        // Single-variant product: same SKU, or (no SKU) the same default variant.
+        const sameLine = item.sku ? live.sku === item.sku : Boolean(item.variantId) && live.variantId === item.variantId
+        if (!sameLine) return null
+        return { ...item, product: live, variantId: live.variantId || item.variantId, unitPrice: live.price }
       } catch {
         return item
       }
@@ -35,12 +38,12 @@ export async function refreshCartItems(items: CartItem[]): Promise<{ items: Cart
  * only refresh product data / prices and drop lines whose product disappeared from the catalog.
  */
 export function mergeRefreshedCart(current: CartItem[], snapshot: CartItem[], fresh: CartItem[]): CartItem[] {
-  const freshBySku = new Map(fresh.map((item) => [item.sku, item]))
-  const vanished = new Set(snapshot.filter((item) => !freshBySku.has(item.sku)).map((item) => item.sku))
+  const freshByKey = new Map(fresh.map((item) => [cartLineKey(item), item]))
+  const vanished = new Set(snapshot.map(cartLineKey).filter((key) => !freshByKey.has(key)))
   return current
-    .filter((item) => !vanished.has(item.sku))
+    .filter((item) => !vanished.has(cartLineKey(item)))
     .map((item) => {
-      const live = freshBySku.get(item.sku)
-      return live ? { ...item, product: live.product, unitPrice: live.unitPrice } : item
+      const live = freshByKey.get(cartLineKey(item))
+      return live ? { ...item, product: live.product, variantId: live.variantId ?? item.variantId, unitPrice: live.unitPrice } : item
     })
 }

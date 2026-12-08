@@ -6,6 +6,7 @@ import type { PromotionPublicItem } from "@interdispo/shared-types"
 import type { CartItem } from "@/context/CartContext"
 import type { BiteshipRateOption, PaymentChannel } from "@/lib/api/types"
 import { formatRupiah } from "@/lib/data/format"
+import { cartLineKey } from "@/lib/cart/cart-line"
 import { CheckoutPaymentSelector } from "./CheckoutPaymentSelector"
 import type { AppliedPromo, AvailablePromoOption } from "./useCheckoutForm"
 
@@ -174,7 +175,7 @@ export function OrderSummarySidebar({
         <ul className="divide-y divide-slate-100 py-3 max-h-72 overflow-y-auto">
           {items.map((item) => (
             <li
-              key={item.sku}
+              key={cartLineKey(item)}
               className="flex items-start justify-between gap-3 py-2.5 first:pt-0"
             >
               <div className="min-w-0 flex-1">

@@ -69,4 +69,18 @@ describe("mapProductRow", () => {
     expect(mapProductRow(row({ metadata: { sold_count: 42 } })).soldCount).toBe(42)
     expect(mapProductRow(row({ metadata: { sold_count: "15" } })).soldCount).toBe(15)
   })
+
+  it("exposes the variant behind the top-level price, also when it has no SKU", () => {
+    const p = mapProductRow(
+      row({
+        variants: [
+          { id: "v_big", title: "5 ml", sku: null, metadata: {}, amount: 76000, stock: 3 },
+          { id: "v_small", title: "1 ml", sku: null, metadata: {}, amount: 47500, stock: 4 },
+        ],
+      } as never)
+    )
+    expect(p.sku).toBe("")
+    expect(p.variantId).toBe("v_small")
+    expect(p.variants?.map((v) => v.id)).toEqual(["v_big", "v_small"])
+  })
 })
