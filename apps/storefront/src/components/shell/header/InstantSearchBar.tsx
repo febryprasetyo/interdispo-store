@@ -18,6 +18,17 @@ export function InstantSearchBar() {
   const [searchResults, setSearchResults] = useState<Product[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // Text typed before hydration lives only in the DOM; React would otherwise
+  // reset the controlled input to "" and drop it. Adopt it once on mount.
+  useEffect(() => {
+    const input = inputRef.current
+    if (input && input.value) {
+      setQuery(input.value)
+      setIsOpen(document.activeElement === input)
+    }
+  }, [])
 
   const trimmedQuery = query.trim()
 
@@ -97,6 +108,7 @@ export function InstantSearchBar() {
         </label>
         <Search className="w-4 h-4 text-[#64748B] shrink-0 mr-2.5" aria-hidden="true" />
         <input
+          ref={inputRef}
           id="storefront-search"
           type="search"
           value={query}
