@@ -9,7 +9,9 @@
     "start": "medusa start",
     "dev": "medusa develop",
     "test:db-constraints": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/db-constraints --runInBand --forceExit",
-    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --testPathIgnorePatterns=tests/db-constraints"
+    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --testPathIgnorePatterns=tests/db-constraints",
+    "test:ci": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --testPathIgnorePatterns=tests/db-constraints --coverage --reporters=default --reporters=jest-junit",
+    "test:db-constraints:ci": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/db-constraints --runInBand --forceExit --reporters=default --reporters=jest-junit"
   },
   "dependencies": {
     "@interdispo/shared-types": "*",
@@ -45,6 +47,7 @@
     "@types/react": "^18.3.2",
     "@types/react-dom": "^18.2.25",
     "jest": "^29.7.0",
+    "jest-junit": "^16.0.0",
     "prop-types": "^15.8.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -54,5 +57,9 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "jest-junit": {
+    "outputDirectory": "reports/junit",
+    "addFileAttribute": "true"
   }
 }

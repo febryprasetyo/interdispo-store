@@ -50,8 +50,17 @@ jobs:
       - name: Typecheck backend
         run: cd apps/backend && npx tsc --noEmit
 
-      - name: Backend unit tests
-        run: npm --workspace=@interdispo/backend run test:unit
+      # Unit tests + coverage (ratchet threshold in apps/backend/jest.config.js) + JUnit XML.
+      - name: Backend unit tests (coverage + JUnit)
+        run: npm --workspace=@interdispo/backend run test:ci
+
+      - name: Upload backend test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-unit-reports
+          path: apps/backend/reports/
+          retention-days: 14
 
       - name: Build storefront
         env:
@@ -124,8 +133,16 @@ jobs:
             psql -h 127.0.0.1 -U interdispo -d interdispo_ci -v ON_ERROR_STOP=1 -q -f "$f"
           done
 
-      - name: DB constraint tests
-        run: npm --workspace=@interdispo/backend run test:db-constraints
+      - name: DB constraint tests (JUnit)
+        run: npm --workspace=@interdispo/backend run test:db-constraints:ci
+
+      - name: Upload DB constraint test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-db-constraints-reports
+          path: apps/backend/reports/junit/
+          retention-days: 14
 
   build-and-push:
     name: Build & Push Docker Images (GHCR)
@@ -206,8 +223,9 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          BACKEND_IMAGE: ${{ needs.build-and-push.outputs.backend_image }}:latest
-          STOREFRONT_IMAGE: ${{ needs.build-and-push.outputs.storefront_image }}:latest
+          # Immutable refs (commit SHA) so every release can be rolled back exactly.
+          BACKEND_IMAGE: ${{ needs.build-and-push.outputs.backend_image }}:${{ github.sha }}
+          STOREFRONT_IMAGE: ${{ needs.build-and-push.outputs.storefront_image }}:${{ github.sha }}
         run: |
           if [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_HOST" ]; then
             echo "VPS_SSH_KEY or VPS_HOST secret is not configured yet. Skipping SSH deploy."
@@ -223,9 +241,7 @@ jobs:
             set -e
             cd ~/apps/interdispo
             git pull origin main
-            export BACKEND_IMAGE='${BACKEND_IMAGE}'
-            export STOREFRONT_IMAGE='${STOREFRONT_IMAGE}'
-            docker compose -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.prod.yml up -d --remove-orphans
-            docker image prune -f
+            # Records release in .deploy/, waits for healthchecks, auto-rolls back if unhealthy.
+            # Manual rollback on the VPS: infra/scripts/deploy.sh rollback
+            bash infra/scripts/deploy.sh deploy '${BACKEND_IMAGE}' '${STOREFRONT_IMAGE}'
           "

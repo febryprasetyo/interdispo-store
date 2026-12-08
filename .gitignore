@@ -43,3 +43,9 @@ test-results/
 
 # Docs
 docs/
+
+# Test reports (JUnit XML, coverage)
+apps/backend/reports/
+
+# Deploy release state on the VPS (infra/scripts/deploy.sh)
+.deploy/
