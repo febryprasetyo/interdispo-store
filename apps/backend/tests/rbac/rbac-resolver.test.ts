@@ -6,7 +6,7 @@ import {
 } from "../../src/lib/rbac"
 
 describe("RBAC Pure Resolver", () => {
-  test("super_admin unlocks all 19 permissions and ignores downward overrides", () => {
+  test("super_admin unlocks all 20 permissions and ignores downward overrides", () => {
     const result = resolveEffectiveAccess({
       version: 1,
       role: "super_admin",
@@ -19,7 +19,7 @@ describe("RBAC Pure Resolver", () => {
     expect(result.isSuperAdmin).toBe(true)
     expect(result.hasCustomOverrides).toBe(false)
     expect(result.overrides).toEqual({})
-    expect(Object.keys(result.permissions)).toHaveLength(19)
+    expect(Object.keys(result.permissions)).toHaveLength(20)
     for (const value of Object.values(result.permissions)) {
       expect(value).toBe(true)
     }

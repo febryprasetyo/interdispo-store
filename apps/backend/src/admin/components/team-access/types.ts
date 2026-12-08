@@ -149,6 +149,12 @@ export const SENSITIVE_ACTION_DESCRIPTORS: SensitiveActionDescriptor[] = [
     description: "Menyimpan perubahan banner, promo, etalase kategori, artikel, dan info lokasi toko.",
     parentModules: ["module.storefront_cms"],
   },
+  {
+    key: "action.erase_customer_data",
+    label: "Hapus Data Pribadi Pelanggan (UU PDP)",
+    description: "Menganonimkan data pribadi pelanggan atas permintaan subjek data. Tidak dapat dibatalkan.",
+    parentModules: ["module.customers"],
+  },
 ]
 
 export const ACTION_PARENTS: Record<SensitiveActionKey, ModulePermissionKey[]> = {
@@ -160,6 +166,7 @@ export const ACTION_PARENTS: Record<SensitiveActionKey, ModulePermissionKey[]> =
   "action.manage_master_akd": ["module.products"],
   "action.manage_store_config": ["module.store_settings"],
   "action.manage_storefront_cms": ["module.storefront_cms"],
+  "action.erase_customer_data": ["module.customers"],
 }
 
 export type ToggleBadgeKind = "default" | "custom_on" | "custom_off" | "parent_off"

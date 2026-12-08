@@ -2,6 +2,7 @@ import { Button, toast } from "@medusajs/ui"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useParams } from "react-router-dom"
 import {
+  eraseCustomerDataApi,
   fetchCustomerDetailApi,
   patchCustomerApi,
   triggerCustomerResetPasswordApi,
@@ -11,6 +12,7 @@ import {
   CustomerProfileOverviewCard,
 } from "../../../components/customers/CustomerDetailSections"
 import { CustomerEditModal } from "../../../components/customers/CustomerEditModal"
+import { CustomerEraseModal } from "../../../components/customers/CustomerEraseModal"
 import { CustomerStatusModal } from "../../../components/customers/CustomerStatusModal"
 import {
   type AdminCustomerDetailPayload,
@@ -37,7 +39,9 @@ import {
   MapPin,
   PencilSquare,
   ShieldCheck,
+  Trash,
 } from "../../../components/ui"
+import { useAdminAccess } from "../../../lib/admin-access"
 import { navigateAdmin } from "../../../lib/admin-navigation"
 import { formatRupiah } from "../../../lib/format"
 import "../../../styles/interdispo-admin.css"
@@ -50,6 +54,9 @@ function CustomerDetailContent({ customerId }: { customerId: string }) {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [editOpen, setEditOpen] = useState(false)
   const [statusOpen, setStatusOpen] = useState(false)
+  const [eraseOpen, setEraseOpen] = useState(false)
+  const { can } = useAdminAccess()
+  const canErase = can("action.erase_customer_data")
 
   const fetchDetail = useCallback(async () => {
     if (!customerId) return
@@ -108,6 +115,21 @@ function CustomerDetailContent({ customerId }: { customerId: string }) {
     }
   }
 
+  const handleErase = async (payload: { confirmEmail: string; reason: string }) => {
+    if (!customer) return
+    setSaving(true)
+    try {
+      await eraseCustomerDataApi(customer.id, payload)
+      setEraseOpen(false)
+      toast.success("Data pribadi pelanggan telah dianonimkan.")
+      navigateAdmin("/app/interdispo-customers")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal menghapus data pribadi pelanggan.")
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const handleSendPasswordReset = useCallback(async () => {
     if (!customer) return
     setSendingReset(true)
@@ -153,10 +175,13 @@ function CustomerDetailContent({ customerId }: { customerId: string }) {
             danger: !isSuspended,
             onClick: () => setStatusOpen(true),
           },
+          ...(canErase
+            ? [{ label: "Hapus Data Pribadi (UU PDP)", icon: <Trash className="w-4 h-4" />, danger: true, onClick: () => setEraseOpen(true) }]
+            : []),
         ],
       },
     ]
-  }, [customer, sendingReset, handleSendPasswordReset])
+  }, [customer, sendingReset, handleSendPasswordReset, canErase])
 
   return (
     <div className="w-full flex flex-col gap-y-5 pb-10">
@@ -200,6 +225,7 @@ function CustomerDetailContent({ customerId }: { customerId: string }) {
 
       <CustomerEditModal open={editOpen} customer={customer} saving={saving} onClose={() => setEditOpen(false)} onSubmit={handleUpdate} />
       <CustomerStatusModal open={statusOpen} customer={customer} saving={saving} onClose={() => setStatusOpen(false)} onConfirm={handleStatusConfirm} />
+      {canErase ? <CustomerEraseModal open={eraseOpen} customer={customer} saving={saving} onClose={() => setEraseOpen(false)} onConfirm={handleErase} /> : null}
     </div>
   )
 }

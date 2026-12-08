@@ -202,6 +202,13 @@ export default defineMiddlewares({
       ],
     },
     {
+      matcher: "/admin/interdispo/customers/:id/anonymize",
+      middlewares: [
+        requirePermission("module.customers"),
+        requirePermission("action.erase_customer_data"),
+      ],
+    },
+    {
       matcher: "/admin/interdispo/customers*",
       middlewares: [requirePermission("module.customers")],
     },

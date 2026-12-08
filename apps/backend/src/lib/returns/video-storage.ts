@@ -1,7 +1,7 @@
 import crypto from "crypto"
 import fs from "fs/promises"
 import path from "path"
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
 import { ALLOWED_VIDEO_MIMES, MAX_VIDEO_SIZE_BYTES, ReturnsError } from "./types"
 
 export interface VideoUploadResult {
@@ -111,4 +111,60 @@ export async function uploadUnboxingVideo(params: {
     sizeBytes: params.buffer.length,
     storage: "local",
   }
+}
+
+/**
+ * Best-effort removal of return media that this backend stored itself (Garage S3
+ * or the local static fallback). URLs that point anywhere else are skipped.
+ * Returns how many objects were deleted; failures are counted, never thrown.
+ */
+export async function deleteStoredReturnMedia(
+  urls: string[]
+): Promise<{ deleted: number; skipped: number; failed: number }> {
+  const result = { deleted: 0, skipped: 0, failed: 0 }
+  const s3Base = hasGarageS3Config()
+    ? (
+        process.env.GARAGE_S3_PUBLIC_URL ||
+        `${process.env.GARAGE_S3_ENDPOINT}/${process.env.GARAGE_S3_BUCKET}`
+      ).replace(/\/+$/, "") + "/"
+    : null
+  const localBase =
+    (process.env.APP_PUBLIC_URL || "http://localhost:9000").replace(/\/+$/, "") +
+    "/static/returns/"
+  const client = s3Base
+    ? new S3Client({
+        endpoint: process.env.GARAGE_S3_ENDPOINT!,
+        region: process.env.GARAGE_S3_REGION || "garage",
+        credentials: {
+          accessKeyId: process.env.GARAGE_S3_ACCESS_KEY!,
+          secretAccessKey: process.env.GARAGE_S3_SECRET_KEY!,
+        },
+        forcePathStyle: true,
+      })
+    : null
+
+  for (const url of urls) {
+    try {
+      if (client && s3Base && url.startsWith(s3Base)) {
+        const key = url.slice(s3Base.length)
+        if (!key.startsWith("returns/") || key.includes("..")) {
+          result.skipped++
+          continue
+        }
+        await client.send(
+          new DeleteObjectCommand({ Bucket: process.env.GARAGE_S3_BUCKET!, Key: key })
+        )
+        result.deleted++
+      } else if (url.startsWith(localBase)) {
+        const fileName = path.basename(url.slice(localBase.length))
+        await fs.unlink(path.resolve(process.cwd(), "static", "returns", fileName))
+        result.deleted++
+      } else {
+        result.skipped++
+      }
+    } catch {
+      result.failed++
+    }
+  }
+  return result
 }

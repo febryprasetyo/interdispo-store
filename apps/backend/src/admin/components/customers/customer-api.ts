@@ -73,3 +73,32 @@ export async function downloadCustomersCsvApi(queryString: string): Promise<void
   link.remove()
   URL.revokeObjectURL(url)
 }
+
+export interface CustomerErasureResult {
+  customer_id: string
+  erased_at: string
+  counts: Record<string, number>
+  media: { deleted: number; skipped: number; failed: number }
+}
+
+/** Anonymise a customer's personal data (UU PDP erasure request). Cannot be undone. */
+export async function eraseCustomerDataApi(
+  customerId: string,
+  payload: { confirmEmail: string; reason: string }
+): Promise<CustomerErasureResult> {
+  const res = await rbacFetch(
+    `/admin/interdispo/customers/${encodeURIComponent(customerId)}/anonymize`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  )
+  const data = (await res.json().catch(() => ({}))) as Partial<CustomerErasureResult> & {
+    message?: string
+  }
+  if (!res.ok || !data.customer_id) {
+    throw new Error(data.message ?? "Gagal menghapus data pribadi pelanggan.")
+  }
+  return data as CustomerErasureResult
+}
