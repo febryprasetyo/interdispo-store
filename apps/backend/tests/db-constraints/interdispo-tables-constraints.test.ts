@@ -70,10 +70,34 @@ describe("Database Constraints — interdispo_* tables (live checkout/payment pa
       ).rejects.toThrow(/interdispo_payment_attempts_provider_mode_check/)
     })
 
-    // GAP (2026-12-08): unlike app_payment_attempts (migration 001), this table has no partial
-    // unique index enforcing one pending attempt per order; only application-level
-    // SELECT ... FOR UPDATE prevents it. Needs a decision + migration before this can pass.
-    test.todo("Harus MENOLAK 2 attempt 'pending' bersamaan untuk order yang sama (belum ada index DB)")
+    // Migration 010: partial unique index idx_interdispo_payment_attempts_one_pending_per_order.
+    test("Harus MENOLAK 2 attempt 'pending' bersamaan untuk order yang sama", async () => {
+      await insertAttempt({ id: "pa_4", midtransOrderId: "IDP-DBTEST-0001-4" })
+      await expect(
+        insertAttempt({ id: "pa_5", midtransOrderId: "IDP-DBTEST-0001-5" })
+      ).rejects.toThrow(/idx_interdispo_payment_attempts_one_pending_per_order/)
+    })
+
+    test("Harus MEMBOLEHKAN attempt pending baru setelah yang lama di-cancel (Ganti Metode Pembayaran)", async () => {
+      await insertAttempt({ id: "pa_6", midtransOrderId: "IDP-DBTEST-0001-6" })
+      await client.query(
+        `UPDATE interdispo_payment_attempts SET transaction_status = 'cancel' WHERE id = $1`,
+        [`${PREFIX}pa_6`]
+      )
+      const res = await insertAttempt({ id: "pa_7", midtransOrderId: "IDP-DBTEST-0001-7" })
+      expect(res.rowCount).toBe(1)
+    })
+
+    test("Harus MENOLAK menghidupkan lagi attempt lama ke 'pending' saat sudah ada pending lain", async () => {
+      await insertAttempt({ id: "pa_8", midtransOrderId: "IDP-DBTEST-0001-8", status: "cancel" })
+      await insertAttempt({ id: "pa_9", midtransOrderId: "IDP-DBTEST-0001-9" })
+      await expect(
+        client.query(
+          `UPDATE interdispo_payment_attempts SET transaction_status = 'pending' WHERE id = $1`,
+          [`${PREFIX}pa_8`]
+        )
+      ).rejects.toThrow(/idx_interdispo_payment_attempts_one_pending_per_order/)
+    })
   })
 
   describe("interdispo_order_meta: Anti-Double-Order", () => {

@@ -189,7 +189,12 @@ export async function processMidtransNotification(
       (nextStatus !== "settlement" || attempt.settled_at !== null) &&
       nextStatus !== "pending"
 
-    if (isTerminalSame) {
+    // Midtrans never moves a transaction back to 'pending'. A late 'pending' notification for an
+    // attempt we already cancelled (Ganti Metode Pembayaran) or settled is stale: applying it would
+    // resurrect a second pending attempt (blocked by idx_interdispo_payment_attempts_one_pending_per_order).
+    const isStalePending = nextStatus === "pending" && attempt.transaction_status !== "pending"
+
+    if (isTerminalSame || isStalePending) {
       await client.query("COMMIT")
       return {
         ok: true,

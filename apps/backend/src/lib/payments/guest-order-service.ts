@@ -17,6 +17,7 @@ import {
   isChannelEnabled,
   processMidtransNotification,
 } from "../providers/midtrans"
+import { isOnePendingConflict, PAYMENT_IN_PROGRESS_MESSAGE } from "./payment-attempt-conflict"
 
 export class GuestOrderError extends Error {
   constructor(
@@ -430,7 +431,9 @@ export async function chargeGuestOrder(params: {
       JSON.stringify(chargeRes.raw_response),
       chargeRes.expires_at,
     ]
-  )
+  ).catch((err: unknown) => {
+    throw isOnePendingConflict(err) ? new GuestOrderError(409, "PAYMENT_IN_PROGRESS", PAYMENT_IN_PROGRESS_MESSAGE) : err
+  })
 
   await pool.query(
     `UPDATE interdispo_order_meta

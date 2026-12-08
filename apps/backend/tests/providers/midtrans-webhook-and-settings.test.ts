@@ -100,6 +100,45 @@ describe("idempotent Midtrans webhook processor", () => {
     expect(mockClientQuery).toHaveBeenCalledTimes(3)
     expect(mockRelease).toHaveBeenCalledTimes(1)
   })
+
+  test.each(["cancel", "settlement", "expire"])(
+    "ignores a late 'pending' notification for an attempt already in '%s' (no resurrection)",
+    async (currentStatus) => {
+      mockQuery.mockResolvedValue({ rows: [{ payload: DEFAULT_PAYMENT_SETTINGS }] })
+      mockClientQuery
+        .mockResolvedValueOnce({ rows: [] }) // BEGIN
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              id: "pa_old",
+              order_id: "ord_2",
+              display_id: "IDP-20261201-0002",
+              midtrans_order_id: "IDP-20261201-0002-1",
+              transaction_status: currentStatus,
+              instructions: { channel: "va_bca", expires_at: "2026-12-01T12:00:00.000Z" },
+              settled_at: currentStatus === "settlement" ? "2026-12-01T10:00:00.000Z" : null,
+            },
+          ],
+        }) // SELECT ... FOR UPDATE
+        .mockResolvedValueOnce({ rows: [] }) // COMMIT
+
+      const res = await processMidtransNotification({
+        order_id: "IDP-20261201-0002-1",
+        status_code: "201",
+        gross_amount: "150000.00",
+        transaction_status: "pending",
+      })
+
+      expect(res.ok).toBe(true)
+      expect(res.idempotent).toBe(true)
+      expect(res.status).toBe(currentStatus)
+      // BEGIN, SELECT FOR UPDATE, COMMIT only: no UPDATE back to 'pending'
+      expect(mockClientQuery).toHaveBeenCalledTimes(3)
+      expect(
+        mockClientQuery.mock.calls.some(([sql]) => String(sql).includes("UPDATE interdispo_payment_attempts"))
+      ).toBe(false)
+    }
+  )
 })
 
 describe("payment settings validation & store_config badge sync", () => {
