@@ -43,7 +43,12 @@ const VARIANT_SQL = (byId: boolean) => `SELECT
    AND ${byId ? "pv.id = $1" : "pv.sku = $1"}
  LIMIT 1`
 
-const tracksStock = (v: ResolvedCheckoutVariant) => v.manage_inventory && !v.allow_backorder
+/**
+ * Every variant with managed inventory is stock-checked, also when Medusa's `allow_backorder` is on:
+ * checkout always reserves managed stock and the DB forbids reserved > stocked
+ * (`chk_inventory_no_oversell`), so a backorder line would fail as a 500 instead of a clear 409.
+ */
+const tracksStock = (v: ResolvedCheckoutVariant) => v.manage_inventory
 
 function throwInsufficient(insufficient: InsufficientItem[]): void {
   if (insufficient.length === 0) return

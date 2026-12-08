@@ -73,10 +73,19 @@ describe("lockAndVerifyStock", () => {
     expect(calls.every((c) => c.sql.includes("FOR UPDATE"))).toBe(true)
   })
 
-  test("skips lines that do not track stock", async () => {
+  test("skips lines whose inventory is not managed", async () => {
     const { client, calls } = fakeClient(() => ({ rows: [] }))
-    await lockAndVerifyStock(client, [line("inv_a", 5, { allow_backorder: true }), line("inv_b", 5, { manage_inventory: false })])
+    await lockAndVerifyStock(client, [line("inv_b", 5, { manage_inventory: false })])
     expect(calls).toHaveLength(0)
+  })
+
+  test("still checks managed stock when backorder is allowed (reservation would break the oversell constraint)", async () => {
+    const { client, calls } = fakeClient(() => ({ rows: [{ stocked_quantity: "0", reserved_quantity: "0" }] }))
+    await expect(lockAndVerifyStock(client, [line("inv_a", 1, { allow_backorder: true })])).rejects.toMatchObject({
+      status: 409,
+      code: "INSUFFICIENT_STOCK",
+    })
+    expect(calls).toHaveLength(1)
   })
 
   test("reports every short line, including variants without an inventory level", async () => {
