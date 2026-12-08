@@ -1,18 +1,18 @@
 import { Button } from "@medusajs/ui"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useParams } from "react-router-dom"
-import type {
-  AdminCustomerDetailPayload,
-  AdminCustomerUpdateInput,
-  CustomerAccountStatus,
-} from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import {
+  type AdminCustomerDetailPayload,
+  type AdminCustomerUpdateInput,
+  type CustomerAccountStatus,
+  buildWhatsAppUrl,
+} from "../../../components/customers/helpers"
 import {
   CustomerDetailSections,
   CustomerProfileOverviewCard,
 } from "../../../components/customers/CustomerDetailSections"
 import { CustomerEditModal } from "../../../components/customers/CustomerEditModal"
 import { CustomerStatusModal } from "../../../components/customers/CustomerStatusModal"
-import { buildWhatsAppUrl } from "../../../components/customers/helpers"
 import { RoutePermissionGuard } from "../../../components/rbac/route-permission-guard"
 import {
   AdminFeedbackBanner,

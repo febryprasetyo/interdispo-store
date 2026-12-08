@@ -1,12 +1,12 @@
 import { Button } from "@medusajs/ui"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import type {
-  AdminCustomerCounts,
-  AdminCustomerGroupRef,
-  AdminCustomerListItem,
-  AdminCustomerSegmentFilter,
-  AdminCustomersListResponse,
-} from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import {
+  type AdminCustomerCounts,
+  type AdminCustomerGroupRef,
+  type AdminCustomerListItem,
+  type AdminCustomerSegmentFilter,
+  type AdminCustomersListResponse,
+} from "../../components/customers/helpers"
 import { CustomerListPanel } from "../../components/customers/CustomerListPanel"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
 import { UsersIcon } from "../../components/sidebar/sidebar-icons"

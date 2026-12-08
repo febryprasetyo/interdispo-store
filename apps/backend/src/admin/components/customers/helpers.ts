@@ -1,7 +1,24 @@
 import type {
+  AdminCustomerCounts,
+  AdminCustomerDetailPayload,
+  AdminCustomerGroupRef,
+  AdminCustomerListItem,
   AdminCustomerSegmentFilter,
+  AdminCustomersListResponse,
+  AdminCustomerUpdateInput,
   CustomerAccountStatus,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+
+export type {
+  AdminCustomerCounts,
+  AdminCustomerDetailPayload,
+  AdminCustomerGroupRef,
+  AdminCustomerListItem,
+  AdminCustomerSegmentFilter,
+  AdminCustomersListResponse,
+  AdminCustomerUpdateInput,
+  CustomerAccountStatus,
+}
 import type { AdminSegmentedOption, AdminStatusTone } from "../ui"
 import {
   fulfillmentStatusTone,
