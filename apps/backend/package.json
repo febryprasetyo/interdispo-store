@@ -9,9 +9,11 @@
     "start": "medusa start",
     "dev": "medusa develop",
     "test:db-constraints": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/db-constraints --runInBand --forceExit",
-    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --testPathIgnorePatterns=tests/db-constraints",
-    "test:ci": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --testPathIgnorePatterns=tests/db-constraints --coverage --reporters=default --reporters=jest-junit",
-    "test:db-constraints:ci": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/db-constraints --runInBand --forceExit --reporters=default --reporters=jest-junit"
+    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --testPathIgnorePatterns=tests/db-constraints --testPathIgnorePatterns=tests/concurrency",
+    "test:ci": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --testPathIgnorePatterns=tests/db-constraints --testPathIgnorePatterns=tests/concurrency --coverage --reporters=default --reporters=jest-junit",
+    "test:db-constraints:ci": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/db-constraints --runInBand --forceExit --reporters=default --reporters=jest-junit",
+    "test:concurrency": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/concurrency --runInBand --forceExit",
+    "test:concurrency:ci": "JEST_JUNIT_OUTPUT_NAME=concurrency.xml NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/concurrency --runInBand --forceExit --reporters=default --reporters=jest-junit"
   },
   "dependencies": {
     "@interdispo/shared-types": "*",

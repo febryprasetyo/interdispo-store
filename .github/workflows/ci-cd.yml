@@ -141,6 +141,15 @@ jobs:
       - name: DB constraint tests (JUnit)
         run: npm --workspace=@interdispo/backend run test:db-constraints:ci
 
+      # A4 "3 Jaminan Mutlak": real checkout / webhook / expiry code under parallel load
+      # (double order, overselling, lock-order deadlock, duplicate settlement, expiry race).
+      # The helper refuses any database not named *_ci or *_test.
+      - name: Concurrency tests (JUnit)
+        if: ${{ !cancelled() }}
+        env:
+          CONCURRENCY_DATABASE_URL: postgres://interdispo:ci@127.0.0.1:5432/interdispo_ci
+        run: npm --workspace=@interdispo/backend run test:concurrency:ci
+
       - name: Upload DB constraint test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
