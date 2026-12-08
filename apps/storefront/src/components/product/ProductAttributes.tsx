@@ -14,6 +14,96 @@ interface ProductAttributesProps {
   product: Product
 }
 
+type DescriptionBlock =
+  | { type: "paragraph"; lines: string[] }
+  | { type: "ul"; items: string[] }
+  | { type: "ol"; items: string[] }
+
+function parseDescriptionBlocks(raw: string): DescriptionBlock[] {
+  const normalized = raw.replace(/\r\n?/g, "\n").trim()
+  if (!normalized) return []
+
+  const blocks: DescriptionBlock[] = []
+  const lines = normalized.split("\n")
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim()
+    if (!trimmed) {
+      // Blank line ends the current block so the next content starts a new block.
+      if (blocks.length > 0 && blocks[blocks.length - 1].type === "paragraph") {
+        blocks.push({ type: "paragraph", lines: [] })
+      }
+      continue
+    }
+
+    const bulletMatch = !/^[-*]{2,}$/.test(trimmed) ? trimmed.match(/^[-•*]\s*(.+)$/) : null
+    if (bulletMatch) {
+      const last = blocks[blocks.length - 1]
+      if (last && last.type === "ul") {
+        last.items.push(bulletMatch[1].trim())
+      } else {
+        blocks.push({ type: "ul", items: [bulletMatch[1].trim()] })
+      }
+      continue
+    }
+
+    const orderedMatch = trimmed.match(/^\d+[.)]\s+(.+)$/)
+    if (orderedMatch) {
+      const last = blocks[blocks.length - 1]
+      if (last && last.type === "ol") {
+        last.items.push(orderedMatch[1].trim())
+      } else {
+        blocks.push({ type: "ol", items: [orderedMatch[1].trim()] })
+      }
+      continue
+    }
+
+    const last = blocks[blocks.length - 1]
+    if (last && last.type === "paragraph") {
+      last.lines.push(trimmed)
+    } else {
+      blocks.push({ type: "paragraph", lines: [trimmed] })
+    }
+  }
+
+  return blocks.filter((b) => (b.type === "paragraph" ? b.lines.length > 0 : b.items.length > 0))
+}
+
+function FormattedDescription({ text }: { text: string }) {
+  const blocks = parseDescriptionBlocks(text)
+  if (blocks.length === 0) return null
+
+  return (
+    <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
+      {blocks.map((block, idx) => {
+        if (block.type === "ul") {
+          return (
+            <ul key={idx} className="list-disc pl-5 space-y-1">
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx}>{item}</li>
+              ))}
+            </ul>
+          )
+        }
+        if (block.type === "ol") {
+          return (
+            <ol key={idx} className="list-decimal pl-5 space-y-1">
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx}>{item}</li>
+              ))}
+            </ol>
+          )
+        }
+        return (
+          <p key={idx} className="whitespace-pre-line">
+            {block.lines.join("\n")}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
+
 type TabKey = "specs" | "storage" | "warranty"
 
 export function ProductAttributes({ product }: ProductAttributesProps) {
@@ -123,9 +213,7 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
               <h2 className="text-base font-bold text-[#01244D] mb-2">
                 Deskripsi Produk
               </h2>
-              <p className="text-sm text-slate-700 leading-relaxed">
-                {product.description}
-              </p>
+              <FormattedDescription text={product.description} />
             </div>
 
             <div>
