@@ -40,7 +40,7 @@ export function Header({ categories }: { categories: Category[] }) {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 lg:gap-5">
+        <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 md:py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 lg:gap-5">
           <Link
             href="/"
             className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2] rounded-lg"
@@ -49,15 +49,17 @@ export function Header({ categories }: { categories: Category[] }) {
             <img
               src={branding.logoUrl}
               alt={branding.logoAlt || branding.storeName}
-              className="h-9 sm:h-10 w-auto object-contain shrink-0"
+              className="h-8 sm:h-10 w-auto max-w-[150px] sm:max-w-none object-contain shrink-0"
             />
           </Link>
 
           <CategoryDropdown categories={categories} />
 
-          <InstantSearchBar />
+          <div className="order-last basis-full md:order-none md:basis-auto flex-1 min-w-0 md:flex">
+            <InstantSearchBar />
+          </div>
 
-          <div className="flex items-center gap-2.5 shrink-0 text-xs font-semibold">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 text-xs font-semibold">
             {user ? (
               <AccountDropdown
                 userName={user.name}
