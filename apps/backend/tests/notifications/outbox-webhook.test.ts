@@ -207,7 +207,7 @@ describe("WhatsApp Notification Outbox & Midtrans Webhook Hook (Fase 4)", () => 
   })
 
   describe("processMidtransNotification webhook hook", () => {
-    it("enqueues guest WA confirmation once after COMMIT when transitioning to settlement", async () => {
+    it("enqueues payment_paid email once after COMMIT when transitioning to settlement", async () => {
       const insertedRow = {
         id: "notif_hook_1",
         order_id: "ord_hook_1",
@@ -269,7 +269,7 @@ describe("WhatsApp Notification Outbox & Midtrans Webhook Hook (Fase 4)", () => 
                 customer_id: null,
                 payment_status: "settlement",
                 customer_contact: "08111222333",
-                email: null,
+                email: "siti@example.com",
                 metadata: { gross_amount: 95000 },
                 first_name: "Siti",
                 last_name: "Aminah",
@@ -376,6 +376,8 @@ describe("WhatsApp Notification Outbox & Midtrans Webhook Hook (Fase 4)", () => 
             },
           ],
         })
+
+        .mockResolvedValueOnce({ rows: [] }) // SELECT waybill_id FROM interdispo_shipments
 
       const res = await getOrderNotificationLogs("ord_1")
       expect(res).not.toBeNull()

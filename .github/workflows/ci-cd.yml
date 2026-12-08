@@ -45,6 +45,14 @@ jobs:
       - name: Typecheck backend
         run: cd apps/backend && npx tsc --noEmit
 
+      - name: Backend unit tests
+        run: npm --workspace=@interdispo/backend run test:unit
+
+      - name: Build storefront
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm --workspace=@interdispo/storefront run build
+
       - name: Verify zero legacy product acronym in repository
         run: |
           if git grep -niE "b[m]hp"; then

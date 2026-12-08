@@ -9,7 +9,7 @@
     "start": "medusa start",
     "dev": "medusa develop",
     "test:db-constraints": "NODE_OPTIONS=--experimental-vm-modules jest --testPathPattern=tests/db-constraints --runInBand --forceExit",
-    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit"
+    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit --testPathIgnorePatterns=tests/db-constraints"
   },
   "dependencies": {
     "@interdispo/shared-types": "*",
