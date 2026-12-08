@@ -128,7 +128,7 @@ const marketplaceItemSchema = z.object({
 
 export const storeConfigSchema = z.object({
   paymentMethods: z.array(badgeItemSchema).max(20),
-  shippingPartners: z.array(badgeItemSchema).max(20),
+  shippingPartners: z.array(badgeItemSchema).max(30),
   marketplaces: z.array(marketplaceItemSchema).max(20),
 })
 

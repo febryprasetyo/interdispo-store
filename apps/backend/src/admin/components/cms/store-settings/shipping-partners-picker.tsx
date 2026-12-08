@@ -58,11 +58,11 @@ export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPa
   const activeCount = items.filter((x) => x.is_active).length
 
   return (
-    <SectionCard
-      number={3}
-      title="Mitra Pengiriman (Footer & Checkout)"
-      subtitle={`Aktifkan atau nonaktifkan kurir dengan klik tombol ON/OFF. Kurir aktif (${activeCount}) tampil dengan ikonnya di Footer sekaligus menjadi pilihan kurir saat checkout.`}
-    >
+      <SectionCard
+        number={3}
+        title="Mitra Pengiriman Biteship (Footer & Checkout)"
+        subtitle={`Aktifkan atau nonaktifkan 21 kurir Biteship dengan sakelar ON/OFF. Kurir aktif (${activeCount}) tampil di Footer sekaligus menjadi pilihan kurir saat checkout.`}
+      >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {COURIER_PRESETS.map((preset) => {
           const existing = byCode.get(preset.code)
@@ -83,11 +83,17 @@ export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPa
                   className="w-12 h-10 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0"
                   style={{ border: "1px solid var(--id-border)" }}
                 >
-                  <img
-                    src={preset.iconUrl}
-                    alt={preset.label}
-                    className="w-full h-full object-contain"
-                  />
+                  {preset.iconUrl ? (
+                    <img
+                      src={preset.iconUrl}
+                      alt={preset.label}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-[9px] font-extrabold tracking-tight text-[#01244D] uppercase text-center leading-none">
+                      {preset.shortBadge}
+                    </span>
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div
@@ -96,12 +102,22 @@ export function ShippingPartnersPicker({ items, disabled, onChange }: ShippingPa
                   >
                     {existing?.label || preset.label}
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                     <span
                       className="text-[10px] font-mono"
                       style={{ color: "var(--id-text-muted)" }}
                     >
                       {preset.code}
+                    </span>
+                    <span
+                      className="text-[9px] font-semibold px-1.5 py-0.5 rounded"
+                      style={{
+                        backgroundColor: "var(--id-surface)",
+                        border: "1px solid var(--id-border)",
+                        color: "var(--id-text-muted)",
+                      }}
+                    >
+                      {preset.type}
                     </span>
                     <CmsStatusPill active={isActive} />
                   </div>
