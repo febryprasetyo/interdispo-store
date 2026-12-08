@@ -4,6 +4,7 @@ import { getPgPool } from "../db"
 import { EmailSendError, type EmailProviderName, type EmailSendInput } from "./email-types"
 import { ResendEmailProvider } from "./providers/resend"
 import { getWaRedisConnection } from "./queue"
+import { getRequestId, runAsJob } from "../observability/request-context"
 
 export const EMAIL_NOTIFICATION_QUEUE_NAME = "interdispo-email-notifications"
 export const EMAIL_NOTIFICATION_JOB_NAME = "order-email-notification"
@@ -17,6 +18,8 @@ export interface EmailNotificationJobData {
   recipientEmail: string
   provider: EmailProviderName
   sendInput: EmailSendInput
+  /** Correlation id of the request that queued this job (A9). */
+  requestId?: string
 }
 
 let emailQueue: Queue<EmailNotificationJobData> | null = null
@@ -108,7 +111,7 @@ export function ensureEmailNotificationWorker(): Worker<EmailNotificationJobData
     emailWorker = new Worker<EmailNotificationJobData>(
       EMAIL_NOTIFICATION_QUEUE_NAME,
       async (job) => {
-        await processEmailNotificationJob(job)
+        await runAsJob(EMAIL_NOTIFICATION_QUEUE_NAME, () => processEmailNotificationJob(job), job.data.requestId)
       },
       {
         connection: getWaRedisConnection(),
@@ -138,7 +141,7 @@ export async function enqueueEmailNotificationJob(
   const queue = getEmailNotificationQueue()
   ensureEmailNotificationWorker()
   const sanitizedJobId = idempotencyKey.replace(/:/g, "_")
-  await queue.add(EMAIL_NOTIFICATION_JOB_NAME, data, {
+  await queue.add(EMAIL_NOTIFICATION_JOB_NAME, { ...data, requestId: data.requestId ?? getRequestId() }, {
     jobId: sanitizedJobId,
     attempts: EMAIL_MAX_ATTEMPTS,
     backoff: {

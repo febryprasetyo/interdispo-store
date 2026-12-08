@@ -11,12 +11,26 @@ import {
   checkoutRateLimit,
   trackOrderRateLimit,
 } from "./rate-limit-middleware"
+import { requestIdMiddleware } from "../lib/observability/request-id-middleware"
+import { webhookFailureMonitor } from "../lib/observability/webhook-failures"
+import { reportingErrorHandler } from "../lib/observability/error-tracking"
 
 const READ_METHODS = ["GET", "HEAD"]
 const WRITE_METHODS = ["POST", "PATCH", "PUT", "DELETE"]
 
 export default defineMiddlewares({
+  // A9: report 5xx errors to Sentry/GlitchTip (when SENTRY_DSN is set), then Medusa default response
+  errorHandler: reportingErrorHandler(),
   routes: [
+    // A9: correlation id for every request (Caddy X-Request-Id -> logs -> queued jobs)
+    {
+      matcher: "/*",
+      middlewares: [requestIdMiddleware],
+    },
+    {
+      matcher: "/webhooks/*",
+      middlewares: [webhookFailureMonitor],
+    },
     // Public Auth, Checkout & Order Tracking Rate Limits (A7 / OWASP ASVS L2)
     {
       matcher: "/store/interdispo/auth/login",

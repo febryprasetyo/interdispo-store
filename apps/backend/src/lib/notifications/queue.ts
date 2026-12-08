@@ -7,6 +7,7 @@ import {
   type WhatsAppProviderName,
   type WhatsAppSendInput,
 } from "./types"
+import { getRequestId, runAsJob } from "../observability/request-context"
 
 export const WA_NOTIFICATION_QUEUE_NAME = "interdispo-wa-notifications"
 export const WA_PAYMENT_PAID_JOB_NAME = "guest-payment-paid-wa"
@@ -19,6 +20,8 @@ export interface WaNotificationJobData {
   recipientPhone: string
   provider: WhatsAppProviderName
   sendInput: WhatsAppSendInput
+  /** Correlation id of the request that queued this job (A9). */
+  requestId?: string
 }
 
 let redisConnection: IORedis | null = null
@@ -131,7 +134,7 @@ export function ensureWaNotificationWorker(): Worker<WaNotificationJobData> | nu
 
     waWorker = new Worker<WaNotificationJobData>(
       WA_NOTIFICATION_QUEUE_NAME,
-      async (job) => processWaNotificationJob(job),
+      async (job) => runAsJob(WA_NOTIFICATION_QUEUE_NAME, () => processWaNotificationJob(job), job.data.requestId),
       {
         connection: getWaRedisConnection(),
         concurrency,
@@ -156,7 +159,7 @@ export async function enqueueWaNotificationJob(
   const queue = getWaNotificationQueue()
   ensureWaNotificationWorker()
   const sanitizedJobId = idempotencyKey.replace(/:/g, "_")
-  await queue.add(WA_PAYMENT_PAID_JOB_NAME, data, {
+  await queue.add(WA_PAYMENT_PAID_JOB_NAME, { ...data, requestId: data.requestId ?? getRequestId() }, {
     jobId: sanitizedJobId,
   })
 }

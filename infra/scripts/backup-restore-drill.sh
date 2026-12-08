@@ -25,6 +25,7 @@ trap cleanup EXIT
 src_psql() { docker exec -i "$src_container" sh -c "psql -U \"\$POSTGRES_USER\" -d '$src_db' -At $*"; }
 COUNTS_SQL="select string_agg(format('select %L as t, count(*) as n from public.%I', table_name, table_name), ' union all ') from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
 
+drill_start=$SECONDS
 log "1/5 dump $src_container/$src_db (custom format, like the backup script)"
 docker exec "$src_container" sh -c "pg_dump -U \"\$POSTGRES_USER\" -d '$src_db' --format=custom --compress=9 --no-owner --no-privileges" > "$work/drill.dump"
 [[ -s "$work/drill.dump" ]] || { log "ERROR: empty dump"; exit 1; }
@@ -44,7 +45,9 @@ for _ in $(seq 1 30); do docker exec "$name" pg_isready -U drill -d drill_restor
 sleep 2
 
 log "4/5 restore with restore-postgres-r2.sh"
+restore_start=$SECONDS
 "$here/restore-postgres-r2.sh" "$work/drill.dump.gpg" --target-url "postgres://drill:drill@127.0.0.1:$port/drill_restore"
+restore_secs=$((SECONDS - restore_start))
 
 log "5/5 compare row counts per table"
 docker exec -i "$name" psql -U drill -d drill_restore -At -c "$counts_query order by 1" > "$work/restored.counts"
@@ -52,6 +55,8 @@ tables="$(wc -l < "$work/source.counts")"
 if diff -u "$work/source.counts" "$work/restored.counts" > "$work/diff.txt"; then
   rows="$(awk -F'|' '{s+=$2} END {print s}' "$work/source.counts")"
   log "PASS: $tables tables, $rows rows restored identically"
+  # A9: restore time is the database part of RTO (add download from R2 + app restart for the full RTO).
+  log "TIMING: restore ${restore_secs}s, whole drill $((SECONDS - drill_start))s, dump size $(du -h "$work/drill.dump.gpg" | cut -f1)"
 else
   log "FAIL: row counts differ"; cat "$work/diff.txt"; exit 1
 fi

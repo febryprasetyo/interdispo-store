@@ -18,6 +18,19 @@ import /etc/caddy/upstreams.caddy
 	respond /caddy-health "ok" 200
 }
 
+# A9 Observability: one request id per request, set at the edge (client-supplied values are
+# overwritten), forwarded to backend/storefront, returned to the client, and written to a JSON
+# access log on stdout (Docker json-file rotation). Cookie/Authorization are redacted by Caddy.
+(observability) {
+	request_header X-Request-Id {http.request.uuid}
+	header X-Request-Id {http.request.uuid}
+	log_append request_id {http.request.uuid}
+	log {
+		output stdout
+		format json
+	}
+}
+
 (security_headers) {
 	header {
 		X-Content-Type-Options "nosniff"
@@ -35,10 +48,11 @@ import /etc/caddy/upstreams.caddy
 # Apex & www dilayani sama; redirect kanonis apex -> www diatur di Cloudflare Redirect Rules
 {$APP_DOMAIN:localhost}, www.{$APP_DOMAIN:localhost} {
 	import security_headers
+	import observability
 	encode zstd gzip
 
 	# Healthcheck pass-through
-	handle /health {
+	handle /health* {
 		import medusa_upstream
 	}
 
@@ -90,6 +104,7 @@ import /etc/caddy/upstreams.caddy
 # Dedicated API Subdomain (Optional / Medusa Admin & Mobile Clients)
 {$API_DOMAIN:api.localhost} {
 	import security_headers
+	import observability
 	encode zstd gzip
 
 	# Media publik (Garage bucket website), boleh di-cache edge Cloudflare

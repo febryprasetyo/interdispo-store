@@ -292,6 +292,7 @@ services:
     volumes:
       - ./apps/backend/src:/app/apps/backend/src
       - ./apps/backend/medusa-config.ts:/app/apps/backend/medusa-config.ts
+      - ./apps/backend/instrumentation.ts:/app/apps/backend/instrumentation.ts
       - ./packages/shared-types:/app/packages/shared-types
     networks:
       - interdispo_internal

@@ -26,6 +26,7 @@
     "@medusajs/medusa": "^2.18.0",
     "@medusajs/notification-local": "^2.18.0",
     "@medusajs/ui": "4.2.0",
+    "@sentry/node": "^11.24.0",
     "@tiptap/core": "3.34.0",
     "@tiptap/extension-image": "3.34.0",
     "@tiptap/extension-text-align": "3.34.0",

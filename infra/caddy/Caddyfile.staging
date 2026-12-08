@@ -18,6 +18,19 @@
 	admin off
 }
 
+# A9 Observability: one request id per request, set at the edge (client-supplied values are
+# overwritten), forwarded to backend/storefront, returned to the client, and written to a JSON
+# access log on stdout (Docker json-file rotation). Cookie/Authorization are redacted by Caddy.
+(observability) {
+	request_header X-Request-Id {http.request.uuid}
+	header X-Request-Id {http.request.uuid}
+	log_append request_id {http.request.uuid}
+	log {
+		output stdout
+		format json
+	}
+}
+
 # Proxy ke backend Medusa dengan IP asli pengunjung dari Cloudflare. Argumen: port backend.
 (backend) {
 	reverse_proxy 127.0.0.1:{args[0]} {
@@ -28,9 +41,10 @@
 
 # Situs storefront: API Medusa di path-nya sendiri, sisanya Next.js. Argumen: port backend, port storefront.
 (storefront_site) {
+	import observability
 	encode zstd gzip
 
-	handle /health {
+	handle /health* {
 		reverse_proxy 127.0.0.1:{args[0]}
 	}
 
@@ -81,6 +95,7 @@ http://interdispo.co.id:8088, http://www.interdispo.co.id:8088 {
 }
 
 http://api.interdispo.co.id:8088 {
+	import observability
 	encode zstd gzip
 
 	# Garage bucket production (garage-web memetakan /_prod/* ke interdispo-media-prod)
@@ -101,6 +116,7 @@ http://sandbox.interdispo.co.id:8088, http://interdispo-staging.cahayamascemerla
 }
 
 http://sandbox-api.interdispo.co.id:8088, http://interdispo-api.cahayamascemerlang.co.id:8088 {
+	import observability
 	encode zstd gzip
 
 	# Garage bucket sandbox (strip /media prefix -> 127.0.0.1:3902)

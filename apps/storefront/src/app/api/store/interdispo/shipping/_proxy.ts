@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { MEDUSA_PUBLISHABLE_KEY, SERVER_BACKEND_URL } from "@/lib/api/config"
+import { requestIdHeader } from "@/lib/api/request-id"
 import { getCustomerTokenFromRequest } from "../auth/_session"
 
 const PROXY_TIMEOUT_MS = 8000
 
 export function buildStoreBackendHeaders(req: NextRequest): HeadersInit {
   const headers: Record<string, string> = {
+    ...requestIdHeader(req),
     "Content-Type": "application/json",
   }
   if (MEDUSA_PUBLISHABLE_KEY) {

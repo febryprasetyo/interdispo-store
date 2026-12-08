@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { MEDUSA_PUBLISHABLE_KEY, SERVER_BACKEND_URL } from "@/lib/api/config"
+import { requestIdHeader } from "@/lib/api/request-id"
 
 const PROXY_TIMEOUT_MS = 6000
 
 export function buildForwardedHeaders(req: NextRequest): HeadersInit {
   const headers: Record<string, string> = {
+    ...requestIdHeader(req),
     "Content-Type": "application/json",
   }
   if (MEDUSA_PUBLISHABLE_KEY) {

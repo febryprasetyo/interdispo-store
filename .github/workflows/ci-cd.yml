@@ -225,6 +225,8 @@ jobs:
             NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION=${{ vars.MIDTRANS_IS_PRODUCTION || 'true' }}
             NEXT_PUBLIC_WA_CS_NUMBER=${{ vars.NEXT_PUBLIC_WA_CS_NUMBER }}
             NEXT_PUBLIC_CDN_URL=${{ vars.R2_PUBLIC_CDN_URL }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.SENTRY_DSN_STOREFRONT }}
+            NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
           cache-from: type=gha,scope=storefront
           cache-to: type=gha,mode=max,scope=storefront
 
