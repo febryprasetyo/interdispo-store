@@ -23,6 +23,7 @@ import {
   submitAuthoritativeCheckout,
 } from "./checkout-api"
 import { useSavedAddressCheckout } from "./useSavedAddressCheckout"
+import { validateCheckoutForm } from "./checkout-validation"
 
 export type { AppliedPromo, AvailablePromoOption, CheckoutFormErrors }
 
@@ -335,34 +336,17 @@ export function useCheckoutForm() {
     setErrors((prev) => ({ ...prev, area: undefined, postalCode: undefined, rate: undefined }))
   }
 
-  const validate = (): CheckoutFormErrors => {
-    const next: CheckoutFormErrors = {}
-    if (!customerName.trim() || customerName.trim().length < 2) {
-      next.customerName = "Masukkan nama lengkap penerima."
-    }
-    if (customerPhone.replace(/\D/g, "").length < 9) {
-      next.customerPhone = "Masukkan nomor WhatsApp aktif (min. 9 digit)."
-    }
-    if (!customerEmail.trim() || !customerEmail.includes("@")) {
-      next.customerEmail = "Masukkan alamat email yang valid untuk invoice."
-    }
-    if (!selectedArea) {
-      next.area = "Pilih kecamatan / kota pengiriman."
-    }
-    if (!streetAddress.trim() || streetAddress.trim().length < 8) {
-      next.streetAddress = "Masukkan alamat lengkap jalan, nomor rumah, dan patokan."
-    }
-    if (!postalCode.trim() || postalCode.trim().length < 5) {
-      next.postalCode = "Kode pos wajib 5 digit."
-    }
-    if (!selectedRate) {
-      next.rate = "Pilih salah satu layanan kurir."
-    }
-    if (!acceptedTerms) {
-      next.acceptedTerms = "Anda wajib menyetujui syarat & kebijakan video unboxing paket."
-    }
-    return next
-  }
+  const validate = (): CheckoutFormErrors =>
+    validateCheckoutForm({
+      customerName,
+      customerPhone,
+      customerEmail,
+      hasArea: selectedArea !== null,
+      streetAddress,
+      postalCode,
+      hasRate: selectedRate !== null,
+      acceptedTerms,
+    })
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()

@@ -47,6 +47,11 @@ jobs:
       - name: Lint storefront
         run: npm --workspace=@interdispo/storefront run lint -- --max-warnings=13
 
+      # Vitest: utils, checkout validation, components (jsdom) and the
+      # storefront -> proxy -> backend route contract.
+      - name: Storefront unit & contract tests
+        run: npm --workspace=@interdispo/storefront run test
+
       - name: Typecheck backend
         run: cd apps/backend && npx tsc --noEmit
 
