@@ -52,3 +52,6 @@ apps/backend/reports/
 
 # Playwright E2E output
 apps/e2e/reports/
+
+# k6 load-test output
+tests/load/results/

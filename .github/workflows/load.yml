@@ -1,0 +1,66 @@
+name: Load & Web Vitals (manual)
+
+# Manual only: load must run against an isolated / staging stack with mock providers, never production.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Medusa backend URL of the isolated/staging stack"
+        required: true
+      scenario:
+        description: "k6 scenario"
+        type: choice
+        options: [browse, checkout, spike, soak]
+        default: browse
+      vus:
+        description: "Peak virtual users"
+        default: "100"
+      hold:
+        description: "Hold duration (k6 format, e.g. 3m, 2h)"
+        default: "3m"
+      storefront_url:
+        description: "Storefront URL (production build) for Lighthouse; empty to skip"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v6
+      - uses: grafana/setup-k6-action@v1
+      - name: Run ${{ inputs.scenario }}
+        env:
+          LOAD_BASE_URL: ${{ inputs.base_url }}
+          LOAD_PUBLISHABLE_KEY: ${{ secrets.LOAD_PUBLISHABLE_KEY }}
+          LOAD_VUS: ${{ inputs.vus }}
+          LOAD_HOLD: ${{ inputs.hold }}
+        run: tests/load/run.sh "${{ inputs.scenario }}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: k6-${{ inputs.scenario }}-${{ github.run_id }}
+          path: tests/load/results
+          retention-days: 30
+
+  lighthouse:
+    if: ${{ inputs.storefront_url != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Lighthouse CI (mobile)
+        run: |
+          base="${{ inputs.storefront_url }}"
+          npx --yes @lhci/cli@0.15.x autorun --config=tests/load/lighthouserc.json \
+            --collect.url="$base/" --collect.url="$base/katalog" --collect.url="$base/checkout"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-${{ github.run_id }}
+          path: tests/load/results/lighthouse
