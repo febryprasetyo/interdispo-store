@@ -94,4 +94,17 @@ describe("product form payload: storefront fields", () => {
     expect(data.fields.isBestDeal).toBe(true)
     expect(data.fields.isBestSeller).toBe(true)
   })
+
+  test("storage_guide and warranty_policy are not sent on create or update", () => {
+    const result = buildProductPayloads(
+      input({}, { storage_guide: "legacy storage", warranty_policy: "legacy warranty" })
+    )
+    if (!result.ok) throw new Error(result.error)
+    const createMeta = result.createPayload.metadata as Record<string, unknown>
+    const updateMeta = result.updatePayload.metadata as Record<string, unknown>
+    expect("storage_guide" in createMeta).toBe(false)
+    expect("warranty_policy" in createMeta).toBe(false)
+    expect("storage_guide" in updateMeta).toBe(false)
+    expect("warranty_policy" in updateMeta).toBe(false)
+  })
 })

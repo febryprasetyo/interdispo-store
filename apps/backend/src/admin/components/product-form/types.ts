@@ -120,8 +120,6 @@ export interface ProductFormFields {
   sterilitas: string
   material: string
   requiresUnboxingVideo: boolean
-  storageGuide: string
-  warrantyPolicy: string
   /** Storefront "Penawaran Spesial" auto-selection flag (metadata.is_best_deal). */
   isBestDeal: boolean
   /** Storefront "Terlaris" ordering flag until sales data exists (metadata.is_best_seller). */

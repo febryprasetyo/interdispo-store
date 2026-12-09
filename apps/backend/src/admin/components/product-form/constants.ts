@@ -9,12 +9,6 @@ import type {
 
 export const CATALOG_PRODUCTS_ROUTE = "/app/catalog-products"
 
-export const DEFAULT_STORAGE_GUIDE =
-  "Simpan di tempat sejuk dan kering (suhu 15°C–30°C), terhindar dari paparan sinar matahari langsung dan kelembapan berlebih."
-
-export const DEFAULT_WARRANTY_POLICY =
-  "Garansi Ganti Baru (Wajib Video Unboxing Tanpa Jeda)"
-
 export const STERILITY_PRESETS = [
   "Non-Steril (Higienis)",
   "Steril (EO Gas)",
@@ -47,8 +41,6 @@ export const INITIAL_PRODUCT_FIELDS: ProductFormFields = {
   sterilitas: "Non-Steril (Higienis)",
   material: "",
   requiresUnboxingVideo: true,
-  storageGuide: DEFAULT_STORAGE_GUIDE,
-  warrantyPolicy: DEFAULT_WARRANTY_POLICY,
   isBestDeal: false,
   isBestSeller: false,
 }

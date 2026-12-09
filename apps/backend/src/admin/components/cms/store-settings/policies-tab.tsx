@@ -73,12 +73,12 @@ export function PoliciesTab({ value, disabled, onChange }: Props) {
 
       <SectionCard
         number={2}
-        title="Panduan Penyimpanan & Keamanan Bawaan"
-        subtitle="Dipakai di tab Spesifikasi & Panduan Penyimpanan halaman produk jika produk belum punya panduan sendiri."
+        title="Tab: Panduan Penyimpanan & Keamanan Medis"
+        subtitle="Konten global yang tampil seragam pada tab Panduan Penyimpanan di seluruh halaman produk."
       >
         <div className="flex flex-col gap-4">
           <CmsTextField
-            label="Panduan Penyimpanan Bawaan"
+            label="Panduan Penyimpanan Produk"
             multiline
             rows={3}
             value={value.defaultStorageGuide}
@@ -100,8 +100,8 @@ export function PoliciesTab({ value, disabled, onChange }: Props) {
 
       <SectionCard
         number={3}
-        title="Kebijakan Garansi & Video Unboxing Paket"
-        subtitle="Konten tab Garansi & Video Unboxing di halaman produk serta kotak persetujuan wajib di halaman Checkout."
+        title="Tab: Garansi & Video Unboxing Paket"
+        subtitle="Konten global yang tampil seragam pada tab Garansi & Video Unboxing di seluruh halaman produk serta kotak persetujuan Checkout."
       >
         <div className="flex flex-col gap-4">
           <CmsTextField

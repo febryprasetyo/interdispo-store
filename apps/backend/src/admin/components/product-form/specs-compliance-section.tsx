@@ -1,5 +1,13 @@
 import type { Dispatch, SetStateAction } from "react"
-import { PlusIcon, SectionCard, SpinnerIcon, ToggleSwitch, TrashIcon } from "../ui"
+import { navigateAdmin } from "../../lib/admin-navigation"
+import {
+  ArrowUpRightOnBox,
+  PlusIcon,
+  SectionCard,
+  SpinnerIcon,
+  ToggleSwitch,
+  TrashIcon,
+} from "../ui"
 import {
   INPUT_CLASS_NAME,
   INPUT_STYLE,
@@ -320,8 +328,8 @@ export function SpecsComplianceSection({
 
       <SectionCard
         number={6}
-        title="Spesifikasi & Tab Informasi Produk"
-        subtitle="Data spesifikasi teknis dan informasi tab yang ditampilkan langsung pada halaman detail produk."
+        title="Spesifikasi Teknis Produk"
+        subtitle="Tabel spesifikasi teknis yang ditampilkan pada halaman detail produk."
       >
         <div className="space-y-5">
           <div className="space-y-2.5">
@@ -376,30 +384,41 @@ export function SpecsComplianceSection({
             </div>
           </div>
 
-          <div>
-            <label className={LABEL_CLASS_NAME} style={{ color: "var(--id-text)" }}>
-              Tab: Panduan Penyimpanan
-            </label>
-            <textarea
-              rows={3}
-              value={fields.storageGuide}
-              onChange={(e) => onFieldChange("storageGuide", e.target.value)}
-              className={INPUT_CLASS_NAME}
-              style={INPUT_STYLE}
-            />
-          </div>
-
-          <div>
-            <label className={LABEL_CLASS_NAME} style={{ color: "var(--id-text)" }}>
-              Tab: Garansi &amp; Video Unboxing
-            </label>
-            <textarea
-              rows={2}
-              value={fields.warrantyPolicy}
-              onChange={(e) => onFieldChange("warrantyPolicy", e.target.value)}
-              className={INPUT_CLASS_NAME}
-              style={INPUT_STYLE}
-            />
+          <div
+            className="rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            style={{
+              backgroundColor: "var(--id-surface-subtle)",
+              borderColor: "var(--id-border)",
+            }}
+          >
+            <div className="space-y-1 text-xs" style={{ color: "var(--id-text-muted)" }}>
+              <div className="font-semibold" style={{ color: "var(--id-heading)" }}>
+                Panduan Penyimpanan &amp; Kebijakan Garansi Dikelola Global
+              </div>
+              <p className="leading-relaxed">
+                Konten{" "}
+                <strong style={{ color: "var(--id-text)" }}>Tab: Panduan Penyimpanan</strong> dan{" "}
+                <strong style={{ color: "var(--id-text)" }}>Tab: Garansi &amp; Video Unboxing</strong>{" "}
+                kini dikelola secara global untuk seluruh produk di{" "}
+                <strong style={{ color: "var(--id-text)" }}>
+                  Konten Storefront &rarr; Brand, Footer &amp; Kebijakan (Tab Kebijakan &amp; WhatsApp)
+                </strong>
+                .
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigateAdmin("/app/cms/store-settings")}
+              className="inline-flex items-center gap-1.5 shrink-0 px-3 py-2 rounded-lg border text-xs font-semibold transition-opacity hover:opacity-85"
+              style={{
+                borderColor: "var(--id-primary)",
+                color: "var(--id-primary)",
+                backgroundColor: "var(--id-surface)",
+              }}
+            >
+              Buka Pengaturan Kebijakan
+              <ArrowUpRightOnBox className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </SectionCard>

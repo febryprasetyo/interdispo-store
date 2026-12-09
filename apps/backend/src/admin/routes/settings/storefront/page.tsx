@@ -9,10 +9,13 @@ import {
   AdminKpiStrip,
   AdminPageHeader,
   ArrowPath,
+  ArrowUpRightOnBox,
   BuildingStorefront,
   DocumentText,
+  ShieldCheck,
 } from "../../../components/ui"
 import { useAdminAccess } from "../../../lib/admin-access"
+import { navigateAdmin } from "../../../lib/admin-navigation"
 
 function StorefrontHubContent() {
   const { can } = useAdminAccess()
@@ -50,7 +53,7 @@ function StorefrontHubContent() {
         badge="Konten Storefront"
         badgeIcon={<BuildingStorefront className="w-4 h-4" />}
         title="Ringkasan Konten Storefront"
-        subtitle="Pusat pengelolaan seluruh konten toko online: banner, promo, kategori, artikel, dan informasi lokasi toko. Perubahan langsung tampil di toko online."
+        subtitle="Pusat pengelolaan seluruh konten toko online: banner, promo, kategori, artikel, lokasi toko, serta Brand, Footer & Kebijakan global produk (Tab Panduan Penyimpanan & Garansi Video Unboxing)."
         actions={
           <Button variant="secondary" size="small" onClick={() => void load()}>
             <ArrowPath className="w-3.5 h-3.5" />
@@ -78,6 +81,43 @@ function StorefrontHubContent() {
         ]}
       />
       <CmsHubGrid overview={overview} />
+      <button
+        type="button"
+        onClick={() => navigateAdmin("/app/cms/store-settings")}
+        className="w-full text-left rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer transition-colors hover:border-[var(--id-primary)]"
+        style={{ backgroundColor: "var(--id-surface)", border: "1px solid var(--id-border)" }}
+      >
+        <div className="flex items-start gap-3">
+          <span
+            className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
+            style={{ backgroundColor: "var(--id-tint)", color: "var(--id-primary)" }}
+          >
+            <ShieldCheck className="w-4 h-4" />
+          </span>
+          <div>
+            <p className="text-sm font-bold" style={{ color: "var(--id-text)" }}>
+              Brand, Footer &amp; Kebijakan
+            </p>
+            <p className="text-xs mt-0.5 leading-relaxed" style={{ color: "var(--id-text-muted)" }}>
+              Identitas brand, footer, aturan checkout, serta konten global{" "}
+              <strong style={{ color: "var(--id-text)" }}>
+                Tab Panduan Penyimpanan &amp; Garansi Video Unboxing Produk
+              </strong>{" "}
+              yang tampil seragam di seluruh halaman produk.
+            </p>
+            <p className="text-[11px] mt-1.5" style={{ color: "var(--id-teal)" }}>
+              Tampil di: Semua Halaman Produk, Checkout &amp; Footer
+            </p>
+          </div>
+        </div>
+        <span
+          className="inline-flex items-center gap-1.5 text-xs font-semibold shrink-0"
+          style={{ color: "var(--id-primary)" }}
+        >
+          Kelola Pengaturan
+          <ArrowUpRightOnBox className="w-3.5 h-3.5" />
+        </span>
+      </button>
     </div>
   )
 }

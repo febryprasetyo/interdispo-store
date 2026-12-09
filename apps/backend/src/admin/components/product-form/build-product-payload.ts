@@ -1,6 +1,4 @@
 import {
-  DEFAULT_STORAGE_GUIDE,
-  DEFAULT_WARRANTY_POLICY,
   parseNumberOrNull,
   slugifyHandle,
   uid,
@@ -139,8 +137,14 @@ export function buildProductPayloads(
       ? `${lengthNum} × ${widthNum} × ${heightNum} cm`
       : undefined
 
+  const {
+    storage_guide: _ignoredStorageGuide,
+    warranty_policy: _ignoredWarrantyPolicy,
+    ...restPreservedMetadata
+  } = input.preservedMetadata
+
   const metadata: Record<string, unknown> = {
-    ...input.preservedMetadata,
+    ...restPreservedMetadata,
     short_name: fields.shortName.trim() || cleanTitle,
     is_best_deal: fields.isBestDeal,
     is_best_seller: fields.isBestSeller,
@@ -151,8 +155,6 @@ export function buildProductPayloads(
     material: fields.material.trim() || null,
     requires_unboxing_video: fields.requiresUnboxingVideo,
     specs: cleanSpecs,
-    storage_guide: fields.storageGuide.trim() || DEFAULT_STORAGE_GUIDE,
-    warranty_policy: fields.warrantyPolicy.trim() || DEFAULT_WARRANTY_POLICY,
     compare_at_price: comparePriceNum > 0 ? comparePriceNum : null,
     original_price: comparePriceNum > 0 ? comparePriceNum : null,
     discount_percent: firstDiscountedVariant?.discountPercent || 0,
@@ -344,14 +346,6 @@ export function extractProductInitialData(prod: ProductApiDetail) {
       typeof meta.requires_unboxing_video === "boolean"
         ? meta.requires_unboxing_video
         : true,
-    storageGuide:
-      typeof meta.storage_guide === "string" && meta.storage_guide.trim()
-        ? meta.storage_guide
-        : DEFAULT_STORAGE_GUIDE,
-    warrantyPolicy:
-      typeof meta.warranty_policy === "string" && meta.warranty_policy.trim()
-        ? meta.warranty_policy
-        : DEFAULT_WARRANTY_POLICY,
     isBestDeal: meta.is_best_deal === true || meta.is_best_deal === "true",
     isBestSeller: meta.is_best_seller === true || meta.is_best_seller === "true",
   }

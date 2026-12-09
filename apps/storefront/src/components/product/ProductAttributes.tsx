@@ -262,15 +262,11 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-[#EEF5FC] border border-slate-200 rounded-xl p-4">
                 <h3 className="text-sm font-bold text-[#01244D] mb-1.5">
-                  {product.storageGuide ? "Panduan Penyimpanan Produk" : "Suhu & Lingkungan Penyimpanan"}
+                  Panduan Penyimpanan Produk
                 </h3>
-                {product.storageGuide ? (
-                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{product.storageGuide}</p>
-                ) : (
-                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                    {policies.defaultStorageGuide}
-                  </p>
-                )}
+                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                  {policies.defaultStorageGuide}
+                </p>
               </div>
               <div className="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4">
                 <h3 className="text-sm font-bold text-[#01244D] mb-1.5">
@@ -307,12 +303,6 @@ export function ProductAttributes({ product }: ProductAttributesProps) {
                 </p>
               </div>
             </div>
-            {product.warrantyPolicy ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-4">
-                <h3 className="text-sm font-bold text-[#01244D] mb-1.5">Kebijakan Garansi Produk Ini</h3>
-                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{product.warrantyPolicy}</p>
-              </div>
-            ) : null}
             {policies.unboxingPolicyPoints.length > 0 && (
               <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
                 {policies.unboxingPolicyPoints.map((point, index) => (
