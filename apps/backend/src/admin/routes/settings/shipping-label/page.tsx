@@ -6,6 +6,7 @@ import {
   buildSampleShippingLabel,
   SAMPLE_COURIER_OPTIONS,
   type SampleCourierCode,
+  type SamplePreviewLogos,
 } from "../../../components/shipping/sample-shipping-label"
 import {
   DEFAULT_SHIPPING_LABEL_SETTINGS,
@@ -46,6 +47,7 @@ function ShippingLabelSettingsContent() {
 
   const [savedSettings, setSavedSettings] = useState<ShippingLabelSettings>(DEFAULT_SHIPPING_LABEL_SETTINGS)
   const [settings, setSettings] = useState<ShippingLabelSettings>(DEFAULT_SHIPPING_LABEL_SETTINGS)
+  const [previewLogos, setPreviewLogos] = useState<SamplePreviewLogos | undefined>(undefined)
   const [courierCode, setCourierCode] = useState<SampleCourierCode>("jne")
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -56,12 +58,19 @@ function ShippingLabelSettingsContent() {
     setFeedback(null)
     try {
       const res = await rbacFetch("/admin/settings/shipping-label")
-      const data = (await res.json().catch(() => ({}))) as { settings?: ShippingLabelSettings; message?: string }
+      const data = (await res.json().catch(() => ({}))) as {
+        settings?: ShippingLabelSettings
+        previewLogos?: SamplePreviewLogos
+        message?: string
+      }
       if (!res.ok || !data.settings) {
         throw new Error(data.message ?? "Gagal memuat pengaturan label pengiriman.")
       }
       setSavedSettings(data.settings)
       setSettings(data.settings)
+      if (data.previewLogos) {
+        setPreviewLogos(data.previewLogos)
+      }
     } catch (err) {
       setFeedback({
         type: "error",
@@ -76,7 +85,10 @@ function ShippingLabelSettingsContent() {
     void loadSettings()
   }, [loadSettings])
 
-  const sampleLabel = useMemo(() => buildSampleShippingLabel(courierCode), [courierCode])
+  const sampleLabel = useMemo(
+    () => buildSampleShippingLabel(courierCode, previewLogos),
+    [courierCode, previewLogos]
+  )
   const hasChanges = !areSettingsEqual(settings, savedSettings)
   const isDefault = areSettingsEqual(settings, DEFAULT_SHIPPING_LABEL_SETTINGS)
 

@@ -3,6 +3,11 @@ import type { ShippingLabelData } from "./shipping-label-modal"
 
 export type SampleCourierCode = "jne" | "jnt" | "sicepat" | "gojek" | "anteraja"
 
+export interface SamplePreviewLogos {
+  brandLogoUrl?: string | null
+  courierLogos?: Partial<Record<SampleCourierCode, string | null>>
+}
+
 export interface SampleCourierOption {
   code: SampleCourierCode
   label: string
@@ -87,7 +92,8 @@ const SAMPLE_ITEMS = [
  * and sample PDF printing.
  */
 export function buildSampleShippingLabel(
-  courierCode: SampleCourierCode = "jne"
+  courierCode: SampleCourierCode = "jne",
+  previewLogos?: SamplePreviewLogos
 ): ShippingLabelData {
   const preset =
     SAMPLE_COURIER_OPTIONS.find((opt) => opt.code === courierCode) ??
@@ -108,8 +114,9 @@ export function buildSampleShippingLabel(
     trackingId: preset.waybillId,
     courierCode: preset.code,
     courierName: preset.courierName,
-    courierLogoUrl: resolveAdminCourierIconUrl(preset.code, null),
-    brandLogoUrl: "/static/logo-interdispo.png",
+    courierLogoUrl:
+      previewLogos?.courierLogos?.[preset.code] ?? resolveAdminCourierIconUrl(preset.code, null),
+    brandLogoUrl: previewLogos?.brandLogoUrl ?? null,
     serviceName: preset.serviceName,
     shippingFee: preset.shippingFee,
     insuranceFee: preset.insuranceFee,
