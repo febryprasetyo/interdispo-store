@@ -7,6 +7,11 @@ import { ProductGallery } from "@/components/product/ProductGallery"
 import { ProductPurchaseBox } from "@/components/product/ProductPurchaseBox"
 import { ProductAttributes } from "@/components/product/ProductAttributes"
 import { ProductCard } from "@/components/product/ProductCard"
+import type { BreadcrumbItem } from "@/components/ui"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { buildPageMetadata } from "@/lib/seo/metadata"
+import { productJsonLd } from "@/lib/seo/jsonld/product"
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>
@@ -24,13 +29,16 @@ export async function generateMetadata({
   if (!data) {
     return {
       title: "Produk Tidak Ditemukan",
+      robots: { index: false },
     }
   }
 
   const { product } = data
 
-  return {
+  return buildPageMetadata({
     title: product.title,
+    path: `/produk/${slug}`,
+    images: product.images.slice(0, 4),
     description: [
       `${product.shortName} (${product.metadata.kemasan_unit})`,
       product.metadata.nie_akd_akl,
@@ -38,7 +46,7 @@ export async function generateMetadata({
     ]
       .filter(Boolean)
       .join(" — "),
-  }
+  })
 }
 
 export default async function ProductDetailPage({
@@ -59,8 +67,24 @@ export default async function ProductDetailPage({
     (item) => item.categorySlug === product.categorySlug
   )
 
+  const breadcrumbItems: BreadcrumbItem[] = [
+    { label: "Beranda", href: "/" },
+    { label: "Katalog", href: "/katalog" },
+    {
+      label: product.categoryName,
+      href: `/katalog?kategori=${product.categorySlug}`,
+    },
+    { label: product.shortName },
+  ]
+
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-28 lg:pb-16">
+      <JsonLd
+        data={[
+          productJsonLd(product),
+          breadcrumbJsonLd(breadcrumbItems),
+        ].filter((item): item is NonNullable<typeof item> => item !== null)}
+      />
       {/* Breadcrumb Bar */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
