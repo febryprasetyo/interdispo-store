@@ -102,12 +102,12 @@ export function Header({ categories }: { categories: Category[] }) {
             <button
               type="button"
               onClick={openDrawer}
+              title="Keranjang belanja"
               aria-label={`Buka keranjang belanja, ${totalItems} item`}
-              className="relative inline-flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:min-h-[44px] sm:min-w-[44px] sm:px-3.5 sm:py-2 rounded-lg text-[#0F172A] hover:bg-slate-100 sm:bg-[#014EA2] sm:hover:bg-[#01244D] sm:text-white font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2]"
+              className="relative inline-flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-lg text-[#0F172A] hover:bg-slate-100 hover:text-[#014EA2] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2]"
             >
-              <ShoppingCart className="w-5 h-5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Keranjang</span>
-              <span className="absolute -top-0.5 -right-0.5 sm:static min-w-[18px] h-[18px] sm:min-w-0 sm:h-auto px-1 sm:px-1.5 sm:py-0.5 rounded-full bg-[#DD0E1A] text-white font-mono text-[10px] leading-none tabular-nums flex items-center justify-center">
+              <ShoppingCart className="w-5 h-5 shrink-0" aria-hidden="true" />
+              <span className="absolute -top-0.5 -right-0.5 sm:top-0.5 sm:right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DD0E1A] text-white font-mono text-[10px] font-bold leading-none tabular-nums flex items-center justify-center">
                 {totalItems}
               </span>
             </button>
