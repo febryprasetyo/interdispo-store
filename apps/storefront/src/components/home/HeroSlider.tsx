@@ -76,11 +76,11 @@ export function HeroSlider({ slides, autoplayMs }: HeroSliderProps) {
       aria-label={`Banner Utama ${storeName}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative"
+      className="relative -mx-4 sm:mx-0"
     >
       <h1 className="sr-only">{slide.title || storeName}</h1>
 
-      <div className="relative w-full aspect-[2/1] rounded-2xl overflow-hidden bg-[#EEF5FC] shadow-sm">
+      <div className="relative w-full aspect-[2/1] rounded-none sm:rounded-2xl overflow-hidden bg-[#EEF5FC] sm:shadow-sm">
         {href ? (
           isExternalHref(href) ? (
             <a

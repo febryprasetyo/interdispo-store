@@ -14,8 +14,8 @@ export default async function HomePage() {
   const data = await storefrontServerApi.getHomepage()
 
   return (
-    <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 space-y-9 sm:space-y-10">
-      {/* 1. Full-Width 3-Slide Flat Solid Hero Slider */}
+    <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-6 sm:py-7 space-y-6 sm:space-y-10">
+      {/* 1. Full-Width Pure Full-Image 2:1 Hero Slider (full-bleed on mobile) */}
       <HeroSlider slides={data.heroSlides} autoplayMs={data.heroAutoplayMs} />
 
       {/* 2. 4 Clinical Trust Pillars */}

@@ -40,7 +40,7 @@ export function Header({ categories }: { categories: Category[] }) {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
-        <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 md:py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 lg:gap-5">
+        <div className="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8 py-2 md:py-3 flex flex-nowrap items-center justify-between gap-2 sm:gap-3 lg:gap-5">
           <Link
             href="/"
             className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2] rounded-lg"
@@ -49,17 +49,17 @@ export function Header({ categories }: { categories: Category[] }) {
             <img
               src={branding.logoUrl}
               alt={branding.logoAlt || branding.storeName}
-              className="h-8 sm:h-10 w-auto max-w-[150px] sm:max-w-none object-contain shrink-0"
+              className="h-7 sm:h-9 md:h-10 w-auto max-w-[82px] sm:max-w-[150px] md:max-w-none object-contain shrink-0"
             />
           </Link>
 
           <CategoryDropdown categories={categories} />
 
-          <div className="order-last basis-full md:order-none md:basis-auto flex-1 min-w-0 md:flex">
+          <div className="flex-1 min-w-0 flex">
             <InstantSearchBar />
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 text-xs font-semibold">
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0 text-xs font-semibold">
             {user ? (
               <AccountDropdown
                 userName={user.name}
@@ -90,11 +90,11 @@ export function Header({ categories }: { categories: Category[] }) {
               type="button"
               onClick={openDrawer}
               aria-label={`Buka keranjang belanja, ${totalItems} item`}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-lg bg-[#014EA2] hover:bg-[#01244D] text-white font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2]"
+              className="relative inline-flex items-center justify-center gap-2 w-9 h-9 sm:w-auto sm:h-auto sm:min-h-[44px] sm:min-w-[44px] sm:px-3.5 sm:py-2 rounded-lg text-[#0F172A] hover:bg-slate-100 sm:bg-[#014EA2] sm:hover:bg-[#01244D] sm:text-white font-bold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2]"
             >
-              <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <ShoppingCart className="w-5 h-5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Keranjang</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-[#DD0E1A] font-mono text-[10px] leading-none tabular-nums">
+              <span className="absolute -top-0.5 -right-0.5 sm:static min-w-[18px] h-[18px] sm:min-w-0 sm:h-auto px-1 sm:px-1.5 sm:py-0.5 rounded-full bg-[#DD0E1A] text-white font-mono text-[10px] leading-none tabular-nums flex items-center justify-center">
                 {totalItems}
               </span>
             </button>
@@ -104,7 +104,7 @@ export function Header({ categories }: { categories: Category[] }) {
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
               aria-label="Buka menu kategori"
               aria-expanded={isMobileMenuOpen}
-              className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>

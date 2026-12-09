@@ -101,12 +101,12 @@ export function InstantSearchBar() {
       <form
         onSubmit={handleSubmit}
         role="search"
-        className="relative flex items-center bg-[#F6F9FC] border border-[#CBD5E1] rounded-lg pl-3.5 pr-1.5 py-1 focus-within:bg-white focus-within:border-[#014EA2] focus-within:ring-2 focus-within:ring-[#014EA2]/20 transition-colors"
+        className="relative flex items-center bg-white md:bg-[#F6F9FC] border border-[#CBD5E1] rounded-lg pl-2.5 pr-1.5 py-0.5 md:pl-3.5 md:pr-1.5 md:py-1 focus-within:bg-white focus-within:border-[#014EA2] focus-within:ring-2 focus-within:ring-[#014EA2]/20 transition-colors"
       >
         <label htmlFor="storefront-search" className="sr-only">
           Cari masker 3-ply, spuit 3ml, kasa steril, infus set, underpad
         </label>
-        <Search className="w-4 h-4 text-[#64748B] shrink-0 mr-2.5" aria-hidden="true" />
+        <Search className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#64748B] shrink-0 mr-1.5 md:mr-2.5" aria-hidden="true" />
         <input
           ref={inputRef}
           id="storefront-search"
@@ -117,9 +117,9 @@ export function InstantSearchBar() {
             setQuery(e.target.value)
             setIsOpen(true)
           }}
-          placeholder="Cari masker 3-ply, spuit 3ml, kasa steril, infus set, underpad..."
+          placeholder="Cari produk medis..."
           autoComplete="off"
-          className="w-full min-h-[36px] bg-transparent text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+          className="w-full min-w-0 min-h-[34px] md:min-h-[36px] bg-transparent text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query.length > 0 && (
           <button
@@ -129,14 +129,14 @@ export function InstantSearchBar() {
               setIsOpen(false)
             }}
             aria-label="Hapus pencarian"
-            className="p-1.5 text-slate-400 hover:text-slate-700 mr-1"
+            className="p-1 md:p-1.5 text-slate-400 hover:text-slate-700 mr-0.5 md:mr-1"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5 md:w-4 md:h-4" />
           </button>
         )}
         <button
           type="submit"
-          className="min-h-[36px] px-4 rounded-md bg-[#048987] hover:bg-[#014EA2] text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+          className="min-h-[32px] px-1.5 md:min-h-[36px] md:px-4 rounded-md bg-transparent md:bg-[#048987] md:hover:bg-[#014EA2] text-[#014EA2] md:text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
         >
           Cari
         </button>
@@ -146,7 +146,7 @@ export function InstantSearchBar() {
         <div
           role="listbox"
           aria-label="Hasil pencarian cepat"
-          className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50"
+          className="fixed left-3 right-3 top-[56px] md:absolute md:left-0 md:right-0 md:top-full md:mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50"
         >
           {searchResults.length > 0 ? (
             <>
