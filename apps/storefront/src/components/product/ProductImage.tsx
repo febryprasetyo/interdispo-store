@@ -1,3 +1,4 @@
+import Image from "next/image"
 import { ImageOff } from "lucide-react"
 
 export interface ProductImageProps {
@@ -23,5 +24,15 @@ export function ProductImage({ src, alt, className = "" }: ProductImageProps) {
       </div>
     )
   }
-  return <img src={src} alt={alt} className={className} />
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={0}
+      height={0}
+      sizes="100vw"
+      unoptimized
+      className={className}
+    />
+  )
 }

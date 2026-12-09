@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import type { Category, StoreConfigResponse, StoreNavLinkItem } from "@/lib/api/types"
 import { useCmsContact, useWhatsAppHref } from "@/context/CmsContactContext"
@@ -40,9 +41,13 @@ export function Footer({ categories, storeConfig }: FooterProps) {
         {/* Col 1: Brand Logo & Description */}
         <div className="md:col-span-6 lg:col-span-4 space-y-3">
           <div className="inline-block bg-white px-3 py-1.5 rounded-lg">
-            <img
+            <Image
               src={branding.logoUrl}
               alt={branding.logoAlt || branding.storeName}
+              width={0}
+              height={0}
+              sizes="160px"
+              unoptimized
               className="h-6 w-auto object-contain"
             />
           </div>
@@ -136,11 +141,16 @@ export function Footer({ categories, storeConfig }: FooterProps) {
                         title={sp.label}
                         className="h-7 w-11 rounded-lg bg-white px-1.5 py-1 flex items-center justify-center shrink-0 shadow-sm"
                       >
-                        <img
-                          src={iconUrl}
-                          alt={sp.label}
-                          className="w-full h-full object-contain"
-                        />
+                        <span className="relative block w-full h-full">
+                          <Image
+                            src={iconUrl}
+                            alt={sp.label}
+                            fill
+                            unoptimized
+                            sizes="44px"
+                            className="object-contain"
+                          />
+                        </span>
                       </span>
                     )
                   }
@@ -174,11 +184,16 @@ export function Footer({ categories, storeConfig }: FooterProps) {
                     aria-label={`Buka ${branding.storeName} Official Store di ${mp.name}`}
                     className="h-7 w-7 rounded-lg bg-white hover:bg-slate-100 p-1 flex items-center justify-center transition-colors shrink-0 shadow-sm"
                   >
-                    <img
-                      src={mp.icon_url}
-                      alt={mp.name}
-                      className="w-full h-full object-contain"
-                    />
+                    <span className="relative block w-full h-full">
+                      <Image
+                        src={mp.icon_url}
+                        alt={mp.name}
+                        fill
+                        unoptimized
+                        sizes="28px"
+                        className="object-contain"
+                      />
+                    </span>
                   </a>
                 ))}
               </div>

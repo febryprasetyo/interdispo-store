@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
@@ -61,10 +63,14 @@ export function HeroSlider({ slides, autoplayMs }: HeroSliderProps) {
       </span>
     </div>
   ) : (
-    <img
+    <Image
       src={slide.imgSrc}
       alt={altText}
-      fetchPriority={activeIndex === 0 ? "high" : "auto"}
+      width={0}
+      height={0}
+      sizes="100vw"
+      unoptimized
+      priority={activeIndex === 0}
       className="w-full h-full object-cover block select-none"
       onError={() => setBrokenImages((prev) => ({ ...prev, [slide.id]: true }))}
     />

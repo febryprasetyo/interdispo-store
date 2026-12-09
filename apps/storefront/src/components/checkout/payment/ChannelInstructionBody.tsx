@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 import { useState } from "react"
 import { Check, Clock, Copy, Download, ExternalLink } from "lucide-react"
 import type { PaymentChannel, PaymentInstruction } from "@/lib/api/types"
@@ -220,11 +222,12 @@ export function ChannelInstructionBody({
             {storeName}
           </p>
           {/* Gambar QR resmi dari Midtrans (actions.generate-qr-code). */}
-          <img
+          <Image
             src={qrCodeUrl}
             alt={`Kode QRIS untuk pesanan ${displayId}`}
             width={220}
             height={220}
+            unoptimized
             className="mx-auto h-[220px] w-[220px] object-contain"
           />
           <p className="mt-2 font-mono text-sm font-bold tabular-nums text-[#014EA2]">
@@ -304,11 +307,12 @@ export function ChannelInstructionBody({
               {deeplinkUrl ? "Atau scan kode QR dari HP Anda:" : `Scan kode QR dengan aplikasi ${walletName}:`}
             </p>
             <div className="mx-auto w-fit rounded-xl border border-slate-200 bg-white p-3">
-              <img
+              <Image
                 src={qrCodeUrl}
                 alt={`Kode QR ${walletName} untuk pesanan ${displayId}`}
                 width={200}
                 height={200}
+                unoptimized
                 className="h-[200px] w-[200px] object-contain"
               />
             </div>

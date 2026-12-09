@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 import { useMemo, useState } from "react"
 import { AlertCircle, ChevronRight, Loader2, ShieldCheck, Truck, Zap } from "lucide-react"
 import type { ProviderMode } from "@interdispo/shared-types"
@@ -154,11 +156,16 @@ export function CheckoutShippingSelector({
                 <div className="flex items-center gap-2.5 min-w-0">
                   {selectedIconUrl ? (
                     <span className="h-8 w-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
-                      <img
-                        src={selectedIconUrl}
-                        alt={selectedRate.courier_name}
-                        className="w-full h-full object-contain"
-                      />
+                      <span className="relative block w-full h-full">
+                        <Image
+                          src={selectedIconUrl}
+                          alt={selectedRate.courier_name}
+                          fill
+                          unoptimized
+                          sizes="40px"
+                          className="object-contain"
+                        />
+                      </span>
                     </span>
                   ) : (
                     <span className="h-8 w-8 rounded-lg bg-[#EEF5FC] flex items-center justify-center shrink-0">

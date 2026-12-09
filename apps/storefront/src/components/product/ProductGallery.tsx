@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 import { useEffect, useState } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import type { Product } from "@/lib/data/types"
@@ -66,11 +68,11 @@ export function ProductGallery({ product }: ProductGalleryProps) {
                   onClick={() => setActiveImage(idx)}
                   aria-label={`Foto ${idx + 1}`}
                   aria-current={idx === activeImage ? "true" : undefined}
-                  className={`w-16 h-16 shrink-0 rounded-lg border-2 overflow-hidden bg-slate-50 transition-colors ${
+                  className={`relative w-16 h-16 shrink-0 rounded-lg border-2 overflow-hidden bg-slate-50 transition-colors ${
                     idx === activeImage ? "border-[#014EA2]" : "border-slate-200 hover:border-[#014EA2]/50"
                   }`}
                 >
-                  <img src={src} alt="" className="w-full h-full object-cover" />
+                  <Image src={src} alt="" fill unoptimized sizes="64px" className="object-cover" />
                 </button>
               ))}
             </div>
@@ -166,13 +168,13 @@ export function ProductGallery({ product }: ProductGalleryProps) {
                           onClick={() => setActiveImage(idx)}
                           aria-label={`Pilih foto ${idx + 1}`}
                           aria-current={idx === activeImage ? "true" : undefined}
-                          className={`w-16 h-16 md:w-full md:h-auto md:aspect-square shrink-0 rounded-xl border-2 overflow-hidden bg-slate-50 transition-colors ${
+                          className={`relative w-16 h-16 md:w-full md:h-auto md:aspect-square shrink-0 rounded-xl border-2 overflow-hidden bg-slate-50 transition-colors ${
                             idx === activeImage
                               ? "border-[#014EA2] ring-2 ring-[#014EA2]/20"
                               : "border-slate-200 hover:border-[#014EA2]/50"
                           }`}
                         >
-                          <img src={src} alt="" className="w-full h-full object-cover" />
+                          <Image src={src} alt="" fill unoptimized sizes="96px" className="object-cover" />
                         </button>
                       ))}
                     </div>

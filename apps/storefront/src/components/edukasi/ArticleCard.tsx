@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import type { CmsArticleRecord } from "@/lib/api/types"
 import { formatArticleDate } from "@/lib/cms/article-format"
@@ -12,7 +13,14 @@ export function ArticleCard({ article }: { article: CmsArticleRecord }) {
     >
       <div>
         <div className="relative aspect-[16/9] overflow-hidden bg-[#EEF5FC]">
-          <img src={article.coverImage} alt={article.title} className="w-full h-full object-cover" />
+          <Image
+            src={article.coverImage}
+            alt={article.title}
+            fill
+            unoptimized
+            sizes="(max-width: 768px) 100vw, 33vw"
+            className="object-cover"
+          />
           <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ backgroundColor: article.tagColor }}>
             {article.tag}
           </span>

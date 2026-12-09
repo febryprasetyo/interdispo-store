@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 import { Check, Package, Truck, X, Zap } from "lucide-react"
 import type { BiteshipRateOption } from "@/lib/data/types"
 import { formatRupiah } from "@/lib/data/format"
@@ -109,11 +111,16 @@ export function ShippingMethodModal({
                 <div className="flex items-center gap-3 min-w-0">
                   {courierIconUrl ? (
                     <span className="h-8 w-10 rounded-lg bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
-                      <img
-                        src={courierIconUrl}
-                        alt={rate.courier_name}
-                        className="w-full h-full object-contain"
-                      />
+                      <span className="relative block w-full h-full">
+                        <Image
+                          src={courierIconUrl}
+                          alt={rate.courier_name}
+                          fill
+                          unoptimized
+                          sizes="40px"
+                          className="object-contain"
+                        />
+                      </span>
                     </span>
                   ) : (
                     <span className="h-8 w-8 rounded-lg bg-[#EEF5FC] flex items-center justify-center shrink-0">

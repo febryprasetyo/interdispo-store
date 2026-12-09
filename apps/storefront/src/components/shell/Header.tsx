@@ -1,5 +1,7 @@
 "use client"
 
+import Image from "next/image"
+
 import { useState, useCallback } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -47,9 +49,14 @@ export function Header({ categories }: { categories: Category[] }) {
             className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2] rounded-lg"
             aria-label={`${branding.storeName} Beranda`}
           >
-            <img
+            <Image
               src={branding.logoUrl}
               alt={branding.logoAlt || branding.storeName}
+              width={0}
+              height={0}
+              sizes="160px"
+              unoptimized
+              priority
               className="h-7 sm:h-9 md:h-10 w-auto max-w-[82px] sm:max-w-[150px] md:max-w-none object-contain shrink-0"
             />
           </Link>

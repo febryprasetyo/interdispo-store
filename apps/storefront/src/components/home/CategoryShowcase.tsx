@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import type { Product } from "@/lib/data/types"
 import { ProductCard } from "@/components/product/ProductCard"
@@ -88,12 +89,13 @@ export function CategoryShowcase({
         <div
           className={`w-full lg:w-[404px] h-[232px] shrink-0 relative rounded-2xl overflow-hidden border ${st.border}`}
         >
-          <img
+          <Image
             src={bannerImage}
             alt={sectionTitle}
-            width={404}
-            height={232}
-            className="absolute inset-0 w-full h-full object-cover object-right"
+            fill
+            unoptimized
+            sizes="(max-width: 1024px) 100vw, 404px"
+            className="object-cover object-right"
           />
           <div className="relative z-10 h-full px-6 py-6 flex items-center">
             <div className="flex flex-col items-start gap-3.5 max-w-[54%]">
