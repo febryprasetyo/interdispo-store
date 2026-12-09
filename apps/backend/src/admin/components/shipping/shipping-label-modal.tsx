@@ -14,6 +14,8 @@ export interface ShippingLabelData {
   trackingId: string | null
   courierCode: string
   courierName: string
+  courierLogoUrl?: string | null
+  brandLogoUrl?: string | null
   serviceName: string
   shippingFee: number
   insuranceFee: number
@@ -78,6 +80,13 @@ export function ShippingLabelModal({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [paperSize, setPaperSize] = useState<"thermal" | "a4">("thermal")
+  const [courierLogoFailed, setCourierLogoFailed] = useState(false)
+  const [brandLogoFailed, setBrandLogoFailed] = useState(false)
+
+  useEffect(() => {
+    setCourierLogoFailed(false)
+    setBrandLogoFailed(false)
+  }, [label?.orderId, label?.courierLogoUrl, label?.brandLogoUrl])
 
   useEffect(() => {
     if (!orderId) {
@@ -198,17 +207,37 @@ export function ShippingLabelModal({
 
       {label && !loading && (
         <div className="mx-auto max-w-lg border-2 border-black bg-white text-black text-xs leading-snug">
-          <div className="flex items-center justify-between border-b-2 border-black px-3 py-2">
-            <div>
-              <div className="text-base font-black tracking-wide">INTERDISPO</div>
-              <div className="text-[10px] font-semibold">Perlengkapan &amp; Produk Medis</div>
-            </div>
-            <div className="text-right">
-              <div className="text-sm font-extrabold uppercase">
-                {label.courierName} - {label.serviceName}
+          <div className="flex items-center justify-between gap-3 border-b-2 border-black px-3 py-2.5">
+            <div className="flex flex-col items-start gap-1 min-w-0">
+              {label.courierLogoUrl && !courierLogoFailed ? (
+                <img
+                  src={label.courierLogoUrl}
+                  alt={label.courierName}
+                  onError={() => setCourierLogoFailed(true)}
+                  className="h-10 max-w-[150px] w-auto object-contain object-left block"
+                />
+              ) : (
+                <div className="inline-block border-2 border-black px-2 py-0.5 text-sm font-black uppercase tracking-wide">
+                  {label.courierName}
+                </div>
+              )}
+              <div className="text-[10px] font-bold uppercase text-neutral-700 leading-tight">
+                {label.serviceName}
+                {label.routingCode ? ` • Rute: ${label.routingCode}` : ""}
               </div>
-              {label.routingCode && (
-                <div className="text-[10px] font-bold">Kode Rute: {label.routingCode}</div>
+            </div>
+            <div className="flex items-center justify-end shrink-0">
+              {label.brandLogoUrl && !brandLogoFailed ? (
+                <img
+                  src={label.brandLogoUrl}
+                  alt="Interdispo"
+                  onError={() => setBrandLogoFailed(true)}
+                  className="h-8 max-w-[140px] w-auto object-contain object-right block"
+                />
+              ) : (
+                <div className="text-right">
+                  <div className="text-base font-black tracking-wide">INTERDISPO</div>
+                </div>
               )}
             </div>
           </div>

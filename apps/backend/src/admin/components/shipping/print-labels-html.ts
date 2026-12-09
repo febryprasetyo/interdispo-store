@@ -10,6 +10,22 @@ function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;")
 }
 
+function resolvePrintableImageUrl(url: string | null | undefined): string | null {
+  const trimmed = (url ?? "").trim()
+  if (!trimmed) return null
+  if (
+    trimmed.startsWith("data:") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://")
+  ) {
+    return trimmed
+  }
+  if (typeof window !== "undefined" && trimmed.startsWith("/")) {
+    return `${window.location.origin}${trimmed}`
+  }
+  return trimmed
+}
+
 function renderSingleLabelHtml(
   label: ShippingLabelData,
   paperSize: "thermal" | "a4"
@@ -36,18 +52,22 @@ function renderSingleLabelHtml(
     )
     .join("")
 
+  const courierLogoSrc = resolvePrintableImageUrl(label.courierLogoUrl)
+  const brandLogoSrc = resolvePrintableImageUrl(label.brandLogoUrl)
+
+  const courierHeaderHtml = courierLogoSrc
+    ? `<img class="courier-logo" src="${escapeHtml(courierLogoSrc)}" alt="${escapeHtml(label.courierName)}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span class="courier-fallback" style="display:none">${escapeHtml(label.courierName)}</span>`
+    : `<span class="courier-fallback">${escapeHtml(label.courierName)}</span>`
+
+  const brandHeaderHtml = brandLogoSrc
+    ? `<img class="brand-logo" src="${escapeHtml(brandLogoSrc)}" alt="Interdispo" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" /><span class="brand-fallback" style="display:none">INTERDISPO</span>`
+    : `<span class="brand-fallback">INTERDISPO</span>`
+
   return `<div class="label-page">
   <div class="label">
     <div class="row header">
-      <div class="courier-left">
-        <div class="courier-name">${escapeHtml(label.courierName)}</div>
-        <div class="courier-svc">${escapeHtml(label.serviceName)}</div>
-      </div>
-      <div class="brand-center">
-        <div class="brand">INTERDISPO</div>
-        <div class="sub">interdispo.id</div>
-      </div>
-      <div class="header-right"></div>
+      <div class="header-courier">${courierHeaderHtml}</div>
+      <div class="header-brand">${brandHeaderHtml}</div>
     </div>
 
     <div class="row center">
@@ -136,7 +156,7 @@ export function openBatchPrintWindow(
 <title>Cetak ${labels.length} Resi Pengiriman - Interdispo</title>
 <style>
   ${pageCss}
-  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; color: #000; }
+  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .label-page { page-break-after: always; break-after: page; overflow: hidden; }
   .label-page:last-child { page-break-after: auto; break-after: auto; }
   .label {
@@ -150,14 +170,13 @@ export function openBatchPrintWindow(
   }
   .row { border-bottom: 1.5px solid #000; padding: ${isThermal ? "5px 7px" : "7px 10px"}; }
   .row:last-child { border-bottom: none; }
-  .header { display: flex; align-items: center; justify-content: space-between; }
-  .courier-left { width: 28%; }
-  .courier-name { font-size: ${isThermal ? "12px" : "14px"}; font-weight: 900; text-transform: uppercase; color: #b91c1c; }
-  .courier-svc { font-size: ${isThermal ? "8.5px" : "10px"}; font-weight: 700; text-transform: uppercase; }
-  .brand-center { text-align: center; flex: 1; }
-  .brand { font-size: ${isThermal ? "18px" : "22px"}; font-weight: 900; letter-spacing: 0.5px; color: #01244D; }
-  .header-right { width: 28%; }
-  .sub { font-size: ${isThermal ? "8.5px" : "10px"}; font-weight: 700; }
+  .header { display: flex; align-items: center; justify-content: space-between; gap: ${isThermal ? "8px" : "12px"}; min-height: ${isThermal ? "46px" : "58px"}; }
+  .header-courier { display: flex; align-items: center; justify-content: flex-start; max-width: 52%; }
+  .header-brand { display: flex; align-items: center; justify-content: flex-end; max-width: 46%; }
+  .courier-logo { display: block; max-height: ${isThermal ? "36px" : "46px"}; max-width: ${isThermal ? "125px" : "170px"}; width: auto; height: auto; object-fit: contain; object-position: left center; }
+  .brand-logo { display: block; max-height: ${isThermal ? "26px" : "34px"}; max-width: ${isThermal ? "115px" : "155px"}; width: auto; height: auto; object-fit: contain; object-position: right center; }
+  .courier-fallback { display: inline-block; border: 1.5px solid #000; padding: ${isThermal ? "2px 6px" : "3px 8px"}; font-size: ${isThermal ? "12px" : "15px"}; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px; }
+  .brand-fallback { display: inline-block; font-size: ${isThermal ? "16px" : "20px"}; font-weight: 900; letter-spacing: 0.5px; color: #01244D; }
   .center { text-align: center; }
   .waybill-text { margin-top: 4px; font-size: ${isThermal ? "11px" : "13px"}; font-weight: 600; }
   .grid2 { display: flex; border-bottom: 1.5px solid #000; }

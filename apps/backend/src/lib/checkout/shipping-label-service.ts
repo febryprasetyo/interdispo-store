@@ -4,6 +4,10 @@ import {
   resolveWarehouseOrigin,
   type ShipmentDbRow,
 } from "../providers/biteship"
+import {
+  resolveLabelBrandLogoUrl,
+  resolveLabelCourierLogoUrl,
+} from "./shipping-label-logos"
 
 export interface ShippingLabelItem {
   title: string
@@ -21,6 +25,8 @@ export interface ShippingLabelPayload {
   trackingId: string | null
   courierCode: string
   courierName: string
+  courierLogoUrl: string | null
+  brandLogoUrl: string | null
   serviceName: string
   shippingFee: number
   insuranceFee: number
@@ -179,6 +185,8 @@ export async function buildShippingLabelsForOrders(
       trackingId: liveDetail?.courier?.tracking_id ?? null,
       courierCode: ship.courier_code,
       courierName: ship.courier_name,
+      courierLogoUrl: resolveLabelCourierLogoUrl(ship.courier_code, ship.courier_name),
+      brandLogoUrl: resolveLabelBrandLogoUrl(),
       serviceName: ship.service_name,
       shippingFee:
         liveDetail?.courier?.shipment_fee ?? Math.round(Number(ship.shipping_fee)),
