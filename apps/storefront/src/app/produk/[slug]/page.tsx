@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { buildPageMetadata } from "@/lib/seo/metadata"
 import { productJsonLd } from "@/lib/seo/jsonld/product"
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
+import { getSeoShell } from "@/lib/seo/page-data"
 import { categoryHref } from "@/lib/seo/category-href"
 
 interface ProductDetailPageProps {
@@ -36,6 +37,7 @@ export async function generateMetadata({
   }
 
   const { product } = data
+  const { branding } = await getSeoShell()
 
   const seoTitle = product.seoTitle?.trim()
   const seoDescription = product.seoDescription?.trim()
@@ -44,6 +46,8 @@ export async function generateMetadata({
     title: seoTitle || product.title,
     path: `/produk/${slug}`,
     images: product.images.slice(0, 4),
+    siteName: branding.storeName,
+    fallbackImage: branding.logoUrl || undefined,
     description:
       seoDescription ||
       [

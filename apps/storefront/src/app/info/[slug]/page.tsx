@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: page.seoDescription || undefined,
     path: `/info/${slug}`,
     siteName: branding.storeName,
+    fallbackImage: branding.logoUrl || undefined,
   })
   return { ...base, title: page.seoTitle ? { absolute: page.seoTitle } : page.title }
 }

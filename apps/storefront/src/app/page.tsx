@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic"
 
 export async function generateMetadata(): Promise<Metadata> {
   const { branding } = await getSeoShell()
-  return buildPageMetadata({ path: "/", siteName: branding.storeName })
+  return buildPageMetadata({ path: "/", siteName: branding.storeName, fallbackImage: branding.logoUrl || undefined })
 }
 
 export default async function HomePage() {

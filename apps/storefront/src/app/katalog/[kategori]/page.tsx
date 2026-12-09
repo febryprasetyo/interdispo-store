@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     description: category.seoDescription?.trim() || category.description || undefined,
     path: categoryHref(category.slug),
     siteName: branding.storeName,
+    fallbackImage: branding.logoUrl || undefined,
   })
 }
 

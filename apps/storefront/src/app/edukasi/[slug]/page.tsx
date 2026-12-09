@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     images: article.coverImage ? [article.coverImage] : [],
     type: "article",
     siteName: branding.storeName,
+    fallbackImage: branding.logoUrl || undefined,
   })
   return {
     ...base,

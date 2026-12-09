@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: edu.seoDescription || undefined,
     path: "/edukasi",
     siteName: settings.branding.storeName,
+    fallbackImage: settings.branding.logoUrl || undefined,
   })
   return { ...base, title: edu.seoTitle ? { absolute: edu.seoTitle } : edu.pageTitle }
 }

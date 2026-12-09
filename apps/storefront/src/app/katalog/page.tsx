@@ -19,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: branding.defaultSeoDescription || undefined,
     path: "/katalog",
     siteName: branding.storeName,
+    fallbackImage: branding.logoUrl || undefined,
   })
 }
 

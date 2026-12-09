@@ -26,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: header.description || undefined,
     path: "/lokasi-toko",
     siteName: branding.storeName,
+    fallbackImage: branding.logoUrl || undefined,
   })
 }
 
