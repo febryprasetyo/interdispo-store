@@ -6,6 +6,7 @@ import { CartProvider } from "@/context/CartContext"
 import { AuthProvider } from "@/context/AuthContext"
 import { StorefrontShell } from "@/components/shell/StorefrontShell"
 import { storefrontServerApi } from "@/lib/api/server"
+import { getSiteUrl, isIndexable } from "@/lib/seo/site"
 import { CUSTOMER_TOKEN_COOKIE } from "@/app/api/store/interdispo/auth/_session"
 import "./globals.css"
 
@@ -37,14 +38,21 @@ export async function generateMetadata(): Promise<Metadata> {
   const [shellCms, , , storeSettings] = await getShellBootstrap()
   const branding = shellCms.branding ?? storeSettings.branding
   return {
+    metadataBase: new URL(getSiteUrl()),
     // Judul halaman lain otomatis berakhiran nama toko dari CMS Brand.
     title: {
       default: branding.defaultSeoTitle || branding.storeName,
       template: `%s | ${branding.storeName}`,
     },
     description: branding.defaultSeoDescription || undefined,
-    // Toko sandbox tidak boleh diindeks mesin pencari.
-    ...(shellCms.environment === "sandbox" ? { robots: { index: false, follow: false } } : {}),
+    openGraph: {
+      siteName: branding.storeName,
+      locale: "id_ID",
+      type: "website",
+      images: branding.logoUrl ? [branding.logoUrl] : undefined,
+    },
+    // Fail closed: hanya production (SITE_ENV + CMS) yang boleh diindeks mesin pencari.
+    ...(!isIndexable(shellCms.environment) ? { robots: { index: false, follow: false } } : {}),
   }
 }
 
