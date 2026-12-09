@@ -250,6 +250,8 @@ services:
       ADMIN_CORS: ${ADMIN_CORS}
       AUTH_CORS: ${AUTH_CORS}
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://192.168.10.23:9000}
+      # Same-origin Admin API (like production): works from localhost, LAN IP or domain.
+      ADMIN_BACKEND_URL: ${ADMIN_BACKEND_URL:-/}
       MIDTRANS_PROVIDER_MODE: ${MIDTRANS_PROVIDER_MODE:-mock}
       MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-false}
       MIDTRANS_MERCHANT_ID: ${MIDTRANS_MERCHANT_ID:-}
