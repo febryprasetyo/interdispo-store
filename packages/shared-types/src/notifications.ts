@@ -10,11 +10,11 @@ export type NotificationLogStatus =
   | "failed"
   | "skipped"
 
-export type NotificationTriggerSource = "webhook" | "admin_resend"
+export type NotificationTriggerSource = "webhook" | "admin_resend" | "job"
 
 export type NotificationRecipientScope = "guest" | "customer"
 
-export type NotificationEventType = "payment_paid" | "shipment_dispatched"
+export type NotificationEventType = "payment_paid" | "shipment_dispatched" | "points_expiring"
 
 export interface OrderNotificationLogRecord {
   id: string

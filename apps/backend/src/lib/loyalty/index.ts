@@ -21,3 +21,6 @@ export {
   validateAdjustInput,
 } from "./admin-service"
 export { sendAdminPointsError } from "./admin-http"
+export { computeExpirePoints, expireDuePoints, forfeitPointsForErasureInTx } from "./expiry-service"
+export { sendExpiryReminders, type ExpiryReminderResult } from "./reminder-service"
+export { reconcilePointsAccounts, type PointsReconcileResult } from "./reconcile-service"

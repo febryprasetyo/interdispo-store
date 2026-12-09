@@ -5,6 +5,8 @@ import { DEFAULT_LOYALTY_SETTINGS, DEFAULT_RETURN_CLAIM_WINDOW_HOURS } from "./c
 export interface LoyaltyRuntimeConfig {
   settings: LoyaltySettings
   returnClaimWindowHours: number
+  /** Customer-facing program name (CMS `policies.loyaltyPointsLabel`). */
+  programLabel?: string
 }
 
 /** Reads the program parameters and the return window from CMS Store Settings. */
@@ -15,5 +17,6 @@ export async function getLoyaltyConfig(): Promise<LoyaltyRuntimeConfig> {
     settings: { ...DEFAULT_LOYALTY_SETTINGS, ...(rules.loyalty ?? {}) },
     returnClaimWindowHours:
       Math.round(Number(rules.returnClaimWindowHours)) || DEFAULT_RETURN_CLAIM_WINDOW_HOURS,
+    programLabel: policies.policies?.loyaltyPointsLabel || undefined,
   }
 }

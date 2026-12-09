@@ -2,6 +2,7 @@ import crypto from "crypto"
 import type { Pool, PoolClient } from "pg"
 import { getPgPool } from "../db"
 import { AdminCustomerError } from "../customers/types"
+import { forfeitPointsForErasureInTx } from "../loyalty/expiry-service"
 import { deleteStoredReturnMedia } from "../returns/video-storage"
 
 /**
@@ -288,7 +289,8 @@ export async function anonymizeCustomer(
     const claims = await eraseReturnClaims(client, customerIds, orderIds)
     mediaUrls = claims.mediaUrls
     const customerCounts = await eraseCustomerAndCarts(client, customerIds, email, erasedEmail, erasedAt)
-    const counts = { ...customerCounts, ...orderCounts, return_claims: claims.count }
+    const pointsForfeited = await forfeitPointsForErasureInTx(client, customerIds)
+    const counts = { ...customerCounts, ...orderCounts, return_claims: claims.count, points_forfeited: pointsForfeited }
 
     await client.query(
       `INSERT INTO interdispo_privacy_erasure_log (id, customer_id, actor_user_id, actor_email, reason, counts, ip_address)
