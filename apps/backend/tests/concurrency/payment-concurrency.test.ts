@@ -51,6 +51,44 @@ async function paidEmailLogs(orderId: string): Promise<number> {
   return res.rows[0].n
 }
 
+/**
+ * Locks the order's interdispo_order_meta row, starts `run`, waits until `waiters` sessions are
+ * blocked on the charge-lease UPDATE for that row, then releases the lock and returns run's result.
+ */
+async function withOrderMetaRowHeld<T>(orderId: string, waiters: number, run: () => Promise<T>): Promise<T> {
+  const gate = await db.connect()
+  let released = false
+  const release = async () => {
+    if (released) return
+    released = true
+    await gate.query("COMMIT")
+    gate.release()
+  }
+  try {
+    await gate.query("BEGIN")
+    await gate.query(`SELECT 1 FROM interdispo_order_meta WHERE order_id = $1 FOR UPDATE`, [orderId])
+    const pending = run()
+    const deadline = Date.now() + 20_000
+    for (;;) {
+      const res = await db.query<{ n: number }>(
+        `SELECT COUNT(*)::int AS n FROM pg_stat_activity
+         WHERE wait_event_type = 'Lock' AND query LIKE '%SET charge_lease_until = NOW()%'`
+      )
+      if (res.rows[0].n >= waiters) break
+      if (Date.now() > deadline) {
+        await release()
+        await pending
+        throw new Error(`only ${res.rows[0].n}/${waiters} charge requests reached the lease UPDATE`)
+      }
+      await new Promise((r) => setTimeout(r, 25))
+    }
+    await release()
+    return await pending
+  } finally {
+    await release().catch(() => {})
+  }
+}
+
 describe("Zero Duplicate Payment (AC-3)", () => {
   test("20 parallel settlement webhooks: one transition, stock committed once, one notification", async () => {
     const { product, order, attempt, quantity } = await pendingOrder(2)
@@ -75,13 +113,17 @@ describe("Zero Duplicate Payment (AC-3)", () => {
     const order = await completeServerAuthoritativeCheckout(
       await checkoutInput([{ variantId: product.variantId, quantity: 1 }])
     )
-    const { ok, errors } = partition(
-      await Promise.allSettled(
+    // Hold the order_meta row until all 10 requests are queued on the lease UPDATE, so they truly
+    // overlap. Without this, a fast mock charge can finish and release the lease before a slow
+    // request arrives, which is a legitimate sequential method change (2 wins), not a race.
+    const results = await withOrderMetaRowHeld(order.orderId, 10, () =>
+      Promise.allSettled(
         Array.from({ length: 10 }, (_, i) =>
           chargeGuestOrder({ displayId: order.displayId, token: order.guestToken, channel: i % 2 ? "qris" : "gopay" })
         )
       )
     )
+    const { ok, errors } = partition(results)
     // One request wins the per-order charge lease; the rest get a clean 409, never a raw DB error (500).
     expect(ok).toHaveLength(1)
     expect(errors.map((e) => (e as { code?: string }).code)).toEqual(Array(9).fill("PAYMENT_IN_PROGRESS"))
