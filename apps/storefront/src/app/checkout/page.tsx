@@ -51,9 +51,6 @@ export default function CheckoutPage() {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#01244D]">
           Checkout Pesanan
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Lengkapi alamat dan pilih kurir. Metode pembayaran dipilih di langkah berikutnya.
-        </p>
       </div>
 
       {form.hasActivePendingOrder &&
