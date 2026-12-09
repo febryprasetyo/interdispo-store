@@ -36,10 +36,11 @@ export type { AppliedPromo, AvailablePromoOption, CheckoutFormErrors }
  */
 export function useCheckoutForm() {
   const router = useRouter()
-  const { user, addresses } = useAuth()
+  const { user, addresses, authStatus } = useAuth()
   const { businessRules } = useStoreSettings()
   const {
     items,
+    isHydrated: isCartHydrated,
     subtotal,
     clearCart,
     pendingOrder,
@@ -470,6 +471,7 @@ export function useCheckoutForm() {
     grandTotal,
     pointsRedeem,
     isLoggedIn: Boolean(user),
+    isInitializing: !isCartHydrated || authStatus === "pending",
     acceptedTerms,
     setAcceptedTerms,
     errors,

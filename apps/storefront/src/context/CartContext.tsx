@@ -27,6 +27,7 @@ export interface PendingOrderPointer {
 
 interface CartContextValue {
   items: CartItem[]
+  isHydrated: boolean
   totalItems: number
   subtotal: number
   isDrawerOpen: boolean
@@ -221,6 +222,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<CartContextValue>(
     () => ({
       items,
+      isHydrated: hydrated,
       totalItems,
       subtotal,
       isDrawerOpen,
@@ -237,6 +239,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       items,
+      hydrated,
       totalItems,
       subtotal,
       isDrawerOpen,

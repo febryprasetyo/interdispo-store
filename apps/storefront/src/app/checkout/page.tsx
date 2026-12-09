@@ -104,7 +104,23 @@ export default function CheckoutPage() {
           </div>
         )}
 
-      {form.items.length === 0 && form.isSubmitting ? (
+      {form.isInitializing ? (
+        <div
+          aria-busy="true"
+          aria-label="Memuat halaman checkout"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+        >
+          <div className="space-y-4 lg:col-span-7">
+            <div className="h-32 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+            <div className="h-40 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+            <div className="h-24 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+          </div>
+          <div className="space-y-4 lg:col-span-5">
+            <div className="h-28 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+            <div className="h-64 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+          </div>
+        </div>
+      ) : form.items.length === 0 && form.isSubmitting ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-center">
           <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#014EA2] border-t-transparent" />
           <p className="mt-4 text-sm font-bold text-[#01244D]">
