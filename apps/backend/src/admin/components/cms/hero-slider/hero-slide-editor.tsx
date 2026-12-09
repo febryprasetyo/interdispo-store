@@ -1,9 +1,7 @@
 import type { HeroSlideConfigItem, HeroSliderConfig } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { SectionCard, ToggleSwitch } from "../../ui"
 import {
-  BRAND_COLOR_PRESETS,
   CmsAddButton,
-  CmsColorField,
   CmsImageField,
   CmsItemCard,
   CmsItemToolbar,
@@ -25,17 +23,17 @@ interface HeroSlideEditorProps {
 function newSlide(sortOrder: number): HeroSlideConfigItem {
   return {
     id: generateCmsId("slide"),
-    bgColor: "#014EA2",
-    dark: true,
-    pill: "PROMO TERBARU",
-    title: "Judul Banner Baru",
-    desc: "Deskripsi singkat penawaran atau informasi produk medis.",
-    cta1Label: "Belanja Sekarang →",
+    bgColor: "#EEF5FC",
+    dark: false,
+    pill: "",
+    title: `Banner Promo ${sortOrder}`,
+    desc: "",
+    cta1Label: "",
     cta1Href: "/katalog",
     cta2Label: "",
     cta2Href: "",
     imgSrc: "",
-    imgAlt: "Banner Interdispo",
+    imgAlt: "Banner Promo Interdispo",
     isActive: false,
     sortOrder,
   }
@@ -47,7 +45,7 @@ export function HeroSlideEditor({ value, disabled, onChange, activeIndex, onSele
 
   return (
     <>
-      <SectionCard number={1} title="Pengaturan Slider" subtitle="Durasi pergantian otomatis antar slide.">
+      <SectionCard number={1} title="Pengaturan Slider" subtitle="Durasi pergantian otomatis antar slide banner.">
         <CmsTextField
           label="Jeda Pergantian Slide (detik)"
           type="number"
@@ -61,12 +59,16 @@ export function HeroSlideEditor({ value, disabled, onChange, activeIndex, onSele
         />
       </SectionCard>
 
-      <SectionCard number={2} title="Daftar Slide" subtitle={`${value.slides.filter((s) => s.isActive).length} dari ${value.slides.length} slide aktif. Maksimal 8 slide.`}>
+      <SectionCard
+        number={2}
+        title="Daftar Banner Utama"
+        subtitle={`${value.slides.filter((s) => s.isActive).length} dari ${value.slides.length} slide aktif. Maksimal 8 slide. Gunakan desain rasio tepat 2:1 (1600 × 800 px) agar tampil penuh tanpa terpotong.`}
+      >
         <div className="flex flex-col gap-4">
           {value.slides.map((slide, index) => (
             <CmsItemCard
               key={slide.id}
-              title={`Slide ${index + 1}: ${slide.title || "Tanpa judul"}`}
+              title={`Slide ${index + 1}: ${slide.title || "Tanpa nama"}`}
               badge={<CmsStatusPill active={slide.isActive} />}
             >
               <CmsItemToolbar
@@ -99,62 +101,55 @@ export function HeroSlideEditor({ value, disabled, onChange, activeIndex, onSele
                   Pratinjau
                 </button>
               </CmsItemToolbar>
+
               <ToggleSwitch
                 label="Tampilkan slide di beranda"
                 checked={slide.isActive}
                 disabled={disabled}
                 onChange={(next) => patchSlide(index, { isActive: next })}
               />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <CmsTextField label="Teks Label" value={slide.pill} maxLength={80} disabled={disabled} onChange={(v) => patchSlide(index, { pill: v })} />
-                <CmsTextField label="Judul Utama" value={slide.title} maxLength={140} disabled={disabled} onChange={(v) => patchSlide(index, { title: v })} />
-                <CmsTextField
-                  label="Deskripsi"
-                  multiline
-                  className="md:col-span-2"
-                  value={slide.desc}
-                  maxLength={300}
-                  disabled={disabled}
-                  onChange={(v) => patchSlide(index, { desc: v })}
-                />
-                <CmsTextField label="Teks Tombol Utama" value={slide.cta1Label} maxLength={40} disabled={disabled} onChange={(v) => patchSlide(index, { cta1Label: v })} />
-                <CmsTextField label="Tautan Tombol Utama" href mono value={slide.cta1Href} disabled={disabled} onChange={(v) => patchSlide(index, { cta1Href: v })} />
-                <CmsTextField label="Teks Tombol Kedua (opsional)" value={slide.cta2Label} maxLength={40} disabled={disabled} onChange={(v) => patchSlide(index, { cta2Label: v })} />
-                <CmsTextField
-                  label="Tautan Tombol Kedua (opsional)"
-                  href
-                  optional
-                  mono
-                  value={slide.cta2Href}
-                  disabled={disabled}
-                  onChange={(v) => patchSlide(index, { cta2Href: v })}
-                />
-              </div>
-              <CmsColorField
-                label="Warna Latar"
-                value={slide.bgColor}
-                presets={BRAND_COLOR_PRESETS}
-                disabled={disabled}
-                onChange={(v) => patchSlide(index, { bgColor: v, dark: v.toUpperCase() !== "#EEF5FC" ? slide.dark : false })}
-              />
-              <ToggleSwitch
-                label="Teks terang (latar gelap)"
-                description="Aktifkan untuk latar biru/teal/navy, matikan untuk latar terang."
-                checked={slide.dark}
-                disabled={disabled}
-                onChange={(next) => patchSlide(index, { dark: next })}
-              />
+
               <CmsImageField
-                label="Gambar Slide"
+                label="Gambar Banner Penuh (Rasio 2:1)"
                 value={slide.imgSrc}
-                sizeGuide="1200 x 680 px"
-                aspectRatio="1200 / 680"
+                sizeGuide="1600 x 800 px (rasio tepat 2:1, minimal 1200 x 600 px)"
+                aspectRatio="2 / 1"
                 disabled={disabled}
                 onChange={(v) => patchSlide(index, { imgSrc: v })}
               />
-              <CmsTextField label="Teks Alternatif Gambar" value={slide.imgAlt} maxLength={160} disabled={disabled} onChange={(v) => patchSlide(index, { imgAlt: v })} />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <CmsTextField
+                  label="Nama Slide (Internal & SEO)"
+                  value={slide.title}
+                  maxLength={140}
+                  disabled={disabled}
+                  hint="Tidak ditampilkan di atas gambar; dipakai untuk label admin & aksesibilitas."
+                  onChange={(v) => patchSlide(index, { title: v })}
+                />
+                <CmsTextField
+                  label="Tautan Klik Banner (opsional)"
+                  href
+                  optional
+                  mono
+                  value={slide.cta1Href}
+                  disabled={disabled}
+                  hint="Kosongkan jika banner hanya informasi (tidak dapat diklik)."
+                  onChange={(v) => patchSlide(index, { cta1Href: v })}
+                />
+              </div>
+
+              <CmsTextField
+                label="Teks Alternatif Gambar (Alt Text)"
+                value={slide.imgAlt}
+                maxLength={160}
+                disabled={disabled}
+                hint="Deskripsi singkat isi banner untuk SEO dan pembaca layar."
+                onChange={(v) => patchSlide(index, { imgAlt: v })}
+              />
             </CmsItemCard>
           ))}
+
           <CmsAddButton
             label="Tambah Slide"
             disabled={disabled || value.slides.length >= 8}

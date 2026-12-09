@@ -16,7 +16,7 @@ function HeroSliderContent() {
       badge="Konten Storefront"
       icon={<MediaPlay className="w-4 h-4" />}
       title="Banner Utama Beranda"
-      subtitle="Atur banner utama beranda: urutan, warna latar, teks, tombol, dan gambar."
+      subtitle="Atur banner gambar penuh beranda (rasio 2:1 — 1600 × 800 px): urutan, gambar, tautan klik, dan durasi slide."
       actions={
         <CmsSaveBar
           isDirty={section.isDirty}
