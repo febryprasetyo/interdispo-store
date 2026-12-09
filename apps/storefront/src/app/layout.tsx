@@ -1,11 +1,10 @@
-import { cache } from "react"
 import { cookies } from "next/headers"
 import type { Metadata } from "next"
 import { Plus_Jakarta_Sans, Roboto_Mono } from "next/font/google"
 import { CartProvider } from "@/context/CartContext"
 import { AuthProvider } from "@/context/AuthContext"
 import { StorefrontShell } from "@/components/shell/StorefrontShell"
-import { storefrontServerApi } from "@/lib/api/server"
+import { getShellBootstrap } from "@/lib/seo/page-data"
 import { getSiteUrl, isIndexable } from "@/lib/seo/site"
 import { CUSTOMER_TOKEN_COOKIE } from "@/app/api/store/interdispo/auth/_session"
 import "./globals.css"
@@ -24,15 +23,6 @@ const robotoMono = Roboto_Mono({
 
 // CMS shell content (branding, SEO, utility bar, CS contact) must reflect admin edits on every request.
 export const dynamic = "force-dynamic"
-
-const getShellBootstrap = cache(async () =>
-  Promise.all([
-    storefrontServerApi.getCmsShell(),
-    storefrontServerApi.getCategories(),
-    storefrontServerApi.getStoreConfig(),
-    storefrontServerApi.getStoreSettings(),
-  ])
-)
 
 export async function generateMetadata(): Promise<Metadata> {
   const [shellCms, , , storeSettings] = await getShellBootstrap()

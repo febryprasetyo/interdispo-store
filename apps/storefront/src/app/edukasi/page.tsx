@@ -1,4 +1,3 @@
-import { cache } from "react"
 import type { Metadata } from "next"
 import { BookOpen } from "lucide-react"
 import { ArticlesListClient } from "@/components/edukasi/ArticlesListClient"
@@ -7,10 +6,11 @@ import { storefrontServerApi } from "@/lib/api/server"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
 import { buildPageMetadata } from "@/lib/seo/metadata"
+import { getSeoShell } from "@/lib/seo/page-data"
 
 export const dynamic = "force-dynamic"
 
-const getEdukasiSettings = cache(() => storefrontServerApi.getStoreSettings())
+const getEdukasiSettings = async () => (await getSeoShell()).storeSettings
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getEdukasiSettings()

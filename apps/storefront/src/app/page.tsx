@@ -24,7 +24,7 @@ export default async function HomePage() {
   const [data, { shellCms, branding }, location] = await Promise.all([
     storefrontServerApi.getHomepage(),
     getSeoShell(),
-    getSeoStoreLocation(),
+    getSeoStoreLocation().catch(() => null),
   ])
 
   return (
@@ -34,7 +34,7 @@ export default async function HomePage() {
           organizationJsonLd({
             branding,
             contact: shellCms.contact,
-            address: location.warehouseCard.address,
+            address: location?.warehouseCard.address,
             areaServed: SERVED_AREAS,
           }),
           websiteJsonLd(branding.storeName),
