@@ -15,6 +15,8 @@ export interface NavLeaf {
   label: string
   href: string
   requiredPermission: ModulePermissionKey
+  /** Sub-heading shown above this item when it differs from the previous item's section. */
+  section?: string
 }
 
 export interface NavGroup {
@@ -93,26 +95,26 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "cms",
-    label: "Konten Storefront",
+    label: "Tampilan Toko",
     icon: LayoutTemplateIcon,
     defaultOpen: false,
     autoExpandPrefix: "/app/cms",
     items: [
-      { label: "Ringkasan Konten", href: "/app/settings/storefront", requiredPermission: "module.storefront_cms" },
-      { label: "Banner Utama", href: "/app/cms/hero-slider", requiredPermission: "module.storefront_cms" },
-      { label: "Pilar Kepercayaan", href: "/app/cms/trust-pillars", requiredPermission: "module.storefront_cms" },
-      { label: "Kategori Beranda", href: "/app/cms/featured-categories", requiredPermission: "module.storefront_cms" },
-      { label: "Penawaran Spesial", href: "/app/cms/best-deals", requiredPermission: "module.storefront_cms" },
-      { label: "Produk Terlaris", href: "/app/cms/best-sellers", requiredPermission: "module.storefront_cms" },
-      { label: "Etalase Kategori", href: "/app/cms/category-showcases", requiredPermission: "module.storefront_cms" },
-      { label: "Berita & Edukasi", href: "/app/cms/health-articles", requiredPermission: "module.storefront_cms" },
-      { label: "Bilah Informasi Atas", href: "/app/cms/top-utility-bar", requiredPermission: "module.storefront_cms" },
-      { label: "Lokasi Toko & CS", href: "/app/cms/store-location", requiredPermission: "module.storefront_cms" },
-      { label: "Brand, Footer & Kebijakan", href: "/app/cms/store-settings", requiredPermission: "module.storefront_cms" },
-      { label: "Syarat & Ketentuan", href: "/app/cms/syarat-ketentuan", requiredPermission: "module.storefront_cms" },
-      { label: "Kebijakan Pengiriman & Retur", href: "/app/cms/kebijakan-pengiriman", requiredPermission: "module.storefront_cms" },
-      { label: "Kebijakan Privasi", href: "/app/cms/kebijakan-privasi", requiredPermission: "module.storefront_cms" },
-      { label: "Halaman Statis", href: "/app/cms/static-pages", requiredPermission: "module.storefront_cms" },
+      { label: "Ringkasan", href: "/app/settings/storefront", requiredPermission: "module.storefront_cms" },
+      { section: "Beranda", label: "Baris Promo Atas", href: "/app/cms/top-utility-bar", requiredPermission: "module.storefront_cms" },
+      { section: "Beranda", label: "Banner Utama", href: "/app/cms/hero-slider", requiredPermission: "module.storefront_cms" },
+      { section: "Beranda", label: "Keunggulan Toko", href: "/app/cms/trust-pillars", requiredPermission: "module.storefront_cms" },
+      { section: "Beranda", label: "Kategori Unggulan", href: "/app/cms/featured-categories", requiredPermission: "module.storefront_cms" },
+      { section: "Beranda", label: "Promo & Penawaran", href: "/app/cms/best-deals", requiredPermission: "module.storefront_cms" },
+      { section: "Beranda", label: "Produk Terlaris", href: "/app/cms/best-sellers", requiredPermission: "module.storefront_cms" },
+      { section: "Beranda", label: "Etalase Kategori", href: "/app/cms/category-showcases", requiredPermission: "module.storefront_cms" },
+      { section: "Halaman", label: "Blog & Artikel", href: "/app/cms/health-articles", requiredPermission: "module.storefront_cms" },
+      { section: "Halaman", label: "Lokasi & Kontak", href: "/app/cms/store-location", requiredPermission: "module.storefront_cms" },
+      { section: "Halaman", label: "Halaman Info", href: "/app/cms/static-pages", requiredPermission: "module.storefront_cms" },
+      { section: "Kebijakan", label: "Syarat & Ketentuan", href: "/app/cms/syarat-ketentuan", requiredPermission: "module.storefront_cms" },
+      { section: "Kebijakan", label: "Pengiriman & Pengembalian", href: "/app/cms/kebijakan-pengiriman", requiredPermission: "module.storefront_cms" },
+      { section: "Kebijakan", label: "Kebijakan Privasi", href: "/app/cms/kebijakan-privasi", requiredPermission: "module.storefront_cms" },
+      { section: "Identitas & SEO", label: "Identitas Toko, SEO & Footer", href: "/app/cms/store-settings", requiredPermission: "module.storefront_cms" },
     ],
   },
   {

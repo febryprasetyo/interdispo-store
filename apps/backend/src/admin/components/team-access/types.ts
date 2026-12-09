@@ -90,7 +90,7 @@ export const MODULE_DESCRIPTORS: ModulePermissionDescriptor[] = [
   },
   {
     key: "module.storefront_cms",
-    label: "Konten Storefront (CMS)",
+    label: "Tampilan Toko (CMS)",
     description: "Melihat konten toko online: banner, kategori, promo, artikel, dan lokasi toko.",
   },
   {
@@ -145,7 +145,7 @@ export const SENSITIVE_ACTION_DESCRIPTORS: SensitiveActionDescriptor[] = [
   },
   {
     key: "action.manage_storefront_cms",
-    label: "Kelola & Publikasikan Konten Storefront",
+    label: "Kelola & Publikasikan Tampilan Toko",
     description: "Menyimpan perubahan banner, promo, etalase kategori, artikel, dan info lokasi toko.",
     parentModules: ["module.storefront_cms"],
   },

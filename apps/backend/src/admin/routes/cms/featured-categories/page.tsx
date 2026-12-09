@@ -11,7 +11,7 @@ export default function CmsFeaturedCategoriesPage() {
     <CmsSectionPage
       sectionKey="featured_categories"
       icon={<Tag className="w-4 h-4" />}
-      title="Kategori Beranda"
+      title="Kategori Unggulan"
       subtitle="Pilih, urutkan, dan beri ikon kategori produk yang tampil di beranda storefront."
       renderEditor={({ draft, disabled, update }) => (
         <FeaturedCategoriesEditor value={draft} disabled={disabled} onChange={update} onCategoriesLoaded={setCategories} />

@@ -33,7 +33,7 @@ export function EdukasiSettingsPanel() {
 
       <SectionCard
         number={1}
-        title="Bagian Berita & Edukasi di Beranda"
+        title="Bagian Blog & Artikel di Beranda"
         subtitle="Mengatur judul dan tautan blok artikel unggulan pada halaman Beranda."
         actions={
           s.canEdit ? (

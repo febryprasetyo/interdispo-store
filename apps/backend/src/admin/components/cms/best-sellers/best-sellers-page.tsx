@@ -13,7 +13,7 @@ function BestSellersContent() {
 
   return (
     <CmsPageShell
-      badge="Konten Storefront"
+      badge="Tampilan Toko"
       icon={<StarIcon className="w-4 h-4" />}
       title="Produk Terlaris"
       subtitle="Atur slider Produk Terlaris di beranda storefront: tampilkan otomatis berdasarkan penjualan atau kurasi manual."

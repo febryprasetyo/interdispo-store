@@ -14,13 +14,13 @@ export interface CmsHubModule {
 
 export const CMS_HUB_MODULES: CmsHubModule[] = [
   { key: "hero_slider", title: "Banner Utama", description: "Banner utama beranda, CTA, warna, dan gambar.", href: "/app/cms/hero-slider", icon: "Sparkles", target: "Beranda" },
-  { key: "trust_pillars", title: "Pilar Kepercayaan", description: "4 kartu keunggulan di bawah banner.", href: "/app/cms/trust-pillars", icon: "ShieldCheck", target: "Beranda" },
-  { key: "featured_categories", title: "Kategori Beranda", description: "Urutan, nama, dan ikon kategori produk.", href: "/app/cms/featured-categories", icon: "Package", target: "Beranda" },
-  { key: "best_deals", title: "Penawaran Spesial", description: "Produk promo manual/otomatis & hitung mundur.", href: "/app/cms/best-deals", icon: "Sparkles", target: "Beranda" },
+  { key: "trust_pillars", title: "Keunggulan Toko", description: "4 kartu keunggulan di bawah banner.", href: "/app/cms/trust-pillars", icon: "ShieldCheck", target: "Beranda" },
+  { key: "featured_categories", title: "Kategori Unggulan", description: "Urutan, nama, dan ikon kategori produk.", href: "/app/cms/featured-categories", icon: "Package", target: "Beranda" },
+  { key: "best_deals", title: "Promo & Penawaran", description: "Produk promo manual/otomatis & hitung mundur.", href: "/app/cms/best-deals", icon: "Sparkles", target: "Beranda" },
   { key: "category_showcases", title: "Etalase Kategori", description: "Blok banner kategori + 4 produk.", href: "/app/cms/category-showcases", icon: "PackageCheck", target: "Beranda" },
-  { key: "articles", title: "Berita & Edukasi", description: "Artikel edukasi kesehatan & halaman /edukasi.", href: "/app/cms/health-articles", icon: "HeartPulse", target: "Beranda & /edukasi" },
-  { key: "top_utility_bar", title: "Bilah Informasi Atas", description: "Bilah informasi teratas di semua halaman.", href: "/app/cms/top-utility-bar", icon: "Clock", target: "Semua halaman" },
-  { key: "store_location", title: "Lokasi Toko & CS", description: "Gudang, jam operasional, WhatsApp & email CS.", href: "/app/cms/store-location", icon: "MapPin", target: "/lokasi-toko, Footer, WhatsApp" },
+  { key: "articles", title: "Blog & Artikel", description: "Artikel edukasi kesehatan & halaman /edukasi.", href: "/app/cms/health-articles", icon: "HeartPulse", target: "Beranda & /edukasi" },
+  { key: "top_utility_bar", title: "Baris Promo Atas", description: "Bilah informasi teratas di semua halaman.", href: "/app/cms/top-utility-bar", icon: "Clock", target: "Semua halaman" },
+  { key: "store_location", title: "Lokasi & Kontak", description: "Gudang, jam operasional, WhatsApp & email CS.", href: "/app/cms/store-location", icon: "MapPin", target: "/lokasi-toko, Footer, WhatsApp" },
 ]
 
 function summaryFor(module: CmsHubModule, overview: CmsOverviewResponse | null) {

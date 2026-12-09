@@ -23,9 +23,9 @@ function StaticPageEditorContent({ pageId }: { pageId?: string }) {
   return (
     <div className="w-full flex flex-col gap-y-5">
       <AdminPageHeader
-        badge="Halaman Statis"
+        badge="Halaman Info"
         badgeIcon={<DocumentText className="w-4 h-4" />}
-        title={pageId ? s.form.title || "Ubah Halaman Statis" : "Buat Halaman Statis Baru"}
+        title={pageId ? s.form.title || "Ubah Halaman Info" : "Buat Halaman Info Baru"}
         subtitle={s.form.slug ? `/info/${s.form.slug}` : "Halaman informasi & kebijakan resmi pada storefront."}
         actions={
           <>

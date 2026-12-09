@@ -50,10 +50,10 @@ function StorefrontHubContent() {
   return (
     <div className="w-full flex flex-col gap-y-5">
       <AdminPageHeader
-        badge="Konten Storefront"
+        badge="Tampilan Toko"
         badgeIcon={<BuildingStorefront className="w-4 h-4" />}
-        title="Ringkasan Konten Storefront"
-        subtitle="Pusat pengelolaan seluruh konten toko online: banner, promo, kategori, artikel, lokasi toko, serta Brand, Footer & Kebijakan global produk (Tab Panduan Penyimpanan & Garansi Video Unboxing)."
+        title="Ringkasan Tampilan Toko"
+        subtitle="Pusat pengelolaan seluruh konten toko online: banner, promo, kategori, artikel, lokasi & kontak, serta Identitas Toko, SEO & Footer dengan kebijakan global produk (Tab Panduan Penyimpanan & Garansi Video Unboxing)."
         actions={
           <Button variant="secondary" size="small" onClick={() => void load()}>
             <ArrowPath className="w-3.5 h-3.5" />
@@ -96,7 +96,7 @@ function StorefrontHubContent() {
           </span>
           <div>
             <p className="text-sm font-bold" style={{ color: "var(--id-text)" }}>
-              Brand, Footer &amp; Kebijakan
+              Identitas Toko, SEO &amp; Footer
             </p>
             <p className="text-xs mt-0.5 leading-relaxed" style={{ color: "var(--id-text-muted)" }}>
               Identitas brand, footer, aturan checkout, serta konten global{" "}

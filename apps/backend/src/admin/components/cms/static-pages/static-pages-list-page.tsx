@@ -19,9 +19,9 @@ function StaticPagesListContent() {
   return (
     <div className="w-full flex flex-col gap-y-5">
       <AdminPageHeader
-        badge="Konten Storefront"
+        badge="Tampilan Toko"
         badgeIcon={<DocumentText className="w-4 h-4" />}
-        title="Halaman Statis (/info/[slug])"
+        title="Halaman Info (/info/[slug])"
         subtitle="Kelola halaman informasi & kebijakan resmi yang ditautkan dari Footer dan Pusat Bantuan storefront."
         actions={
           <>
@@ -75,7 +75,7 @@ function StaticPagesListContent() {
         onClose={() => s.setDeleteTarget(null)}
         onConfirm={s.confirmDelete}
         loading={s.busy}
-        title="Hapus Halaman Statis?"
+        title="Hapus Halaman Info?"
         confirmLabel="Ya, Hapus Halaman"
         description={s.deleteTarget ? <>Halaman <strong>{s.deleteTarget.title}</strong> (/info/{s.deleteTarget.slug}) akan dihapus permanen.</> : null}
       />

@@ -25,7 +25,7 @@ export function BestDealsPreview({ value, products }: Props) {
   if (hidden) {
     return (
       <p className="text-xs py-8 text-center rounded-xl" style={{ color: "var(--id-text-muted)", border: "1px dashed var(--id-border)" }}>
-        Bagian Penawaran Spesial disembunyikan dari beranda.
+        Bagian Promo & Penawaran disembunyikan dari beranda.
       </p>
     )
   }

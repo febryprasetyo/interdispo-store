@@ -38,7 +38,7 @@ export function ArticleSettingsSidebar({ form, disabled, set }: Props) {
           />
           <ToggleSwitch
             label="Unggulan di Beranda"
-            description="Diutamakan di bagian Berita & Edukasi beranda (maks. 3)."
+            description="Diutamakan di bagian Blog & Artikel beranda (maks. 3)."
             checked={form.isFeatured}
             disabled={disabled}
             onChange={(v) => set({ isFeatured: v })}

@@ -401,7 +401,7 @@ export function SpecsComplianceSection({
                 <strong style={{ color: "var(--id-text)" }}>Tab: Garansi &amp; Video Unboxing</strong>{" "}
                 kini dikelola secara global untuk seluruh produk di{" "}
                 <strong style={{ color: "var(--id-text)" }}>
-                  Konten Storefront &rarr; Brand, Footer &amp; Kebijakan (Tab Kebijakan &amp; WhatsApp)
+                  Tampilan Toko &rarr; Identitas Toko, SEO &amp; Footer (Tab Kebijakan &amp; WhatsApp)
                 </strong>
                 .
               </p>

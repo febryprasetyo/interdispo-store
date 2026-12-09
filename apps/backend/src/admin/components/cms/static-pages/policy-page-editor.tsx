@@ -24,7 +24,7 @@ function PolicyPageEditorContent({ slug }: { slug: PolicyPageSlug }) {
   return (
     <div className="w-full flex flex-col gap-y-5">
       <AdminPageHeader
-        badge="Konten Storefront"
+        badge="Tampilan Toko"
         badgeIcon={<DocumentText className="w-4 h-4" />}
         title={s.preset.menuLabel}
         subtitle={s.preset.headerSubtitle}
@@ -32,7 +32,7 @@ function PolicyPageEditorContent({ slug }: { slug: PolicyPageSlug }) {
           <>
             <Button variant="secondary" size="small" onClick={() => navigateAdmin("/app/cms/static-pages")}>
               <ArrowLeftIcon className="w-3.5 h-3.5" />
-              Semua Halaman Statis
+              Semua Halaman Info
             </Button>
             {s.canEdit ? (
               <>

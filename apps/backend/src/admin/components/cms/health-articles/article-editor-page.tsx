@@ -23,10 +23,10 @@ function ArticleEditorContent({ articleId }: { articleId?: string }) {
   return (
     <div className="w-full flex flex-col gap-y-5">
       <AdminPageHeader
-        badge="Berita & Edukasi"
+        badge="Blog & Artikel"
         badgeIcon={<DocumentText className="w-4 h-4" />}
         title={articleId ? a.form.title || "Ubah Artikel" : "Tulis Artikel Baru"}
-        subtitle={a.form.slug ? `/edukasi/${a.form.slug}` : "Artikel tampil di /edukasi dan bagian Berita & Edukasi di beranda."}
+        subtitle={a.form.slug ? `/edukasi/${a.form.slug}` : "Artikel tampil di /edukasi dan bagian Blog & Artikel di beranda."}
         actions={
           <>
             <Button variant="secondary" size="small" onClick={() => navigateAdmin("/app/cms/health-articles")}>

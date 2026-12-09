@@ -29,7 +29,7 @@ export function PublishChecklistSidebar({
         </h3>
         <ToggleSwitch
           label="Label Promo"
-          description="Diutamakan di bagian Penawaran Spesial (mode otomatis)."
+          description="Diutamakan di bagian Promo & Penawaran (mode otomatis)."
           checked={fields.isBestDeal}
           onChange={(v) => onFieldChange("isBestDeal", v)}
         />

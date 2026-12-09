@@ -25,9 +25,9 @@ function HealthArticlesContent() {
   return (
     <div className="w-full flex flex-col gap-y-5">
       <AdminPageHeader
-        badge="Konten Storefront"
+        badge="Tampilan Toko"
         badgeIcon={<DocumentText className="w-4 h-4" />}
-        title="Berita & Edukasi Kesehatan"
+        title="Blog & Artikel"
         subtitle="Tulis dan kelola artikel edukasi, serta atur tampilannya di beranda dan halaman /edukasi."
         actions={
           <>
@@ -75,7 +75,7 @@ function HealthArticlesContent() {
         })}
       </div>
 
-      {!h.canEdit ? <AdminFeedbackBanner type="info" message="Anda hanya punya akses lihat untuk Berita & Edukasi." /> : null}
+      {!h.canEdit ? <AdminFeedbackBanner type="info" message="Anda hanya punya akses lihat untuk Blog & Artikel." /> : null}
 
       {activeTab === "settings" ? (
         <EdukasiSettingsPanel />

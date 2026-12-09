@@ -23,9 +23,9 @@ function StoreSettingsContent() {
 
   return (
     <CmsPageShell
-      badge="Konten Storefront"
+      badge="Tampilan Toko"
       icon={<BuildingStorefront className="w-4 h-4" />}
-      title="Brand, Footer & Kebijakan Toko"
+      title="Identitas Toko, SEO & Footer"
       subtitle="Kelola identitas brand, logo, SEO, navigasi header/footer, kurir & marketplace, aturan bisnis, serta kebijakan halaman produk & unboxing."
       feedback={s.feedback}
       onCloseFeedback={() => s.setFeedback(null)}

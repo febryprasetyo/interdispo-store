@@ -67,7 +67,7 @@ export function CmsPageShell(props: CmsPageShellProps) {
       {!canEdit && !loading ? (
         <AdminFeedbackBanner
           type="info"
-          message="Anda hanya punya akses lihat. Untuk mengubah konten, minta izin “Kelola & Publikasikan Konten Storefront” ke Super Admin."
+          message="Anda hanya punya akses lihat. Untuk mengubah konten, minta izin “Kelola & Publikasikan Tampilan Toko” ke Super Admin."
         />
       ) : null}
       {props.updatedAt ? (

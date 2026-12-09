@@ -9,7 +9,7 @@ export default function CmsTopUtilityBarPage() {
     <CmsSectionPage
       sectionKey="top_utility_bar"
       icon={<ListCheckbox className="w-4 h-4" />}
-      title="Bilah Informasi Atas"
+      title="Baris Promo Atas"
       subtitle="Atur bilah informasi paling atas storefront: pesan layanan, tampilan per ukuran layar, dan label status."
       renderEditor={({ draft, disabled, update }) => <TopUtilityBarEditor value={draft} disabled={disabled} onChange={update} />}
       renderPreview={(draft) => <TopUtilityBarPreview value={draft} />}

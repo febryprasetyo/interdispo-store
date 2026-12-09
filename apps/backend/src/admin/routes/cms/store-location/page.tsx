@@ -15,7 +15,7 @@ export default function CmsStoreLocationPage() {
     <CmsSectionPage
       sectionKey="store_location"
       icon={<MapPin className="w-4 h-4" />}
-      title="Lokasi Toko & Layanan Pelanggan"
+      title="Lokasi & Kontak"
       subtitle="Kelola halaman /lokasi-toko sekaligus kontak WhatsApp, email, dan jam operasional yang dipakai di seluruh storefront."
       renderEditor={(args) => (
         <>

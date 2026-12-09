@@ -13,9 +13,9 @@ function HeroSliderContent() {
 
   return (
     <CmsPageShell
-      badge="Konten Storefront"
+      badge="Tampilan Toko"
       icon={<MediaPlay className="w-4 h-4" />}
-      title="Banner Utama Beranda"
+      title="Banner Utama"
       subtitle="Atur banner gambar penuh beranda (rasio 2:1 — 1600 × 800 px): urutan, gambar, tautan klik, dan durasi slide."
       actions={
         <CmsSaveBar

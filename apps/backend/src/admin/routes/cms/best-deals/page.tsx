@@ -25,7 +25,7 @@ export default function CmsBestDealsPage() {
     <CmsSectionPage
       sectionKey="best_deals"
       icon={<StarIcon className="w-4 h-4" />}
-      title="Penawaran Spesial"
+      title="Promo & Penawaran"
       subtitle="Atur bagian promo di beranda: pilih produk manual atau otomatis, lengkap dengan hitung mundur."
       renderEditor={(args) => <BestDealsEditor {...args} />}
       renderPreview={(draft) => <BestDealsPreviewPanel draft={draft} />}

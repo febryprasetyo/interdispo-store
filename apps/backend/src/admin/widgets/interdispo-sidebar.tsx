@@ -1,6 +1,6 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import type { MouseEvent } from "react"
-import { useEffect, useMemo, useState } from "react"
+import { Fragment, useEffect, useMemo, useState } from "react"
 import { useAdminAccess } from "../lib/admin-access"
 import { LOCATION_EVENT, navigateAdmin } from "../lib/admin-navigation"
 import "../styles/interdispo-admin.css"
@@ -187,11 +187,18 @@ const InterdispoCollapsibleSidebar = () => {
 
             {isOpen ? (
               <div className="interdispo-tree-children" role="group">
-                {group.items.map((item) => {
+                {group.items.map((item, itemIdx) => {
                   const isActive = isRouteActive(pathname, item.href)
+                  const prevSection = itemIdx > 0 ? group.items[itemIdx - 1].section : undefined
+                  const heading = item.section && item.section !== prevSection ? item.section : null
                   return (
+                    <Fragment key={item.href}>
+                    {heading ? (
+                      <span className="interdispo-tree-section" role="presentation">
+                        {heading}
+                      </span>
+                    ) : null}
                     <a
-                      key={item.href}
                       href={item.href}
                       onClick={(e) => handleLinkClick(e, item.href)}
                       aria-current={isActive ? "page" : undefined}
@@ -199,6 +206,7 @@ const InterdispoCollapsibleSidebar = () => {
                     >
                       {item.label}
                     </a>
+                    </Fragment>
                   )
                 })}
               </div>

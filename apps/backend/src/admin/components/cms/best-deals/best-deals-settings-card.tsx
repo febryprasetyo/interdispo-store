@@ -34,7 +34,7 @@ export function BestDealsSettingsCard({ value, disabled, onChange }: Props) {
     <SectionCard number={1} title="Pengaturan Bagian" subtitle="Judul, tautan, dan perilaku hitung mundur promo.">
       <div className="flex flex-col gap-3">
         <ToggleSwitch
-          label="Tampilkan bagian Penawaran Spesial"
+          label="Tampilkan bagian Promo & Penawaran"
           description="Matikan untuk menyembunyikan seluruh bagian ini dari beranda."
           checked={value.enabled}
           disabled={disabled}

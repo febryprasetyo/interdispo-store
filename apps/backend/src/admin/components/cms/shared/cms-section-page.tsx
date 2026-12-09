@@ -25,7 +25,7 @@ function CmsSectionPageContent<K extends CmsSectionKey>(props: CmsSectionPagePro
   const { draft } = section
   return (
     <CmsPageShell
-      badge={props.badge ?? "Konten Storefront"}
+      badge={props.badge ?? "Tampilan Toko"}
       icon={props.icon}
       title={props.title}
       subtitle={props.subtitle}

@@ -123,7 +123,7 @@ export function BestDealsProductsCard({ value, disabled, products, onChange }: P
           onClose={() => setPickerOpen(false)}
           selectedIds={value.productIds}
           maxItems={5}
-          title="Pilih Produk Penawaran Spesial"
+          title="Pilih Produk Promo & Penawaran"
           onConfirm={(ids) => set({ productIds: ids })}
         />
       </div>

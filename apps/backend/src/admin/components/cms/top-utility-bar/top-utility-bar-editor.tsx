@@ -38,7 +38,7 @@ export function TopUtilityBarEditor({ value, disabled, onChange }: Props) {
 
   return (
     <>
-      <SectionCard number={1} title="Bilah Informasi Atas" subtitle="Bilah navy paling atas di setiap halaman storefront.">
+      <SectionCard number={1} title="Baris Promo Atas" subtitle="Bilah navy paling atas di setiap halaman storefront.">
         <ToggleSwitch label="Tampilkan bilah informasi atas" checked={value.enabled} disabled={disabled} onChange={(v) => onChange((c) => ({ ...c, enabled: v }))} />
       </SectionCard>
 
