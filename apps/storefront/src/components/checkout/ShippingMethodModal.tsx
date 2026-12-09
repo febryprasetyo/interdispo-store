@@ -137,11 +137,6 @@ export function ShippingMethodModal({
                           `(${formatRupiah(rate.price)})`
                         )}
                       </span>
-                      {rate.is_instant ? (
-                        <span className="rounded-full bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-bold text-[#15803D]">
-                          Instan
-                        </span>
-                      ) : null}
                     </div>
                     <p className="text-xs text-slate-500">
                       Estimasi tiba {rate.duration_text}
