@@ -2,13 +2,31 @@
 // Dropdown "Environment" (Production / Sandbox) ala dashboard Midtrans: tiap lingkungan adalah
 // stack terpisah (DB, Redis, Garage, key integrator). Memilih lingkungan lain membuka Admin
 // lingkungan tersebut pada halaman yang sama. Sandbox ditandai warna kuning agar tidak tertukar.
+// Keamanan: switcher HANYA tampil setelah admin login (tidak pernah tampil di /app/login) dan
+// mengambil data dari endpoint terautentikasi /admin/interdispo/environment.
 ;(function () {
   var LABELS = { production: "Production", sandbox: "Sandbox" }
+  var AUTH_PATH_RE = /^\/app\/(login|invite|reset-password)(\/|$)/i
+  var BANNER_ATTR = "data-interdispo-environment"
+  var loadedInfo = null
+  var inFlight = false
+
+  function isAuthPage() {
+    return AUTH_PATH_RE.test(window.location.pathname || "")
+  }
+
+  function removeBanner() {
+    var existing = document.querySelector("[" + BANNER_ATTR + "]")
+    if (existing && existing.parentNode) {
+      existing.parentNode.removeChild(existing)
+    }
+  }
 
   function build(info) {
+    removeBanner()
     var isSandbox = info.environment === "sandbox"
     var wrap = document.createElement("div")
-    wrap.setAttribute("data-interdispo-environment", info.environment)
+    wrap.setAttribute(BANNER_ATTR, info.environment)
     wrap.style.cssText = [
       "position:fixed",
       "top:10px",
@@ -48,7 +66,8 @@
     select.addEventListener("change", function () {
       var target = info.switchUrls[select.value]
       if (!target) return
-      window.location.href = target + window.location.pathname + window.location.search
+      var nextPath = isAuthPage() ? "/app" : window.location.pathname
+      window.location.href = target + nextPath + window.location.search
     })
     wrap.appendChild(select)
 
@@ -65,15 +84,60 @@
     if (isSandbox) document.title = "[SANDBOX] " + document.title.replace(/^\[SANDBOX\] /, "")
   }
 
-  function start() {
-    fetch("/interdispo/environment", { credentials: "omit", cache: "no-store" })
+  function sync() {
+    if (isAuthPage()) {
+      loadedInfo = null
+      removeBanner()
+      return
+    }
+    if (loadedInfo && document.querySelector("[" + BANNER_ATTR + "]")) {
+      return
+    }
+    if (inFlight) return
+    inFlight = true
+    fetch("/admin/interdispo/environment", { credentials: "include", cache: "no-store" })
       .then(function (res) {
         return res.ok ? res.json() : null
       })
       .then(function (info) {
-        if (info && info.environment) build(info)
+        if (!isAuthPage() && info && info.environment) {
+          loadedInfo = info
+          build(info)
+        } else {
+          loadedInfo = null
+          removeBanner()
+        }
       })
-      .catch(function () {})
+      .catch(function () {
+        loadedInfo = null
+        removeBanner()
+      })
+      .finally(function () {
+        inFlight = false
+      })
+  }
+
+  function watchNavigation() {
+    var origPush = history.pushState
+    var origReplace = history.replaceState
+    history.pushState = function () {
+      var ret = origPush.apply(this, arguments)
+      setTimeout(sync, 0)
+      return ret
+    }
+    history.replaceState = function () {
+      var ret = origReplace.apply(this, arguments)
+      setTimeout(sync, 0)
+      return ret
+    }
+    window.addEventListener("popstate", function () {
+      setTimeout(sync, 0)
+    })
+  }
+
+  function start() {
+    watchNavigation()
+    sync()
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start)
