@@ -4,6 +4,7 @@ import {
   buildShippingLabelsForOrders,
   markLabelsPrinted,
 } from "../../../../../lib/checkout/shipping-label-service"
+import { getShippingLabelSettings } from "../../../../../lib/checkout/shipping-label-settings-store"
 
 const batchSchema = z.object({
   orderIds: z.array(z.string().trim().min(1)).min(1).max(200),
@@ -20,7 +21,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     return
   }
 
-  const labels = await buildShippingLabelsForOrders(parsed.data.orderIds)
+  const [labels, settings] = await Promise.all([
+    buildShippingLabelsForOrders(parsed.data.orderIds),
+    getShippingLabelSettings(),
+  ])
   if (labels.length === 0) {
     res.status(404).json({
       message: "Tidak ada resi siap cetak untuk pesanan yang dipilih.",
@@ -33,5 +37,5 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   res.setHeader("Cache-Control", "no-store")
-  res.status(200).json({ labels })
+  res.status(200).json({ labels, settings })
 }

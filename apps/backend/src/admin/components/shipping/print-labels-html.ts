@@ -1,5 +1,14 @@
 import { formatRupiah } from "../../lib/format"
 import { renderCode128SvgString } from "./code128-svg"
+import {
+  DEFAULT_SHIPPING_LABEL_SETTINGS,
+  formatLabelInsuranceValue,
+  formatLabelItemLine,
+  maskRecipientNameValue,
+  maskRecipientPhoneValue,
+  type ShippingLabelPaperSize,
+  type ShippingLabelSettings,
+} from "./shipping-label-format"
 import type { ShippingLabelData } from "./shipping-label-modal"
 
 function escapeHtml(text: string): string {
@@ -28,7 +37,8 @@ function resolvePrintableImageUrl(url: string | null | undefined): string | null
 
 function renderSingleLabelHtml(
   label: ShippingLabelData,
-  paperSize: "thermal" | "a4"
+  paperSize: ShippingLabelPaperSize,
+  settings: ShippingLabelSettings = DEFAULT_SHIPPING_LABEL_SETTINGS
 ): string {
   const isThermal = paperSize === "thermal"
   const waybillSvg = renderCode128SvgString(label.waybillId, isThermal ? 42 : 48)
@@ -43,14 +53,48 @@ function renderSingleLabelHtml(
     .filter(Boolean)
     .join(", ")
 
+  const recipientName = settings.maskRecipientName
+    ? maskRecipientNameValue(label.destination.recipientName)
+    : label.destination.recipientName
+  const recipientPhone = settings.maskRecipientPhone
+    ? maskRecipientPhoneValue(label.destination.recipientPhone)
+    : label.destination.recipientPhone
+
+  const senderAddress = [label.origin.address, label.origin.postalCode]
+    .filter(Boolean)
+    .join(", ")
+
+  const shippingFeeHtml = settings.showShippingFee
+    ? `<div>Ongkos Kirim: ${escapeHtml(formatRupiah(label.shippingFee))}</div>`
+    : ""
+
+  const insuranceHtml = settings.showInsurance
+    ? `<div><strong>Asuransi:</strong> ${escapeHtml(
+        formatLabelInsuranceValue(label.insuranceFee, settings.showInsuranceNominal)
+      )}</div>`
+    : ""
+
+  const senderPhoneHtml = settings.showSenderPhone
+    ? `<div>${escapeHtml(label.origin.contactPhone)}</div>`
+    : ""
+
+  const senderAddressHtml =
+    settings.showSenderAddress && senderAddress
+      ? `<div>${escapeHtml(senderAddress)}</div>`
+      : ""
+
   const itemsHtml = label.items
-    .map(
-      (it) =>
-        `<div>${it.quantity}x ${escapeHtml(it.title)}${
-          it.sku ? ` - ${escapeHtml(it.sku)}` : ""
-        }</div>`
-    )
+    .map((it) => `<div>${escapeHtml(formatLabelItemLine(it, settings))}</div>`)
     .join("")
+
+  const itemsRowHtml = settings.showItemList
+    ? `<div class="row items-row">
+      <div class="items-grid">
+        <div class="items-label">Jenis Barang :</div>
+        <div class="items-list">${itemsHtml}</div>
+      </div>
+    </div>`
+    : ""
 
   const courierLogoSrc = resolvePrintableImageUrl(label.courierLogoUrl)
   const brandLogoSrc = resolvePrintableImageUrl(label.brandLogoUrl)
@@ -76,7 +120,7 @@ function renderSingleLabelHtml(
     </div>
 
     <div class="row center">
-      <div>Ongkos Kirim: ${formatRupiah(label.shippingFee)}</div>
+      ${shippingFeeHtml}
       <div>Jenis Layanan - ${escapeHtml(label.serviceName)}${
         label.routingCode ? `. Kode Rute - ${escapeHtml(label.routingCode)}` : ""
       }</div>
@@ -91,35 +135,30 @@ function renderSingleLabelHtml(
       <div class="col stats-col">
         <div><strong>Jumlah:</strong> ${label.totalQuantity} Pcs</div>
         <div><strong>Berat:</strong> ${weightKg} Kg</div>
-        <div><strong>Asuransi:</strong> ${formatRupiah(label.insuranceFee)}</div>
+        ${insuranceHtml}
       </div>
     </div>
 
     <div class="grid2 addr-row">
       <div class="col">
         <div>Alamat Penerima:</div>
-        <div>${escapeHtml(label.destination.recipientName)}</div>
-        <div>${escapeHtml(label.destination.recipientPhone)}</div>
+        <div>${escapeHtml(recipientName)}</div>
+        <div>${escapeHtml(recipientPhone)}</div>
         <div>${escapeHtml(label.destination.streetAddress)}${destArea ? `, ${escapeHtml(destArea)}` : ""}</div>
       </div>
       <div class="col">
         <div>Alamat Pengirim:</div>
         <div>${escapeHtml(label.origin.contactName)}</div>
-        <div>${escapeHtml(label.origin.contactPhone)}</div>
-        <div>${escapeHtml(label.origin.address)}, ${escapeHtml(label.origin.postalCode)}</div>
+        ${senderPhoneHtml}
+        ${senderAddressHtml}
       </div>
     </div>
 
-    <div class="row items-row">
-      <div class="items-grid">
-        <div class="items-label">Jenis Barang :</div>
-        <div class="items-list">${itemsHtml}</div>
-      </div>
-    </div>
+    ${itemsRowHtml}
 
     <div class="row items-grid">
       <div class="items-label">Catatan :</div>
-      <div>${escapeHtml(label.note)}</div>
+      <div>${escapeHtml(label.note || "-")}</div>
     </div>
 
     <div class="row center footer-row">
@@ -136,7 +175,8 @@ function renderSingleLabelHtml(
  */
 export function openBatchPrintWindow(
   labels: ShippingLabelData[],
-  paperSize: "thermal" | "a4"
+  paperSize: ShippingLabelPaperSize,
+  settings: ShippingLabelSettings = DEFAULT_SHIPPING_LABEL_SETTINGS
 ): boolean {
   if (labels.length === 0) return false
   const win = window.open("", "_blank", "width=820,height=920")
@@ -147,7 +187,9 @@ export function openBatchPrintWindow(
     ? "@page { size: 100mm 150mm; margin: 3mm; } html, body { width: 94mm; margin: 0 auto; padding: 0; }"
     : "@page { size: A4; margin: 10mm; } html, body { width: 150mm; margin: 8mm auto; padding: 0; }"
 
-  const pagesHtml = labels.map((l) => renderSingleLabelHtml(l, paperSize)).join("\n")
+  const pagesHtml = labels
+    .map((l) => renderSingleLabelHtml(l, paperSize, settings))
+    .join("\n")
 
   win.document.write(`<!doctype html>
 <html>

@@ -289,6 +289,13 @@ export default defineMiddlewares({
       ],
     },
     {
+      matcher: "/admin/settings/shipping-label*",
+      middlewares: [
+        requireAnyPermission(["module.store_settings", "module.shipping"], READ_METHODS),
+        requirePermission("action.manage_store_config", WRITE_METHODS),
+      ],
+    },
+    {
       matcher: "/admin/payment-providers*",
       middlewares: [
         requirePermission("module.store_settings", READ_METHODS),

@@ -125,6 +125,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Pengaturan Toko", href: "/app/settings/store", requiredPermission: "module.store_settings" },
       { label: "Lokasi Gudang & Kurir", href: "/app/settings/locations", requiredPermission: "module.store_settings" },
+      { label: "Pengaturan Label Pengiriman", href: "/app/settings/shipping-label", requiredPermission: "module.store_settings" },
       { label: "Metode Pembayaran", href: "/app/settings/payments", requiredPermission: "module.store_settings" },
       { label: "WhatsApp Gateway", href: "/app/settings/whatsapp", requiredPermission: "module.store_settings" },
       { label: "Tim & Hak Akses", href: "/app/settings/team-access", requiredPermission: "module.team_access" },

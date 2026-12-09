@@ -8,6 +8,10 @@ import {
 } from "../../components/shipping"
 import { ShippingLabelModal, type ShippingLabelData } from "../../components/shipping/shipping-label-modal"
 import { openBatchPrintWindow } from "../../components/shipping/print-labels-html"
+import type {
+  ShippingLabelPaperSize,
+  ShippingLabelSettings,
+} from "../../components/shipping/shipping-label-format"
 import { rbacFetch } from "../../lib/admin-access"
 import {
   AdminFeedbackBanner,
@@ -63,7 +67,7 @@ function ShippingContent() {
 
   const handleBatchPrint = async (
     orderIds: string[],
-    paperSize: "thermal" | "a4"
+    paperSize: ShippingLabelPaperSize
   ) => {
     if (orderIds.length === 0) return
     setBatchPrinting(true)
@@ -75,9 +79,10 @@ function ShippingContent() {
       })
       const data = (await res.json().catch(() => ({}))) as {
         labels?: ShippingLabelData[]
+        settings?: ShippingLabelSettings
       }
       if (res.ok && Array.isArray(data.labels) && data.labels.length > 0) {
-        openBatchPrintWindow(data.labels, paperSize)
+        openBatchPrintWindow(data.labels, paperSize, data.settings)
         await fetchShipments()
       }
     } finally {
