@@ -28,7 +28,7 @@ export function FaqSectionEditor({ value, disabled, onChange }: Props) {
     set({ items: faq.items.map((it, i) => (i === index ? { ...it, ...patch } : it)) })
 
   return (
-    <SectionCard number={4} title="Pertanyaan Umum (FAQ)" subtitle="Tanya jawab di bagian bawah /lokasi-toko. Kosongkan untuk menyembunyikan bagian ini.">
+    <SectionCard number={5} title="Pertanyaan Umum (FAQ)" subtitle="Tanya jawab di bagian bawah /lokasi-toko. Kosongkan untuk menyembunyikan bagian ini.">
       <div className="flex flex-col gap-3">
         <CmsTextField label="Judul Bagian" value={faq.heading} maxLength={120} disabled={disabled} onChange={(v) => set({ heading: v })} />
         {faq.items.map((item, index) => (

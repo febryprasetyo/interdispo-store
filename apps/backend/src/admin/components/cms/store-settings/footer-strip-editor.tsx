@@ -60,7 +60,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
       />
 
       <SectionCard
-        number={4}
+        number={5}
         title="Toko Resmi di Marketplace"
         subtitle="Tautan dan ikon toko resmi Interdispo di marketplace eksternal."
       >
@@ -157,7 +157,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
       </SectionCard>
 
       <SectionCard
-        number={5}
+        number={6}
         title="Logo Metode Pembayaran di Footer"
         subtitle="Atur label & urutan logo pembayaran di Footer. Aktif/nonaktifnya metode pembayaran diatur di Pengaturan Metode Pembayaran."
         actions={

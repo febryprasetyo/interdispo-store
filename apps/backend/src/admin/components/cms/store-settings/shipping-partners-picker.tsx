@@ -75,7 +75,7 @@ export function ShippingPartnersPicker({
 
   return (
       <SectionCard
-        number={3}
+        number={4}
         title="Mitra Pengiriman Biteship (Footer & Checkout)"
         subtitle={`Aktifkan atau nonaktifkan ${COURIER_PRESETS.length} kurir Biteship dengan sakelar ON/OFF. Kurir aktif (${activeCount}) tampil di Footer sekaligus menjadi pilihan kurir saat checkout.`}
       >

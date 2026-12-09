@@ -39,7 +39,7 @@ export function WarehouseCardSection({ value, disabled, onChange }: SectionProps
     set({ sameDayRules: w.sameDayRules.map((r, i) => (i === index ? { ...r, ...patch } : r)) })
 
   return (
-    <SectionCard number="2A" title="Gudang Pusat" subtitle="Kartu alamat gudang, jadwal same-day, dan tombol navigasi.">
+    <SectionCard number={2} title="Gudang Pusat" subtitle="Kartu alamat gudang, jadwal same-day, dan tombol navigasi.">
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <CmsTextField label="Judul Kartu" value={w.title} maxLength={100} disabled={disabled} onChange={(v) => set({ title: v })} />
@@ -97,7 +97,7 @@ export function CsHoursSection({ value, disabled, onChange }: SectionProps) {
     set({ schedules: cs.schedules.map((r, i) => (i === index ? { ...r, ...patch } : r)) })
 
   return (
-    <SectionCard number="2B" title="Layanan Pelanggan & Jam Operasional" subtitle="Kontak CS di sini dipakai di seluruh storefront.">
+    <SectionCard number={3} title="Layanan Pelanggan & Jam Operasional" subtitle="Kontak CS di sini dipakai di seluruh storefront.">
       <div className="flex flex-col gap-3">
         <AdminFeedbackBanner
           type="info"
@@ -163,7 +163,7 @@ export function TrustGuaranteesSection({ value, disabled, onChange }: SectionPro
     set({ items: g.items.map((it, i) => (i === index ? { ...it, ...patch } : it)) })
 
   return (
-    <SectionCard number={3} title="Jaminan Keaslian Produk" subtitle="Grid kartu jaminan mutu produk di bagian bawah halaman.">
+    <SectionCard number={4} title="Jaminan Keaslian Produk" subtitle="Grid kartu jaminan mutu produk di bagian bawah halaman.">
       <div className="flex flex-col gap-3">
         <CmsTextField label="Judul Bagian" value={g.heading} maxLength={100} disabled={disabled} onChange={(v) => set({ heading: v })} />
         <CmsTextField label="Subjudul" value={g.subheading} maxLength={200} disabled={disabled} onChange={(v) => set({ subheading: v })} />

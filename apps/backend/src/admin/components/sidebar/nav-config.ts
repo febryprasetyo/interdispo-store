@@ -100,7 +100,6 @@ export const NAV_GROUPS: NavGroup[] = [
     defaultOpen: false,
     autoExpandPrefix: "/app/cms",
     items: [
-      { label: "Ringkasan", href: "/app/settings/storefront", requiredPermission: "module.storefront_cms" },
       { section: "Beranda", label: "Baris Promo Atas", href: "/app/cms/top-utility-bar", requiredPermission: "module.storefront_cms" },
       { section: "Beranda", label: "Banner Utama", href: "/app/cms/hero-slider", requiredPermission: "module.storefront_cms" },
       { section: "Beranda", label: "Keunggulan Toko", href: "/app/cms/trust-pillars", requiredPermission: "module.storefront_cms" },
