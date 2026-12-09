@@ -15,10 +15,12 @@ import { UnboxingPolicySection } from "@/components/checkout/UnboxingPolicySecti
 import { OrderSummarySidebar } from "@/components/checkout/OrderSummarySidebar"
 import { PointsRedeemCard } from "@/components/checkout/PointsRedeemCard"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
+import { useAuth } from "@/context/AuthContext"
 import { PinpointMapModal } from "@/components/checkout/PinpointMapModal"
 
 export default function CheckoutPage() {
   const form = useCheckoutForm()
+  const { updateAddress } = useAuth()
   const { policies } = useStoreSettings()
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false)
   const [isManualEditOpen, setIsManualEditOpen] = useState(false)
@@ -371,6 +373,13 @@ export default function CheckoutPage() {
           }
           form.setIsPinpointConfirmed(true)
           form.setIsPinpointModalOpen(false)
+          if (form.isLoggedIn && form.selectedSavedAddressId) {
+            void updateAddress(form.selectedSavedAddressId, {
+              latitude: lat,
+              longitude: lng,
+              pinpointNote: form.pinpointNote.trim() || null,
+            })
+          }
         }}
       />
     </div>

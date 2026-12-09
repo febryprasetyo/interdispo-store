@@ -42,6 +42,8 @@ export interface AddressUpsertInput {
   province?: string
   postal_code?: string
   pinpoint_note?: string | null
+  latitude?: number | null
+  longitude?: number | null
   is_default?: boolean
   is_default_shipping?: boolean
 }

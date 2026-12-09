@@ -1,10 +1,12 @@
 "use client"
 
 import React, { useEffect, useState } from "react"
+import { MapPin } from "lucide-react"
 import type { UserAddress } from "@/context/AuthContext"
 import type { BiteshipAreaOption } from "@/lib/api/types"
 import { ModalDialog } from "@/components/ui"
 import { CascadingAreaPicker } from "@/components/checkout/CascadingAreaPicker"
+import { PinpointMapModal } from "@/components/checkout/PinpointMapModal"
 
 export interface AddressFormValues {
   label: string
@@ -17,6 +19,8 @@ export interface AddressFormValues {
   province: string
   postalCode: string
   pinpointNote: string | null
+  latitude: number | null
+  longitude: number | null
   isDefault: boolean
 }
 
@@ -45,6 +49,9 @@ export function AddressFormModal({
   const [addressLine, setAddressLine] = useState("")
   const [selectedArea, setSelectedArea] = useState<BiteshipAreaOption | null>(null)
   const [pinpointNote, setPinpointNote] = useState("")
+  const [latitude, setLatitude] = useState<number | null>(null)
+  const [longitude, setLongitude] = useState<number | null>(null)
+  const [isPinpointOpen, setIsPinpointOpen] = useState(false)
   const [isDefault, setIsDefault] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
@@ -58,6 +65,8 @@ export function AddressFormModal({
       setPhone(editingAddress.phone)
       setAddressLine(editingAddress.addressLine)
       setPinpointNote(editingAddress.pinpointNote ?? "")
+      setLatitude(typeof editingAddress.latitude === "number" ? editingAddress.latitude : null)
+      setLongitude(typeof editingAddress.longitude === "number" ? editingAddress.longitude : null)
       setIsDefault(editingAddress.isDefault)
       if (editingAddress.city && editingAddress.district && editingAddress.postalCode) {
         setSelectedArea({
@@ -67,6 +76,8 @@ export function AddressFormModal({
           city: editingAddress.city,
           district: editingAddress.district,
           postalCode: editingAddress.postalCode,
+          latitude: editingAddress.latitude ?? undefined,
+          longitude: editingAddress.longitude ?? undefined,
           instantAvailable: false,
         })
       } else {
@@ -79,6 +90,8 @@ export function AddressFormModal({
       setAddressLine("")
       setSelectedArea(null)
       setPinpointNote("")
+      setLatitude(null)
+      setLongitude(null)
       setIsDefault(defaultIsPrimary)
     }
   }, [open, editingAddress, defaultRecipientName, defaultPhone, defaultIsPrimary])
@@ -105,6 +118,8 @@ export function AddressFormModal({
         province: selectedArea.province ?? "",
         postalCode: selectedArea.postalCode,
         pinpointNote: pinpointNote.trim() || null,
+        latitude,
+        longitude,
         isDefault,
       })
       if (!res.success) {
@@ -202,6 +217,47 @@ export function AddressFormModal({
           />
         </div>
 
+        {/* GPS Pinpoint Picker */}
+        <div
+          className={`rounded-xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+            latitude !== null && longitude !== null
+              ? "border-[#048987] bg-[#F0FBFB]"
+              : "border-slate-200 bg-[#F8FAFC]"
+          }`}
+        >
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <MapPin
+                className={`w-4 h-4 shrink-0 ${
+                  latitude !== null && longitude !== null ? "text-[#048987]" : "text-[#014EA2]"
+                }`}
+              />
+              <span className="text-xs font-bold text-[#01244D]">
+                Titik Pinpoint GPS
+              </span>
+              {latitude !== null && longitude !== null ? (
+                <span className="px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#15803D] text-[10px] font-bold">
+                  Sudah Pinpoint
+                </span>
+              ) : null}
+            </div>
+            <p className="text-[11px] text-slate-600">
+              {latitude !== null && longitude !== null
+                ? `Koordinat tersimpan (${latitude.toFixed(5)}, ${longitude.toFixed(5)}) — otomatis dipakai saat checkout.`
+                : "Simpan titik GPS agar tidak perlu pin ulang saat checkout."}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => setIsPinpointOpen(true)}
+            className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#014EA2] hover:bg-[#01244D] px-3 py-1.5 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            {latitude !== null && longitude !== null ? "Ubah Pinpoint" : "Atur Pinpoint"}
+          </button>
+        </div>
+
         <div>
           <label className="block text-xs font-bold text-[#0F172A] mb-1">
             Catatan Kurir / Patokan Lokasi (Opsional)
@@ -247,6 +303,26 @@ export function AddressFormModal({
           </button>
         </div>
       </form>
+      <PinpointMapModal
+        open={isPinpointOpen}
+        selectedArea={
+          selectedArea
+            ? {
+                ...selectedArea,
+                latitude: latitude ?? selectedArea.latitude,
+                longitude: longitude ?? selectedArea.longitude,
+              }
+            : null
+        }
+        pinpointNote={pinpointNote}
+        onPinpointNoteChange={setPinpointNote}
+        onClose={() => setIsPinpointOpen(false)}
+        onConfirm={(lat, lng) => {
+          setLatitude(lat)
+          setLongitude(lng)
+          setIsPinpointOpen(false)
+        }}
+      />
     </ModalDialog>
   )
 }

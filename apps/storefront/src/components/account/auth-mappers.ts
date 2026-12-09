@@ -16,6 +16,8 @@ export interface UserAddress {
   province: string
   postalCode: string
   pinpointNote?: string | null
+  latitude?: number | null
+  longitude?: number | null
   isDefault: boolean
 }
 
@@ -79,6 +81,8 @@ export function mapAddressRecord(rec: CustomerAddressRecord): UserAddress {
     province: rec.province || "",
     postalCode: rec.postal_code || "",
     pinpointNote: rec.pinpoint_note ?? null,
+    latitude: typeof rec.latitude === "number" ? rec.latitude : null,
+    longitude: typeof rec.longitude === "number" ? rec.longitude : null,
     isDefault: Boolean(rec.is_default),
   }
 }

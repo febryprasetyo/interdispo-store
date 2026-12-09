@@ -37,6 +37,12 @@ function splitRecipientName(
   }
 }
 
+function parseCoordinate(value: unknown, min: number, max: number): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null
+  if (value < min || value > max) return null
+  return Number(value.toFixed(6))
+}
+
 function mapAddressRow(row: CustomerAddressRow): CustomerAddressRecord {
   const meta = row.metadata ?? {}
   const areaId =
@@ -51,6 +57,8 @@ function mapAddressRow(row: CustomerAddressRow): CustomerAddressRecord {
     row.address_name || (typeof meta.label === "string" ? meta.label : "Alamat Utama")
   const pinpointNote =
     typeof meta.pinpoint_note === "string" ? meta.pinpoint_note : null
+  const latitude = parseCoordinate(meta.latitude, -90, 90)
+  const longitude = parseCoordinate(meta.longitude, -180, 180)
   const recipientName = [row.first_name, row.last_name].filter(Boolean).join(" ").trim()
 
   return {
@@ -65,6 +73,8 @@ function mapAddressRow(row: CustomerAddressRow): CustomerAddressRecord {
     province: row.province ?? "",
     postal_code: row.postal_code ?? "",
     pinpoint_note: pinpointNote,
+    latitude,
+    longitude,
     is_default: Boolean(row.is_default_shipping),
   }
 }
@@ -138,6 +148,8 @@ export async function createCustomerAddress(
       area_id: areaId,
       district,
       pinpoint_note: pinpointNote,
+      latitude: parseCoordinate(input.latitude, -90, 90),
+      longitude: parseCoordinate(input.longitude, -180, 180),
     }
 
     const ins = await client.query<CustomerAddressRow>(
@@ -242,6 +254,14 @@ export async function updateCustomerAddress(
       input.pinpoint_note !== undefined
         ? input.pinpoint_note?.trim() || null
         : (existingMeta.pinpoint_note ?? null)
+    const nextLatitude =
+      input.latitude !== undefined
+        ? parseCoordinate(input.latitude, -90, 90)
+        : parseCoordinate(existingMeta.latitude, -90, 90)
+    const nextLongitude =
+      input.longitude !== undefined
+        ? parseCoordinate(input.longitude, -180, 180)
+        : parseCoordinate(existingMeta.longitude, -180, 180)
 
     const nextMeta = {
       ...existingMeta,
@@ -249,6 +269,8 @@ export async function updateCustomerAddress(
       area_id: nextAreaId,
       district: nextDistrict,
       pinpoint_note: nextPinpoint,
+      latitude: nextLatitude,
+      longitude: nextLongitude,
     }
 
     const upd = await client.query<CustomerAddressRow>(

@@ -314,6 +314,8 @@ export function AuthProvider({
             province: newAddr.province,
             postal_code: newAddr.postalCode,
             pinpoint_note: newAddr.pinpointNote ?? null,
+            latitude: newAddr.latitude ?? null,
+            longitude: newAddr.longitude ?? null,
             is_default: newAddr.isDefault,
           }),
         })
@@ -355,6 +357,8 @@ export function AuthProvider({
               ...(updates.province !== undefined ? { province: updates.province } : {}),
               ...(updates.postalCode !== undefined ? { postal_code: updates.postalCode } : {}),
               ...(updates.pinpointNote !== undefined ? { pinpoint_note: updates.pinpointNote } : {}),
+              ...(updates.latitude !== undefined ? { latitude: updates.latitude } : {}),
+              ...(updates.longitude !== undefined ? { longitude: updates.longitude } : {}),
               ...(updates.isDefault !== undefined ? { is_default: updates.isDefault } : {}),
             }),
           }

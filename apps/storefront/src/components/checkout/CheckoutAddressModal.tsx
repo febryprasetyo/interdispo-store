@@ -164,7 +164,8 @@ export function CheckoutAddressModal({
               ) : (
                 filteredAddresses.map((addr) => {
                   const isSelected = pendingId === addr.id
-                  const hasPinpoint = Boolean(addr.pinpointNote || addr.areaId)
+                  const hasPinpoint =
+                    typeof addr.latitude === "number" && typeof addr.longitude === "number"
                   return (
                     <div
                       key={addr.id}
@@ -207,7 +208,11 @@ export function CheckoutAddressModal({
                                   .join(", ")}`
                               : ""}
                           </p>
-                          <div className="pt-1 flex items-center gap-1.5 text-xs font-semibold text-[#048987]">
+                          <div
+                            className={`pt-1 flex items-center gap-1.5 text-xs font-semibold ${
+                              hasPinpoint ? "text-[#048987]" : "text-amber-700"
+                            }`}
+                          >
                             <MapPin className="h-3.5 w-3.5" />
                             <span>{hasPinpoint ? "Sudah Pinpoint" : "Belum Pinpoint"}</span>
                           </div>

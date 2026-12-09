@@ -349,6 +349,8 @@ export interface CustomerAddressRecord {
   province: string
   postal_code: string
   pinpoint_note?: string | null
+  latitude?: number | null
+  longitude?: number | null
   is_default: boolean
 }
 

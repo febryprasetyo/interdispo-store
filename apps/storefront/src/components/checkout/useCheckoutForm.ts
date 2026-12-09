@@ -163,6 +163,7 @@ export function useCheckoutForm() {
     setStreetAddress,
     setPostalCode,
     setPinpointNote,
+    setIsPinpointConfirmed,
     setSelectedArea,
     setAreaQuery,
     clearAddressErrors,

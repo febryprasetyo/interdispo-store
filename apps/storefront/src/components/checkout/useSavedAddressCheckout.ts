@@ -16,9 +16,20 @@ export interface UseSavedAddressCheckoutParams {
   setStreetAddress: (value: string) => void
   setPostalCode: (value: string) => void
   setPinpointNote: (value: string) => void
+  setIsPinpointConfirmed: (value: boolean) => void
   setSelectedArea: (area: BiteshipAreaOption | null) => void
   setAreaQuery: (value: string) => void
   clearAddressErrors: () => void
+}
+
+function withSavedCoords(
+  area: BiteshipAreaOption,
+  addr: UserAddress
+): BiteshipAreaOption {
+  if (typeof addr.latitude === "number" && typeof addr.longitude === "number") {
+    return { ...area, latitude: addr.latitude, longitude: addr.longitude }
+  }
+  return area
 }
 
 function resolveAreaFromAddress(
@@ -32,18 +43,21 @@ function resolveAreaFromAddress(
         (addr.postalCode && a.postalCode === addr.postalCode) ||
         (addr.district && a.district.toLowerCase() === addr.district.toLowerCase())
     )
-  if (matched) return matched
+  if (matched) return withSavedCoords(matched, addr)
 
   if (addr.areaId && addr.city && addr.district && addr.postalCode) {
-    return {
-      id: addr.areaId,
-      label: `${addr.city} — ${addr.district}`,
-      city: addr.city,
-      district: addr.district,
-      province: addr.province,
-      postalCode: addr.postalCode,
-      instantAvailable: true,
-    }
+    return withSavedCoords(
+      {
+        id: addr.areaId,
+        label: `${addr.city} — ${addr.district}`,
+        city: addr.city,
+        district: addr.district,
+        province: addr.province,
+        postalCode: addr.postalCode,
+        instantAvailable: true,
+      },
+      addr
+    )
   }
   return null
 }
@@ -63,6 +77,7 @@ export function useSavedAddressCheckout({
   setStreetAddress,
   setPostalCode,
   setPinpointNote,
+  setIsPinpointConfirmed,
   setSelectedArea,
   setAreaQuery,
   clearAddressErrors,
@@ -100,6 +115,9 @@ export function useSavedAddressCheckout({
       if (defaultAddr.pinpointNote) {
         setPinpointNote(defaultAddr.pinpointNote)
       }
+      setIsPinpointConfirmed(
+        typeof defaultAddr.latitude === "number" && typeof defaultAddr.longitude === "number"
+      )
       if (!selectedArea && defaultAddr.city && defaultAddr.district) {
         setAreaQuery(`${defaultAddr.city} — ${defaultAddr.district}`)
       }
@@ -123,6 +141,7 @@ export function useSavedAddressCheckout({
     setStreetAddress,
     setPostalCode,
     setPinpointNote,
+    setIsPinpointConfirmed,
     setSelectedArea,
     setAreaQuery,
   ])
@@ -161,6 +180,7 @@ export function useSavedAddressCheckout({
         setStreetAddress("")
         setPostalCode("")
         setPinpointNote("")
+        setIsPinpointConfirmed(false)
         setSelectedArea(null)
         setAreaQuery("")
         clearAddressErrors()
@@ -176,6 +196,9 @@ export function useSavedAddressCheckout({
       setStreetAddress(addr.addressLine || "")
       setPostalCode(addr.postalCode || "")
       setPinpointNote(addr.pinpointNote || "")
+      setIsPinpointConfirmed(
+        typeof addr.latitude === "number" && typeof addr.longitude === "number"
+      )
 
       const matched = resolveAreaFromAddress(addr, allAreas)
       setSelectedArea(matched)
@@ -196,6 +219,7 @@ export function useSavedAddressCheckout({
       setStreetAddress,
       setPostalCode,
       setPinpointNote,
+      setIsPinpointConfirmed,
       setSelectedArea,
       setAreaQuery,
       clearAddressErrors,
