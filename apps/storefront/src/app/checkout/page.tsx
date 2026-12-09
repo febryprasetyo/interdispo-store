@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { AlertCircle, AlertTriangle, ArrowRight, Package, ShoppingBag } from "lucide-react"
 import { Breadcrumb, EmptyStateCard } from "@/components/ui"
@@ -7,6 +8,9 @@ import { CheckoutShippingSelector } from "@/components/checkout/CheckoutShipping
 import { useCheckoutForm } from "@/components/checkout/useCheckoutForm"
 import { RecipientInfoSection } from "@/components/checkout/RecipientInfoSection"
 import { ShippingAddressSection } from "@/components/checkout/ShippingAddressSection"
+import { CheckoutAddressSummaryCard } from "@/components/checkout/CheckoutAddressSummaryCard"
+import { CheckoutAddressModal } from "@/components/checkout/CheckoutAddressModal"
+import { MobileStickyCheckoutBar } from "@/components/checkout/MobileStickyCheckoutBar"
 import { UnboxingPolicySection } from "@/components/checkout/UnboxingPolicySection"
 import { OrderSummarySidebar } from "@/components/checkout/OrderSummarySidebar"
 import { PointsRedeemCard } from "@/components/checkout/PointsRedeemCard"
@@ -16,6 +20,24 @@ import { PinpointMapModal } from "@/components/checkout/PinpointMapModal"
 export default function CheckoutPage() {
   const form = useCheckoutForm()
   const { policies } = useStoreSettings()
+  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false)
+  const [isManualEditOpen, setIsManualEditOpen] = useState(false)
+
+  const selectedSavedAddress =
+    form.savedAddresses.find((a) => a.id === form.selectedSavedAddressId) ??
+    form.savedAddresses.find((a) => a.isDefault) ??
+    form.savedAddresses[0] ??
+    null
+
+  const showCompactAddress =
+    form.isLoggedIn && form.savedAddresses.length > 0 && !isManualEditOpen
+
+  const totalSavings =
+    (form.appliedPromo?.discountAmount ?? 0) +
+    (form.pointsRedeem.pointsDiscount ?? 0) +
+    (form.isFreeShippingEligible && form.selectedRate && !form.selectedRate.is_instant
+      ? form.selectedRate.price
+      : 0)
 
   return (
     <div className="mx-auto max-w-[1536px] px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-12">
@@ -124,57 +146,91 @@ export default function CheckoutPage() {
           noValidate
           className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start"
         >
-          <div className="space-y-6 lg:col-span-7">
-            <RecipientInfoSection
-              customerName={form.customerName}
-              customerPhone={form.customerPhone}
-              customerEmail={form.customerEmail}
-              errors={form.errors}
-              onChangeName={(val) => {
-                form.setCustomerName(val)
-                form.clearFieldError("customerName")
-              }}
-              onChangePhone={(val) => {
-                form.setCustomerPhone(val)
-                form.clearFieldError("customerPhone")
-              }}
-              onChangeEmail={(val) => {
-                form.setCustomerEmail(val)
-                form.clearFieldError("customerEmail")
-              }}
-            />
+          <div className="space-y-4 sm:space-y-6 lg:col-span-7">
+            {showCompactAddress ? (
+              <CheckoutAddressSummaryCard
+                selectedAddress={selectedSavedAddress}
+                customerName={form.customerName}
+                customerPhone={form.customerPhone}
+                customerEmail={form.customerEmail}
+                selectedArea={form.selectedArea}
+                streetAddress={form.streetAddress}
+                postalCode={form.postalCode}
+                orderNote={form.orderNote}
+                isPinpointConfirmed={form.isPinpointConfirmed}
+                selectedRate={form.selectedRate}
+                errors={form.errors}
+                onOpenAddressModal={() => setIsAddressModalOpen(true)}
+                onOpenManualEdit={() => setIsManualEditOpen(true)}
+                onOrderNoteChange={form.setOrderNote}
+                onOpenPinpointModal={() => form.setIsPinpointModalOpen(true)}
+              />
+            ) : (
+              <>
+                {form.isLoggedIn && form.savedAddresses.length > 0 ? (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setIsManualEditOpen(false)}
+                      className="text-xs font-bold text-[#014EA2] hover:underline cursor-pointer"
+                    >
+                      Kembali ke Tampilan Ringkas
+                    </button>
+                  </div>
+                ) : null}
 
-            <ShippingAddressSection
-              selectedArea={form.selectedArea}
-              streetAddress={form.streetAddress}
-              postalCode={form.postalCode}
-              orderNote={form.orderNote}
-              pinpointNote={form.pinpointNote}
-              isPinpointConfirmed={form.isPinpointConfirmed}
-              selectedRate={form.selectedRate}
-              errors={form.errors}
-              savedAddresses={form.savedAddresses}
-              selectedSavedAddressId={form.selectedSavedAddressId}
-              onSelectSavedAddress={form.applySavedAddress}
-              onSelectArea={form.handleSelectArea}
-              onStreetAddressChange={(val) => {
-                form.setStreetAddress(val)
-                form.clearFieldError("streetAddress")
-              }}
-              onPostalCodeChange={(val) => {
-                form.setPostalCode(val)
-                form.clearFieldError("postalCode")
-              }}
-              onOrderNoteChange={form.setOrderNote}
-              onOpenPinpointModal={() => form.setIsPinpointModalOpen(true)}
-            />
+                <RecipientInfoSection
+                  customerName={form.customerName}
+                  customerPhone={form.customerPhone}
+                  customerEmail={form.customerEmail}
+                  errors={form.errors}
+                  onChangeName={(val) => {
+                    form.setCustomerName(val)
+                    form.clearFieldError("customerName")
+                  }}
+                  onChangePhone={(val) => {
+                    form.setCustomerPhone(val)
+                    form.clearFieldError("customerPhone")
+                  }}
+                  onChangeEmail={(val) => {
+                    form.setCustomerEmail(val)
+                    form.clearFieldError("customerEmail")
+                  }}
+                />
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-              <div className="mb-4 flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                <ShippingAddressSection
+                  selectedArea={form.selectedArea}
+                  streetAddress={form.streetAddress}
+                  postalCode={form.postalCode}
+                  orderNote={form.orderNote}
+                  pinpointNote={form.pinpointNote}
+                  isPinpointConfirmed={form.isPinpointConfirmed}
+                  selectedRate={form.selectedRate ?? undefined}
+                  errors={form.errors}
+                  savedAddresses={form.savedAddresses}
+                  selectedSavedAddressId={form.selectedSavedAddressId}
+                  onSelectSavedAddress={form.applySavedAddress}
+                  onSelectArea={form.handleSelectArea}
+                  onStreetAddressChange={(val) => {
+                    form.setStreetAddress(val)
+                    form.clearFieldError("streetAddress")
+                  }}
+                  onPostalCodeChange={(val) => {
+                    form.setPostalCode(val)
+                    form.clearFieldError("postalCode")
+                  }}
+                  onOrderNoteChange={form.setOrderNote}
+                  onOpenPinpointModal={() => form.setIsPinpointModalOpen(true)}
+                />
+              </>
+            )}
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+              <div className="mb-3.5 flex items-center gap-2.5 border-b border-slate-100 pb-3">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#014EA2] font-mono text-xs font-bold text-white">
-                  3
+                  {showCompactAddress ? 2 : 3}
                 </span>
-                <h2 className="flex items-center gap-2 text-base sm:text-lg font-bold text-[#01244D]">
+                <h2 className="flex items-center gap-2 text-sm sm:text-lg font-bold text-[#01244D]">
                   <Package className="h-4 w-4 text-[#014EA2]" />
                   Kurir &amp; Asuransi Pengiriman
                 </h2>
@@ -197,6 +253,7 @@ export default function CheckoutPage() {
                     ? `${form.selectedArea.district}, ${form.selectedArea.city}`
                     : undefined
                 }
+                totalWeightGrams={form.totalWeightGrams}
                 insuranceFeeAmount={form.effectiveInsuranceFee}
                 isLoadingRates={form.isLoadingRates}
                 ratesError={form.ratesError}
@@ -262,8 +319,26 @@ export default function CheckoutPage() {
               />
             }
           />
+          <MobileStickyCheckoutBar
+            grandTotal={form.grandTotal}
+            totalSavings={totalSavings}
+            isSubmitting={form.isSubmitting}
+          />
         </form>
       )}
+
+      <CheckoutAddressModal
+        open={isAddressModalOpen}
+        addresses={form.savedAddresses}
+        selectedAddressId={form.selectedSavedAddressId}
+        defaultRecipientName={form.customerName}
+        defaultPhone={form.customerPhone}
+        onClose={() => setIsAddressModalOpen(false)}
+        onConfirmSelect={(addressId) => {
+          form.applySavedAddress(addressId)
+          setIsManualEditOpen(false)
+        }}
+      />
 
       <PinpointMapModal
         open={form.isPinpointModalOpen}

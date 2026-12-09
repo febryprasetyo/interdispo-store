@@ -25,6 +25,7 @@ import {
 } from "./checkout-api"
 import { useSavedAddressCheckout } from "./useSavedAddressCheckout"
 import { validateCheckoutForm } from "./checkout-validation"
+import { prepareCheckoutShippingRates } from "./shipping-rate-utils"
 import { saveOrderCartBackup } from "@/lib/cart/order-cart-backup"
 import { cartLineKey, checkoutLinePayload, findLineVariant } from "@/lib/cart/cart-line"
 
@@ -239,7 +240,8 @@ export function useCheckoutForm() {
     })
       .then((data) => {
         if (cancelled) return
-        const nextRates = Array.isArray(data.rates) ? data.rates : []
+        const rawRates = Array.isArray(data.rates) ? data.rates : []
+        const nextRates = prepareCheckoutShippingRates(rawRates, totalWeightGrams)
         setRates(nextRates)
         if (data.shippingMode) setShippingMode(data.shippingMode)
         if (typeof data.freeShippingThreshold === "number") {
@@ -444,6 +446,7 @@ export function useCheckoutForm() {
     isPinpointModalOpen,
     setIsPinpointModalOpen,
     rates,
+    totalWeightGrams,
     isLoadingRates,
     ratesError,
     shippingMode,

@@ -7,6 +7,9 @@ import { Home, LayoutGrid, PackageSearch, User } from "lucide-react"
 export function MobileNav() {
   const pathname = usePathname()
 
+  // Hide bottom nav on checkout so the sticky "Bayar Sekarang" bar owns the bottom edge.
+  if (pathname.startsWith("/checkout")) return null
+
   const navLinks = [
     { href: "/", label: "Beranda", icon: Home, active: pathname === "/" },
     {
