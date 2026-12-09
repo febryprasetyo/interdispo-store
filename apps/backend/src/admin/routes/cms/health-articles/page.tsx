@@ -10,7 +10,6 @@ import {
   AdminFeedbackBanner,
   AdminKpiStrip,
   AdminPageHeader,
-  ArrowLeftIcon,
   ConfirmDeleteModal,
   DocumentText,
   Plus,
@@ -31,10 +30,6 @@ function HealthArticlesContent() {
         subtitle="Tulis dan kelola artikel edukasi, serta atur tampilannya di beranda dan halaman /edukasi."
         actions={
           <>
-            <Button variant="secondary" size="small" onClick={() => navigateAdmin("/app/settings/storefront")}>
-              <ArrowLeftIcon className="w-3.5 h-3.5" />
-              Ringkasan
-            </Button>
             <Button size="small" disabled={!h.canEdit} onClick={() => navigateAdmin("/app/cms/health-articles/new")}>
               <Plus className="w-4 h-4" />
               Tulis Artikel

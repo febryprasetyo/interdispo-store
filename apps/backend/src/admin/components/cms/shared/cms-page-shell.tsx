@@ -1,8 +1,7 @@
 import { Button } from "@medusajs/ui"
 import type { ReactNode } from "react"
 import { formatDateTimeId } from "../../../lib/format"
-import { navigateAdmin } from "../../../lib/admin-navigation"
-import { AdminFeedbackBanner, AdminPageHeader, AdminStatusBadge, ArrowLeftIcon, SpinnerIcon } from "../../ui"
+import { AdminFeedbackBanner, AdminPageHeader, AdminStatusBadge, SpinnerIcon } from "../../ui"
 import type { CmsFeedback } from "./use-cms-section"
 
 
@@ -14,14 +13,10 @@ interface CmsSaveBarProps {
   onReset: () => void
 }
 
-/** Header actions: back to hub, dirty badge, reset & save (hidden save when read-only). */
+/** Header actions: dirty badge, reset & save (hidden save when read-only). */
 export function CmsSaveBar({ isDirty, saving, canEdit, onSave, onReset }: CmsSaveBarProps) {
   return (
     <>
-      <Button variant="secondary" size="small" onClick={() => navigateAdmin("/app/settings/storefront")}>
-        <ArrowLeftIcon className="w-3.5 h-3.5" />
-        Ringkasan
-      </Button>
       {canEdit ? (
         <>
           {isDirty ? <AdminStatusBadge tone="warning" label="Belum disimpan" /> : null}
