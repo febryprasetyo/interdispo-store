@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { SERVER_BACKEND_URL } from "@/lib/api/config"
+import { clientIpHeaders } from "@/lib/api/client-ip"
 import { buildBackendHeaders, setCustomerTokenCookie } from "../_session"
 
 export const dynamic = "force-dynamic"
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
   try {
     const authRes = await fetch(`${SERVER_BACKEND_URL}/store/interdispo/auth/login`, {
       method: "POST",
-      headers: buildBackendHeaders(null),
+      headers: { ...buildBackendHeaders(null), ...clientIpHeaders(req) },
       body: JSON.stringify({ identity, password }),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),

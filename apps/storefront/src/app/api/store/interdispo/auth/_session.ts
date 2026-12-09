@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { MEDUSA_PUBLISHABLE_KEY, SERVER_BACKEND_URL } from "@/lib/api/config"
 import { requestIdHeader } from "@/lib/api/request-id"
+import { clientIpHeaders } from "@/lib/api/client-ip"
 
 export const CUSTOMER_TOKEN_COOKIE = "interdispo_customer_token"
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7 // 7 days
@@ -74,7 +75,7 @@ export async function proxyAccountRequest(
   try {
     const res = await fetch(`${SERVER_BACKEND_URL}${backendPath}`, {
       method: options.method,
-      headers: { ...buildBackendHeaders(token), ...requestIdHeader(req) },
+      headers: { ...buildBackendHeaders(token), ...requestIdHeader(req), ...clientIpHeaders(req) },
       ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
       cache: "no-store",
       signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),

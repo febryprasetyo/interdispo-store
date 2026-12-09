@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { SERVER_BACKEND_URL } from "@/lib/api/config"
+import { clientIpHeaders } from "@/lib/api/client-ip"
 import { buildBackendHeaders, setCustomerTokenCookie } from "../_session"
 
 export const dynamic = "force-dynamic"
@@ -62,7 +63,7 @@ export async function POST(req: NextRequest) {
       `${SERVER_BACKEND_URL}/auth/customer/emailpass/register`,
       {
         method: "POST",
-        headers: buildBackendHeaders(null),
+        headers: { ...buildBackendHeaders(null), ...clientIpHeaders(req) },
         body: JSON.stringify({ email, password }),
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
     // 2. Create Medusa Customer record linked to registration token
     const custRes = await fetch(`${SERVER_BACKEND_URL}/store/customers`, {
       method: "POST",
-      headers: buildBackendHeaders(regData.token),
+      headers: { ...buildBackendHeaders(regData.token), ...clientIpHeaders(req) },
       body: JSON.stringify({
         email,
         first_name: firstName,
@@ -123,7 +124,7 @@ export async function POST(req: NextRequest) {
     let sessionToken = regData.token
     const loginRes = await fetch(`${SERVER_BACKEND_URL}/auth/customer/emailpass`, {
       method: "POST",
-      headers: buildBackendHeaders(null),
+      headers: { ...buildBackendHeaders(null), ...clientIpHeaders(req) },
       body: JSON.stringify({ email, password }),
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
@@ -142,7 +143,7 @@ export async function POST(req: NextRequest) {
       `${SERVER_BACKEND_URL}/store/interdispo/auth/post-register`,
       {
         method: "POST",
-        headers: buildBackendHeaders(sessionToken),
+        headers: { ...buildBackendHeaders(sessionToken), ...clientIpHeaders(req) },
         body: JSON.stringify({ acceptedTerms: true }),
         cache: "no-store",
         signal: AbortSignal.timeout(8000),
@@ -164,7 +165,7 @@ export async function POST(req: NextRequest) {
         `${SERVER_BACKEND_URL}/store/interdispo/account/profile`,
         {
           method: "GET",
-          headers: buildBackendHeaders(sessionToken),
+          headers: { ...buildBackendHeaders(sessionToken), ...clientIpHeaders(req) },
           cache: "no-store",
           signal: AbortSignal.timeout(8000),
         }
