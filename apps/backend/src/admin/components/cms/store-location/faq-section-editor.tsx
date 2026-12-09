@@ -23,7 +23,7 @@ function reorder<T>(items: T[], from: number, to: number): T[] {
 /** Seksi 4: Tanya Jawab toko (tampil di /lokasi-toko + data terstruktur FAQPage). */
 export function FaqSectionEditor({ value, disabled, onChange }: Props) {
   const faq: Faq = value.faqSection ?? { heading: "Pertanyaan Umum", items: [] }
-  const set = (patch: Partial<Faq>) => onChange((c) => ({ ...c, faqSection: { ...faq, ...patch } }))
+  const set = (patch: Partial<Faq>) => onChange((c) => ({ ...c, faqSection: { ...(c.faqSection ?? faq), ...patch } }))
   const patchItem = (index: number, patch: Partial<Faq["items"][number]>) =>
     set({ items: faq.items.map((it, i) => (i === index ? { ...it, ...patch } : it)) })
 
@@ -32,7 +32,7 @@ export function FaqSectionEditor({ value, disabled, onChange }: Props) {
       <div className="flex flex-col gap-3">
         <CmsTextField label="Judul Bagian" value={faq.heading} maxLength={120} disabled={disabled} onChange={(v) => set({ heading: v })} />
         {faq.items.map((item, index) => (
-          <CmsItemCard key={item.id} title={`Pertanyaan ${index + 1}: ${item.question}`}>
+          <CmsItemCard key={item.id} title={`Pertanyaan ${index + 1}${item.question ? `: ${item.question}` : ""}`}>
             <CmsItemToolbar
               index={index}
               total={faq.items.length}
@@ -40,14 +40,14 @@ export function FaqSectionEditor({ value, disabled, onChange }: Props) {
               onMove={(from, to) => set({ items: reorder(faq.items, from, to) })}
               onRemove={() => set({ items: faq.items.filter((_, i) => i !== index) })}
             />
-            <CmsTextField label="Pertanyaan" value={item.question} maxLength={200} disabled={disabled} onChange={(v) => patchItem(index, { question: v })} />
-            <CmsTextField label="Jawaban" multiline rows={4} value={item.answer} maxLength={1000} disabled={disabled} onChange={(v) => patchItem(index, { answer: v })} />
+            <CmsTextField label="Pertanyaan" placeholder="Tulis pertanyaan" value={item.question} maxLength={200} disabled={disabled} onChange={(v) => patchItem(index, { question: v })} />
+            <CmsTextField label="Jawaban" placeholder="Tulis jawaban singkat dan jelas." multiline rows={4} value={item.answer} maxLength={1000} disabled={disabled} onChange={(v) => patchItem(index, { answer: v })} />
           </CmsItemCard>
         ))}
         <CmsAddButton
           label="Tambah Pertanyaan"
           disabled={disabled || faq.items.length >= MAX_ITEMS}
-          onClick={() => set({ items: [...faq.items, { id: generateCmsId("faq"), question: "Pertanyaan baru", answer: "Tulis jawaban singkat dan jelas." }] })}
+          onClick={() => set({ items: [...faq.items, { id: generateCmsId("faq"), question: "", answer: "" }] })}
         />
       </div>
     </SectionCard>
