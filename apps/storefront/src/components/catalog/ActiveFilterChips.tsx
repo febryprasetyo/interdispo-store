@@ -3,7 +3,7 @@
 import { X } from "lucide-react"
 import { formatRupiah } from "@/lib/data/format"
 import type { Category } from "@/lib/api/types"
-import type { IzinEdarFilter } from "./useCatalogFilters"
+import type { IzinEdarFilter } from "@/lib/catalog/catalog-params"
 
 export interface ActiveFilterChipsProps {
   activeCategory?: Category

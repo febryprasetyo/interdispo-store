@@ -120,7 +120,7 @@ export interface ShowcaseConfigData {
   buttonTextColor?: string | null
   /** Banner button text from CMS; unset = "LIHAT PRODUK". */
   ctaLabel?: string | null
-  /** Resolved `/katalog?...` link from CMS; unset = `/katalog?kategori=<slug>`. */
+  /** Resolved `/katalog...` link from CMS; unset = `/katalog/<slug>` (legacy `?kategori=` links redirect). */
   filterUrl?: string | null
   products: Product[]
 }

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react"
 import Link from "next/link"
 import { ArrowRight, ChevronDown, LayoutGrid } from "lucide-react"
 import type { Category } from "@/lib/api/types"
+import { categoryHref } from "@/lib/seo/category-href"
 
 interface CategoryDropdownProps {
   categories: Category[]
@@ -72,7 +73,7 @@ export function CategoryDropdown({ categories }: CategoryDropdownProps) {
             {categories.map((cat) => (
               <Link
                 key={cat.id}
-                href={`/katalog?kategori=${cat.slug}`}
+                href={categoryHref(cat.slug)}
                 onClick={() => setIsOpen(false)}
                 role="menuitem"
                 className="flex items-center justify-between px-4 py-2.5 hover:bg-[#EEF5FC] transition-colors"

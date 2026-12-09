@@ -1,52 +1,19 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { storefrontApi } from "@/lib/api/client"
 import type { Category, Product } from "@/lib/api/types"
+import { categoryHref } from "@/lib/seo/category-href"
+import {
+  parseCatalogFilters,
+  parsePriceParam,
+  type IzinEdarFilter,
+  type SortOption,
+} from "@/lib/catalog/catalog-params"
 
-export type SortOption = "popular" | "price-asc" | "price-desc" | "discount"
-export type IzinEdarFilter = "all" | "akd" | "akl"
-
-export const SORT_LABELS: Record<SortOption, string> = {
-  popular: "Terpopuler",
-  "price-asc": "Harga Terendah",
-  "price-desc": "Harga Tertinggi",
-  discount: "Diskon Terbesar",
-}
-
-function parseSortParam(value: string | null): SortOption {
-  if (
-    value === "popular" ||
-    value === "price-asc" ||
-    value === "price-desc" ||
-    value === "discount"
-  ) {
-    return value
-  }
-  return "popular"
-}
-
-function parseIzinParam(value: string | null): IzinEdarFilter {
-  const normalized = value?.trim().toLowerCase()
-  return normalized === "akd" || normalized === "akl" ? normalized : "all"
-}
-
-function parseInStockParam(value: string | null): boolean {
-  const normalized = value?.trim().toLowerCase()
-  return normalized === "true" || normalized === "1"
-}
-
-function parsePriceParam(value: string | null): number | null {
-  if (!value) return null
-  const digits = value.replace(/\D/g, "")
-  if (!digits) return null
-  const parsed = Number.parseInt(digits, 10)
-  return !Number.isNaN(parsed) && parsed > 0 ? parsed : null
-}
+export { SORT_LABELS, type IzinEdarFilter, type SortOption } from "@/lib/catalog/catalog-params"
 
 interface UrlFilterUpdates {
-  kategori?: string | null
   q?: string | null
   sort?: SortOption | null
   izin?: IzinEdarFilter | null
@@ -55,23 +22,39 @@ interface UrlFilterUpdates {
   maxPrice?: number | null
 }
 
+const FILTER_KEYS = ["q", "izin", "inStock", "minPrice", "maxPrice"] as const
+
+export interface UseCatalogFiltersOptions {
+  /** Active category from the `/katalog/<slug>` path; empty/undefined on `/katalog`. */
+  categorySlug?: string
+  initialCategories: Category[]
+  initialProducts: Product[]
+}
+
+function withQuery(path: string, params: URLSearchParams): string {
+  const qs = params.toString()
+  return qs ? `${path}?${qs}` : path
+}
+
 /**
- * Manages catalog filter state synchronized with URL query parameters
- * (`kategori`, `q`, `sort`, `izin`, `inStock`, `minPrice`, `maxPrice`)
- * and loads categories/products from `storefrontApi`.
+ * Catalog filter state synchronized with the URL. The category lives in the path
+ * (`/katalog/<slug>`); `q`, `sort`, `izin`, `inStock`, `minPrice`, `maxPrice` live in the query.
+ * Products are server-rendered for the current URL, so every filter change is a router
+ * navigation whose new `initialProducts` arrive with it (no client fetch on mount).
  */
-export function useCatalogFilters() {
+export function useCatalogFilters({
+  categorySlug,
+  initialCategories,
+  initialProducts,
+}: UseCatalogFiltersOptions) {
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
+  const [isLoading, startTransition] = useTransition()
 
-  const activeCategorySlug = searchParams.get("kategori") || ""
-  const activeQuery = searchParams.get("q") || ""
-  const sortBy = parseSortParam(searchParams.get("sort"))
-  const izinEdar = parseIzinParam(searchParams.get("izin"))
-  const inStockOnly = parseInStockParam(searchParams.get("inStock"))
-  const appliedMinPrice = parsePriceParam(searchParams.get("minPrice"))
-  const appliedMaxPrice = parsePriceParam(searchParams.get("maxPrice"))
+  const activeCategorySlug = categorySlug || ""
+  const { activeQuery, sortBy, izinEdar, inStockOnly, appliedMinPrice, appliedMaxPrice } =
+    parseCatalogFilters(new URLSearchParams(searchParams.toString()))
 
   const [localSearch, setLocalSearch] = useState(activeQuery)
   const [minPriceInput, setMinPriceInput] = useState(
@@ -80,10 +63,8 @@ export function useCatalogFilters() {
   const [maxPriceInput, setMaxPriceInput] = useState(
     appliedMaxPrice !== null ? String(appliedMaxPrice) : ""
   )
-  // No mock initial state: categories & products always come from the live catalog API.
-  const [categories, setCategories] = useState<Category[]>([])
-  const [products, setProducts] = useState<Product[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const categories = initialCategories
+  const filteredProducts = initialProducts
 
   useEffect(() => setLocalSearch(activeQuery), [activeQuery])
   useEffect(
@@ -95,72 +76,39 @@ export function useCatalogFilters() {
     [appliedMaxPrice]
   )
 
-  useEffect(() => {
-    let ignore = false
-    storefrontApi
-      .getCategories()
-      .then((data) => {
-        if (!ignore && data.length > 0) setCategories(data)
-      })
-      .catch(() => {})
-    return () => {
-      ignore = true
-    }
-  }, [])
+  const navigate = useCallback(
+    (href: string) => startTransition(() => router.push(href, { scroll: false })),
+    [router]
+  )
 
-  useEffect(() => {
-    let ignore = false
-    setIsLoading(true)
-    storefrontApi
-      .getProducts({
-        kategori: activeCategorySlug || undefined,
-        q: activeQuery || undefined,
-        izin: izinEdar === "all" ? undefined : izinEdar,
-        inStock: inStockOnly || undefined,
-        minPrice: appliedMinPrice ?? undefined,
-        maxPrice: appliedMaxPrice ?? undefined,
-        sort: sortBy,
-        limit: 100,
-      })
-      .then(({ products: fetched }) => {
-        if (!ignore) setProducts(fetched)
-      })
-      .catch(() => {
-        if (!ignore) setProducts([])
-      })
-      .finally(() => {
-        if (!ignore) setIsLoading(false)
-      })
-    return () => {
-      ignore = true
-    }
-  }, [activeCategorySlug, activeQuery, izinEdar, inStockOnly, appliedMinPrice, appliedMaxPrice, sortBy])
+  /** Current query without the legacy `kategori` param (category is in the path). */
+  const currentParams = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete("kategori")
+    return params
+  }, [searchParams])
 
   const updateUrlParams = useCallback(
     (updates: UrlFilterUpdates) => {
-      const params = new URLSearchParams(searchParams.toString())
-      const entries: Array<[string, string | null | undefined]> = [
-        ["kategori", updates.kategori],
-        ["q", updates.q?.trim()],
-        ["sort", updates.sort && updates.sort !== "popular" ? updates.sort : null],
-        ["izin", updates.izin && updates.izin !== "all" ? updates.izin : null],
-        ["inStock", updates.inStock ? "true" : null],
-        ["minPrice", updates.minPrice && updates.minPrice > 0 ? String(updates.minPrice) : null],
-        ["maxPrice", updates.maxPrice && updates.maxPrice > 0 ? String(updates.maxPrice) : null],
-      ]
-      const keys: Array<keyof UrlFilterUpdates> = [
-        "kategori", "q", "sort", "izin", "inStock", "minPrice", "maxPrice",
-      ]
-      keys.forEach((key, idx) => {
-        if (updates[key] === undefined) return
-        const [paramKey, val] = entries[idx]
-        if (val) params.set(paramKey, val)
-        else params.delete(paramKey)
-      })
-      const qs = params.toString()
-      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      const params = currentParams()
+      const values: Record<keyof UrlFilterUpdates, string | null | undefined> = {
+        q: updates.q === undefined ? undefined : updates.q?.trim() || null,
+        sort: updates.sort === undefined ? undefined : updates.sort !== "popular" ? updates.sort : null,
+        izin: updates.izin === undefined ? undefined : updates.izin !== "all" ? updates.izin : null,
+        inStock: updates.inStock === undefined ? undefined : updates.inStock ? "true" : null,
+        minPrice:
+          updates.minPrice === undefined ? undefined : updates.minPrice ? String(updates.minPrice) : null,
+        maxPrice:
+          updates.maxPrice === undefined ? undefined : updates.maxPrice ? String(updates.maxPrice) : null,
+      }
+      for (const [key, val] of Object.entries(values)) {
+        if (val === undefined) continue
+        if (val) params.set(key, val)
+        else params.delete(key)
+      }
+      navigate(withQuery(pathname, params))
     },
-    [pathname, router, searchParams]
+    [currentParams, navigate, pathname]
   )
 
   const activeCategory = useMemo(
@@ -168,22 +116,19 @@ export function useCatalogFilters() {
     [categories, activeCategorySlug]
   )
 
-  // All filters (category, search, permit, stock, price, sort) are applied server-side.
-  const filteredProducts = products
-
   const totalAllProducts = useMemo(
     () => categories.reduce((sum, cat) => sum + cat.skuCount, 0),
     [categories]
   )
 
   const setCategory = useCallback(
-    (slug: string) => updateUrlParams({ kategori: slug }),
-    [updateUrlParams]
+    (slug: string) => {
+      const params = currentParams()
+      navigate(slug ? categoryHref(slug, params) : withQuery("/katalog", params))
+    },
+    [currentParams, navigate]
   )
-  const setSortBy = useCallback(
-    (sort: SortOption) => updateUrlParams({ sort }),
-    [updateUrlParams]
-  )
+  const setSortBy = useCallback((sort: SortOption) => updateUrlParams({ sort }), [updateUrlParams])
   const setIzinEdar = useCallback(
     (izin: IzinEdarFilter) => updateUrlParams({ izin }),
     [updateUrlParams]
@@ -221,28 +166,26 @@ export function useCatalogFilters() {
     updateUrlParams({ minPrice: null, maxPrice: null })
   }, [updateUrlParams])
 
-  const handleResetFilters = useCallback(() => {
+  const resetLocalInputs = useCallback(() => {
     setLocalSearch("")
     setMinPriceInput("")
     setMaxPriceInput("")
-    router.push(pathname, { scroll: false })
-  }, [pathname, router])
+  }, [])
 
+  const handleResetFilters = useCallback(() => {
+    resetLocalInputs()
+    navigate("/katalog")
+  }, [navigate, resetLocalInputs])
+
+  /** Jumps to a category, dropping search/permit/stock/price filters but keeping sort. */
   const handleQuickCategorySelect = useCallback(
     (slug: string) => {
-      setLocalSearch("")
-      setMinPriceInput("")
-      setMaxPriceInput("")
-      updateUrlParams({
-        kategori: slug,
-        q: "",
-        izin: "all",
-        inStock: false,
-        minPrice: null,
-        maxPrice: null,
-      })
+      resetLocalInputs()
+      const params = currentParams()
+      FILTER_KEYS.forEach((key) => params.delete(key))
+      navigate(categoryHref(slug, params))
     },
-    [updateUrlParams]
+    [currentParams, navigate, resetLocalInputs]
   )
 
   const hasActiveFilters =

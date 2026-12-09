@@ -8,6 +8,7 @@ import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { isSafeHref } from "@/lib/cms/icon-map"
 import { getCourierIconUrl } from "@/lib/couriers/courier-icons"
 import { FooterLinkColumn } from "./FooterLinkColumn"
+import { categoryHref } from "@/lib/seo/category-href"
 
 export interface FooterProps {
   categories: Category[]
@@ -79,7 +80,7 @@ export function Footer({ categories, storeConfig }: FooterProps) {
           {categories.slice(0, 6).map((cat) => (
             <div key={cat.id}>
               <Link
-                href={`/katalog?kategori=${cat.slug}`}
+                href={categoryHref(cat.slug)}
                 className="hover:text-white transition-colors"
               >
                 {cat.name}

@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import type { Category, FeaturedCategoriesMeta } from "@/lib/api/types"
 import { isSafeHref, resolveCmsIcon } from "@/lib/cms/icon-map"
+import { categoryHref } from "@/lib/seo/category-href"
 
 export interface CategoryCirclesProps {
   categories: Category[]
@@ -34,7 +35,7 @@ export function CategoryCircles({ categories, meta }: CategoryCirclesProps) {
           return (
             <Link
               key={cat.id}
-              href={`/katalog?kategori=${cat.slug}`}
+              href={categoryHref(cat.slug)}
               className="group bg-white border border-[#E2E8F0] hover:border-[#014EA2] rounded-xl p-4 text-center space-y-1.5 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#014EA2]"
             >
               <div

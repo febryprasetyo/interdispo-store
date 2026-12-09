@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Product } from "@/lib/data/types"
 import { ProductCard } from "@/components/product/ProductCard"
+import { categoryHref, legacyCatalogRedirect } from "@/lib/seo/category-href"
 
 export interface CategoryShowcaseProps {
   sectionTitle: string
@@ -22,11 +23,18 @@ export interface CategoryShowcaseProps {
   filterUrl?: string | null
 }
 
-/** Accepts only relative catalog links from the CMS (defense in depth). */
+/**
+ * Accepts only relative catalog links from the CMS (defense in depth); legacy
+ * catalog links with a `kategori` query param are rewritten to the clean category URL.
+ */
 function safeCatalogHref(filterUrl: string | null | undefined, categorySlug: string): string {
   const url = filterUrl?.trim()
-  if (url && /^\/katalog(?:[?#][^\s]*)?$/.test(url)) return url
-  return `/katalog?kategori=${categorySlug}`
+  if (url && /^\/katalog(?:[?#][^\s]*)?$/.test(url)) {
+    const query = url.match(/^\/katalog\?([^#]*)/)?.[1]
+    const legacy = query ? legacyCatalogRedirect(Object.fromEntries(new URLSearchParams(query))) : null
+    return legacy ?? url
+  }
+  return categoryHref(categorySlug)
 }
 
 const BANNER_STYLES = {

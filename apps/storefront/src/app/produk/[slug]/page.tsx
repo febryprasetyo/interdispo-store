@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -12,6 +13,7 @@ import { JsonLd } from "@/components/seo/JsonLd"
 import { buildPageMetadata } from "@/lib/seo/metadata"
 import { productJsonLd } from "@/lib/seo/jsonld/product"
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
+import { categoryHref } from "@/lib/seo/category-href"
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>
@@ -67,12 +69,13 @@ export default async function ProductDetailPage({
     (item) => item.categorySlug === product.categorySlug
   )
 
+  const productCategoryHref = categoryHref(product.categorySlug)
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: "Beranda", href: "/" },
     { label: "Katalog", href: "/katalog" },
     {
       label: product.categoryName,
-      href: `/katalog?kategori=${product.categorySlug}`,
+      href: productCategoryHref,
     },
     { label: product.shortName },
   ]
@@ -92,36 +95,25 @@ export default async function ProductDetailPage({
             aria-label="Breadcrumb"
             className="flex items-center flex-wrap gap-1.5 text-xs font-medium text-slate-600"
           >
-            <Link href="/" className="hover:text-[#014EA2] transition-colors">
-              Beranda
-            </Link>
-            <ChevronRight
-              className="w-3.5 h-3.5 text-slate-400 shrink-0"
-              aria-hidden="true"
-            />
-            <Link
-              href="/katalog"
-              className="hover:text-[#014EA2] transition-colors"
-            >
-              Katalog
-            </Link>
-            <ChevronRight
-              className="w-3.5 h-3.5 text-slate-400 shrink-0"
-              aria-hidden="true"
-            />
-            <Link
-              href={`/katalog?kategori=${product.categorySlug}`}
-              className="hover:text-[#014EA2] transition-colors"
-            >
-              {product.categoryName}
-            </Link>
-            <ChevronRight
-              className="w-3.5 h-3.5 text-slate-400 shrink-0"
-              aria-hidden="true"
-            />
-            <span className="text-[#01244D] font-semibold truncate max-w-[220px] sm:max-w-md">
-              {product.shortName}
-            </span>
+            {breadcrumbItems.map((item, index) => (
+              <Fragment key={index}>
+                {index > 0 && (
+                  <ChevronRight
+                    className="w-3.5 h-3.5 text-slate-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                )}
+                {item.href ? (
+                  <Link href={item.href} className="hover:text-[#014EA2] transition-colors">
+                    {item.label}
+                  </Link>
+                ) : (
+                  <span className="text-[#01244D] font-semibold truncate max-w-[220px] sm:max-w-md">
+                    {item.label}
+                  </span>
+                )}
+              </Fragment>
+            ))}
           </nav>
         </div>
       </div>
@@ -163,7 +155,7 @@ export default async function ProductDetailPage({
                 </p>
               </div>
               <Link
-                href={hasSameCategory ? `/katalog?kategori=${product.categorySlug}` : "/katalog"}
+                href={hasSameCategory ? productCategoryHref : "/katalog"}
                 className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 text-xs sm:text-sm font-bold text-[#014EA2] hover:text-[#01244D] shrink-0"
               >
                 <span>Lihat Semua</span>

@@ -10,11 +10,20 @@ import { ProductGridSkeleton } from "@/components/product/ProductCardSkeleton"
 import { ActiveFilterChips } from "./ActiveFilterChips"
 import { CatalogFilterPanel } from "./CatalogFilterPanel"
 import { MobileFilterDrawer } from "./MobileFilterDrawer"
+import type { Category, Product } from "@/lib/api/types"
 import { SORT_LABELS, useCatalogFilters, type SortOption } from "./useCatalogFilters"
 
-export function CatalogClient() {
+export interface CatalogClientProps {
+  /** Category from the `/katalog/<slug>` path; omitted on `/katalog`. */
+  categorySlug?: string
+  initialCategories: Category[]
+  /** Server-rendered products for the current URL. */
+  initialProducts: Product[]
+}
+
+export function CatalogClient({ categorySlug, initialCategories, initialProducts }: CatalogClientProps) {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false)
-  const f = useCatalogFilters()
+  const f = useCatalogFilters({ categorySlug, initialCategories, initialProducts })
   const { branding } = useStoreSettings()
   const waCatalogHref = useWhatsAppHref(`Halo ${branding.storeName}, saya sedang mencari produk medis di katalog.`)
 
@@ -198,7 +207,10 @@ export function CatalogClient() {
                 <ProductGridSkeleton count={8} />
               </SkeletonRegion>
             ) : f.filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
+              <div
+                aria-busy={f.isLoading}
+                className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 transition-opacity ${f.isLoading ? "opacity-60" : ""}`}
+              >
                 {f.filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

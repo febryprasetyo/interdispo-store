@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react"
 import { ChevronDown, ShieldCheck } from "lucide-react"
 import type { Category } from "@/lib/api/types"
-import type { IzinEdarFilter } from "./useCatalogFilters"
+import type { IzinEdarFilter } from "@/lib/catalog/catalog-params"
 
 const IZIN_EDAR_OPTIONS: ReadonlyArray<{
   value: IzinEdarFilter
