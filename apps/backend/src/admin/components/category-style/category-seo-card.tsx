@@ -85,7 +85,7 @@ export function CategorySeoCard({ category }: { category: CategoryStyleTarget })
       {feedback ? <AdminFeedbackBanner type={feedback.type} message={feedback.text} onClose={() => setFeedback(null)} /> : null}
       {field(
         "Judul SEO",
-        `${values.title.length}/${MAX_TITLE} karakter. Bawaan: nama kategori + "Alat Kesehatan".`,
+        `${values.title.length}/${MAX_TITLE} karakter. Bawaan: nama kategori + "Alat Kesehatan". Nama toko ditambahkan otomatis di akhir judul.`,
         <input
           type="text"
           value={values.title}

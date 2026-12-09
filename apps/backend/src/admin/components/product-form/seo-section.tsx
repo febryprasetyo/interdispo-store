@@ -41,6 +41,9 @@ export function SeoSection({ fields, onFieldChange }: SeoSectionProps) {
             className={INPUT_CLASS_NAME}
             style={INPUT_STYLE}
           />
+          <p className="text-[11px] mt-1" style={{ color: "var(--id-text-muted)" }}>
+            Nama toko ditambahkan otomatis di akhir judul, jadi tidak perlu ditulis.
+          </p>
         </div>
 
         <div>
