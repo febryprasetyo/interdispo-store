@@ -12,14 +12,12 @@ import {
   User,
   UserPlus,
 } from "lucide-react"
-import type { Category } from "@/lib/api/types"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { isSafeHref } from "@/lib/cms/icon-map"
 
 interface MobileCategoryMenuProps {
   isOpen: boolean
   onClose: () => void
-  categories: Category[]
   userName?: string | null
   userEmail?: string | null
   onOpenLogin: () => void
@@ -41,7 +39,6 @@ const MOBILE_ACCOUNT_SHORTCUTS = [
 export function MobileCategoryMenu({
   isOpen,
   onClose,
-  categories,
   userName,
   userEmail,
   onOpenLogin,
@@ -71,7 +68,7 @@ export function MobileCategoryMenu({
   return (
     <nav
       aria-label="Menu"
-      className="md:hidden bg-white border-t border-[#E2E8F0] px-4 py-3 space-y-1 text-sm"
+      className="md:hidden bg-white border-t border-[#E2E8F0] px-4 pt-3 pb-20 max-h-[calc(100dvh-54px)] overflow-y-auto space-y-3 text-sm shadow-lg"
     >
       {navLinks.length > 0 && (
         <div className="pb-2 border-b border-slate-100 grid grid-cols-2 gap-2 text-xs font-bold">
@@ -89,25 +86,6 @@ export function MobileCategoryMenu({
           ))}
         </div>
       )}
-
-      <div className="pt-2">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 py-1">
-          Kategori Produk
-        </div>
-        {categories.map((cat) => (
-          <Link
-            key={cat.id}
-            href={`/katalog?kategori=${cat.slug}`}
-            onClick={onClose}
-            className="flex items-center justify-between min-h-[40px] px-3 rounded-lg hover:bg-[#F8FAFC] text-slate-700 font-medium"
-          >
-            <span>{cat.name}</span>
-            <span className="text-xs text-[#048987]">
-              {cat.skuCount} Produk
-            </span>
-          </Link>
-        ))}
-      </div>
 
       {userName ? (
         <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">

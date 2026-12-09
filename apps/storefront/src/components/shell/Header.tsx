@@ -116,7 +116,6 @@ export function Header({ categories }: { categories: Category[] }) {
         <MobileCategoryMenu
           isOpen={isMobileMenuOpen}
           onClose={closeMobileMenu}
-          categories={categories}
           userName={user?.name}
           userEmail={user?.email}
           onOpenLogin={openLoginModal}

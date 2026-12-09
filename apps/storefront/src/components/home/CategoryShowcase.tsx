@@ -127,7 +127,7 @@ export function CategoryShowcase({
         </div>
 
         {/* 4 Compact Product Cards */}
-        <div className="flex-1 w-full grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="flex-1 w-full grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
           {showcaseProducts.map((product) => (
             <ProductCard key={product.id} product={product} compact />
           ))}

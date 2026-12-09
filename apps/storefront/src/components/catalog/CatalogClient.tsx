@@ -193,13 +193,13 @@ export function CatalogClient() {
             />
 
             {f.isLoading && f.filteredProducts.length === 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4" aria-busy="true" aria-label="Memuat produk">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4" aria-busy="true" aria-label="Memuat produk">
                 {Array.from({ length: 8 }, (_, i) => (
-                  <div key={i} className="h-80 rounded-2xl bg-white border border-[#E2E8F0] animate-pulse" />
+                  <div key={i} className="h-64 sm:h-80 rounded-xl sm:rounded-2xl bg-white border border-[#E2E8F0] animate-pulse" />
                 ))}
               </div>
             ) : f.filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
                 {f.filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

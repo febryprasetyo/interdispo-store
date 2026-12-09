@@ -36,13 +36,13 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-16">
-      <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="hidden sm:block max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <Breadcrumb
           items={[{ label: "Beranda", href: "/" }, { label: "Berita & Edukasi", href: "/edukasi" }, { label: article.title }]}
         />
       </div>
 
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-8 sm:py-8 space-y-6">
         <header className="space-y-3">
           <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style={{ backgroundColor: article.tagColor }}>
             {article.tag}
@@ -79,7 +79,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             <h2 id="related-products-heading" className="text-lg font-bold text-[#0F172A]">
               Produk Medis Terkait
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

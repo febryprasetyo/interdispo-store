@@ -2,18 +2,16 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, LayoutGrid, PackageSearch, ShoppingCart } from "lucide-react"
-import { useCart } from "@/context/CartContext"
+import { Home, LayoutGrid, PackageSearch, User } from "lucide-react"
 
 export function MobileNav() {
   const pathname = usePathname()
-  const { totalItems, openDrawer } = useCart()
 
   const navLinks = [
     { href: "/", label: "Beranda", icon: Home, active: pathname === "/" },
     {
       href: "/katalog",
-      label: "Kategori",
+      label: "Katalog",
       icon: LayoutGrid,
       active: pathname.startsWith("/katalog") || pathname.startsWith("/produk"),
     },
@@ -22,6 +20,15 @@ export function MobileNav() {
       label: "Lacak",
       icon: PackageSearch,
       active: pathname.startsWith("/lacak-pesanan"),
+    },
+    {
+      href: "/akun",
+      label: "Akun",
+      icon: User,
+      active:
+        pathname.startsWith("/akun") ||
+        pathname.startsWith("/masuk") ||
+        pathname.startsWith("/daftar"),
     },
   ]
 
@@ -46,23 +53,6 @@ export function MobileNav() {
             </Link>
           )
         })}
-
-        <button
-          type="button"
-          onClick={openDrawer}
-          aria-label={`Keranjang belanja, ${totalItems} item`}
-          className="relative flex flex-col items-center justify-center min-h-[56px] py-1.5 text-[11px] font-semibold text-slate-600 hover:text-brand-primary transition-colors"
-        >
-          <span className="relative">
-            <ShoppingCart className="w-5 h-5 mb-0.5" aria-hidden="true" />
-            {totalItems > 0 && (
-              <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-teal text-white font-mono text-[10px] font-bold flex items-center justify-center tabular-nums">
-                {totalItems}
-              </span>
-            )}
-          </span>
-          <span>Keranjang</span>
-        </button>
       </div>
     </nav>
   )
