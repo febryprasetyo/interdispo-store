@@ -1,7 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import type { Category, Product } from "@/lib/api/types"
 import { categoryHref } from "@/lib/seo/category-href"
 import {
@@ -10,6 +9,7 @@ import {
   type IzinEdarFilter,
   type SortOption,
 } from "@/lib/catalog/catalog-params"
+import { usePendingCatalogUrl, withQuery } from "./usePendingCatalogUrl"
 
 export { SORT_LABELS, type IzinEdarFilter, type SortOption } from "@/lib/catalog/catalog-params"
 
@@ -31,11 +31,6 @@ export interface UseCatalogFiltersOptions {
   initialProducts: Product[]
 }
 
-function withQuery(path: string, params: URLSearchParams): string {
-  const qs = params.toString()
-  return qs ? `${path}?${qs}` : path
-}
-
 /**
  * Catalog filter state synchronized with the URL. The category lives in the path
  * (`/katalog/<slug>`); `q`, `sort`, `izin`, `inStock`, `minPrice`, `maxPrice` live in the query.
@@ -47,14 +42,16 @@ export function useCatalogFilters({
   initialCategories,
   initialProducts,
 }: UseCatalogFiltersOptions) {
-  const searchParams = useSearchParams()
-  const router = useRouter()
-  const pathname = usePathname()
-  const [isLoading, startTransition] = useTransition()
+  const { isPending: isLoading, navigate, latestTarget, effective, hasPendingTarget } =
+    usePendingCatalogUrl()
 
-  const activeCategorySlug = categorySlug || ""
+  // Controls reflect the latest (possibly still pending) target URL.
+  const pendingCategorySlug = effective.pathname.startsWith("/katalog/")
+    ? decodeURIComponent(effective.pathname.slice("/katalog/".length))
+    : ""
+  const activeCategorySlug = hasPendingTarget ? pendingCategorySlug : categorySlug || ""
   const { activeQuery, sortBy, izinEdar, inStockOnly, appliedMinPrice, appliedMaxPrice } =
-    parseCatalogFilters(new URLSearchParams(searchParams.toString()))
+    parseCatalogFilters(effective.params)
 
   const [localSearch, setLocalSearch] = useState(activeQuery)
   const [minPriceInput, setMinPriceInput] = useState(
@@ -76,17 +73,12 @@ export function useCatalogFilters({
     [appliedMaxPrice]
   )
 
-  const navigate = useCallback(
-    (href: string) => startTransition(() => router.push(href, { scroll: false })),
-    [router]
-  )
-
-  /** Current query without the legacy `kategori` param (category is in the path). */
+  /** Latest target query without the legacy `kategori` param (category is in the path). */
   const currentParams = useCallback(() => {
-    const params = new URLSearchParams(searchParams.toString())
+    const params = new URLSearchParams(latestTarget().params)
     params.delete("kategori")
     return params
-  }, [searchParams])
+  }, [latestTarget])
 
   const updateUrlParams = useCallback(
     (updates: UrlFilterUpdates) => {
@@ -106,9 +98,9 @@ export function useCatalogFilters({
         if (val) params.set(key, val)
         else params.delete(key)
       }
-      navigate(withQuery(pathname, params))
+      navigate(withQuery(latestTarget().pathname, params))
     },
-    [currentParams, navigate, pathname]
+    [currentParams, latestTarget, navigate]
   )
 
   const activeCategory = useMemo(

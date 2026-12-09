@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -92,5 +92,40 @@ describe("CatalogClient initial server data", () => {
     )
     await userEvent.click(screen.getByRole("button", { name: /kategori: masker medis/i }))
     expect(nav.push).toHaveBeenCalledWith("/katalog?sort=price-asc&q=masker", { scroll: false })
+  })
+
+  it("composes rapid filter changes on the pending target and shows them immediately", async () => {
+    const { container } = render(
+      <CatalogClient initialCategories={[category]} initialProducts={[product]} />
+    )
+    const desktop = container.querySelector('aside[aria-label="Filter Katalog"]') as HTMLElement
+    const akd = within(desktop).getByRole("radio", { name: /AKD/ })
+    await userEvent.click(akd)
+    // URL not committed yet (router.push is mocked): the radio already reflects the choice.
+    expect(akd).toBeChecked()
+
+    const stock = within(desktop).getByRole("checkbox", { name: /hanya stok tersedia/i })
+    await userEvent.click(stock)
+    expect(stock).toBeChecked()
+
+    expect(nav.push).toHaveBeenNthCalledWith(1, "/katalog?izin=akd", { scroll: false })
+    expect(nav.push).toHaveBeenNthCalledWith(2, "/katalog?izin=akd&inStock=true", { scroll: false })
+  })
+
+  it("drops the pending target when the committed URL changes elsewhere (back/forward)", async () => {
+    const { container, rerender } = render(
+      <CatalogClient initialCategories={[category]} initialProducts={[product]} />
+    )
+    const desktop = () => container.querySelector('aside[aria-label="Filter Katalog"]') as HTMLElement
+    await userEvent.click(within(desktop()).getByRole("radio", { name: /AKD/ }))
+    expect(within(desktop()).getByRole("radio", { name: /AKD/ })).toBeChecked()
+
+    nav.searchParams = new URLSearchParams("inStock=true")
+    rerender(<CatalogClient initialCategories={[category]} initialProducts={[product]} />)
+
+    expect(within(desktop()).getByRole("radio", { name: /AKD/ })).not.toBeChecked()
+    expect(within(desktop()).getByRole("checkbox", { name: /hanya stok tersedia/i })).toBeChecked()
+    await userEvent.click(within(desktop()).getByRole("radio", { name: /AKL/ }))
+    expect(nav.push).toHaveBeenLastCalledWith("/katalog?inStock=true&izin=akl", { scroll: false })
   })
 })
