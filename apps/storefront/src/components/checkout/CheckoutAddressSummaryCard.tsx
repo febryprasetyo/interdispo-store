@@ -78,11 +78,17 @@ export function CheckoutAddressSummaryCard({
             <div className="flex items-center gap-1.5 flex-wrap">
               <MapPin className="h-4 w-4 text-[#048987] shrink-0" aria-hidden="true" />
               <span className="text-xs sm:text-sm font-bold text-[#01244D] truncate">
-                {label} &bull; {customerName || "Penerima"}
+                {selectedAddress
+                  ? `${label} • ${customerName || "Penerima"}`
+                  : "Belum ada alamat tersimpan"}
               </span>
               {isDefault ? (
                 <span className="px-1.5 py-0.5 rounded bg-[#EEF5FC] text-[#014EA2] text-[10px] font-bold">
                   Utama
+                </span>
+              ) : !selectedAddress ? (
+                <span className="px-2 py-0.5 rounded bg-[#014EA2] text-white text-[10px] font-bold">
+                  + Tambah Alamat
                 </span>
               ) : null}
             </div>

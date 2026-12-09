@@ -29,8 +29,7 @@ export default function CheckoutPage() {
     form.savedAddresses[0] ??
     null
 
-  const showCompactAddress =
-    form.isLoggedIn && form.savedAddresses.length > 0 && !isManualEditOpen
+  const showCompactAddress = form.isLoggedIn && !isManualEditOpen
 
   const totalSavings =
     (form.appliedPromo?.discountAmount ?? 0) +
@@ -167,7 +166,7 @@ export default function CheckoutPage() {
               />
             ) : (
               <>
-                {form.isLoggedIn && form.savedAddresses.length > 0 ? (
+                {form.isLoggedIn ? (
                   <div className="flex justify-end">
                     <button
                       type="button"

@@ -69,24 +69,31 @@ export function useSavedAddressCheckout({
 }: UseSavedAddressCheckoutParams) {
   const [selectedSavedAddressId, setSelectedSavedAddressId] = useState<string | null>(null)
   const hasAutofilledAuthRef = useRef(false)
+  const hasAutofilledAddressRef = useRef(false)
   const hasAutofilledAreaRef = useRef(false)
 
   useEffect(() => {
     if (!user) {
       hasAutofilledAuthRef.current = false
+      hasAutofilledAddressRef.current = false
       hasAutofilledAreaRef.current = false
       setSelectedSavedAddressId(null)
       return
     }
-    if (hasAutofilledAuthRef.current) return
-    hasAutofilledAuthRef.current = true
+    if (!hasAutofilledAuthRef.current) {
+      hasAutofilledAuthRef.current = true
+      setCustomerName(user.name || "")
+      setCustomerPhone(user.phone || "")
+      setCustomerEmail(user.email || "")
+    }
+
+    if (hasAutofilledAddressRef.current || addresses.length === 0) return
+    hasAutofilledAddressRef.current = true
 
     const defaultAddr = addresses.find((a) => a.isDefault) ?? addresses[0]
-    setCustomerName(defaultAddr?.recipientName || user.name || "")
-    setCustomerPhone(defaultAddr?.phone || user.phone || "")
-    setCustomerEmail(user.email || "")
-
     if (defaultAddr) {
+      if (defaultAddr.recipientName) setCustomerName(defaultAddr.recipientName)
+      if (defaultAddr.phone) setCustomerPhone(defaultAddr.phone)
       setSelectedSavedAddressId(defaultAddr.id)
       setStreetAddress(defaultAddr.addressLine || "")
       setPostalCode(defaultAddr.postalCode || "")
