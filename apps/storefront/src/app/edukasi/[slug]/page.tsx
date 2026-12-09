@@ -1,3 +1,4 @@
+import { cache } from "react"
 import type { Metadata } from "next"
 import Image from "next/image"
 import { notFound } from "next/navigation"
@@ -9,38 +10,52 @@ import { ProductCard } from "@/components/product/ProductCard"
 import { Breadcrumb } from "@/components/ui"
 import { storefrontServerApi } from "@/lib/api/server"
 import { formatArticleDate } from "@/lib/cms/article-format"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
+import { buildPageMetadata } from "@/lib/seo/metadata"
+import { getSeoShell } from "@/lib/seo/page-data"
 
 export const dynamic = "force-dynamic"
 
 type PageProps = { params: Promise<{ slug: string }> }
 
+const getArticle = cache((slug: string) => storefrontServerApi.getCmsArticleBySlug(slug))
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const detail = await storefrontServerApi.getCmsArticleBySlug(slug)
+  const detail = await getArticle(slug)
   if (!detail) return { title: "Artikel tidak ditemukan" }
   const { article } = detail
+  const { branding } = await getSeoShell()
   const title = article.seoTitle ?? article.title
-  const description = article.seoDescription ?? article.excerpt
+  const base = buildPageMetadata({
+    title,
+    description: article.seoDescription ?? article.excerpt,
+    path: `/edukasi/${slug}`,
+    images: article.coverImage ? [article.coverImage] : [],
+    type: "article",
+    siteName: branding.storeName,
+  })
   return {
+    ...base,
     title: article.seoTitle ? { absolute: article.seoTitle } : article.title,
-    description,
-    openGraph: { title, description, type: "article", images: [{ url: article.coverImage }], publishedTime: article.publishedAt ?? undefined },
+    openGraph: { ...base.openGraph, type: "article", publishedTime: article.publishedAt ?? undefined },
   }
 }
 
 export default async function ArticleDetailPage({ params }: PageProps) {
   const { slug } = await params
-  const detail = await storefrontServerApi.getCmsArticleBySlug(slug)
+  const [detail, { branding }] = await Promise.all([getArticle(slug), getSeoShell()])
   if (!detail) notFound()
   const { article, relatedProducts, relatedArticles } = detail
   const date = formatArticleDate(article.publishedAt)
+  const crumbs = [{ label: "Beranda", href: "/" }, { label: "Berita & Edukasi", href: "/edukasi" }, { label: article.title }]
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-16">
+      <JsonLd data={[articleJsonLd(article, branding.storeName), breadcrumbJsonLd(crumbs)]} />
       <div className="hidden sm:block max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        <Breadcrumb
-          items={[{ label: "Beranda", href: "/" }, { label: "Berita & Edukasi", href: "/edukasi" }, { label: article.title }]}
-        />
+        <Breadcrumb items={crumbs} />
       </div>
 
       <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-8 sm:py-8 space-y-6">

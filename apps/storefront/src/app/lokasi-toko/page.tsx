@@ -5,32 +5,42 @@
  * (sumber tunggal kontak WhatsApp/jam operasional), dan Seksi 3 Jaminan Keaslian.
  */
 
-import { cache } from "react"
 import type { Metadata } from "next"
 import { MapPin } from "lucide-react"
 import { CustomerServiceCard } from "@/components/location/CustomerServiceCard"
 import { TrustGuaranteesGrid } from "@/components/location/TrustGuaranteesGrid"
 import { WarehouseCenterCard } from "@/components/location/WarehouseCenterCard"
-import { storefrontServerApi } from "@/lib/api/server"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { organizationJsonLd } from "@/lib/seo/jsonld/organization"
+import { buildPageMetadata } from "@/lib/seo/metadata"
+import { getSeoShell, getSeoStoreLocation, SERVED_AREAS } from "@/lib/seo/page-data"
 
 export const dynamic = "force-dynamic"
 
-const getStoreLocation = cache(() => storefrontServerApi.getStoreLocation())
-
 /** SEO memakai judul & deskripsi Seksi 1 Header dari CMS Lokasi Toko. */
 export async function generateMetadata(): Promise<Metadata> {
-  const { header } = await getStoreLocation()
-  return {
+  const [{ header }, { branding }] = await Promise.all([getSeoStoreLocation(), getSeoShell()])
+  return buildPageMetadata({
     title: header.title,
     description: header.description || undefined,
-  }
+    path: "/lokasi-toko",
+    siteName: branding.storeName,
+  })
 }
 
 export default async function LokasiTokoPage() {
-  const data = await getStoreLocation()
+  const [data, { shellCms, branding }] = await Promise.all([getSeoStoreLocation(), getSeoShell()])
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-16">
+      <JsonLd
+        data={organizationJsonLd({
+          branding,
+          contact: shellCms.contact,
+          address: data.warehouseCard.address,
+          areaServed: SERVED_AREAS,
+        })}
+      />
       <section className="bg-[#EEF5FC] border-b border-slate-200">
         <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
           <div className="max-w-3xl">

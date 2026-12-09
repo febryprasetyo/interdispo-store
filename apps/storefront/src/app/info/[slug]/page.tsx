@@ -6,6 +6,10 @@ import { FileText } from "lucide-react"
 import { Breadcrumb } from "@/components/ui"
 import { storefrontServerApi } from "@/lib/api/server"
 import { sanitizeArticleHtml } from "@/lib/cms/sanitize-article-html"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
+import { buildPageMetadata } from "@/lib/seo/metadata"
+import { getSeoShell } from "@/lib/seo/page-data"
 
 export const dynamic = "force-dynamic"
 
@@ -21,10 +25,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!page) {
     return { title: "Halaman tidak ditemukan" }
   }
-  return {
-    title: page.seoTitle ? { absolute: page.seoTitle } : page.title,
+  const { branding } = await getSeoShell()
+  const base = buildPageMetadata({
+    title: page.seoTitle ?? page.title,
     description: page.seoDescription || undefined,
-  }
+    path: `/info/${slug}`,
+    siteName: branding.storeName,
+  })
+  return { ...base, title: page.seoTitle ? { absolute: page.seoTitle } : page.title }
 }
 
 export default async function StaticInfoPage({ params }: PageProps) {
@@ -36,14 +44,14 @@ export default async function StaticInfoPage({ params }: PageProps) {
   if (!page) notFound()
 
   const safeHtml = sanitizeArticleHtml(page.contentHtml || "")
+  const crumbs = [{ label: "Beranda", href: "/" }, { label: page.title }]
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-16">
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <section className="bg-[#EEF5FC] border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-4">
-          <Breadcrumb
-            items={[{ label: "Beranda", href: "/" }, { label: page.title }]}
-          />
+          <Breadcrumb items={crumbs} />
           <div>
             {page.badge ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#014EA2] mb-3">

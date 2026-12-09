@@ -1,4 +1,9 @@
+import type { Metadata } from "next"
 import { storefrontServerApi } from "@/lib/api/server"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld/organization"
+import { buildPageMetadata } from "@/lib/seo/metadata"
+import { getSeoShell, getSeoStoreLocation, SERVED_AREAS } from "@/lib/seo/page-data"
 import { HeroSlider } from "@/components/home/HeroSlider"
 import { TrustPillars } from "@/components/home/TrustPillars"
 import { CategoryCircles } from "@/components/home/CategoryCircles"
@@ -10,11 +15,31 @@ import { HealthTips } from "@/components/home/HealthTips"
 // CMS content must reflect admin edits immediately (no ISR cache).
 export const dynamic = "force-dynamic"
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { branding } = await getSeoShell()
+  return buildPageMetadata({ path: "/", siteName: branding.storeName })
+}
+
 export default async function HomePage() {
-  const data = await storefrontServerApi.getHomepage()
+  const [data, { shellCms, branding }, location] = await Promise.all([
+    storefrontServerApi.getHomepage(),
+    getSeoShell(),
+    getSeoStoreLocation(),
+  ])
 
   return (
     <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-6 sm:py-7 space-y-6 sm:space-y-10">
+      <JsonLd
+        data={[
+          organizationJsonLd({
+            branding,
+            contact: shellCms.contact,
+            address: location.warehouseCard.address,
+            areaServed: SERVED_AREAS,
+          }),
+          websiteJsonLd(branding.storeName),
+        ]}
+      />
       {/* 1. Full-Width Pure Full-Image 2:1 Hero Slider (full-bleed on mobile) */}
       <HeroSlider slides={data.heroSlides} autoplayMs={data.heroAutoplayMs} />
 

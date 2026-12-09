@@ -4,6 +4,9 @@ import { BookOpen } from "lucide-react"
 import { ArticlesListClient } from "@/components/edukasi/ArticlesListClient"
 import { Breadcrumb } from "@/components/ui"
 import { storefrontServerApi } from "@/lib/api/server"
+import { JsonLd } from "@/components/seo/JsonLd"
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
+import { buildPageMetadata } from "@/lib/seo/metadata"
 
 export const dynamic = "force-dynamic"
 
@@ -12,10 +15,13 @@ const getEdukasiSettings = cache(() => storefrontServerApi.getStoreSettings())
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getEdukasiSettings()
   const edu = settings.edukasiSettings
-  return {
-    title: edu.seoTitle ? { absolute: edu.seoTitle } : edu.pageTitle,
+  const base = buildPageMetadata({
+    title: edu.seoTitle || edu.pageTitle,
     description: edu.seoDescription || undefined,
-  }
+    path: "/edukasi",
+    siteName: settings.branding.storeName,
+  })
+  return { ...base, title: edu.seoTitle ? { absolute: edu.seoTitle } : edu.pageTitle }
 }
 
 export default async function EdukasiPage() {
@@ -24,12 +30,14 @@ export default async function EdukasiPage() {
     getEdukasiSettings(),
   ])
   const edu = storeSettings.edukasiSettings
+  const crumbs = [{ label: "Beranda", href: "/" }, { label: edu.pageTitle }]
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen pb-16">
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <section className="bg-[#EEF5FC] border-b border-slate-200">
         <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-4">
-          <Breadcrumb items={[{ label: "Beranda", href: "/" }, { label: edu.pageTitle }]} />
+          <Breadcrumb items={crumbs} />
           <div className="max-w-3xl">
             {edu.pageBadge ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#014EA2] mb-3">
