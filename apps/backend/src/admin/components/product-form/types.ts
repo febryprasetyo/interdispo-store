@@ -95,6 +95,10 @@ export interface ProductFormFields {
   title: string
   /** Short display name used on storefront cards (metadata.short_name). */
   shortName: string
+  /** Custom <title> for search engines (metadata.seo_title, max 70). */
+  seoTitle: string
+  /** Custom meta description (metadata.seo_description, max 160). */
+  seoDescription: string
   subtitle: string
   handle: string
   description: string

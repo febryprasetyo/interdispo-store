@@ -37,17 +37,22 @@ export async function generateMetadata({
 
   const { product } = data
 
+  const seoTitle = product.seoTitle?.trim()
+  const seoDescription = product.seoDescription?.trim()
+
   return buildPageMetadata({
-    title: product.title,
+    title: seoTitle || product.title,
     path: `/produk/${slug}`,
     images: product.images.slice(0, 4),
-    description: [
-      `${product.shortName} (${product.metadata.kemasan_unit})`,
-      product.metadata.nie_akd_akl,
-      product.description,
-    ]
-      .filter(Boolean)
-      .join(" — "),
+    description:
+      seoDescription ||
+      [
+        `${product.shortName} (${product.metadata.kemasan_unit})`,
+        product.metadata.nie_akd_akl,
+        product.description,
+      ]
+        .filter(Boolean)
+        .join(" — "),
   })
 }
 

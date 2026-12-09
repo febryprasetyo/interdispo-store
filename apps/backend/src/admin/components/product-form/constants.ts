@@ -24,6 +24,8 @@ export const STERILITY_PRESETS = [
 export const INITIAL_PRODUCT_FIELDS: ProductFormFields = {
   title: "",
   shortName: "",
+  seoTitle: "",
+  seoDescription: "",
   subtitle: "",
   handle: "",
   description: "",

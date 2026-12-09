@@ -7,6 +7,7 @@ import {
   SpinnerIcon,
 } from "../ui"
 import { BasicInfoSection } from "./basic-info-section"
+import { SeoSection } from "./seo-section"
 import { CARD_STYLE, CATALOG_PRODUCTS_ROUTE } from "./constants"
 import { MediaGallerySection } from "./media-gallery-section"
 import { PublishChecklistSidebar } from "./publish-checklist-sidebar"
@@ -120,6 +121,8 @@ export function ProductForm({ mode, productId }: ProductFormProps) {
             onTitleChange={form.handleTitleChange}
             onHandleChange={form.handleHandleChange}
           />
+
+          <SeoSection fields={form.fields} onFieldChange={form.updateField} />
 
           <MediaGallerySection
             images={form.images}

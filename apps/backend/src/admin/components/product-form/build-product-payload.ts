@@ -163,6 +163,24 @@ export function buildProductPayloads(
       selectedCategory?.name || input.preservedMetadata.category_name || null,
   }
 
+  // Blank SEO fields: drop the key from the create payload (and from any preserved
+  // value), but send "" on update - Medusa v2 merges metadata and removes a key whose
+  // value is an empty string, which is what clears a previously saved value.
+  const seoMeta = [
+    ["seo_title", fields.seoTitle.trim()],
+    ["seo_description", fields.seoDescription.trim()],
+  ] as const
+  const updateMetadata: Record<string, unknown> = { ...metadata }
+  for (const [key, value] of seoMeta) {
+    if (value) {
+      metadata[key] = value
+      updateMetadata[key] = value
+    } else {
+      delete metadata[key]
+      updateMetadata[key] = ""
+    }
+  }
+
   const optionValues = Array.from(new Set(activeVariants.map((v) => v.title)))
   const createPayload: Record<string, unknown> = {
     title: cleanTitle,
@@ -210,7 +228,7 @@ export function buildProductPayloads(
     images: input.images.map((url) => ({ url })),
     categories: fields.categoryId ? [{ id: fields.categoryId }] : [],
     collection_id: fields.collectionId || null,
-    metadata,
+    metadata: updateMetadata,
   }
 
   return { ok: true, activeVariants, createPayload, updatePayload }
@@ -295,6 +313,8 @@ export function extractProductInitialData(prod: ProductApiDetail) {
   const fields: ProductFormFields = {
     title: prod.title || "",
     shortName: typeof meta.short_name === "string" ? meta.short_name : "",
+    seoTitle: typeof meta.seo_title === "string" ? meta.seo_title : "",
+    seoDescription: typeof meta.seo_description === "string" ? meta.seo_description : "",
     subtitle: prod.subtitle || "",
     handle: prod.handle || "",
     description: prod.description || "",

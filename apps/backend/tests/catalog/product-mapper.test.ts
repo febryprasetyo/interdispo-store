@@ -40,6 +40,16 @@ describe("mapProductRow", () => {
     expect(fallback.images).toEqual(["/meta.jpg"])
   })
 
+  test("maps seo_title / seo_description; blank or absent is undefined", () => {
+    const p = mapProductRow(row({ metadata: { seo_title: "Judul SEO", seo_description: "Deskripsi SEO" } }))
+    expect(p.seoTitle).toBe("Judul SEO")
+    expect(p.seoDescription).toBe("Deskripsi SEO")
+    const blank = mapProductRow(row({ metadata: { seo_title: "   ", seo_description: "" } }))
+    expect(blank.seoTitle).toBeUndefined()
+    expect(blank.seoDescription).toBeUndefined()
+    expect(mapProductRow(row()).seoTitle).toBeUndefined()
+  })
+
   test("exposes storefront fields and never rating", () => {
     const p = mapProductRow(row())
     expect(p.shortName).toBe("Masker")

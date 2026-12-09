@@ -35,6 +35,33 @@ describe("product form payload: storefront fields", () => {
     expect(metadataOf(buildProductPayloads(input({ shortName: "  Masker 3-Ply Earloop  " }))).short_name).toBe("Masker 3-Ply Earloop")
   })
 
+  test("seo fields are trimmed into metadata; blank drops the key on create", () => {
+    const meta = metadataOf(buildProductPayloads(input({ seoTitle: "  X ", seoDescription: " Deskripsi " })))
+    expect(meta.seo_title).toBe("X")
+    expect(meta.seo_description).toBe("Deskripsi")
+    const blank = metadataOf(buildProductPayloads(input({ seoTitle: "", seoDescription: "  " }, { seo_title: "old" })))
+    expect("seo_title" in blank).toBe(false)
+    expect("seo_description" in blank).toBe(false)
+  })
+
+  test("update payload sends empty string for blank seo fields so Medusa clears the saved value", () => {
+    const result = buildProductPayloads(input({ seoTitle: "", seoDescription: "Baru" }, { seo_title: "old" }))
+    if (!result.ok) throw new Error(result.error)
+    const meta = result.updatePayload.metadata as Record<string, unknown>
+    expect(meta.seo_title).toBe("")
+    expect(meta.seo_description).toBe("Baru")
+  })
+
+  test("edit mode maps seo metadata back to form fields", () => {
+    const data = extractProductInitialData({
+      id: "prod_1",
+      title: "Masker",
+      metadata: { seo_title: "Judul SEO", seo_description: "Desk" },
+    } as never)
+    expect(data.fields.seoTitle).toBe("Judul SEO")
+    expect(data.fields.seoDescription).toBe("Desk")
+  })
+
   test("promo & best-seller flags are written as booleans", () => {
     const meta = metadataOf(buildProductPayloads(input({ isBestDeal: true, isBestSeller: false })))
     expect(meta.is_best_deal).toBe(true)

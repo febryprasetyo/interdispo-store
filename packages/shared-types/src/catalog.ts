@@ -34,6 +34,9 @@ export interface Product {
   variantId?: string
   title: string
   shortName: string
+  /** Optional custom <title> / meta description; absent means auto-generated. */
+  seoTitle?: string
+  seoDescription?: string
   categoryId: string
   categorySlug: string
   categoryName: string
