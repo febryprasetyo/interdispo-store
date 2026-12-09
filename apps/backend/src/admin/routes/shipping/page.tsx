@@ -40,6 +40,7 @@ function ShippingContent() {
     shipments,
     counts,
     shippingMode,
+    canSimulateErrors,
     statusFilter,
     setStatusFilter,
     searchQuery,
@@ -92,7 +93,7 @@ function ShippingContent() {
       const payload: { orderIds: string[]; simulateError?: "insufficient_balance" } = {
         orderIds,
       }
-      if (shippingMode === "mock" && simulateInsufficientBalance) {
+      if (canSimulateErrors && simulateInsufficientBalance) {
         payload.simulateError = "insufficient_balance"
       }
       const res = await rbacFetch("/admin/shipping/create-shipments/batch", {
@@ -207,12 +208,12 @@ function ShippingContent() {
         />
       )}
 
-      {shippingMode === "mock" && (
+      {canSimulateErrors && (
         <ToggleSwitch
           checked={simulateInsufficientBalance}
           onChange={setSimulateInsufficientBalance}
           label="Simulasi Saldo Deposit Biteship Kurang (402)"
-          description="Saat aktif pada mode simulasi, klik Buat Resi & Minta Pickup (satuan maupun massal) akan memicu error saldo Biteship tidak mencukupi."
+          description="Saat aktif di lingkungan Sandbox / Simulasi, klik Buat Resi & Minta Pickup (satuan maupun massal) akan memicu error saldo Biteship tidak mencukupi tanpa menerbitkan resi."
         />
       )}
 

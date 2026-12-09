@@ -4,9 +4,11 @@ import type {
   ProviderMode,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getPgPool } from "../db"
+import { getAppEnvironment } from "../environment"
 import { syncMedusaOrderFulfillment } from "./medusa-order-sync"
 import { enqueueOrderShipmentDispatchedEmail } from "../notifications/email-outbox-service"
 import {
+  BITESHIP_INSUFFICIENT_BALANCE_MESSAGE,
   BiteshipProviderError,
   type BiteshipSimulatedError,
   type CreateShipmentItemInput,
@@ -14,6 +16,7 @@ import {
   getNextSimulatedStatus,
   getShippingMode,
   getShippingProvider,
+  isSimulatedInsufficientBalanceRequested,
   normalizeBiteshipStatus,
   processBiteshipWebhook,
   resolveWarehouseOrigin,
@@ -47,6 +50,10 @@ function matchesStatusFilter(itemStatus: string, filter: string): boolean {
   if (f === "confirmed" || f === "menunggu_pickup") return itemStatus === "confirmed"
   if (f === "delivered" || f === "terkirim") return itemStatus === "delivered"
   return itemStatus === f
+}
+
+export function canSimulateShippingErrors(): boolean {
+  return getShippingMode() === "mock" || getAppEnvironment() === "sandbox"
 }
 
 export async function listAdminShipments(params?: {
@@ -135,6 +142,7 @@ export async function listAdminShipments(params?: {
     shipments: filtered,
     counts,
     shippingMode: getShippingMode(),
+    canSimulateErrors: canSimulateShippingErrors(),
   }
 }
 
@@ -280,6 +288,22 @@ async function createAdminShipmentForOrderImpl(
   const insuranceFee = Math.round(Number(meta.insurance_fee ?? 0))
   const areaId = typeof meta.area_id === "string" ? meta.area_id : "area_jkt_cakung"
 
+  const orderNote = overrides?.note ?? `Pesanan ${order.display_id}`
+  if (
+    canSimulateShippingErrors() &&
+    isSimulatedInsufficientBalanceRequested({
+      simulateError: overrides?.simulateError,
+      orderNote,
+    })
+  ) {
+    throw new CheckoutError(
+      402,
+      "BITESHIP_INSUFFICIENT_BALANCE",
+      BITESHIP_INSUFFICIENT_BALANCE_MESSAGE,
+      { providerCode: 40200000 }
+    )
+  }
+
   const origin = await resolveWarehouseOrigin()
   const provider = getShippingProvider()
   let created
@@ -305,7 +329,7 @@ async function createAdminShipmentForOrderImpl(
           : undefined,
       items,
       origin,
-      orderNote: overrides?.note ?? `Pesanan ${order.display_id}`,
+      orderNote,
       simulateError: overrides?.simulateError,
     })
   } catch (err) {

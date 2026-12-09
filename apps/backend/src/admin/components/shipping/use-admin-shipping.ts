@@ -25,6 +25,7 @@ export function useAdminShipping(canDispatchPickup: boolean) {
   const [shipments, setShipments] = useState<AdminShippingItem[]>([])
   const [counts, setCounts] = useState<AdminShippingCounts>(EMPTY_COUNTS)
   const [shippingMode, setShippingMode] = useState<ProviderMode>("mock")
+  const [canSimulateErrors, setCanSimulateErrors] = useState(false)
   const [statusFilter, setStatusFilter] =
     useState<AdminShippingStatusFilter>("all")
   const [searchQuery, setSearchQuery] = useState("")
@@ -83,7 +84,13 @@ export function useAdminShipping(canDispatchPickup: boolean) {
 
         setShipments(Array.isArray(data.shipments) ? data.shipments : [])
         setCounts(data.counts ?? EMPTY_COUNTS)
-        setShippingMode(data.shippingMode === "live" ? "live" : "mock")
+        const nextMode = data.shippingMode === "live" ? "live" : "mock"
+        setShippingMode(nextMode)
+        setCanSimulateErrors(
+          typeof data.canSimulateErrors === "boolean"
+            ? data.canSimulateErrors
+            : nextMode === "mock"
+        )
       } catch (err) {
         const msg =
           err instanceof Error ? err.message : "Gagal memuat data pengiriman."
@@ -111,7 +118,7 @@ export function useAdminShipping(canDispatchPickup: boolean) {
       setCreatingOrderId(item.order_id)
       try {
         const shouldSimulateBalance =
-          shippingMode === "mock" && simulateInsufficientBalance
+          canSimulateErrors && simulateInsufficientBalance
         const res = await rbacFetch(
           `/admin/shipping/${encodeURIComponent(item.order_id)}/create-shipment`,
           shouldSimulateBalance
@@ -148,8 +155,8 @@ export function useAdminShipping(canDispatchPickup: boolean) {
     },
     [
       canDispatchPickup,
+      canSimulateErrors,
       fetchShipments,
-      shippingMode,
       showFeedback,
       simulateInsufficientBalance,
     ]
@@ -222,6 +229,7 @@ export function useAdminShipping(canDispatchPickup: boolean) {
     shipments,
     counts,
     shippingMode,
+    canSimulateErrors,
     statusFilter,
     setStatusFilter,
     searchQuery,

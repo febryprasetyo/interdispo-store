@@ -147,6 +147,7 @@ export interface AdminShippingListResponse {
   shipments: AdminShippingItem[]
   counts: AdminShippingCounts
   shippingMode: ProviderMode
+  canSimulateErrors?: boolean
 }
 
 export interface AdminInterdispoOrderItem {

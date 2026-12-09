@@ -52,6 +52,7 @@ export interface AdminShippingListResponse {
   shipments: AdminShippingItem[]
   counts: AdminShippingCounts
   shippingMode: ProviderMode
+  canSimulateErrors?: boolean
 }
 
 export const SHIPMENT_STATUS_TABS: Array<{
