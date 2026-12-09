@@ -2,7 +2,8 @@
 
 import { Clock, Coins, Hourglass, Info } from "lucide-react"
 import type { PointsLedgerEntry, PointsSummary } from "@interdispo/shared-types"
-import { EmptyStateCard, StatusBadge } from "@/components/ui"
+import { EmptyStateCard, SkeletonRegion, StatusBadge } from "@/components/ui"
+import { PointsHistoryRowsSkeleton, StatCardsSkeleton } from "../AccountSkeletons"
 import { formatRupiah } from "@/lib/data/format"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { usePointsHistory, usePointsSummary } from "./usePointsSummary"
@@ -118,11 +119,9 @@ export function PointsTab() {
       </div>
 
       {summaryLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-busy="true">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-[92px] rounded-xl bg-slate-100 animate-pulse" />
-          ))}
-        </div>
+        <SkeletonRegion label="Memuat saldo poin">
+          <StatCardsSkeleton />
+        </SkeletonRegion>
       ) : summary ? (
         <SummaryCards summary={summary} />
       ) : summaryError ? (
@@ -134,7 +133,11 @@ export function PointsTab() {
           <h2 className="text-base font-bold text-[#01244D]">Riwayat Poin</h2>
         </div>
 
-        {history.entries.length === 0 && !history.isLoading ? (
+        {history.entries.length === 0 && history.isLoading ? (
+          <SkeletonRegion label="Memuat riwayat poin">
+            <PointsHistoryRowsSkeleton />
+          </SkeletonRegion>
+        ) : history.entries.length === 0 ? (
           history.hasError ? (
             <p className="p-6 text-sm text-[#DD0E1A]">Riwayat poin belum dapat dimuat.</p>
           ) : (

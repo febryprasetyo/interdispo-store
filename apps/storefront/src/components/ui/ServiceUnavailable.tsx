@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { RefreshCw, WifiOff } from "lucide-react"
+import { Skeleton, SkeletonCircle } from "./Skeleton"
 
 /** Jeda (detik) sebelum mencoba memuat ulang data dari backend/CMS secara otomatis. */
 export const SERVICE_RETRY_SECONDS = 15
@@ -14,25 +15,32 @@ export interface ServiceUnavailableProps {
 }
 
 function SkeletonBlock({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded-xl bg-slate-200/80 ${className}`} />
+  return <Skeleton className={`rounded-xl ${className}`} />
 }
 
 /** Kerangka halaman (skeleton) yang beranimasi selama menunggu layanan pulih. */
 function PageSkeleton() {
   return (
     <div aria-hidden="true" className="space-y-6">
-      <SkeletonBlock className="h-40 sm:h-56 w-full" />
+      <SkeletonBlock className="aspect-[2/1] sm:aspect-auto sm:h-56 w-full" />
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <SkeletonBlock key={i} className="h-20" />
+          <div key={i} className="bg-white border border-[#E2E8F0] rounded-xl p-3 flex flex-col items-center gap-2">
+            <SkeletonCircle className="w-9 h-9" />
+            <Skeleton className="h-2.5 w-4/5" />
+          </div>
         ))}
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="space-y-2">
-            <SkeletonBlock className="aspect-square w-full" />
-            <SkeletonBlock className="h-3 w-4/5" />
-            <SkeletonBlock className="h-3 w-1/2" />
+          <div key={i} className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+            <Skeleton className="aspect-square w-full rounded-none" tone="soft" />
+            <div className="p-3 space-y-2">
+              <Skeleton className="h-3 w-4/5" />
+              <Skeleton className="h-3 w-1/2" />
+              <Skeleton className="h-4 w-2/5 mt-1" />
+              <Skeleton className="h-8 w-full rounded-lg mt-2" />
+            </div>
           </div>
         ))}
       </div>

@@ -8,6 +8,7 @@ import { OrderLookupForm } from "@/components/tracking/OrderLookupForm"
 import { OrderStatusCard } from "@/components/tracking/OrderStatusCard"
 import { TrackingTimelineCard } from "@/components/tracking/TrackingTimelineCard"
 import { TrackedItemsSummary } from "@/components/tracking/TrackedItemsSummary"
+import { TrackingPageSkeleton, TrackingResultSkeleton } from "@/components/tracking/TrackingSkeletons"
 import type { LiveTrackedOrder } from "@/components/tracking/types"
 import { useStoreName } from "@/context/StoreSettingsContext"
 
@@ -169,6 +170,8 @@ function LacakPesananContent() {
           onSubmit={handleSubmit}
         />
 
+        {isLoading && !trackedOrder && <TrackingResultSkeleton />}
+
         {trackedOrder && (
           <div className="space-y-6">
             <OrderStatusCard
@@ -203,13 +206,7 @@ function LacakPesananContent() {
 
 export default function LacakPesananPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="bg-[#F8FAFC] min-h-screen py-16 text-center text-sm text-slate-500">
-          Memuat halaman pelacakan pesanan...
-        </div>
-      }
-    >
+    <Suspense fallback={<TrackingPageSkeleton />}>
       <LacakPesananContent />
     </Suspense>
   )

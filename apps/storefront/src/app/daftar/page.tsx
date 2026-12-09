@@ -17,6 +17,7 @@ import {
 import { useCmsContact } from "@/context/CmsContactContext"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { resolveCmsIcon } from "@/lib/cms/icon-map"
+import { RegisterPageSkeleton } from "@/components/shell/AuthFormSkeletons"
 
 function sanitizeRedirectPath(raw: string | null, fallback = "/akun"): string {
   if (!raw) return fallback
@@ -391,13 +392,7 @@ function RegisterFormContent() {
 
 export default function RegisterPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="bg-[#F8FAFC] min-h-[calc(100vh-140px)] py-12 px-4 flex items-center justify-center">
-          <div className="max-w-[1100px] w-full h-[520px] bg-white border border-[#E2E8F0] rounded-2xl animate-pulse" />
-        </div>
-      }
-    >
+    <Suspense fallback={<RegisterPageSkeleton />}>
       <RegisterFormContent />
     </Suspense>
   )

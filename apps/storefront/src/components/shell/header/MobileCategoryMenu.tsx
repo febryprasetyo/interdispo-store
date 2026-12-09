@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import { isSafeHref } from "@/lib/cms/icon-map"
+import { Skeleton, SkeletonCircle } from "@/components/ui"
 
 interface MobileCategoryMenuProps {
   isOpen: boolean
@@ -92,7 +93,20 @@ export function MobileCategoryMenu({
 
       {isAuthPending && !userName ? (
         <div className="pt-3 border-t border-[#E2E8F0]" aria-hidden="true" data-testid="mobile-auth-pending">
-          <div className="h-[104px] rounded-xl bg-slate-100 animate-pulse" />
+          <div className="h-[104px] p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <SkeletonCircle className="w-8 h-8" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3 w-28" />
+                <Skeleton className="h-2.5 w-40" tone="soft" />
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-[38px] rounded-lg" tone="soft" />
+              ))}
+            </div>
+          </div>
         </div>
       ) : userName ? (
         <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">

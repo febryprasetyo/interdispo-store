@@ -126,7 +126,7 @@ export function PaymentMethodList({
       </div>
 
       {loadedChannels === null ? (
-        <PaymentChannelsSkeleton rows={5} />
+        <PaymentChannelsSkeleton rows={5} variant="grouped" />
       ) : grouped.length === 0 ? (
         <PaymentChannelsUnavailable error={error} />
       ) : (

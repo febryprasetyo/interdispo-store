@@ -8,6 +8,7 @@ import { storefrontApi } from "@/lib/api/client"
 import type { Product } from "@/lib/api/types"
 import { formatRupiah } from "@/lib/data/format"
 import { ProductImage } from "@/components/product/ProductImage"
+import { SearchResultsSkeleton } from "./SearchResultsSkeleton"
 
 /**
  * Search bar with debounced product autocomplete dropdown.
@@ -16,6 +17,8 @@ export function InstantSearchBar() {
   const router = useRouter()
   const [query, setQuery] = useState("")
   const [searchResults, setSearchResults] = useState<Product[]>([])
+  // Kueri terakhir yang hasilnya sudah diterima; selisih dengan kueri aktif = sedang mencari.
+  const [resultsQuery, setResultsQuery] = useState("")
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -45,11 +48,13 @@ export function InstantSearchBar() {
         .then(({ products }) => {
           if (!ignore) {
             setSearchResults(products)
+            setResultsQuery(trimmedQuery)
           }
         })
         .catch(() => {
           if (!ignore) {
             setSearchResults([])
+            setResultsQuery(trimmedQuery)
           }
         })
     }, 150)
@@ -148,7 +153,9 @@ export function InstantSearchBar() {
           aria-label="Hasil pencarian cepat"
           className="fixed left-3 right-3 top-[56px] md:absolute md:left-0 md:right-0 md:top-full md:mt-1.5 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50"
         >
-          {searchResults.length > 0 ? (
+          {resultsQuery !== trimmedQuery && searchResults.length === 0 ? (
+            <SearchResultsSkeleton />
+          ) : searchResults.length > 0 ? (
             <>
               <div className="px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between text-xs text-slate-600">
                 <span>

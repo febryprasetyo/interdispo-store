@@ -2,24 +2,15 @@
 
 import Link from "next/link"
 import type { PaymentAttemptStatus, PaymentChannelConfig } from "@interdispo/shared-types"
-import { AlertCircle, ArrowRight, CheckCircle2, Clock, Loader2, XCircle } from "lucide-react"
+import { AlertCircle, ArrowRight, CheckCircle2, Clock, XCircle } from "lucide-react"
 import { formatRupiah } from "@/lib/data/format"
 import type { PaymentChannel } from "@/lib/api/types"
 import { getPaymentChannelLabel } from "@/components/checkout/PaymentMethodList"
 import { useStoreName } from "@/context/StoreSettingsContext"
+import { PaymentPageSkeleton } from "@/components/checkout/PaymentPageSkeleton"
 
 export function OrderLoadingView({ displayId }: { displayId: string }) {
-  return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-        <Loader2 className="mx-auto h-10 w-10 animate-spin text-[#014EA2]" />
-        <p className="mt-4 text-sm font-semibold text-[#01244D]">
-          Memuat detail pembayaran pesanan{" "}
-          <span className="font-mono text-[#014EA2]">#{displayId}</span>...
-        </p>
-      </div>
-    </div>
-  )
+  return <PaymentPageSkeleton displayId={displayId} />
 }
 
 export function OrderNotFoundView({

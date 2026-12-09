@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import type { PaymentChannelConfig } from "@interdispo/shared-types"
+import { Skeleton, SkeletonCircle, SkeletonRegion } from "@/components/ui"
 
 export interface PaymentChannelsState {
   /** `null` selama masih memuat dari CMS. */
@@ -44,14 +45,65 @@ export function usePaymentChannels(provided?: PaymentChannelConfig[]): PaymentCh
   return state
 }
 
-/** Skeleton baris metode pembayaran selama data CMS dimuat. */
-export function PaymentChannelsSkeleton({ rows = 4 }: { rows?: number }) {
+/**
+ * Skeleton metode pembayaran selama data CMS dimuat.
+ * `compact` meniru baris ringkas di checkout (logo kecil + label + radio);
+ * `grouped` meniru daftar berkelompok di halaman pembayaran (header grup + baris radio/logo/label/deskripsi).
+ */
+export function PaymentChannelsSkeleton({
+  rows = 4,
+  variant = "compact",
+}: {
+  rows?: number
+  variant?: "compact" | "grouped"
+}) {
+  if (variant === "grouped") {
+    const groups = [Math.min(2, rows), Math.max(1, rows - 2)]
+    return (
+      <SkeletonRegion label="Memuat metode pembayaran" className="block space-y-3">
+        {groups.map((count, g) => (
+          <div key={g} className="rounded-xl border border-slate-200 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-4 w-4 rounded" />
+                <Skeleton className="h-3 w-28" />
+                <Skeleton className="h-4 w-6 rounded-full" tone="soft" />
+              </div>
+              <Skeleton className="h-3 w-16" tone="soft" />
+            </div>
+            <div className="mt-3 space-y-2">
+              {Array.from({ length: count }, (_, i) => (
+                <div key={i} className="flex min-h-[56px] items-center gap-3 rounded-xl border border-slate-200 p-3.5">
+                  <SkeletonCircle className="h-5 w-5" />
+                  <Skeleton className="h-9 w-20 rounded-lg" />
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <Skeleton className={`h-3.5 ${i % 2 ? "w-28" : "w-36"}`} />
+                    <Skeleton className="h-3 w-3/5" tone="soft" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </SkeletonRegion>
+    )
+  }
+
   return (
-    <div aria-hidden="true" className="space-y-2">
+    <SkeletonRegion label="Memuat metode pembayaran" className="block space-y-1.5">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-12 w-full animate-pulse rounded-xl bg-slate-200/80" />
+        <div
+          key={i}
+          className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-200 px-3 py-2.5"
+        >
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="h-8 w-16 rounded-md" />
+            <Skeleton className={`h-3 ${["w-24", "w-32", "w-20", "w-28"][i % 4]}`} />
+          </div>
+          <SkeletonCircle className="h-4 w-4" />
+        </div>
       ))}
-    </div>
+    </SkeletonRegion>
   )
 }
 

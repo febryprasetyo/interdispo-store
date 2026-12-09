@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { AlertCircle, ChevronRight, Loader2, ShieldCheck, Truck, Zap } from "lucide-react"
+import { AlertCircle, ChevronRight, ShieldCheck, Truck, Zap } from "lucide-react"
+import { Skeleton, SkeletonRegion } from "@/components/ui"
 import type { ProviderMode } from "@interdispo/shared-types"
 import type { BiteshipRateOption } from "@/lib/data/types"
 import { formatRupiah } from "@/lib/data/format"
@@ -77,10 +78,25 @@ export function CheckoutShippingSelector({
       ) : null}
 
       {isLoadingRates && (
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-          <Loader2 className="h-4 w-4 animate-spin text-[#014EA2]" />
-          <span>Menghitung ongkir...</span>
-        </div>
+        <SkeletonRegion
+          label="Menghitung ongkir"
+          className="block rounded-xl border border-slate-200 bg-white px-3.5 py-3"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-3 w-24" tone="soft" />
+          </div>
+          <div className="pt-2.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <Skeleton className="h-8 w-10 rounded-lg" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-3 w-24" tone="soft" />
+              </div>
+            </div>
+            <Skeleton className="h-4 w-20" />
+          </div>
+        </SkeletonRegion>
       )}
 
       {!isLoadingRates && ratesError && (

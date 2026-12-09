@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { AlertTriangle, ArrowLeft, Eye, EyeOff, Lock } from "lucide-react"
 import { useStoreName } from "@/context/StoreSettingsContext"
+import { AuthCardSkeleton } from "@/components/shell/AuthFormSkeletons"
 
 function ResetPasswordContent() {
   const router = useRouter()
@@ -200,13 +201,7 @@ function ResetPasswordContent() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-[calc(100vh-140px)] bg-[#F8FAFC] py-12 px-4 flex items-center justify-center">
-          <div className="w-full max-w-md h-80 bg-white border border-[#E2E8F0] rounded-2xl animate-pulse" />
-        </div>
-      }
-    >
+    <Suspense fallback={<AuthCardSkeleton label="Memuat formulir atur ulang sandi" />}>
       <ResetPasswordContent />
     </Suspense>
   )

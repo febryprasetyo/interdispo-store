@@ -5,7 +5,8 @@ import { Filter, MessageCircle, RotateCcw, Search, SlidersHorizontal } from "luc
 import { ProductCard } from "@/components/product/ProductCard"
 import { useWhatsAppHref } from "@/context/CmsContactContext"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
-import { Breadcrumb, EmptyStateCard, StatusBadge, type BreadcrumbItem } from "@/components/ui"
+import { Breadcrumb, EmptyStateCard, SkeletonRegion, StatusBadge, type BreadcrumbItem } from "@/components/ui"
+import { ProductGridSkeleton } from "@/components/product/ProductCardSkeleton"
 import { ActiveFilterChips } from "./ActiveFilterChips"
 import { CatalogFilterPanel } from "./CatalogFilterPanel"
 import { MobileFilterDrawer } from "./MobileFilterDrawer"
@@ -193,11 +194,9 @@ export function CatalogClient() {
             />
 
             {f.isLoading && f.filteredProducts.length === 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4" aria-busy="true" aria-label="Memuat produk">
-                {Array.from({ length: 8 }, (_, i) => (
-                  <div key={i} className="h-64 sm:h-80 rounded-xl sm:rounded-2xl bg-white border border-[#E2E8F0] animate-pulse" />
-                ))}
-              </div>
+              <SkeletonRegion label="Memuat produk">
+                <ProductGridSkeleton count={8} />
+              </SkeletonRegion>
             ) : f.filteredProducts.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4">
                 {f.filteredProducts.map((product) => (

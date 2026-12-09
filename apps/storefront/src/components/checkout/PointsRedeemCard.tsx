@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { Coins, Loader2 } from "lucide-react"
+import { Coins } from "lucide-react"
+import { Skeleton, SkeletonRegion } from "@/components/ui"
 import { ToggleRow } from "./PointsToggle"
 import { formatRupiah } from "@/lib/data/format"
 import type { PointsRedeemState } from "./usePointsRedeem"
@@ -31,9 +32,13 @@ export function PointsRedeemCard({ isLoggedIn, label, redeem }: PointsRedeemCard
           untuk memakai poin dan mengumpulkan poin dari pesanan ini.
         </p>
       ) : isLoading && !quote ? (
-        <p className="flex items-center gap-2 text-xs text-slate-500">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Menghitung poin...
-        </p>
+        <SkeletonRegion label="Menghitung poin" className="flex min-h-[44px] items-center justify-between gap-3">
+          <div className="flex-1 space-y-1.5">
+            <Skeleton className="h-3.5 w-36" />
+            <Skeleton className="h-3 w-52 max-w-full" tone="soft" />
+          </div>
+          <Skeleton className="h-6 w-11 rounded-full" />
+        </SkeletonRegion>
       ) : !quote ? (
         <p className="text-xs text-slate-500">Poin belum dapat dimuat saat ini.</p>
       ) : quote.usablePoints > 0 ? (

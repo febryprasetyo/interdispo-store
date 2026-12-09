@@ -8,6 +8,7 @@ import { useAuth, type UserAddress } from "@/context/AuthContext"
 import { Breadcrumb, EmptyStateCard, ModalDialog } from "@/components/ui"
 import type { AccountTab } from "./types"
 import { AccountSidebar } from "./AccountSidebar"
+import { AccountPageSkeleton } from "./AccountSkeletons"
 import { AccountDashboardTab } from "./AccountDashboardTab"
 import { OrderDetailView } from "./OrderDetailView"
 import { OrdersHistoryTab } from "./OrdersHistoryTab"
@@ -177,11 +178,7 @@ export function AccountClient() {
   )
 
   if (isLoading) {
-    return (
-      <div className="min-h-[500px] flex items-center justify-center">
-        <p className="text-sm font-semibold text-slate-500">Memuat data akun...</p>
-      </div>
-    )
+    return <AccountPageSkeleton tab={activeTab} />
   }
 
   if (!isAuthenticated || !user) {

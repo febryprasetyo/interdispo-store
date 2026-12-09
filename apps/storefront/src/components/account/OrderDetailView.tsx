@@ -6,7 +6,8 @@ import { ExternalLink, Loader2, RotateCcw, Truck } from "lucide-react"
 import type { BiteshipTrackingEvent, ReturnClaimRecord } from "@interdispo/shared-types"
 import { useAuth, type CustomerOrderSummary } from "@/context/AuthContext"
 import { formatRupiah } from "@/lib/data/format"
-import { StatusBadge, type StatusTone } from "@/components/ui"
+import { SkeletonRegion, StatusBadge, type StatusTone } from "@/components/ui"
+import { TrackingTimelineSkeleton } from "./AccountSkeletons"
 import { ReturnClaimModal } from "@/components/tracking/ReturnClaimModal"
 import { useStoreSettings } from "@/context/StoreSettingsContext"
 import {
@@ -204,6 +205,11 @@ export function OrderDetailView({
           )}
         </div>
 
+        {isLoadingDetail && trackingHistory.length === 0 ? (
+          <SkeletonRegion label="Memuat pelacakan kurir">
+            <TrackingTimelineSkeleton />
+          </SkeletonRegion>
+        ) : (
         <div className="relative pl-6 border-l-2 border-[#014EA2] space-y-4">
           {trackingHistory.length > 0 ? (
             [...trackingHistory].reverse().map((ev, idx) => (
@@ -240,6 +246,7 @@ export function OrderDetailView({
             </>
           )}
         </div>
+        )}
       </div>
 
       <div>

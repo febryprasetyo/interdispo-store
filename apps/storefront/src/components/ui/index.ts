@@ -12,3 +12,6 @@ export type { EmptyStateCardProps } from "./EmptyStateCard"
 
 export { ServiceUnavailable, SERVICE_RETRY_SECONDS } from "./ServiceUnavailable"
 export type { ServiceUnavailableProps } from "./ServiceUnavailable"
+
+export { Skeleton, SkeletonText, SkeletonCircle, SkeletonCard, SkeletonRegion } from "./Skeleton"
+export type { SkeletonProps, SkeletonTextProps } from "./Skeleton"

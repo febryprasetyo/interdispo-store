@@ -14,6 +14,7 @@ import { InstantSearchBar } from "./header/InstantSearchBar"
 import { DesktopNavBar } from "./header/DesktopNavBar"
 import { MobileCategoryMenu } from "./header/MobileCategoryMenu"
 import { LoginModal } from "./header/LoginModal"
+import { Skeleton, SkeletonCircle } from "@/components/ui"
 
 /**
  * Primary storefront sticky header orchestrating brand logo, category menu,
@@ -70,8 +71,14 @@ export function Header({ categories }: { categories: Category[] }) {
               <div
                 aria-hidden="true"
                 data-testid="header-auth-pending"
-                className="hidden lg:inline-flex items-center min-h-[44px] w-[150px] rounded-lg bg-slate-100 animate-pulse"
-              />
+                className="hidden lg:inline-flex items-center gap-2 min-h-[44px] w-[150px] px-2 rounded-lg"
+              >
+                <SkeletonCircle className="w-8 h-8" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-2.5 w-2/3" tone="soft" />
+                </div>
+              </div>
             ) : (
               <div className="hidden lg:inline-flex items-center gap-1.5">
                 <button
