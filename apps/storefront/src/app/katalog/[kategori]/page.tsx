@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
     return { title: "Kategori Tidak Ditemukan", robots: { index: false, follow: false } }
   }
   return buildPageMetadata({
-    title: `${category.name} — Alat Kesehatan`,
-    description: category.description || undefined,
+    title: category.seoTitle?.trim() || `${category.name} — Alat Kesehatan`,
+    description: category.seoDescription?.trim() || category.description || undefined,
     path: categoryHref(category.slug),
     siteName: branding.storeName,
   })

@@ -48,6 +48,8 @@ export function CatalogClient({ categorySlug, initialCategories, initialProducts
       ? f.activeCategory.description
       : branding.defaultSeoDescription
 
+  const introText = !f.activeQuery ? f.activeCategory?.introText?.trim() : undefined
+
   const sharedFilterPanelProps = {
     categories: f.categories,
     totalAllProducts: f.totalAllProducts,
@@ -83,6 +85,7 @@ export function CatalogClient({ categorySlug, initialCategories, initialProducts
                 </StatusBadge>
               </div>
               <p className="text-sm text-slate-600 leading-relaxed">{pageDescription}</p>
+              {introText ? <p className="mt-2 text-sm text-slate-700 leading-relaxed whitespace-pre-line">{introText}</p> : null}
             </div>
 
             <form onSubmit={f.handleSearchSubmit} className="w-full md:w-80 flex items-center gap-2">

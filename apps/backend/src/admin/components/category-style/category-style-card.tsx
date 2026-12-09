@@ -47,7 +47,7 @@ export function CategoryStyleCard({ category }: { category: CategoryStyleTarget 
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metadata: { ...(category.metadata ?? {}), icon_name: icon, accent_color: color.toUpperCase() } }),
+        body: JSON.stringify({ metadata: { icon_name: icon, accent_color: color.toUpperCase() } }),
       })
       if (!res.ok) throw new Error(res.status === 403 ? "Tidak punya izin mengubah kategori." : `Gagal menyimpan (HTTP ${res.status})`)
       setSaved({ icon, color })

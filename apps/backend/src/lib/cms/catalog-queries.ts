@@ -188,17 +188,18 @@ export function invalidateCatalogCache(): void {
   categoriesCache.invalidate()
 }
 
-async function queryActiveCategories(): Promise<StorefrontCategory[]> {
-  const res = await getPgPool().query<{
-    id: string
-    handle: string
-    name: string
-    description: string | null
-    metadata: Record<string, unknown> | null
-    sku_count: number
-    variant_count: number
-  }>(CATEGORIES_SQL)
-  return res.rows.map((r) => ({
+export interface CategoryRow {
+  id: string
+  handle: string
+  name: string
+  description: string | null
+  metadata: Record<string, unknown> | null
+  sku_count: number
+  variant_count: number
+}
+
+export function mapCategoryRow(r: CategoryRow): StorefrontCategory {
+  return {
     id: `cat-${r.handle}`,
     slug: r.handle,
     name: r.name,
@@ -207,7 +208,15 @@ async function queryActiveCategories(): Promise<StorefrontCategory[]> {
     variantCount: r.variant_count,
     accentColor: str(r.metadata?.accent_color) ?? CATEGORY_ACCENTS[r.handle]?.accentColor ?? "#014EA2",
     iconName: str(r.metadata?.icon_name) ?? CATEGORY_ACCENTS[r.handle]?.iconName ?? "Package",
-  }))
+    seoTitle: str(r.metadata?.seo_title),
+    seoDescription: str(r.metadata?.seo_description),
+    introText: str(r.metadata?.intro_text),
+  }
+}
+
+async function queryActiveCategories(): Promise<StorefrontCategory[]> {
+  const res = await getPgPool().query<CategoryRow>(CATEGORIES_SQL)
+  return res.rows.map(mapCategoryRow)
 }
 
 /** Returns published products in the exact order of `ids` (unknown/unpublished ids skipped). */

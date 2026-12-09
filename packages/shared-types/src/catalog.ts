@@ -14,6 +14,9 @@ export interface Category {
   variantCount: number
   accentColor: string
   iconName: string
+  seoTitle?: string
+  seoDescription?: string
+  introText?: string
 }
 
 export interface ProductVariant {
