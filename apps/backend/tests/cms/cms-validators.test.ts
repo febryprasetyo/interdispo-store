@@ -86,6 +86,28 @@ describe("CMS section validators", () => {
       expect(result.data.csCard.whatsappNumber).toBe("6281120004700")
     }
   })
+
+  test("store_location without faqSection parses to an empty FAQ", () => {
+    const loc = clone(DEFAULT_CMS_SECTIONS.store_location) as unknown as Record<string, unknown>
+    delete loc.faqSection
+    const result = validateSectionPayload("store_location", loc)
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.faqSection).toEqual({ heading: "Pertanyaan Umum", items: [] })
+    }
+  })
+
+  test("store_location FAQ allows 15 items, rejects 16 and empty questions", () => {
+    const faq = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `f${i}`, question: `Q${i}?`, answer: `A${i}` }))
+    const loc = clone(DEFAULT_CMS_SECTIONS.store_location)
+    loc.faqSection = { heading: "Pertanyaan Umum", items: faq(15) }
+    expect(validateSectionPayload("store_location", loc).success).toBe(true)
+    loc.faqSection.items = faq(16)
+    expect(validateSectionPayload("store_location", loc).success).toBe(false)
+    loc.faqSection.items = [{ id: "f", question: "  ", answer: "A" }]
+    expect(validateSectionPayload("store_location", loc).success).toBe(false)
+  })
 })
 
 describe("CMS article validators", () => {

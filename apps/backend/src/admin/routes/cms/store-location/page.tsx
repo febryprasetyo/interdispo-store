@@ -6,6 +6,7 @@ import {
   TrustGuaranteesSection,
   WarehouseCardSection,
 } from "../../../components/cms/store-location/location-sections"
+import { FaqSectionEditor } from "../../../components/cms/store-location/faq-section-editor"
 import { StoreLocationPreview } from "../../../components/cms/store-location/store-location-preview"
 import { MapPin } from "../../../components/ui"
 
@@ -22,6 +23,7 @@ export default function CmsStoreLocationPage() {
           <WarehouseCardSection value={args.draft} disabled={args.disabled} onChange={args.update} />
           <CsHoursSection value={args.draft} disabled={args.disabled} onChange={args.update} />
           <TrustGuaranteesSection value={args.draft} disabled={args.disabled} onChange={args.update} />
+          <FaqSectionEditor value={args.draft} disabled={args.disabled} onChange={args.update} />
         </>
       )}
       renderPreview={(draft) => <StoreLocationPreview value={draft} />}

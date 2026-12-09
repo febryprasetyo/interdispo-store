@@ -334,6 +334,7 @@ const STORE_LOCATION: StoreLocationConfig = {
       },
     ],
   },
+  faqSection: { heading: "Pertanyaan Umum", items: [] },
 }
 
 export const DEFAULT_CMS_SECTIONS: CmsSectionConfigMap = {

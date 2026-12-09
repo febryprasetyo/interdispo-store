@@ -36,6 +36,20 @@ function toIso(value: Date | string | null): string | null {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString()
 }
 
+/** Back-fills fields added after a section row was stored (e.g. store_location.faqSection). */
+function hydratePayload<K extends CmsSectionKey>(key: K, payload: CmsSectionConfigMap[K]): CmsSectionConfigMap[K] {
+  if (key === "store_location") {
+    const loc = payload as CmsSectionConfigMap["store_location"]
+    const def = cloneDefaultSection("store_location").faqSection
+    const faq = loc.faqSection
+    return {
+      ...loc,
+      faqSection: { heading: faq?.heading ?? def.heading, items: Array.isArray(faq?.items) ? faq.items : def.items },
+    } as CmsSectionConfigMap[K]
+  }
+  return payload
+}
+
 /**
  * Reads a section from PostgreSQL. Falls back to the baseline default when the
  * database is unreachable so the public storefront never breaks.
@@ -52,7 +66,7 @@ export async function getCmsSection<K extends CmsSectionKey>(key: K): Promise<Cm
     if (row) {
       return {
         sectionKey: key,
-        payload: row.payload as CmsSectionConfigMap[K],
+        payload: hydratePayload(key, row.payload as CmsSectionConfigMap[K]),
         updatedBy: row.updated_by,
         updatedAt: toIso(row.updated_at),
       }

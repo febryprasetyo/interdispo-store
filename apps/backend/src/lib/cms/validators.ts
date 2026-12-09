@@ -287,6 +287,12 @@ const storeLocationSchema = z.object({
       )
       .max(8),
   }),
+  faqSection: z
+    .object({
+      heading: text(120),
+      items: z.array(z.object({ id: idSchema, question: requiredText(200), answer: requiredText(1000) })).max(15),
+    })
+    .default({ heading: "Pertanyaan Umum", items: [] }),
 })
 
 const SECTION_SCHEMAS: Record<CmsSectionKey, z.ZodTypeAny> = {

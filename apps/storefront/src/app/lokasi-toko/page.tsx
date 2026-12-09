@@ -8,6 +8,7 @@
 import type { Metadata } from "next"
 import { MapPin } from "lucide-react"
 import { CustomerServiceCard } from "@/components/location/CustomerServiceCard"
+import { StoreFaq } from "@/components/location/StoreFaq"
 import { TrustGuaranteesGrid } from "@/components/location/TrustGuaranteesGrid"
 import { WarehouseCenterCard } from "@/components/location/WarehouseCenterCard"
 import { JsonLd } from "@/components/seo/JsonLd"
@@ -64,6 +65,7 @@ export default async function LokasiTokoPage() {
           <CustomerServiceCard data={data.csCard} />
         </section>
         <TrustGuaranteesGrid data={data.guaranteesSection} />
+        <StoreFaq data={data.faqSection} />
       </div>
     </div>
   )

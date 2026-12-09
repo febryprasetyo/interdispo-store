@@ -191,6 +191,12 @@ export interface StoreTrustGuaranteeItem {
   sortOrder: number
 }
 
+export interface StoreFaqItem {
+  id: string
+  question: string
+  answer: string
+}
+
 export interface StoreLocationConfig {
   header: {
     badge: string
@@ -222,6 +228,10 @@ export interface StoreLocationConfig {
     heading: string
     subheading: string
     items: StoreTrustGuaranteeItem[]
+  }
+  faqSection: {
+    heading: string
+    items: StoreFaqItem[]
   }
 }
 
