@@ -20,6 +20,8 @@ interface MobileCategoryMenuProps {
   onClose: () => void
   userName?: string | null
   userEmail?: string | null
+  /** Session cookie present but profile not loaded yet: show a placeholder, never Masuk/Daftar. */
+  isAuthPending?: boolean
   onOpenLogin: () => void
   onLogout?: () => void
 }
@@ -41,6 +43,7 @@ export function MobileCategoryMenu({
   onClose,
   userName,
   userEmail,
+  isAuthPending = false,
   onOpenLogin,
   onLogout,
 }: MobileCategoryMenuProps) {
@@ -87,7 +90,11 @@ export function MobileCategoryMenu({
         </div>
       )}
 
-      {userName ? (
+      {isAuthPending && !userName ? (
+        <div className="pt-3 border-t border-[#E2E8F0]" aria-hidden="true" data-testid="mobile-auth-pending">
+          <div className="h-[104px] rounded-xl bg-slate-100 animate-pulse" />
+        </div>
+      ) : userName ? (
         <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
           <div className="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
             <div className="flex items-center gap-2.5">

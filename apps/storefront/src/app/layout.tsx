@@ -1,10 +1,12 @@
 import { cache } from "react"
+import { cookies } from "next/headers"
 import type { Metadata } from "next"
 import { Plus_Jakarta_Sans, Roboto_Mono } from "next/font/google"
 import { CartProvider } from "@/context/CartContext"
 import { AuthProvider } from "@/context/AuthContext"
 import { StorefrontShell } from "@/components/shell/StorefrontShell"
 import { storefrontServerApi } from "@/lib/api/server"
+import { CUSTOMER_TOKEN_COOKIE } from "@/app/api/store/interdispo/auth/_session"
 import "./globals.css"
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -52,10 +54,12 @@ export default async function RootLayout({
   children: React.ReactNode
 }) {
   const [shellCms, categories, storeConfig, storeSettings] = await getShellBootstrap()
+  // Session hint so the header never renders Masuk/Daftar for a signed-in customer while the profile loads.
+  const hasSessionCookie = Boolean((await cookies()).get(CUSTOMER_TOKEN_COOKIE)?.value)
   return (
     <html lang="id" className={`${plusJakarta.variable} ${robotoMono.variable}`}>
       <body className="min-h-screen flex flex-col font-sans antialiased bg-canvas text-slate-900">
-        <AuthProvider>
+        <AuthProvider initialHasSession={hasSessionCookie}>
           <CartProvider>
             <StorefrontShell
               shellCms={shellCms}

@@ -22,7 +22,7 @@ import { LoginModal } from "./header/LoginModal"
 export function Header({ categories }: { categories: Category[] }) {
   const router = useRouter()
   const { totalItems, openDrawer } = useCart()
-  const { user, logout } = useAuth()
+  const { user, authStatus, logout } = useAuth()
   const { branding } = useStoreSettings()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isLoginOpen, setIsLoginOpen] = useState(false)
@@ -65,6 +65,12 @@ export function Header({ categories }: { categories: Category[] }) {
                 userName={user.name}
                 userEmail={user.email}
                 onLogout={handleLogoutClick}
+              />
+            ) : authStatus === "pending" ? (
+              <div
+                aria-hidden="true"
+                data-testid="header-auth-pending"
+                className="hidden lg:inline-flex items-center min-h-[44px] w-[150px] rounded-lg bg-slate-100 animate-pulse"
               />
             ) : (
               <div className="hidden lg:inline-flex items-center gap-1.5">
@@ -118,6 +124,7 @@ export function Header({ categories }: { categories: Category[] }) {
           onClose={closeMobileMenu}
           userName={user?.name}
           userEmail={user?.email}
+          isAuthPending={authStatus === "pending"}
           onOpenLogin={openLoginModal}
           onLogout={handleLogoutClick}
         />

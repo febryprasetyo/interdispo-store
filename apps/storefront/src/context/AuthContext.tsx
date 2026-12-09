@@ -26,10 +26,18 @@ export type {
   UserProfile,
 }
 
+/**
+ * Header-facing session state. "pending" = a session cookie exists but the
+ * profile is still loading, so UI must show a neutral placeholder instead of
+ * the guest (Masuk/Daftar) actions.
+ */
+export type AuthStatus = "pending" | "authenticated" | "guest"
+
 export interface AuthContextValue {
   user: UserProfile | null
   isAuthenticated: boolean
   isLoading: boolean
+  authStatus: AuthStatus
   addresses: UserAddress[]
   orders: CustomerOrderSummary[]
   returnClaims: ReturnClaimRecord[]
@@ -58,7 +66,14 @@ export interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({
+  children,
+  initialHasSession = false,
+}: {
+  children: React.ReactNode
+  /** Server-derived: true when the httpOnly customer session cookie is present on this request. */
+  initialHasSession?: boolean
+}) {
   const [user, setUser] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [addresses, setAddresses] = useState<UserAddress[]>([])
@@ -433,6 +448,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isAuthenticated: !!user,
         isLoading,
+        authStatus: user ? "authenticated" : isLoading && initialHasSession ? "pending" : "guest",
         addresses,
         orders,
         returnClaims,
