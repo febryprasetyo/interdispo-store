@@ -45,6 +45,10 @@ export function buildLlmsText(input: LlmsTextInput): string {
   )
   const whatsapp = oneLine(contact?.whatsappDisplay)
   if (whatsapp) out.push(`- WhatsApp layanan pelanggan: ${whatsapp}`)
+  const email = oneLine(contact?.email)
+  if (email) out.push(`- Email layanan pelanggan: ${email}`)
+  const address = oneLine(location?.warehouseCard?.address)
+  if (address) out.push(`- Alamat gudang (tidak menerima kunjungan): ${address}`)
   const rules = location?.warehouseCard?.sameDayRules ?? []
   if (rules.length) {
     out.push("- Pengiriman same-day (batas waktu pemesanan):")

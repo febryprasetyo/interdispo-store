@@ -9,7 +9,12 @@ function property(name: string, value: string | null | undefined): JsonLdObject 
   return value?.trim() ? { "@type": "PropertyValue", name, value } : undefined
 }
 
-function buildOffers(product: Product, url: string): JsonLdObject {
+function sellerOf(sellerName?: string): JsonLdObject {
+  const name = sellerName?.trim()
+  return name ? { "@type": "Organization", name, ...organizationRef() } : organizationRef()
+}
+
+function buildOffers(product: Product, url: string, seller: JsonLdObject): JsonLdObject {
   const priced = (product.variants ?? []).filter((v) => v.price > 0)
   if (priced.length >= 2) {
     const prices = priced.map((v) => v.price)
@@ -21,6 +26,8 @@ function buildOffers(product: Product, url: string): JsonLdObject {
       offerCount: priced.length,
       priceCurrency: "IDR",
       availability: totalStock > 0 ? IN_STOCK : OUT_OF_STOCK,
+      url,
+      seller,
     }
   }
   return {
@@ -30,12 +37,15 @@ function buildOffers(product: Product, url: string): JsonLdObject {
     availability: product.stock > 0 ? IN_STOCK : OUT_OF_STOCK,
     url,
     itemCondition: "https://schema.org/NewCondition",
-    seller: organizationRef(),
+    seller,
   }
 }
 
-/** Returns null when there is no valid price (never emit a price-0 offer). */
-export function productJsonLd(product: Product): JsonLdObject | null {
+/**
+ * Returns null when there is no valid price (never emit a price-0 offer).
+ * `sellerName` names the seller Organization (same @id as the site Organization).
+ */
+export function productJsonLd(product: Product, sellerName?: string): JsonLdObject | null {
   if (!(product.price > 0)) return null
   const url = absoluteUrl(`/produk/${product.slug}`)
   const images = (product.images?.length ? product.images : [product.imageUrl])
@@ -56,7 +66,7 @@ export function productJsonLd(product: Product): JsonLdObject | null {
       property("Kemasan", meta?.kemasan_unit),
       property("Sterilitas", meta?.sterilitas),
     ],
-    offers: buildOffers(product, url),
+    offers: buildOffers(product, url, sellerOf(sellerName)),
     url,
   })
 }

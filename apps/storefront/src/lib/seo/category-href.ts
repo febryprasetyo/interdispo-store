@@ -21,7 +21,8 @@ export function toUrlSearchParams(searchParams: RawSearchParams): URLSearchParam
 export function legacyCatalogRedirect(searchParams: RawSearchParams): string | null {
   const params = toUrlSearchParams(searchParams)
   const slug = params.get("kategori")?.trim()
-  if (!slug) return null
+  // Dot segments would resolve outside /katalog/ ("/katalog/.." → "/").
+  if (!slug || slug === "." || slug === "..") return null
   params.delete("kategori")
   return categoryHref(slug, params)
 }

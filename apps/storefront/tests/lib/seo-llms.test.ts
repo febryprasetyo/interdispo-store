@@ -20,12 +20,13 @@ afterEach(() => {
 
 const location = {
   warehouseCard: {
+    address: "Jl. Rawagelam II No. 1,\nJakarta Timur",
     sameDayRules: [
       { id: "1", courierLabel: "Gojek", prefixText: "", cutoffTime: "14:00", suffixText: "" },
       { id: "2", courierLabel: "Grab", prefixText: "", cutoffTime: "15:30", suffixText: "" },
     ],
   },
-  csCard: { whatsappDisplay: "0878-3492-8999" },
+  csCard: { whatsappDisplay: "0878-3492-8999", email: "cs@interdispo.id" },
 } as unknown as StoreLocationConfig
 
 const input = {
@@ -63,6 +64,11 @@ describe("buildLlmsText", () => {
     expect(text).toContain("14:00")
     expect(text).toContain("Grab")
     expect(text).toContain("15:30")
+  })
+
+  it("lists warehouse address (no visits) and contact email on single lines", () => {
+    expect(text).toContain("- Alamat gudang (tidak menerima kunjungan): Jl. Rawagelam II No. 1, Jakarta Timur")
+    expect(text).toContain("- Email layanan pelanggan: cs@interdispo.id")
   })
 
   it("lists categories, published articles and info links with absolute URLs", () => {

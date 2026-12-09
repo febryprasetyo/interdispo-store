@@ -56,6 +56,29 @@ describe("productJsonLd", () => {
     )
     expect(j.offers.seller["@id"]).toBe("https://www.interdispo.co.id/#organization")
   })
+  it("names the seller organization when a store name is given", () => {
+    const j = productJsonLd(product, "Interdispo Store") as any
+    expect(j.offers.seller).toEqual({
+      "@type": "Organization",
+      name: "Interdispo Store",
+      "@id": "https://www.interdispo.co.id/#organization",
+    })
+  })
+  it("gives an aggregate offer a url and seller", () => {
+    const j = productJsonLd(
+      {
+        ...product,
+        variants: [
+          { label: "A", sku: "A", price: 10000, stock: 1 },
+          { label: "B", sku: "B", price: 25000, stock: 0 },
+        ],
+      },
+      "Interdispo Store",
+    ) as any
+    expect(j.offers["@type"]).toBe("AggregateOffer")
+    expect(j.offers.url).toBe(j.url)
+    expect(j.offers.seller.name).toBe("Interdispo Store")
+  })
   it("marks zero stock out of stock", () => {
     expect((productJsonLd({ ...product, stock: 0 }) as any).offers.availability).toBe("https://schema.org/OutOfStock")
   })

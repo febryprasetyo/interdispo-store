@@ -71,6 +71,7 @@ export default async function ProductDetailPage({
   }
 
   const { product, related: relatedProducts } = data
+  const { branding } = await getSeoShell()
   const allSameCategory =
     relatedProducts.length > 0 &&
     relatedProducts.every((item) => item.categorySlug === product.categorySlug)
@@ -93,7 +94,7 @@ export default async function ProductDetailPage({
     <div className="bg-[#F8FAFC] min-h-screen pb-28 lg:pb-16">
       <JsonLd
         data={[
-          productJsonLd(product),
+          productJsonLd(product, branding.storeName),
           breadcrumbJsonLd(breadcrumbItems),
         ].filter((item): item is NonNullable<typeof item> => item !== null)}
       />
