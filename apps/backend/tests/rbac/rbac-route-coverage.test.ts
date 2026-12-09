@@ -22,8 +22,15 @@ const middlewaresConfig = require("../../src/api/middlewares").default as {
   routes: Array<{ matcher: string; middlewares: Array<(req: unknown, res: unknown, next: () => void) => unknown> }>
 }
 
-/** Open to any authenticated admin by design (session bootstrap). */
-const RBAC_EXEMPT = new Set(["GET /admin/rbac/me"])
+/**
+ * Open to any authenticated admin by design (session bootstrap). The route itself still
+ * rejects requests without an admin session (401).
+ */
+const RBAC_EXEMPT = new Set([
+  "GET /admin/rbac/me",
+  // Environment switcher banner (production/sandbox) shown to every signed-in admin.
+  "GET /admin/interdispo/environment",
+])
 
 const ADMIN_API_DIR = path.join(__dirname, "../../src/api/admin")
 const METHOD_RE = /export\s+(?:async\s+function|const)\s+(GET|POST|PATCH|PUT|DELETE)\b/g
