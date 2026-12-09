@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import type { PaymentChannel } from "@/lib/data/types"
 
 export interface PaymentBrandLogoProps {
@@ -30,7 +31,16 @@ export function PaymentBrandLogo({
       className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${boxClass}`}
     >
       {logoUrl ? (
-        <img src={logoUrl} alt={label} className="h-full w-full object-contain" />
+        <span className="relative block h-full w-full">
+          <Image
+            src={logoUrl}
+            alt={label}
+            fill
+            unoptimized
+            sizes={size === "sm" ? "64px" : "80px"}
+            className="object-contain"
+          />
+        </span>
       ) : (
         <span className="text-[10px] font-bold text-[#01244D]">{label}</span>
       )}

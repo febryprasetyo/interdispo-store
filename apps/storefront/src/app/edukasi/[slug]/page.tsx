@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import { notFound } from "next/navigation"
 import { Clock, UserRound } from "lucide-react"
 import { ArticleCard } from "@/components/edukasi/ArticleCard"
@@ -61,8 +62,16 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           </div>
         </header>
 
-        <div className="aspect-[16/9] rounded-2xl overflow-hidden bg-[#EEF5FC] border border-slate-200">
-          <img src={article.coverImage} alt={article.title} className="w-full h-full object-cover" />
+        <div className="relative aspect-[16/9] rounded-2xl overflow-hidden bg-[#EEF5FC] border border-slate-200">
+          <Image
+            src={article.coverImage}
+            alt={article.title}
+            fill
+            unoptimized
+            priority
+            sizes="(max-width: 768px) 100vw, 768px"
+            className="object-cover"
+          />
         </div>
 
         <p className="text-base text-slate-600 leading-relaxed font-medium">{article.excerpt}</p>
