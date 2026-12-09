@@ -119,6 +119,7 @@ export class LiveBiteshipProvider implements ShippingProvider {
         courier_service_code: string
         courier_name: string
         courier_service_name: string
+        service_type?: string
         price: number
         duration?: string
         description?: string
@@ -141,6 +142,7 @@ export class LiveBiteshipProvider implements ShippingProvider {
         insurance_fee: config.shippingInsuranceFee,
         duration_text: p.duration ?? "1 - 3 hari",
         is_instant: isInstant,
+        service_type: p.service_type,
         description: p.description,
         free_shipping_eligible: freeEligible,
       }

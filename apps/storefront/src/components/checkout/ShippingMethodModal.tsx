@@ -9,6 +9,7 @@ import { getEffectiveShippingFee } from "./CheckoutShippingSelector"
 
 export interface ShippingMethodModalProps {
   open: boolean
+  categoryLabel?: string
   rates: BiteshipRateOption[]
   selectedRate: BiteshipRateOption | null
   isFreeShippingEligible: boolean
@@ -19,10 +20,11 @@ export interface ShippingMethodModalProps {
 }
 
 /**
- * Tokopedia-style "Metode Pengiriman" bottom sheet / modal with rates sorted cheapest-first.
+ * Tokopedia-style Step 2 shipping modal: pick a specific courier inside the chosen category.
  */
 export function ShippingMethodModal({
   open,
+  categoryLabel,
   rates,
   selectedRate,
   isFreeShippingEligible,
@@ -60,7 +62,9 @@ export function ShippingMethodModal({
           >
             <X className="h-5 w-5" />
           </button>
-          <h2 className="text-base font-bold text-[#01244D]">Metode Pengiriman</h2>
+          <h2 className="text-base font-bold text-[#01244D]">
+            {categoryLabel ? `Pilih Kurir • ${categoryLabel}` : "Metode Pengiriman"}
+          </h2>
         </div>
 
         {(areaLabel || weightKgText) ? (

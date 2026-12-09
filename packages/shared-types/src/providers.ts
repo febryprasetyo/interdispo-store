@@ -34,6 +34,7 @@ export interface BiteshipRateOption {
   insurance_fee: number
   duration_text: string           // e.g. "2 - 3 hari" / "2 jam"
   is_instant: boolean
+  service_type?: string           // e.g. "instant" | "same_day" | "overnight" | "standard"
   description?: string
   free_shipping_eligible?: boolean
 }
