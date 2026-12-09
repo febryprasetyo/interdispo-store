@@ -5,6 +5,7 @@ import type { Product, ProductVariant } from "@/lib/data/types"
 import { CART_STORAGE_KEY, CART_STORAGE_KEY_V1, mergeRefreshedCart, refreshCartItems } from "@/lib/cart/refresh-cart"
 import { clearOrderCartBackup, mergeRestoredItems } from "@/lib/cart/order-cart-backup"
 import { cartLineKey, findLineVariant } from "@/lib/cart/cart-line"
+import { onCartReset } from "@/lib/cart/cart-reset"
 
 export interface CartItem {
   product: Product
@@ -131,6 +132,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // Ignore storage quota errors
     }
   }, [pendingOrder, hydrated])
+
+  // Logout (this tab or another) empties the cart and drops the pending-order pointer.
+  useEffect(
+    () =>
+      onCartReset(() => {
+        try {
+          window.localStorage.setItem(CART_STORAGE_KEY, "[]")
+          window.localStorage.removeItem(PENDING_ORDER_STORAGE_KEY)
+        } catch {
+          // Storage disabled: in-memory state below is still cleared.
+        }
+        clearOrderCartBackup()
+        setItems([])
+        setPendingOrder(null)
+        setIsDrawerOpen(false)
+      }),
+    []
+  )
 
   const openDrawer = useCallback(() => setIsDrawerOpen(true), [])
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), [])

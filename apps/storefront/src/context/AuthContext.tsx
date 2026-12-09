@@ -18,6 +18,7 @@ import {
   type UserAddress,
   type UserProfile,
 } from "@/components/account/auth-mappers"
+import { requestCartReset } from "@/lib/cart/cart-reset"
 
 export type {
   CustomerOrderItemSummary,
@@ -257,6 +258,7 @@ export function AuthProvider({
 
   const logout = useCallback(async () => {
     await fetch("/api/store/interdispo/auth/logout", { method: "POST" }).catch(() => {})
+    requestCartReset()
     setUser(null)
     setAddresses([])
     setOrders([])
