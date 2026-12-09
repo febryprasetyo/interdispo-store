@@ -6,6 +6,7 @@ import type {
   BiteshipTrackingEvent,
   ProviderMode,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import type { BiteshipSimulatedError } from "./errors"
 
 export type BiteshipShipmentStatus =
   | "confirmed"
@@ -71,6 +72,8 @@ export interface CreateShipmentInput {
   items: CreateShipmentItemInput[]
   origin?: WarehouseOriginConfig
   orderNote?: string
+  /** Mock-only error simulation trigger (ignored in live mode). */
+  simulateError?: BiteshipSimulatedError
 }
 
 export interface CreateShipmentResult {

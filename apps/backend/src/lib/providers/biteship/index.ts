@@ -6,6 +6,16 @@ export {
 } from "./area-seed"
 export { COURIER_TEMPLATES, buildCourierRates, getWaybillPrefix } from "./courier-catalog"
 export {
+  BITESHIP_INSUFFICIENT_BALANCE_MESSAGE,
+  type BiteshipErrorCode,
+  BiteshipProviderError,
+  type BiteshipSimulatedError,
+  createBiteshipApiError,
+  createSimulatedInsufficientBalanceError,
+  isInsufficientBalanceResponse,
+  isSimulatedInsufficientBalanceRequested,
+} from "./errors"
+export {
   getShippingMode,
   getShippingProvider,
   resetBiteshipWarningForTests,

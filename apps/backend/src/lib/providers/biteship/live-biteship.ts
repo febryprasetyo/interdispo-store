@@ -9,6 +9,7 @@ import {
   resolveWarehouseOrigin,
   saveShipmentRecord,
 } from "./shipment-store"
+import { createBiteshipApiError } from "./errors"
 import type {
   CancelShipmentResult,
   CreateShipmentInput,
@@ -37,10 +38,9 @@ export class LiveBiteshipProvider implements ShippingProvider {
         ...(init?.headers ?? {}),
       },
     })
-    const json = (await res.json()) as Record<string, unknown>
+    const json = (await res.json().catch(() => ({}))) as Record<string, unknown>
     if (!res.ok) {
-      const msg = typeof json.error === "string" ? json.error : `Biteship HTTP ${res.status}`
-      throw new Error(msg)
+      throw createBiteshipApiError(res.status, json)
     }
     return json as T
   }

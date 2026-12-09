@@ -19,13 +19,28 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       courierCode?: string
       courierServiceCode?: string
       note?: string
+      simulateError?: "insufficient_balance"
     }
-    const result = await createAdminShipmentForOrder(orderId, body)
+    const result = await createAdminShipmentForOrder(orderId, {
+      courierCode: body.courierCode,
+      courierServiceCode: body.courierServiceCode,
+      note: body.note,
+      simulateError:
+        body.simulateError === "insufficient_balance" ? "insufficient_balance" : undefined,
+    })
     res.status(201).json(result)
   } catch (err) {
     if (err instanceof CheckoutError) {
+      const errorType =
+        err.status === 402
+          ? "payment_required"
+          : err.status === 409
+            ? "conflict"
+            : err.status === 404
+              ? "not_found"
+              : "invalid_data"
       res.status(err.status).json({
-        type: err.status === 409 ? "conflict" : err.status === 404 ? "not_found" : "invalid_data",
+        type: errorType,
         code: err.code,
         message: err.message,
       })

@@ -27,6 +27,8 @@ jest.mock("../../src/lib/cms/sections-store", () => ({
 }))
 
 import {
+  BITESHIP_INSUFFICIENT_BALANCE_MESSAGE,
+  BiteshipProviderError,
   LiveBiteshipProvider,
   MockBiteshipProvider,
   loadShippingConfigFromDb,
@@ -312,5 +314,114 @@ describe("LiveBiteshipProvider (HTTP API)", () => {
     expect(provider.verifyWebhookSecret("wh_secret_123")).toBe(true)
     expect(provider.verifyWebhookSecret("wrong")).toBe(false)
     expect(provider.verifyWebhookSecret(undefined)).toBe(false)
+  })
+
+  test("maps Biteship HTTP 402 / code 40200000 to BiteshipProviderError(BITESHIP_INSUFFICIENT_BALANCE)", async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 402,
+        json: async () => ({
+          success: false,
+          code: 40200000,
+          error: "You do not have sufficient balance to create this order",
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 400,
+        json: async () => ({
+          success: false,
+          code: 40200000,
+          error: "Insufficient balance",
+        }),
+      }) as unknown as typeof fetch
+
+    const provider = new LiveBiteshipProvider("biteship_live_key")
+
+    for (let i = 0; i < 2; i++) {
+      let caught: unknown
+      try {
+        await provider.createShipment({
+          orderId: "ord_shp_402",
+          displayId: "IDP-20261209-402",
+          courierCode: "jne",
+          courierServiceCode: "reg",
+          courierName: "JNE",
+          serviceName: "REG",
+          shippingFee: 12000,
+          insuranceFee: 0,
+          areaId: "IDN.JKT.1",
+          destination: baseShipmentParams.destination,
+          items: [{ name: "Masker", value: 50000, quantity: 1, weightGrams: 200 }],
+          origin: {
+            contactName: "Gudang",
+            contactPhone: "0811",
+            address: "Jl. A",
+            postalCode: "13930",
+            latitude: -6.19,
+            longitude: 106.91,
+          },
+        })
+      } catch (err) {
+        caught = err
+      }
+      expect(caught).toBeInstanceOf(BiteshipProviderError)
+      const typed = caught as BiteshipProviderError
+      expect(typed.httpStatus).toBe(402)
+      expect(typed.code).toBe("BITESHIP_INSUFFICIENT_BALANCE")
+      expect(typed.message).toBe(BITESHIP_INSUFFICIENT_BALANCE_MESSAGE)
+    }
+  })
+
+  test("MockBiteshipProvider simulates insufficient balance via flag, orderNote tag, or env var", async () => {
+    const provider = new MockBiteshipProvider()
+    const baseInput = {
+      orderId: "ord_shp_mock_402",
+      displayId: "IDP-20261209-MOCK402",
+      courierCode: "jne",
+      courierServiceCode: "reg",
+      courierName: "JNE",
+      serviceName: "REG",
+      shippingFee: 12000,
+      insuranceFee: 0,
+      areaId: "area_jkt_cakung",
+      destination: baseShipmentParams.destination,
+      items: [{ name: "Masker", value: 50000, quantity: 1, weightGrams: 200 }],
+    }
+
+    await expect(
+      provider.createShipment({ ...baseInput, simulateError: "insufficient_balance" })
+    ).rejects.toMatchObject({
+      httpStatus: 402,
+      code: "BITESHIP_INSUFFICIENT_BALANCE",
+      message: BITESHIP_INSUFFICIENT_BALANCE_MESSAGE,
+    })
+
+    await expect(
+      provider.createShipment({
+        ...baseInput,
+        orderNote: "Tes QA [SIMULATE_INSUFFICIENT_BALANCE]",
+      })
+    ).rejects.toMatchObject({
+      httpStatus: 402,
+      code: "BITESHIP_INSUFFICIENT_BALANCE",
+    })
+
+    const prevEnv = process.env.BITESHIP_MOCK_FORCE_INSUFFICIENT_BALANCE
+    process.env.BITESHIP_MOCK_FORCE_INSUFFICIENT_BALANCE = "true"
+    try {
+      await expect(provider.createShipment(baseInput)).rejects.toMatchObject({
+        httpStatus: 402,
+        code: "BITESHIP_INSUFFICIENT_BALANCE",
+      })
+    } finally {
+      if (prevEnv === undefined) {
+        delete process.env.BITESHIP_MOCK_FORCE_INSUFFICIENT_BALANCE
+      } else {
+        process.env.BITESHIP_MOCK_FORCE_INSUFFICIENT_BALANCE = prevEnv
+      }
+    }
   })
 })

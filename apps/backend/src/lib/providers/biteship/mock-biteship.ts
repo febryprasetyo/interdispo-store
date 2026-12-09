@@ -7,6 +7,10 @@ import { getPgPool } from "../../db"
 import { getShippingAreaById, queryLocalShippingAreas } from "./area-seed"
 import { buildCourierRates, getWaybillPrefix } from "./courier-catalog"
 import {
+  createSimulatedInsufficientBalanceError,
+  isSimulatedInsufficientBalanceRequested,
+} from "./errors"
+import {
   type ShipmentDbRow,
   loadShippingConfigFromDb,
   mapShipmentRow,
@@ -60,6 +64,15 @@ export class MockBiteshipProvider implements ShippingProvider {
   }
 
   async createShipment(input: CreateShipmentInput): Promise<CreateShipmentResult> {
+    if (
+      isSimulatedInsufficientBalanceRequested({
+        simulateError: input.simulateError,
+        orderNote: input.orderNote,
+      })
+    ) {
+      throw createSimulatedInsufficientBalanceError()
+    }
+
     const rand = crypto.randomBytes(4).toString("hex").toUpperCase()
     const biteshipOrderId = `btsh_mock_${crypto.randomBytes(8).toString("hex")}`
     const prefix = getWaybillPrefix(input.courierCode)

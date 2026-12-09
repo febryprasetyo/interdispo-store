@@ -18,6 +18,7 @@ import {
   CheckCircleSolid,
   ClockSolid,
   CubeSolid,
+  ToggleSwitch,
   TruckFast,
   AdminStatusBadge,
 } from "../../components/ui"
@@ -49,6 +50,8 @@ function ShippingContent() {
     copiedId,
     selectedShipment,
     setSelectedShipmentId,
+    simulateInsufficientBalance,
+    setSimulateInsufficientBalance,
     feedback,
     clearFeedback,
     fetchShipments,
@@ -86,10 +89,16 @@ function ShippingContent() {
     setBatchDispatching(true)
     setBatchNotice(null)
     try {
+      const payload: { orderIds: string[]; simulateError?: "insufficient_balance" } = {
+        orderIds,
+      }
+      if (shippingMode === "mock" && simulateInsufficientBalance) {
+        payload.simulateError = "insufficient_balance"
+      }
       const res = await rbacFetch("/admin/shipping/create-shipments/batch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderIds }),
+        body: JSON.stringify(payload),
       })
       const data = (await res.json().catch(() => ({}))) as {
         createdCount?: number
@@ -195,6 +204,15 @@ function ShippingContent() {
           type={feedback.type}
           message={feedback.message}
           onClose={clearFeedback}
+        />
+      )}
+
+      {shippingMode === "mock" && (
+        <ToggleSwitch
+          checked={simulateInsufficientBalance}
+          onChange={setSimulateInsufficientBalance}
+          label="Simulasi Saldo Deposit Biteship Kurang (402)"
+          description="Saat aktif pada mode simulasi, klik Buat Resi & Minta Pickup (satuan maupun massal) akan memicu error saldo Biteship tidak mencukupi."
         />
       )}
 

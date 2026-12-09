@@ -36,6 +36,8 @@ export function useAdminShipping(canDispatchPickup: boolean) {
   const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(
     null
   )
+  const [simulateInsufficientBalance, setSimulateInsufficientBalance] =
+    useState(false)
   const [feedback, setFeedback] = useState<ShippingFeedback | null>(null)
   const timerRef = useRef<number | null>(null)
 
@@ -52,9 +54,10 @@ export function useAdminShipping(canDispatchPickup: boolean) {
       if (timerRef.current) {
         window.clearTimeout(timerRef.current)
       }
+      const durationMs = type === "error" ? 8000 : 4500
       timerRef.current = window.setTimeout(() => {
         setFeedback((prev) => (prev?.message === message ? null : prev))
-      }, 4500)
+      }, durationMs)
     },
     []
   )
@@ -107,9 +110,17 @@ export function useAdminShipping(canDispatchPickup: boolean) {
       }
       setCreatingOrderId(item.order_id)
       try {
+        const shouldSimulateBalance =
+          shippingMode === "mock" && simulateInsufficientBalance
         const res = await rbacFetch(
           `/admin/shipping/${encodeURIComponent(item.order_id)}/create-shipment`,
-          { method: "POST" }
+          shouldSimulateBalance
+            ? {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ simulateError: "insufficient_balance" }),
+              }
+            : { method: "POST" }
         )
         const data = (await res.json()) as {
           shipment?: AdminShippingItem
@@ -135,7 +146,13 @@ export function useAdminShipping(canDispatchPickup: boolean) {
         setCreatingOrderId(null)
       }
     },
-    [canDispatchPickup, fetchShipments, showFeedback]
+    [
+      canDispatchPickup,
+      fetchShipments,
+      shippingMode,
+      showFeedback,
+      simulateInsufficientBalance,
+    ]
   )
 
   const handleSimulateStep = useCallback(
@@ -215,6 +232,8 @@ export function useAdminShipping(canDispatchPickup: boolean) {
     copiedId,
     selectedShipment,
     setSelectedShipmentId,
+    simulateInsufficientBalance,
+    setSimulateInsufficientBalance,
     feedback,
     clearFeedback: () => setFeedback(null),
     fetchShipments,

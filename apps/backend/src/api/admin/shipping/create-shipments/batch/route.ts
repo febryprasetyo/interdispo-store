@@ -7,6 +7,7 @@ import {
 
 const batchDispatchSchema = z.object({
   orderIds: z.array(z.string().trim().min(1)).min(1).max(100),
+  simulateError: z.literal("insufficient_balance").optional(),
 })
 
 async function mapWithLimit<T, R>(
@@ -39,9 +40,10 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   const uniqueIds = Array.from(new Set(parsed.data.orderIds))
+  const simulateError = parsed.data.simulateError
   const results = await mapWithLimit(uniqueIds, 4, async (orderId) => {
     try {
-      const created = await createAdminShipmentForOrder(orderId, {})
+      const created = await createAdminShipmentForOrder(orderId, { simulateError })
       return { ok: true as const, orderId, shipment: created.shipment }
     } catch (err) {
       const message =
