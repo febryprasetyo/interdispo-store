@@ -37,6 +37,11 @@ export interface PointsSummary {
   earnRupiahPerPoint: number
   pointValueRupiah: number
   pointsEnabled: boolean
+  /** Redemption rules, shown on the account Points tab. */
+  minRedeemPoints?: number
+  maxRedeemPercent?: number
+  /** 0 = points never expire. */
+  expiryMonths?: number
 }
 
 export interface PointsLedgerEntry {

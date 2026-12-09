@@ -43,6 +43,9 @@ export async function getPointsSummary(customerId: string): Promise<PointsSummar
     earnRupiahPerPoint: settings.earnRupiahPerPoint,
     pointValueRupiah: settings.pointValueRupiah,
     pointsEnabled: settings.pointsEnabled,
+    minRedeemPoints: settings.minRedeemPoints,
+    maxRedeemPercent: settings.maxRedeemPercent,
+    expiryMonths: settings.expiryMonths,
   }
 }
 

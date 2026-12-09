@@ -41,6 +41,28 @@ function StatCard(props: { icon: typeof Coins; tone: string; value: string; labe
   )
 }
 
+/** How points are used and when they expire (values from Store Settings). */
+function RedeemRules({ summary }: { summary: PointsSummary }) {
+  const rules = [
+    `1 poin = potongan ${formatRupiah(summary.pointValueRupiah)} saat checkout.`,
+    summary.minRedeemPoints ? `Bisa dipakai mulai ${formatPoints(summary.minRedeemPoints)} poin.` : null,
+    summary.maxRedeemPercent
+      ? `Potongan poin paling banyak ${summary.maxRedeemPercent}% dari harga produk setelah promo; ongkir tidak dapat dibayar dengan poin.`
+      : null,
+    summary.expiryMonths
+      ? `Poin hangus ${summary.expiryMonths} bulan setelah aktif. Kami mengingatkan lewat email 14 hari sebelumnya.`
+      : null,
+    "Poin dari pesanan yang dibatalkan atau dikembalikan dananya ditarik kembali; poin yang dipakai pada pesanan tersebut dikembalikan.",
+  ].filter((rule): rule is string => Boolean(rule))
+  return (
+    <ul className="mt-3 space-y-1 text-xs sm:text-sm text-slate-600 list-disc pl-5 max-w-2xl leading-relaxed">
+      {rules.map((rule) => (
+        <li key={rule}>{rule}</li>
+      ))}
+    </ul>
+  )
+}
+
 function SummaryCards({ summary }: { summary: PointsSummary }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -86,6 +108,7 @@ export function PointsTab() {
             : "Kumpulkan poin dari setiap belanja produk."}{" "}
           Poin menjadi aktif setelah paket diterima dan masa klaim retur selesai.
         </p>
+        {summary && <RedeemRules summary={summary} />}
         {summary && !summary.pointsEnabled && (
           <div className="mt-4 flex items-start gap-2 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2.5 text-xs text-[#B45309]">
             <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
