@@ -30,3 +30,22 @@ export function onCartReset(handler: () => void): () => void {
     window.removeEventListener("storage", onStorage)
   }
 }
+
+/**
+ * The account-cart sync debounces saves. Logout must save the latest cart while the session
+ * cookie is still valid, so the sync registers a flusher that logout awaits first.
+ */
+let cartFlusher: (() => Promise<void>) | null = null
+
+export function registerCartFlusher(flusher: (() => Promise<void>) | null): void {
+  cartFlusher = flusher
+}
+
+export async function flushCartBeforeLogout(): Promise<void> {
+  if (!cartFlusher) return
+  try {
+    await cartFlusher()
+  } catch {
+    // A failed save must never block logout.
+  }
+}

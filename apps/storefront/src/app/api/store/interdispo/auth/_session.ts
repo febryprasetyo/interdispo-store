@@ -52,7 +52,7 @@ export async function proxyAccountRequest(
   req: NextRequest,
   backendPath: string,
   options: {
-    method: "GET" | "POST" | "PATCH" | "DELETE"
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
     body?: unknown
     requireAuth?: boolean
   }

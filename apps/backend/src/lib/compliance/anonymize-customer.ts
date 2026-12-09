@@ -231,6 +231,11 @@ async function eraseCustomerAndCarts(db: Db, customerIds: string[], email: strin
     `DELETE FROM interdispo_password_reset_tokens WHERE customer_id = ANY($1)`,
     [customerIds]
   )
+  counts.saved_carts = await run(
+    db,
+    `DELETE FROM interdispo_customer_carts WHERE customer_id = ANY($1)`,
+    [customerIds]
+  )
   counts.auth_identities = await eraseAuth(db, customerIds, email)
   counts.customers = await run(
     db,

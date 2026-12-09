@@ -6,6 +6,7 @@ import { CART_STORAGE_KEY, CART_STORAGE_KEY_V1, mergeRefreshedCart, refreshCartI
 import { clearOrderCartBackup, mergeRestoredItems } from "@/lib/cart/order-cart-backup"
 import { cartLineKey, findLineVariant } from "@/lib/cart/cart-line"
 import { onCartReset } from "@/lib/cart/cart-reset"
+import { useAccountCartSync } from "@/lib/cart/use-account-cart-sync"
 
 export interface CartItem {
   product: Product
@@ -132,6 +133,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // Ignore storage quota errors
     }
   }, [pendingOrder, hydrated])
+
+  // Logged-in customers: cart is saved on the account and restored on the next login (any device).
+  useAccountCartSync(items, setItems, hydrated)
 
   // Logout (this tab or another) empties the cart and drops the pending-order pointer.
   useEffect(
