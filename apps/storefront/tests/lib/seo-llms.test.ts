@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   getCategories: vi.fn(),
   getStoreLocation: vi.fn(),
   getCmsArticles: vi.fn(),
+  getStoreSettings: vi.fn(),
 }))
 vi.mock("@/lib/api/server", () => ({ storefrontServerApi: api }))
 
@@ -107,5 +108,19 @@ describe("llms.txt route", () => {
     expect(res.status).toBe(200)
     expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8")
     expect(await res.text()).toContain("# Interdispo")
+  })
+
+  it("falls back to store settings branding, 404 when both missing", async () => {
+    vi.stubEnv("SITE_ENV", "production")
+    api.getCmsShell.mockResolvedValue({ environment: "production" })
+    api.getCategories.mockResolvedValue(input.categories)
+    api.getStoreLocation.mockResolvedValue(location)
+    api.getCmsArticles.mockResolvedValue({ items: [] })
+    api.getStoreSettings.mockResolvedValue({ branding: input.branding })
+    const res = await GET()
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain("# Interdispo")
+    api.getStoreSettings.mockResolvedValue({})
+    expect((await GET()).status).toBe(404)
   })
 })

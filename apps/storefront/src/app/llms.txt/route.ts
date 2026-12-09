@@ -10,15 +10,17 @@ const notFound = () => new Response("Not found", { status: 404 })
 export async function GET(): Promise<Response> {
   try {
     if (!(await getIndexability())) return notFound()
-    const [shell, categories, location, articles] = await Promise.all([
+    const [shell, categories, location, articles, settings] = await Promise.all([
       storefrontServerApi.getCmsShell(),
       storefrontServerApi.getCategories(),
       storefrontServerApi.getStoreLocation(),
       storefrontServerApi.getCmsArticles(),
+      storefrontServerApi.getStoreSettings(),
     ])
-    if (!shell.branding) return notFound()
+    const branding = shell.branding ?? settings.branding
+    if (!branding) return notFound()
     const body = buildLlmsText({
-      branding: shell.branding,
+      branding,
       contact: location.csCard,
       location,
       categories,
