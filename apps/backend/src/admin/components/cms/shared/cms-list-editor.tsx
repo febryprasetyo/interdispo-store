@@ -73,7 +73,6 @@ export function CmsListEditor<T>({
     setExpanded(getKey(items[idx]))
     onExpand?.(idx)
   }, [errorSignature])
-
   const toggleRow = (index: number, key: string) => {
     if (expanded !== key) onExpand?.(index)
     setExpanded(toggleExpanded(expanded, key))
@@ -88,7 +87,6 @@ export function CmsListEditor<T>({
     setExpanded((cur) => expandedAfterRemove(cur, key))
     onRemove(index)
   }
-
   return (
     <div className="space-y-2">
       {title ? (
