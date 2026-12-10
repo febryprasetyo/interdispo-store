@@ -22,10 +22,10 @@ export default function CmsStoreLocationPage() {
           issues={args.issues}
           tabs={[
             { key: "header", label: "Header", pathPrefixes: ["header"], content: <LocationHeaderSection value={args.draft} disabled={args.disabled} onChange={args.update} /> },
-            { key: "gudang", label: "Gudang", pathPrefixes: ["warehouseCard"], content: <WarehouseCardSection value={args.draft} disabled={args.disabled} onChange={args.update} /> },
-            { key: "cs", label: "Layanan CS", pathPrefixes: ["csCard"], content: <CsHoursSection value={args.draft} disabled={args.disabled} onChange={args.update} /> },
-            { key: "jaminan", label: "Jaminan", pathPrefixes: ["guaranteesSection"], content: <TrustGuaranteesSection value={args.draft} disabled={args.disabled} onChange={args.update} /> },
-            { key: "faq", label: "FAQ", pathPrefixes: ["faqSection"], content: <FaqSectionEditor value={args.draft} disabled={args.disabled} onChange={args.update} /> },
+            { key: "gudang", label: "Gudang", pathPrefixes: ["warehouseCard"], content: <WarehouseCardSection value={args.draft} disabled={args.disabled} issues={args.issues} onChange={args.update} /> },
+            { key: "cs", label: "Layanan CS", pathPrefixes: ["csCard"], content: <CsHoursSection value={args.draft} disabled={args.disabled} issues={args.issues} onChange={args.update} /> },
+            { key: "jaminan", label: "Jaminan", pathPrefixes: ["guaranteesSection"], content: <TrustGuaranteesSection value={args.draft} disabled={args.disabled} issues={args.issues} onChange={args.update} /> },
+            { key: "faq", label: "FAQ", pathPrefixes: ["faqSection"], content: <FaqSectionEditor value={args.draft} disabled={args.disabled} issues={args.issues} onChange={args.update} /> },
           ]}
         />
       )}

@@ -1,15 +1,22 @@
-import type { StoreLocationConfig } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import type {
+  StoreCsScheduleRow,
+  StoreLocationConfig,
+  StoreTrustGuaranteeItem,
+  WarehouseSameDayRule,
+} from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { AdminFeedbackBanner, SectionCard, ToggleSwitch } from "../../ui"
 import {
-  CmsAddButton,
+  CmsIcon,
   CmsIconPicker,
-  CmsItemCard,
-  CmsItemToolbar,
+  CmsListEditor,
   CmsTextField,
   generateCmsId,
+  itemIndexesWithIssues,
   moveItem,
   resequence,
 } from "../shared"
+import type { CmsIssue } from "../shared"
+import { guaranteeSummary, sameDayRuleSummary, scheduleSummary } from "./store-location-summary"
 
 type Update = (updater: (cur: StoreLocationConfig) => StoreLocationConfig) => void
 
@@ -17,6 +24,10 @@ interface SectionProps {
   value: StoreLocationConfig
   disabled: boolean
   onChange: Update
+}
+
+interface IssueSectionProps extends SectionProps {
+  issues: CmsIssue[]
 }
 
 export function LocationHeaderSection({ value, disabled, onChange }: SectionProps) {
@@ -32,7 +43,7 @@ export function LocationHeaderSection({ value, disabled, onChange }: SectionProp
   )
 }
 
-export function WarehouseCardSection({ value, disabled, onChange }: SectionProps) {
+export function WarehouseCardSection({ value, disabled, issues, onChange }: IssueSectionProps) {
   const w = value.warehouseCard
   const set = (patch: Partial<StoreLocationConfig["warehouseCard"]>) => onChange((c) => ({ ...c, warehouseCard: { ...c.warehouseCard, ...patch } }))
   const patchRule = (index: number, patch: Partial<StoreLocationConfig["warehouseCard"]["sameDayRules"][number]>) =>
@@ -48,36 +59,29 @@ export function WarehouseCardSection({ value, disabled, onChange }: SectionProps
           <CmsTextField label="Judul Jadwal Same-Day" value={w.sameDayHeading} maxLength={100} disabled={disabled} onChange={(v) => set({ sameDayHeading: v })} />
         </div>
         <CmsTextField label="Alamat Lengkap" multiline value={w.address} maxLength={400} disabled={disabled} onChange={(v) => set({ address: v })} />
-        {w.sameDayRules.map((rule, index) => (
-          <CmsItemCard key={rule.id} title={`Aturan ${index + 1}: ${rule.courierLabel}`}>
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => set({ sameDayRules: w.sameDayRules.filter((_, i) => i !== index) })}
-              className="self-start text-[11px] font-semibold cursor-pointer disabled:opacity-40"
-              style={{ color: "#ef4444" }}
-            >
-              Hapus aturan
-            </button>
+        <CmsListEditor<WarehouseSameDayRule>
+          title="Aturan Same-Day"
+          items={w.sameDayRules}
+          getKey={(rule) => rule.id}
+          disabled={disabled}
+          maxItems={6}
+          addLabel="Tambah Aturan Same-Day"
+          errorIndexes={itemIndexesWithIssues(issues, "warehouseCard.sameDayRules")}
+          summarize={(rule) => sameDayRuleSummary(rule)}
+          onRemove={(index) => set({ sameDayRules: w.sameDayRules.filter((_, i) => i !== index) })}
+          onAdd={() => {
+            const created: WarehouseSameDayRule = { id: generateCmsId("rule"), courierLabel: "Kurir Baru:", prefixText: "Pembayaran diterima sebelum", cutoffTime: "16:00 WIB", suffixText: "dikirim di hari yang sama." }
+            set({ sameDayRules: [...w.sameDayRules, created] })
+            return created
+          }}
+          renderEditor={(rule, index) => (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <CmsTextField label="Kurir" value={rule.courierLabel} maxLength={80} disabled={disabled} onChange={(v) => patchRule(index, { courierLabel: v })} />
               <CmsTextField label="Jam Batas (cut-off)" value={rule.cutoffTime} maxLength={30} disabled={disabled} onChange={(v) => patchRule(index, { cutoffTime: v })} />
               <CmsTextField label="Teks Sebelum Jam" value={rule.prefixText} maxLength={80} disabled={disabled} onChange={(v) => patchRule(index, { prefixText: v })} />
               <CmsTextField label="Teks Sesudah Jam" value={rule.suffixText} maxLength={80} disabled={disabled} onChange={(v) => patchRule(index, { suffixText: v })} />
             </div>
-          </CmsItemCard>
-        ))}
-        <CmsAddButton
-          label="Tambah Aturan Same-Day"
-          disabled={disabled || w.sameDayRules.length >= 6}
-          onClick={() =>
-            set({
-              sameDayRules: [
-                ...w.sameDayRules,
-                { id: generateCmsId("rule"), courierLabel: "Kurir Baru:", prefixText: "Pembayaran diterima sebelum", cutoffTime: "16:00 WIB", suffixText: "dikirim di hari yang sama." },
-              ],
-            })
-          }
+          )}
         />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <CmsTextField label="Label Tombol Utama" value={w.primaryCta.label} maxLength={60} disabled={disabled} onChange={(v) => set({ primaryCta: { ...w.primaryCta, label: v } })} />
@@ -90,7 +94,7 @@ export function WarehouseCardSection({ value, disabled, onChange }: SectionProps
   )
 }
 
-export function CsHoursSection({ value, disabled, onChange }: SectionProps) {
+export function CsHoursSection({ value, disabled, issues, onChange }: IssueSectionProps) {
   const cs = value.csCard
   const set = (patch: Partial<StoreLocationConfig["csCard"]>) => onChange((c) => ({ ...c, csCard: { ...c.csCard, ...patch } }))
   const patchRow = (index: number, patch: Partial<StoreLocationConfig["csCard"]["schedules"][number]>) =>
@@ -107,26 +111,28 @@ export function CsHoursSection({ value, disabled, onChange }: SectionProps) {
           <CmsTextField label="Judul Kartu" value={cs.title} maxLength={100} disabled={disabled} onChange={(v) => set({ title: v })} />
           <CmsTextField label="Subjudul" value={cs.subtitle} maxLength={160} disabled={disabled} onChange={(v) => set({ subtitle: v })} />
         </div>
-        {cs.schedules.map((row, index) => (
-          <div key={row.id} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto_auto] gap-2 items-end">
-            <CmsTextField label="Hari" value={row.dayLabel} maxLength={40} disabled={disabled} onChange={(v) => patchRow(index, { dayLabel: v })} />
-            <CmsTextField label="Jam" value={row.hoursLabel} maxLength={40} disabled={disabled} onChange={(v) => patchRow(index, { hoursLabel: v })} />
-            <ToggleSwitch label="Tutup" checked={row.isClosed} disabled={disabled} onChange={(v) => patchRow(index, { isClosed: v, hoursLabel: v ? "Tutup" : row.hoursLabel })} />
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => set({ schedules: cs.schedules.filter((_, i) => i !== index) })}
-              className="pb-2 text-[11px] font-semibold cursor-pointer disabled:opacity-40"
-              style={{ color: "#ef4444" }}
-            >
-              Hapus
-            </button>
-          </div>
-        ))}
-        <CmsAddButton
-          label="Tambah Baris Jadwal"
-          disabled={disabled || cs.schedules.length >= 7}
-          onClick={() => set({ schedules: [...cs.schedules, { id: generateCmsId("sch"), dayLabel: "Hari", hoursLabel: "08:00 – 17:00 WIB", isClosed: false }] })}
+        <CmsListEditor<StoreCsScheduleRow>
+          title="Jadwal Operasional"
+          items={cs.schedules}
+          getKey={(row) => row.id}
+          disabled={disabled}
+          maxItems={7}
+          addLabel="Tambah Baris Jadwal"
+          errorIndexes={itemIndexesWithIssues(issues, "csCard.schedules")}
+          summarize={(row) => scheduleSummary(row)}
+          onRemove={(index) => set({ schedules: cs.schedules.filter((_, i) => i !== index) })}
+          onAdd={() => {
+            const created: StoreCsScheduleRow = { id: generateCmsId("sch"), dayLabel: "Hari", hoursLabel: "08:00 – 17:00 WIB", isClosed: false }
+            set({ schedules: [...cs.schedules, created] })
+            return created
+          }}
+          renderEditor={(row, index) => (
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-2 items-end">
+              <CmsTextField label="Hari" value={row.dayLabel} maxLength={40} disabled={disabled} onChange={(v) => patchRow(index, { dayLabel: v })} />
+              <CmsTextField label="Jam" value={row.hoursLabel} maxLength={40} disabled={disabled} onChange={(v) => patchRow(index, { hoursLabel: v })} />
+              <ToggleSwitch label="Tutup" checked={row.isClosed} disabled={disabled} onChange={(v) => patchRow(index, { isClosed: v, hoursLabel: v ? "Tutup" : row.hoursLabel })} />
+            </div>
+          )}
         />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <CmsTextField label="Nomor WhatsApp (tampilan)" value={cs.whatsappDisplay} maxLength={30} disabled={disabled} onChange={(v) => set({ whatsappDisplay: v })} />
@@ -155,7 +161,7 @@ export function CsHoursSection({ value, disabled, onChange }: SectionProps) {
   )
 }
 
-export function TrustGuaranteesSection({ value, disabled, onChange }: SectionProps) {
+export function TrustGuaranteesSection({ value, disabled, issues, onChange }: IssueSectionProps) {
   const g = value.guaranteesSection
   const set = (patch: Partial<StoreLocationConfig["guaranteesSection"]>) =>
     onChange((c) => ({ ...c, guaranteesSection: { ...c.guaranteesSection, ...patch } }))
@@ -167,28 +173,32 @@ export function TrustGuaranteesSection({ value, disabled, onChange }: SectionPro
       <div className="flex flex-col gap-3">
         <CmsTextField label="Judul Bagian" value={g.heading} maxLength={100} disabled={disabled} onChange={(v) => set({ heading: v })} />
         <CmsTextField label="Subjudul" value={g.subheading} maxLength={200} disabled={disabled} onChange={(v) => set({ subheading: v })} />
-        {g.items.map((item, index) => (
-          <CmsItemCard key={item.id} title={`Pilar ${index + 1}: ${item.title}`}>
-            <CmsItemToolbar
-              index={index}
-              total={g.items.length}
-              disabled={disabled}
-              onMove={(from, to) => set({ items: moveItem(g.items, from, to) })}
-              onRemove={() => set({ items: resequence(g.items.filter((_, i) => i !== index)) })}
-            />
-            <CmsTextField label="Judul" value={item.title} maxLength={80} disabled={disabled} onChange={(v) => patchItem(index, { title: v })} />
-            <CmsTextField label="Deskripsi" multiline rows={2} value={item.description} maxLength={240} disabled={disabled} onChange={(v) => patchItem(index, { description: v })} />
-            <CmsIconPicker value={item.iconName} disabled={disabled} onChange={(v) => patchItem(index, { iconName: v })} />
-          </CmsItemCard>
-        ))}
-        <CmsAddButton
-          label="Tambah Pilar"
-          disabled={disabled || g.items.length >= 8}
-          onClick={() =>
-            set({
-              items: [...g.items, { id: generateCmsId("tg"), title: "Jaminan Baru", description: "Jelaskan jaminan mutu secara singkat.", iconName: "ShieldCheck", sortOrder: g.items.length + 1 }],
-            })
-          }
+        <CmsListEditor<StoreTrustGuaranteeItem>
+          title="Kartu Jaminan"
+          items={g.items}
+          getKey={(item) => item.id}
+          disabled={disabled}
+          maxItems={8}
+          addLabel="Tambah Pilar"
+          errorIndexes={itemIndexesWithIssues(issues, "guaranteesSection.items")}
+          summarize={(item) => {
+            const s = guaranteeSummary(item)
+            return { title: s.title, subtitle: s.subtitle, leading: <CmsIcon name={s.iconName} /> }
+          }}
+          onMove={(from, to) => set({ items: moveItem(g.items, from, to) })}
+          onRemove={(index) => set({ items: resequence(g.items.filter((_, i) => i !== index)) })}
+          onAdd={() => {
+            const created: StoreTrustGuaranteeItem = { id: generateCmsId("tg"), title: "Jaminan Baru", description: "Jelaskan jaminan mutu secara singkat.", iconName: "ShieldCheck", sortOrder: g.items.length + 1 }
+            set({ items: [...g.items, created] })
+            return created
+          }}
+          renderEditor={(item, index) => (
+            <div className="flex flex-col gap-3">
+              <CmsTextField label="Judul" value={item.title} maxLength={80} disabled={disabled} onChange={(v) => patchItem(index, { title: v })} />
+              <CmsTextField label="Deskripsi" multiline rows={2} value={item.description} maxLength={240} disabled={disabled} onChange={(v) => patchItem(index, { description: v })} />
+              <CmsIconPicker value={item.iconName} disabled={disabled} onChange={(v) => patchItem(index, { iconName: v })} />
+            </div>
+          )}
         />
       </div>
     </SectionCard>
