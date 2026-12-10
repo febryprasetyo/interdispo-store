@@ -7,8 +7,6 @@ export {
   CmsAddButton,
   CmsColorField,
   CmsFieldShell,
-  CmsItemCard,
-  CmsItemToolbar,
   CmsSelectField,
   CmsStatusPill,
   CmsTextField,

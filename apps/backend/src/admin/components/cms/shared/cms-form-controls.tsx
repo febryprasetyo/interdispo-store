@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from "react"
-import { TrashIcon } from "../../ui"
 import { InformationCircle } from "../../ui/admin-icons"
 import { isSafeCmsHref } from "./cms-api"
 import { charCounter, type CounterTone } from "./cms-field-meta"
@@ -186,52 +185,6 @@ export function CmsColorField({ label, value, presets, onChange, disabled }: Col
   )
 }
 
-interface ItemToolbarProps {
-  index: number
-  total: number
-  disabled?: boolean
-  onMove: (from: number, to: number) => void
-  onRemove?: () => void
-  children?: ReactNode
-}
-
-const toolbarBtn =
-  "px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-
-/** Up/down reorder + delete controls shared by every list editor. */
-export function CmsItemToolbar({ index, total, disabled, onMove, onRemove, children }: ItemToolbarProps) {
-  const btnStyle: CSSProperties = { ...cmsInputStyle, backgroundColor: "var(--id-surface-subtle)" }
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {children}
-      <button type="button" className={toolbarBtn} style={btnStyle} disabled={disabled || index === 0} onClick={() => onMove(index, index - 1)}>
-        Naik
-      </button>
-      <button
-        type="button"
-        className={toolbarBtn}
-        style={btnStyle}
-        disabled={disabled || index === total - 1}
-        onClick={() => onMove(index, index + 1)}
-      >
-        Turun
-      </button>
-      {onRemove ? (
-        <button
-          type="button"
-          className={`${toolbarBtn} inline-flex items-center gap-1`}
-          style={{ ...btnStyle, color: "#ef4444" }}
-          disabled={disabled}
-          onClick={onRemove}
-        >
-          <TrashIcon className="w-3.5 h-3.5" />
-          Hapus
-        </button>
-      ) : null}
-    </div>
-  )
-}
-
 /** Moves an item and rewrites `sortOrder` to match the new position. */
 export function moveItem<T extends { sortOrder: number }>(items: T[], from: number, to: number): T[] {
   if (to < 0 || to >= items.length) return items
@@ -247,25 +200,6 @@ export function resequence<T extends { sortOrder: number }>(items: T[]): T[] {
 
 export function sortBySortOrder<T extends { sortOrder: number }>(items: T[]): T[] {
   return [...items].sort((a, b) => a.sortOrder - b.sortOrder)
-}
-
-export function CmsItemCard({ title, badge, children }: { title: string; badge?: ReactNode; children: ReactNode }) {
-  return (
-    <div
-      className="rounded-xl p-4 flex flex-col gap-3"
-      style={{ border: "1px solid var(--id-border)", backgroundColor: "var(--id-surface-subtle)" }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-xs font-bold truncate" style={{ color: "var(--id-text)" }}>
-            {title}
-          </span>
-          {badge}
-        </div>
-      </div>
-      {children}
-    </div>
-  )
 }
 
 export function CmsStatusPill({ active, activeLabel = "Aktif", inactiveLabel = "Nonaktif" }: {
