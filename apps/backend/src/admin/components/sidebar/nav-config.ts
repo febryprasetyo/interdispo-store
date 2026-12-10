@@ -43,7 +43,7 @@ export const NAV_GROUPS: NavGroup[] = [
     defaultOpen: false,
     items: [
       { label: "Daftar Pesanan", href: "/app/interdispo-orders", requiredPermission: "module.orders" },
-      { label: "Draf Pesanan", href: "/app/draft-orders", requiredPermission: "module.orders" },
+      { label: "Draf Pesanan", href: "/app/interdispo-draft-orders", requiredPermission: "module.orders" },
       { label: "Pengiriman & Resi", href: "/app/shipping", requiredPermission: "module.shipping" },
       { label: "Retur & Refund", href: "/app/returns", requiredPermission: "module.returns" },
     ],
