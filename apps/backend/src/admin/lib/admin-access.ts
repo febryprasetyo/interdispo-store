@@ -18,7 +18,7 @@ const LANDING_ROUTE_PRIORITY: Array<{
   route: string
 }> = [
   { permission: "module.dashboard", route: "/app/overview" },
-  { permission: "module.orders", route: "/app/orders" },
+  { permission: "module.orders", route: "/app/interdispo-orders" },
   { permission: "module.shipping", route: "/app/shipping" },
   { permission: "module.inventory", route: "/app/inventory" },
   { permission: "module.returns", route: "/app/returns" },
@@ -84,7 +84,7 @@ export function getAdminLandingRoute(
       return item.route
     }
   }
-  return "/app/orders"
+  return "/app/interdispo-orders"
 }
 
 export const getDefaultLandingRoute = getAdminLandingRoute

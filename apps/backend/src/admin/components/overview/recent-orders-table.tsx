@@ -159,7 +159,7 @@ export function RecentOrdersTable({ orders }: RecentOrdersTableProps) {
           </select>
 
           <a
-            href="/app/orders"
+            href="/app/interdispo-orders"
             className="h-8 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
             style={{
               backgroundColor: "var(--id-surface)",

@@ -184,7 +184,7 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
                 {
                   label: "Lihat Detail Pesanan",
                   icon: <Eye className="w-4 h-4" />,
-                  onClick: () => navigateAdmin(`/app/orders/${encodeURIComponent(row.order_id)}`),
+                  onClick: () => navigateAdmin(`/app/interdispo-orders/${encodeURIComponent(row.order_id)}`),
                 },
                 {
                   label: "Buka Daftar Pesanan",
@@ -329,7 +329,7 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
           columns={orderColumns}
           rows={customer.orders}
           getRowId={(row) => row.order_id}
-          onRowClick={(row) => navigateAdmin(`/app/orders/${encodeURIComponent(row.order_id)}`)}
+          onRowClick={(row) => navigateAdmin(`/app/interdispo-orders/${encodeURIComponent(row.order_id)}`)}
           empty={
             <AdminEmptyState
               title="Belum ada riwayat pesanan"

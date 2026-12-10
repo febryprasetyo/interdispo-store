@@ -1,6 +1,7 @@
 import type { AdminOrderPoints } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import type { StatusTone } from "../../lib/format"
 import { getShipmentStatusMeta, type ShipmentStatusMeta } from "../shipping/types"
+import type { AdminSegmentedOption } from "../ui"
 
 export type InterdispoPaymentFilter =
   | "all"
@@ -9,6 +10,30 @@ export type InterdispoPaymentFilter =
   | "awaiting_method"
   | "expire"
   | "cancel"
+
+export type OrderPaymentSegment = "all" | "paid" | "pending" | "failed"
+
+export const ORDER_PAYMENT_SEGMENT_OPTIONS: AdminSegmentedOption<OrderPaymentSegment>[] = [
+  { value: "all", label: "Semua" },
+  { value: "paid", label: "Lunas" },
+  { value: "pending", label: "Menunggu Bayar" },
+  { value: "failed", label: "Gagal / Batal" },
+]
+
+/**
+ * Check whether a payment status represents a failed, expired, or cancelled transaction.
+ */
+export function isFailedPaymentStatus(status: string | null | undefined): boolean {
+  const normalized = (status ?? "").trim().toLowerCase()
+  return (
+    normalized === "expire" ||
+    normalized === "expired" ||
+    normalized === "cancel" ||
+    normalized === "canceled" ||
+    normalized === "deny" ||
+    normalized === "failure"
+  )
+}
 
 export interface InterdispoOrderItem {
   id?: string

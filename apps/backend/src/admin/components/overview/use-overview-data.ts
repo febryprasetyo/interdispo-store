@@ -63,7 +63,7 @@ function mapRecentOrder(order: AdminOverviewRecentOrder): RecentOrderRow {
 
   return {
     id: order.displayId || order.orderId.slice(-10).toUpperCase(),
-    href: `/app/orders/${order.orderId}`,
+    href: `/app/interdispo-orders/${order.orderId}`,
     time: formatDateTimeId(order.createdAt),
     customer: order.customerName || "Pelanggan Interdispo",
     phone: order.customerPhone || "—",
