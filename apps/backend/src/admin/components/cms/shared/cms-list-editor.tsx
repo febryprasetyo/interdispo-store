@@ -102,7 +102,7 @@ export function CmsListEditor<T>({
           {emptyText}
         </p>
       ) : (
-        <ul className="divide-y divide-[var(--id-border)] overflow-hidden rounded-lg border border-[var(--id-border)] bg-[var(--id-surface)]">
+        <ul className="divide-y divide-[var(--id-border)] rounded-lg border border-[var(--id-border)] bg-[var(--id-surface)]">
           {items.map((item, index) => {
             const key = getKey(item)
             const summary = summarize(item, index)
@@ -118,7 +118,7 @@ export function CmsListEditor<T>({
               <li
                 key={key}
                 aria-invalid={hasError || undefined}
-                className={`border-l-2 ${hasError ? "border-l-[var(--id-danger)]" : "border-l-transparent"} ${
+                className={`border-l-2 first:rounded-t-lg last:rounded-b-lg ${hasError ? "border-l-[var(--id-danger)]" : "border-l-transparent"} ${
                   isOpen ? "bg-[var(--id-surface-subtle)]" : ""
                 }`}
               >

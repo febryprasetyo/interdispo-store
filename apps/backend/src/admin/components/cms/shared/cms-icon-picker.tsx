@@ -142,9 +142,13 @@ export function CmsIconPicker({ label = "Ikon", value, onChange, disabled, optio
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
+    const buttons = panelRef.current?.querySelectorAll<HTMLButtonElement>("button")
+    const target = panelRef.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]') ?? buttons?.[0]
+    target?.focus({ preventScroll: true })
     const onDown = (e: MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
     }
@@ -160,7 +164,17 @@ export function CmsIconPicker({ label = "Ikon", value, onChange, disabled, optio
 
   return (
     <CmsFieldShell label={label} hint={`Terpilih: ${value}`}>
-      <div ref={rootRef} className="relative">
+      <div
+        ref={rootRef}
+        className="relative"
+        onKeyDown={(e) => {
+          if (open && e.key === "Escape") {
+            e.stopPropagation()
+            setOpen(false)
+            triggerRef.current?.focus({ preventScroll: true })
+          }
+        }}
+      >
         <button
           ref={triggerRef}
           type="button"
@@ -182,13 +196,7 @@ export function CmsIconPicker({ label = "Ikon", value, onChange, disabled, optio
           <div
             role="group"
             aria-label={`Pilih ${label.toLowerCase()}`}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.stopPropagation()
-                setOpen(false)
-                triggerRef.current?.focus()
-              }
-            }}
+            ref={panelRef}
             className="absolute left-0 top-full mt-1 z-30 grid grid-cols-6 gap-1 p-2 rounded-lg shadow-lg"
             style={{ backgroundColor: "var(--id-surface)", border: "1px solid var(--id-border)" }}
           >
@@ -201,7 +209,6 @@ export function CmsIconPicker({ label = "Ikon", value, onChange, disabled, optio
                   title={name}
                   aria-label={name}
                   aria-pressed={active}
-                  autoFocus={active}
                   onClick={(e) => {
                     e.preventDefault()
                     select(name)
