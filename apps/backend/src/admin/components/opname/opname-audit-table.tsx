@@ -1,9 +1,21 @@
-import { MagnifyingGlass } from "../ui"
+import { Button, Input, Table } from "@medusajs/ui"
+import { useEffect, useMemo, useState } from "react"
+import {
+  type AdminDataColumn,
+  AdminDataTable,
+  AdminEmptyState,
+  AdminFilterToolbar,
+  AdminPanel,
+  AdminSegmentedControl,
+  AdminStatusBadge,
+} from "../ui"
 import {
   OPNAME_FILTER_TABS,
   type OpnameFilterMode,
   type OpnameRow,
 } from "./types"
+
+const PAGE_SIZE = 20
 
 export interface OpnameAuditTableProps {
   rows: OpnameRow[]
@@ -32,235 +44,244 @@ export function OpnameAuditTable({
   onResetInputs,
   canAdjustInventory = true,
 }: OpnameAuditTableProps) {
-  return (
-    <div
-      className="w-full rounded-xl overflow-hidden"
-      style={{
-        backgroundColor: "var(--id-surface)",
-        border: "1px solid var(--id-border)",
-      }}
-    >
-      <div
-        className="p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
-        style={{ borderBottom: "1px solid var(--id-border)" }}
-      >
-        <div className="flex flex-wrap items-center gap-1.5">
-          {OPNAME_FILTER_TABS.map((tab) => {
-            const active = filterMode === tab.id
+  const [pageIndex, setPageIndex] = useState(0)
+
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+
+  useEffect(() => {
+    setPageIndex(0)
+  }, [filterMode, searchQuery])
+
+  useEffect(() => {
+    if (pageIndex >= pageCount) {
+      setPageIndex(Math.max(0, pageCount - 1))
+    }
+  }, [pageIndex, pageCount])
+
+  const paginatedRows = useMemo(() => {
+    const start = pageIndex * PAGE_SIZE
+    return rows.slice(start, start + PAGE_SIZE)
+  }, [rows, pageIndex])
+
+  const columns: AdminDataColumn<OpnameRow>[] = useMemo(
+    () => [
+      {
+        key: "sku",
+        header: "SKU",
+        mono: true,
+        width: 150,
+        render: (row) => (
+          <span
+            className="font-mono text-xs font-semibold"
+            style={{ color: "var(--id-heading)" }}
+          >
+            {row.sku}
+          </span>
+        ),
+      },
+      {
+        key: "title",
+        header: "Item Produk",
+        render: (row) => (
+          <span
+            className="text-xs font-medium"
+            style={{ color: "var(--id-text)" }}
+          >
+            {row.title}
+          </span>
+        ),
+      },
+      {
+        key: "stocked",
+        header: "Stok Sistem",
+        align: "right",
+        mono: true,
+        width: 110,
+        render: (row) => (
+          <span
+            className="font-mono text-xs font-semibold"
+            style={{ color: "var(--id-text)" }}
+          >
+            {row.stocked}
+          </span>
+        ),
+      },
+      {
+        key: "reserved",
+        header: "Reservasi",
+        align: "right",
+        mono: true,
+        width: 100,
+        render: (row) => (
+          <span
+            className="font-mono text-xs"
+            style={{ color: "var(--id-text-muted)" }}
+          >
+            {row.reserved}
+          </span>
+        ),
+      },
+      {
+        key: "available",
+        header: "Tersedia",
+        align: "right",
+        mono: true,
+        width: 100,
+        render: (row) => (
+          <span
+            className="font-mono text-xs font-semibold"
+            style={{
+              color:
+                row.available < 20
+                  ? "var(--tag-orange-text)"
+                  : "var(--id-brand-teal)",
+            }}
+          >
+            {row.available}
+          </span>
+        ),
+      },
+      {
+        key: "physical",
+        header: "Stok Fisik (Audit)",
+        width: 150,
+        render: (row) => {
+          const raw = physicalCounts[row.id] ?? ""
+          return (
+            <div className="w-28" onClick={(e) => e.stopPropagation()}>
+              <Input
+                type="number"
+                size="small"
+                min={0}
+                disabled={!canAdjustInventory}
+                title={
+                  !canAdjustInventory
+                    ? "Perlu izin penyesuaian stok untuk mengisi hasil hitung fisik"
+                    : undefined
+                }
+                value={raw}
+                onChange={(e) => onPhysicalCountChange(row.id, e.target.value)}
+                placeholder={String(row.stocked)}
+                className="font-mono text-xs"
+              />
+            </div>
+          )
+        },
+      },
+      {
+        key: "status",
+        header: "Selisih & Status",
+        width: 150,
+        render: (row) => {
+          const raw = physicalCounts[row.id] ?? ""
+          const hasInput = raw.trim() !== "" && Number.isFinite(Number(raw))
+          const variance = hasInput ? Number(raw) - row.stocked : null
+
+          if (variance === null) {
+            return <AdminStatusBadge tone="neutral" label="Belum dihitung" />
+          }
+          if (variance === 0) {
+            return <AdminStatusBadge tone="success" label="Sesuai (0)" />
+          }
+          if (variance < 0) {
             return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => onFilterModeChange(tab.id)}
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-                style={{
-                  backgroundColor: active
-                    ? "var(--id-primary)"
-                    : "var(--id-surface-subtle)",
-                  color: active ? "#ffffff" : "var(--id-text)",
-                  border: `1px solid ${active ? "var(--id-primary)" : "var(--id-border)"}`,
-                }}
-              >
-                {tab.label}
-              </button>
+              <AdminStatusBadge tone="danger" label={`${variance} unit`} />
             )
-          })}
-        </div>
+          }
+          return (
+            <AdminStatusBadge tone="warning" label={`+${variance} unit`} />
+          )
+        },
+      },
+    ],
+    [physicalCounts, canAdjustInventory, onPhysicalCountChange]
+  )
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={!canAdjustInventory}
-            title={
-              !canAdjustInventory
-                ? "Perlu izin “Sesuaikan Stok Fisik & Simpan Opname”"
-                : undefined
-            }
-            onClick={onAutoFillMatches}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text)",
-            }}
-          >
-            Isi Sesuai Stok Sistem
-          </button>
-          <button
-            type="button"
-            onClick={onResetInputs}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text-muted)",
-            }}
-          >
-            Kosongkan Isian
-          </button>
-          <div
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-            }}
-          >
-            <MagnifyingGlass className="w-3.5 h-3.5" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchQueryChange(e.target.value)}
-              placeholder="Cari SKU atau nama item..."
-              className="bg-transparent text-xs outline-none w-48"
-              style={{ color: "var(--id-text)" }}
+  return (
+    <AdminPanel
+      title="Lembar Kerja Stock Opname"
+      description="Masukkan jumlah fisik hasil perhitungan di rak gudang untuk menghitung selisih otomatis."
+      padding="flush"
+    >
+      <AdminFilterToolbar
+        search={{
+          value: searchQuery,
+          onChange: onSearchQueryChange,
+          placeholder: "Cari SKU atau nama item...",
+        }}
+        filters={
+          <AdminSegmentedControl
+            label="Filter status audit stok"
+            options={OPNAME_FILTER_TABS}
+            value={filterMode}
+            onChange={onFilterModeChange}
+          />
+        }
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              size="small"
+              disabled={!canAdjustInventory || loading || rows.length === 0}
+              title={
+                !canAdjustInventory
+                  ? "Perlu izin penyesuaian stok untuk mengisi baseline sistem"
+                  : undefined
+              }
+              onClick={onAutoFillMatches}
+            >
+              Samakan dengan Sistem
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="small"
+              disabled={loading}
+              onClick={onResetInputs}
+            >
+              Reset Input
+            </Button>
+          </>
+        }
+      />
+
+      <AdminDataTable
+        columns={columns}
+        rows={paginatedRows}
+        getRowId={(row) => row.id}
+        loading={loading}
+        empty={
+          <AdminEmptyState
+            title="Tidak ada item inventaris yang cocok"
+            description="Ubah kata kunci pencarian atau pilih segmen filter lain untuk melihat daftar SKU gudang."
+          />
+        }
+        footer={
+          rows.length > 0 ? (
+            <Table.Pagination
+              className="px-0 py-0"
+              count={rows.length}
+              pageSize={PAGE_SIZE}
+              pageIndex={pageIndex}
+              pageCount={pageCount}
+              canPreviousPage={pageIndex > 0 && !loading}
+              canNextPage={pageIndex + 1 < pageCount && !loading}
+              previousPage={() => setPageIndex((prev) => Math.max(0, prev - 1))}
+              nextPage={() =>
+                setPageIndex((prev) => Math.min(pageCount - 1, prev + 1))
+              }
+              translations={{
+                of: "dari",
+                results: "SKU",
+                pages: "halaman",
+                prev: "Sebelumnya",
+                next: "Berikutnya",
+              }}
             />
-          </div>
-        </div>
-      </div>
-
-      <div className="w-full overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr style={{ borderBottom: "1px solid var(--id-border)" }}>
-              <th className="py-3 px-4">SKU</th>
-              <th className="py-3 px-4">Item Produk</th>
-              <th className="py-3 px-4 text-right">Stok Sistem</th>
-              <th className="py-3 px-4 text-right">Reservasi</th>
-              <th className="py-3 px-4 text-right">Tersedia</th>
-              <th className="py-3 px-4">Stok Fisik (Audit)</th>
-              <th className="py-3 px-4">Selisih &amp; Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={7}
-                  className="py-10 text-center text-sm"
-                  style={{ color: "var(--id-text-muted)" }}
-                >
-                  Memuat data stok Gudang Pusat Surabaya...
-                </td>
-              </tr>
-            ) : rows.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={7}
-                  className="py-10 text-center text-sm"
-                  style={{ color: "var(--id-text-muted)" }}
-                >
-                  Tidak ada item inventaris yang cocok dengan filter.
-                </td>
-              </tr>
-            ) : (
-              rows.map((row) => {
-                const raw = physicalCounts[row.id] ?? ""
-                const hasInput =
-                  raw.trim() !== "" && Number.isFinite(Number(raw))
-                const variance = hasInput ? Number(raw) - row.stocked : null
-
-                return (
-                  <tr
-                    key={row.id}
-                    style={{ borderBottom: "1px solid var(--id-border)" }}
-                  >
-                    <td
-                      className="py-3 px-4 font-mono text-xs font-semibold"
-                      style={{ color: "var(--id-heading)" }}
-                    >
-                      {row.sku}
-                    </td>
-                    <td
-                      className="py-3 px-4 text-xs font-medium"
-                      style={{ color: "var(--id-text)" }}
-                    >
-                      {row.title}
-                    </td>
-                    <td
-                      className="py-3 px-4 text-right font-mono text-xs font-semibold"
-                      style={{ color: "var(--id-text)" }}
-                    >
-                      {row.stocked}
-                    </td>
-                    <td
-                      className="py-3 px-4 text-right font-mono text-xs"
-                      style={{ color: "var(--id-text-muted)" }}
-                    >
-                      {row.reserved}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-xs font-semibold">
-                      <span
-                        style={{
-                          color:
-                            row.available < 20 ? "#d97706" : "var(--id-teal)",
-                        }}
-                      >
-                        {row.available}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <input
-                        type="number"
-                        min={0}
-                        disabled={!canAdjustInventory}
-                        title={
-                          !canAdjustInventory
-                            ? "Perlu izin “Sesuaikan Stok Fisik & Simpan Opname”"
-                            : undefined
-                        }
-                        value={raw}
-                        onChange={(e) =>
-                          onPhysicalCountChange(row.id, e.target.value)
-                        }
-                        placeholder={String(row.stocked)}
-                        className="w-24 px-2.5 py-1.5 rounded-lg font-mono text-xs outline-none disabled:opacity-45 disabled:cursor-not-allowed"
-                        style={{
-                          backgroundColor: "var(--id-surface-subtle)",
-                          border: "1px solid var(--id-border)",
-                          color: "var(--id-text)",
-                        }}
-                      />
-                    </td>
-                    <td className="py-3 px-4">
-                      {variance === null ? (
-                        <span
-                          className="text-xs"
-                          style={{ color: "var(--id-text-muted)" }}
-                        >
-                          Belum dihitung
-                        </span>
-                      ) : variance === 0 ? (
-                        <span
-                          className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold"
-                          style={{
-                            backgroundColor: "rgba(16, 185, 129, 0.14)",
-                            color: "#059669",
-                          }}
-                        >
-                          Sesuai (0)
-                        </span>
-                      ) : (
-                        <span
-                          className="inline-flex items-center px-2.5 py-1 rounded-md font-mono text-[11px] font-semibold"
-                          style={{
-                            backgroundColor:
-                              variance < 0
-                                ? "rgba(220, 38, 38, 0.14)"
-                                : "rgba(217, 119, 6, 0.14)",
-                            color: variance < 0 ? "#dc2626" : "#d97706",
-                          }}
-                        >
-                          {variance > 0 ? `+${variance}` : String(variance)} unit
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          ) : null
+        }
+      />
+    </AdminPanel>
   )
 }

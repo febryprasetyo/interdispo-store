@@ -20,7 +20,7 @@ const LANDING_ROUTE_PRIORITY: Array<{
   { permission: "module.dashboard", route: "/app/overview" },
   { permission: "module.orders", route: "/app/interdispo-orders" },
   { permission: "module.shipping", route: "/app/shipping" },
-  { permission: "module.inventory", route: "/app/inventory" },
+  { permission: "module.inventory", route: "/app/interdispo-inventory" },
   { permission: "module.returns", route: "/app/returns" },
   { permission: "module.products", route: "/app/catalog-products" },
   { permission: "module.customers", route: "/app/interdispo-customers" },

@@ -67,8 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: BoxesIcon,
     defaultOpen: false,
     items: [
-      { label: "Stok Gudang", href: "/app/inventory", requiredPermission: "module.inventory" },
-      { label: "Reservasi Stok", href: "/app/reservations", requiredPermission: "module.inventory" },
+      { label: "Stok Gudang", href: "/app/interdispo-inventory", requiredPermission: "module.inventory" },
       { label: "Stock Opname", href: "/app/opname", requiredPermission: "module.inventory" },
     ],
   },
