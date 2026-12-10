@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: grafana/setup-k6-action@v1
       - name: Run ${{ inputs.scenario }}
         env:
@@ -50,7 +50,7 @@ jobs:
     if: ${{ inputs.storefront_url != '' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
