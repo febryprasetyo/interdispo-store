@@ -69,7 +69,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
           emptyText="Belum ada marketplace."
           summarize={(item) => {
             const s = marketplaceSummary(item)
-            return { title: s.title || item.code, subtitle: s.subtitle, active: s.active, leading: <CmsRowThumb variant="square" src={s.imageUrl} alt="" /> }
+            return { title: s.title || item.code.trim(), subtitle: s.subtitle, active: s.active, leading: <CmsRowThumb variant="square" src={s.imageUrl} alt="" /> }
           }}
           onToggleActive={(index, next) => patchMarketplace(marketplaces[index].id, { is_active: next })}
           onMove={(from, to) => setMarketplaces(moveSnake(marketplaces, from, to))}
@@ -169,7 +169,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
           emptyText="Belum ada metode pembayaran."
           summarize={(item) => {
             const s = badgeSummary(item)
-            return { title: s.title || item.code, subtitle: s.subtitle, active: s.active, leading: <CmsRowThumb variant="square" src={s.imageUrl} alt="" /> }
+            return { title: s.title || item.code.trim(), subtitle: s.subtitle, active: s.active, leading: <CmsRowThumb variant="square" src={s.imageUrl} alt="" /> }
           }}
           onToggleActive={(index, next) => patchPayment(payments[index].id, { is_active: next })}
           onMove={(from, to) => setPayments(moveSnake(payments, from, to))}

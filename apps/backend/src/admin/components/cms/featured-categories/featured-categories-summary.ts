@@ -5,7 +5,7 @@ export function featuredCategorySummary(
   nameBySlug: Record<string, string>,
 ): { title: string; subtitle: string; active: boolean } {
   return {
-    title: item.labelOverride?.trim() || nameBySlug[item.categorySlug] || item.categorySlug,
+    title: item.labelOverride?.trim() || nameBySlug[item.categorySlug]?.trim() || item.categorySlug,
     subtitle: `/katalog/${item.categorySlug}`,
     active: item.isActive,
   }

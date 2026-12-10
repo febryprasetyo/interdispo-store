@@ -24,6 +24,7 @@ interface FeaturedCategoriesEditorProps {
 export function FeaturedCategoriesEditor({ value, disabled, errorIndexes, onChange, onCategoriesLoaded }: FeaturedCategoriesEditorProps) {
   const [categories, setCategories] = useState<CmsLookupCategory[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [openKey, setOpenKey] = useState<string | null>(null)
 
   useEffect(() => {
     fetchAdminCategories()
@@ -59,6 +60,7 @@ export function FeaturedCategoriesEditor({ value, disabled, errorIndexes, onChan
             getKey={(item) => item.id}
             disabled={disabled}
             errorIndexes={errorIndexes}
+            openKey={openKey}
             emptyText="Belum ada kategori yang ditampilkan."
             summarize={(item) => {
               const cat = bySlug.get(item.categorySlug)
@@ -114,13 +116,15 @@ export function FeaturedCategoriesEditor({ value, disabled, errorIndexes, onChan
                   key={c.slug}
                   type="button"
                   disabled={disabled}
-                  onClick={() =>
+                  onClick={() => {
+                    // Fresh id per add, so openKey always changes and the new row opens.
+                    const id = generateCmsId("featured")
                     onChange((cur) => ({
                       ...cur,
                       items: [
                         ...cur.items,
                         {
-                          id: generateCmsId("featured"),
+                          id,
                           categorySlug: c.slug,
                           labelOverride: null,
                           iconName: c.iconName,
@@ -129,7 +133,8 @@ export function FeaturedCategoriesEditor({ value, disabled, errorIndexes, onChan
                         },
                       ],
                     }))
-                  }
+                    setOpenKey(id)
+                  }}
                   className="px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer disabled:opacity-45"
                   style={{ border: "1px dashed var(--id-primary)", color: "var(--id-primary)", backgroundColor: "var(--id-tint)" }}
                 >

@@ -30,8 +30,14 @@ export interface CmsListEditorProps<T> {
   onExpand?: (index: number) => void
   addLabel?: string
   maxItems?: number
-  /** Row positions (not keys) marked invalid; the first auto-expands when the list content changes (re-validate after moves). A repeated identical failure does not reopen a closed row. */
+  /**
+   * Row positions (not keys) marked invalid. Callers must pass the result of `itemIndexesWithIssues`,
+   * which is stable per save attempt: every failed save re-opens the first flagged row.
+   * Positions come from the submitted draft, so markers are hidden after a move or remove until the next save.
+   */
   errorIndexes?: number[]
+  /** Key of a row to expand when it changes (for items added outside `onAdd`, e.g. chips); calls `onExpand`. */
+  openKey?: string | null
   disabled?: boolean
   emptyText?: string
 }
@@ -59,22 +65,32 @@ export function CmsListEditor<T>({
   addLabel = "Tambah item",
   maxItems,
   errorIndexes,
+  openKey,
   disabled = false,
   emptyText = "Belum ada item.",
 }: CmsListEditorProps<T>) {
   const baseId = useId()
   const [expanded, setExpanded] = useState<ExpandedKey>(null)
-  const errorSet = new Set(errorIndexes ?? [])
-  const errorSignature = [...errorSet].join(",")
+  const [errorsStale, setErrorsStale] = useState(false)
+  const errorSet = new Set(errorsStale ? [] : (errorIndexes ?? []))
   const reachedMax = maxItems !== undefined && items.length >= maxItems
 
-
+  // New errorIndexes identity = new save attempt: markers are fresh again and the first flagged row reopens.
   useEffect(() => {
+    setErrorsStale(false)
     const idx = errorIndexes?.[0] ?? -1
     if (items[idx] === undefined) return
     setExpanded(getKey(items[idx]))
     onExpand?.(idx)
-  }, [errorSignature])
+  }, [errorIndexes])
+
+  useEffect(() => {
+    if (!openKey) return
+    const idx = items.findIndex((item) => getKey(item) === openKey)
+    if (idx < 0) return
+    setExpanded(openKey)
+    onExpand?.(idx)
+  }, [openKey])
 
   const toggleRow = (index: number, key: string) => {
     if (expanded !== key) onExpand?.(index)
@@ -87,9 +103,15 @@ export function CmsListEditor<T>({
     onExpand?.(items.length)
   }
 
+  const handleMove = (from: number, to: number) => {
+    setErrorsStale(true)
+    onMove?.(from, to)
+  }
+
   const handleRemove = (index: number, key: string) => {
     if (!onRemove || disabled) return
     setExpanded((cur) => expandedAfterRemove(cur, key))
+    setErrorsStale(true)
     onRemove(index)
   }
 
@@ -180,7 +202,7 @@ export function CmsListEditor<T>({
                         disabled={disabled || !bounds.up}
                         onClick={(event) => {
                           stop(event)
-                          onMove(index, index - 1)
+                          handleMove(index, index - 1)
                         }}
                       >
                         <ChevronUpMini className="h-4 w-4" />
@@ -192,7 +214,7 @@ export function CmsListEditor<T>({
                         disabled={disabled || !bounds.down}
                         onClick={(event) => {
                           stop(event)
-                          onMove(index, index + 1)
+                          handleMove(index, index + 1)
                         }}
                       >
                         <ChevronDownMini className="h-4 w-4" />

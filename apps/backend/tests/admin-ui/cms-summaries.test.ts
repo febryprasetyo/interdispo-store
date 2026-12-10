@@ -129,3 +129,8 @@ describe("badgeSummary", () => {
   it("uses an empty image when icon_url is missing", () =>
     expect(badgeSummary({ ...badge, icon_url: undefined }).imageUrl).toBe(""))
 })
+
+describe("whitespace-only titles", () => {
+  it("faqSummary trims a whitespace-only question to empty", () =>
+    expect(faqSummary({ id: "1", question: "   \t", answer: "x" }).title).toBe(""))
+})
