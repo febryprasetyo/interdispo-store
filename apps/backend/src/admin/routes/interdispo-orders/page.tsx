@@ -11,7 +11,6 @@ import {
 } from "../../components/orders/interdispo-orders-helpers"
 import { OrderListPanel } from "../../components/orders/OrderListPanel"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
-import { ShippingLabelModal } from "../../components/shipping/shipping-label-modal"
 import {
   AdminFeedbackBanner,
   type AdminKpiItem,
@@ -23,7 +22,8 @@ import {
   DocumentText,
   TruckFast,
 } from "../../components/ui"
-import { rbacFetch } from "../../lib/admin-access"
+import { rbacFetch, useAdminAccess } from "../../lib/admin-access"
+import { navigateAdmin } from "../../lib/admin-navigation"
 import "../../styles/interdispo-admin.css"
 
 const PAGE_LIMIT = 25
@@ -34,6 +34,8 @@ export const config = defineRouteConfig({
 })
 
 function InterdispoOrdersContent() {
+  const { can } = useAdminAccess()
+  const canManageShipping = can("module.shipping")
   const [orders, setOrders] = useState<InterdispoOrderItem[]>([])
   const [counts, setCounts] = useState<InterdispoOrderCounts>(EMPTY_ORDER_COUNTS)
   const [segment, setSegment] = useState<OrderPaymentSegment>("all")
@@ -42,7 +44,6 @@ function InterdispoOrdersContent() {
   const [offset, setOffset] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [labelOrderId, setLabelOrderId] = useState<string | null>(null)
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -129,17 +130,29 @@ function InterdispoOrdersContent() {
     <div className="w-full flex flex-col gap-y-5 pb-10">
       <AdminPageHeader
         title="Daftar Pesanan"
-        subtitle="Pantau pembayaran, status pengiriman, dan cetak resi pesanan dalam satu halaman."
+        subtitle="Pantau transaksi masuk, status pembayaran, dan ringkasan progres pesanan."
         actions={
-          <Button
-            variant="secondary"
-            size="small"
-            isLoading={loading}
-            onClick={() => void fetchOrders()}
-          >
-            <ArrowPath className="w-4 h-4" />
-            Muat Ulang
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {canManageShipping ? (
+              <Button
+                variant="secondary"
+                size="small"
+                onClick={() => navigateAdmin("/app/shipping")}
+              >
+                <TruckFast className="w-4 h-4" />
+                Kelola Pengiriman
+              </Button>
+            ) : null}
+            <Button
+              variant="secondary"
+              size="small"
+              isLoading={loading}
+              onClick={() => void fetchOrders()}
+            >
+              <ArrowPath className="w-4 h-4" />
+              Muat Ulang
+            </Button>
+          </div>
         }
       />
 
@@ -165,19 +178,13 @@ function InterdispoOrdersContent() {
         loading={loading}
         segment={segment}
         searchQuery={searchQuery}
+        canManageShipping={canManageShipping}
         onSearchChange={setSearchQuery}
         onSegmentChange={(next) => {
           setSegment(next)
           setOffset(0)
         }}
         onOffsetChange={setOffset}
-        onPrintLabel={(orderId) => setLabelOrderId(orderId)}
-      />
-
-      <ShippingLabelModal
-        orderId={labelOrderId}
-        onClose={() => setLabelOrderId(null)}
-        onPrinted={() => void fetchOrders()}
       />
     </div>
   )

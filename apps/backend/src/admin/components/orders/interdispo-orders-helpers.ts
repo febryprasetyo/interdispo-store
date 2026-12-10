@@ -1,7 +1,8 @@
 import type { AdminOrderPoints } from "@interdispo/shared-types" with { "resolution-mode": "import" }
-import type { StatusTone } from "../../lib/format"
+import { formatRupiah, type StatusTone } from "../../lib/format"
 import { getShipmentStatusMeta, type ShipmentStatusMeta } from "../shipping/types"
 import type { AdminSegmentedOption } from "../ui"
+import type { OrderDetailRecord, OrderTimelineEntry } from "./order-api"
 
 export type InterdispoPaymentFilter =
   | "all"
@@ -31,8 +32,31 @@ export function isFailedPaymentStatus(status: string | null | undefined): boolea
     normalized === "cancel" ||
     normalized === "canceled" ||
     normalized === "deny" ||
-    normalized === "failure"
+    normalized === "failure" ||
+    normalized === "refund" ||
+    normalized === "refunded"
   )
+}
+
+/**
+ * Check whether a payment status represents a confirmed paid transaction.
+ */
+export function isPaidOrderStatus(status: string | null | undefined): boolean {
+  const normalized = (status ?? "").trim().toLowerCase()
+  return normalized === "settlement" || normalized === "capture" || normalized === "paid"
+}
+
+/**
+ * Shipping dispatch and label printing are only allowed for paid, non-canceled orders.
+ */
+export function canShipOrPrintOrder(
+  paymentStatus: string | null | undefined,
+  orderStatus?: string | null
+): boolean {
+  if ((orderStatus ?? "").trim().toLowerCase() === "canceled") {
+    return false
+  }
+  return isPaidOrderStatus(paymentStatus)
 }
 
 export interface InterdispoOrderItem {
@@ -173,4 +197,90 @@ export function formatOrderDisplayId(
     return raw.startsWith("#") ? raw : `#${raw}`
   }
   return fallbackId ? `#${fallbackId.slice(-6).toUpperCase()}` : "—"
+}
+
+/**
+ * Builds chronological order activity entries sorted newest-first.
+ */
+export function buildOrderTimeline(order: OrderDetailRecord): OrderTimelineEntry[] {
+  const entries: OrderTimelineEntry[] = []
+  if (order.createdAt) {
+    entries.push({
+      id: "created",
+      title: "Pesanan Dibuat",
+      detail: `Nomor ${order.displayId} tercatat di sistem.`,
+      timestamp: order.createdAt,
+    })
+  }
+
+  const capturedAt = order.paymentCollections
+    .flatMap((c) => c.payments ?? [])
+    .map((p) => p.captured_at)
+    .find(Boolean)
+  const paymentMeta = getMidtransPaymentMeta(order.paymentStatus)
+  if (capturedAt || ["settlement", "capture"].includes(order.paymentStatus.toLowerCase())) {
+    entries.push({
+      id: "payment",
+      title: `Pembayaran ${paymentMeta.label}`,
+      detail: order.interdispo?.payment_channel
+        ? `Kanal: ${formatPaymentChannel(order.interdispo.payment_channel)}`
+        : undefined,
+      timestamp: capturedAt ?? order.updatedAt,
+    })
+  }
+
+  if (order.interdispo?.label_printed_at) {
+    entries.push({
+      id: "label-printed",
+      title: "Label Pengiriman Dicetak",
+      detail: `Total dicetak ${order.interdispo.label_print_count}x.`,
+      timestamp: order.interdispo.label_printed_at,
+    })
+  }
+
+  order.trackingHistory.forEach((ev, idx) => {
+    entries.push({
+      id: `track-${idx}-${ev.updated_at}`,
+      title: ev.note || "Pembaruan Kurir",
+      detail: ev.location || undefined,
+      timestamp: ev.updated_at,
+    })
+  })
+
+  order.paymentCollections
+    .flatMap((c) => c.payments ?? [])
+    .flatMap((p) => p.refunds ?? [])
+    .forEach((ref) => {
+      entries.push({
+        id: `refund-${ref.id}`,
+        title: `Refund ${formatRupiah(Number(ref.amount || 0))}`,
+        detail: ref.note || ref.reason || "Pengembalian dana diproses.",
+        timestamp: ref.created_at ?? null,
+      })
+    })
+
+  if (order.deliveredAt) {
+    entries.push({
+      id: "delivered",
+      title: "Pesanan Diterima Pelanggan",
+      detail: "Pengiriman selesai.",
+      timestamp: order.deliveredAt,
+    })
+  }
+  if (order.canceledAt || order.status.toLowerCase() === "canceled") {
+    entries.push({
+      id: "canceled",
+      title: "Pesanan Dibatalkan",
+      detail: "Status pesanan diubah menjadi dibatalkan.",
+      timestamp: order.canceledAt ?? order.updatedAt,
+    })
+  }
+
+  entries.sort((a, b) => {
+    const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0
+    const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0
+    return tb - ta
+  })
+  if (entries.length > 0) entries[0].active = true
+  return entries
 }

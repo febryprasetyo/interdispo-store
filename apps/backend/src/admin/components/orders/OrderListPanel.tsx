@@ -1,4 +1,4 @@
-import { Button, Copy, Table, toast } from "@medusajs/ui"
+import { Button, Table } from "@medusajs/ui"
 import { navigateAdmin } from "../../lib/admin-navigation"
 import { formatDateTimeId, formatRupiah } from "../../lib/format"
 import {
@@ -12,11 +12,11 @@ import {
   AdminSegmentedControl,
   AdminStatusBadge,
   ArrowUpRightOnBox,
-  CubeSolid,
-  DocumentText,
   Eye,
+  TruckFast,
 } from "../ui"
 import {
+  canShipOrPrintOrder,
   formatOrderDisplayId,
   formatPaymentChannel,
   getMidtransPaymentMeta,
@@ -34,15 +34,15 @@ export interface OrderListPanelProps {
   loading: boolean
   segment: OrderPaymentSegment
   searchQuery: string
+  canManageShipping: boolean
   onSearchChange: (q: string) => void
   onSegmentChange: (next: OrderPaymentSegment) => void
   onOffsetChange: (nextOffset: number) => void
-  onPrintLabel: (orderId: string) => void
 }
 
 /**
- * Standard UI Kit v2 order list panel with segmented payment filter, search,
- * 6 operational columns, quick label print button, overflow action menu, and pagination.
+ * Standard UI Kit v2 order list panel focused on transactions and overall status.
+ * Bulk shipping, waybill printing, and courier tracking live in Pengiriman & Resi.
  */
 export function OrderListPanel({
   orders,
@@ -52,23 +52,11 @@ export function OrderListPanel({
   loading,
   segment,
   searchQuery,
+  canManageShipping,
   onSearchChange,
   onSegmentChange,
   onOffsetChange,
-  onPrintLabel,
 }: OrderListPanelProps) {
-  const handleCopyWaybill = async (waybillId: string) => {
-    if (typeof navigator === "undefined" || !navigator.clipboard) {
-      toast.error("Browser tidak mendukung penyalinan otomatis.")
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(waybillId)
-      toast.success("Nomor resi berhasil disalin.")
-    } catch {
-      toast.error("Gagal menyalin nomor resi.")
-    }
-  }
 
   const columns: AdminDataColumn<InterdispoOrderItem>[] = [
     {
@@ -141,40 +129,23 @@ export function OrderListPanel({
       key: "shipping",
       header: "Pengiriman",
       render: (row) => {
+        if (!canShipOrPrintOrder(row.payment_status)) {
+          return (
+            <span className="text-xs text-ui-fg-muted" title="Pengiriman aktif setelah pembayaran lunas">
+              —
+            </span>
+          )
+        }
         const shippingMeta = getOrderShippingMeta(row.shipping_status)
         const courierText = row.courier_name
           ? `${row.courier_name}${row.service_name ? ` · ${row.service_name}` : ""}`
-          : "Kurir belum ditetapkan"
+          : null
 
         return (
           <div className="flex flex-col items-start gap-1 py-0.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <AdminStatusBadge tone={shippingMeta.tone} label={shippingMeta.label} />
-              {row.label_print_count > 0 ? (
-                <span
-                  title={
-                    row.label_printed_at
-                      ? `Terakhir dicetak: ${formatDateTimeId(row.label_printed_at)}`
-                      : undefined
-                  }
-                >
-                  <AdminStatusBadge
-                    tone="neutral"
-                    label={`Dicetak ${row.label_print_count}x`}
-                  />
-                </span>
-              ) : null}
-            </div>
-            <span className="text-xs text-ui-fg-subtle">{courierText}</span>
-            {row.waybill_id ? (
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-xs text-ui-fg-base">
-                  {row.waybill_id}
-                </span>
-                <span onClick={(e) => e.stopPropagation()}>
-                  <Copy content={row.waybill_id} variant="mini" />
-                </span>
-              </div>
+            <AdminStatusBadge tone={shippingMeta.tone} label={shippingMeta.label} />
+            {courierText ? (
+              <span className="text-xs text-ui-fg-subtle">{courierText}</span>
             ) : null}
           </div>
         )
@@ -187,6 +158,7 @@ export function OrderListPanel({
       render: (row) => {
         const orderId = row.order_id || row.id || ""
         const displayId = formatOrderDisplayId(row.display_id, orderId)
+        const eligibleForShipping = canShipOrPrintOrder(row.payment_status)
         const primaryGroup: AdminActionMenuGroup = {
           actions: [
             {
@@ -199,20 +171,12 @@ export function OrderListPanel({
                 }
               },
             },
-            {
-              label: "Cetak Resi",
-              icon: <CubeSolid className="w-4 h-4" />,
-              disabled: !orderId,
-              onClick: () => {
-                if (orderId) onPrintLabel(orderId)
-              },
-            },
-            ...(row.waybill_id
+            ...(canManageShipping && eligibleForShipping
               ? [
                   {
-                    label: "Salin Resi",
-                    icon: <DocumentText className="w-4 h-4" />,
-                    onClick: () => void handleCopyWaybill(row.waybill_id as string),
+                    label: "Buka Pengiriman & Resi",
+                    icon: <TruckFast className="w-4 h-4" />,
+                    onClick: () => navigateAdmin("/app/shipping"),
                   },
                 ]
               : []),
@@ -243,11 +207,13 @@ export function OrderListPanel({
               size="small"
               disabled={!orderId}
               onClick={() => {
-                if (orderId) onPrintLabel(orderId)
+                if (orderId) {
+                  navigateAdmin(`/app/interdispo-orders/${encodeURIComponent(orderId)}`)
+                }
               }}
             >
-              <CubeSolid className="w-3.5 h-3.5" />
-              Cetak Resi
+              <Eye className="w-3.5 h-3.5" />
+              Detail
             </Button>
             <AdminActionMenu
               ariaLabel={`Aksi untuk pesanan ${displayId}`}

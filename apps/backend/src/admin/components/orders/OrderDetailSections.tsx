@@ -11,15 +11,13 @@ import {
   TruckFast,
 } from "../ui"
 import {
+  buildOrderTimeline,
+  canShipOrPrintOrder,
   formatPaymentChannel,
   getMidtransPaymentMeta,
   getOrderShippingMeta,
 } from "./interdispo-orders-helpers"
-import type {
-  OrderDetailRecord,
-  OrderPaymentRefund,
-  OrderTimelineEntry,
-} from "./order-api"
+import type { OrderDetailRecord, OrderPaymentRefund } from "./order-api"
 
 export interface OrderDetailSectionsProps {
   order: OrderDetailRecord
@@ -27,89 +25,6 @@ export interface OrderDetailSectionsProps {
   creatingShipment: boolean
   onPrintLabel: () => void
   onRequestPickup: () => void
-}
-
-function buildOrderTimeline(order: OrderDetailRecord): OrderTimelineEntry[] {
-  const entries: OrderTimelineEntry[] = []
-  if (order.createdAt) {
-    entries.push({
-      id: "created",
-      title: "Pesanan Dibuat",
-      detail: `Nomor ${order.displayId} tercatat di sistem.`,
-      timestamp: order.createdAt,
-    })
-  }
-
-  const capturedAt = order.paymentCollections
-    .flatMap((c) => c.payments ?? [])
-    .map((p) => p.captured_at)
-    .find(Boolean)
-  const paymentMeta = getMidtransPaymentMeta(order.paymentStatus)
-  if (capturedAt || ["settlement", "capture"].includes(order.paymentStatus.toLowerCase())) {
-    entries.push({
-      id: "payment",
-      title: `Pembayaran ${paymentMeta.label}`,
-      detail: order.interdispo?.payment_channel
-        ? `Kanal: ${formatPaymentChannel(order.interdispo.payment_channel)}`
-        : undefined,
-      timestamp: capturedAt ?? order.updatedAt,
-    })
-  }
-
-  if (order.interdispo?.label_printed_at) {
-    entries.push({
-      id: "label-printed",
-      title: "Label Pengiriman Dicetak",
-      detail: `Total dicetak ${order.interdispo.label_print_count}x.`,
-      timestamp: order.interdispo.label_printed_at,
-    })
-  }
-
-  order.trackingHistory.forEach((ev, idx) => {
-    entries.push({
-      id: `track-${idx}-${ev.updated_at}`,
-      title: ev.note || "Pembaruan Kurir",
-      detail: ev.location || undefined,
-      timestamp: ev.updated_at,
-    })
-  })
-
-  order.paymentCollections
-    .flatMap((c) => c.payments ?? [])
-    .flatMap((p) => p.refunds ?? [])
-    .forEach((ref) => {
-      entries.push({
-        id: `refund-${ref.id}`,
-        title: `Refund ${formatRupiah(Number(ref.amount || 0))}`,
-        detail: ref.note || ref.reason || "Pengembalian dana diproses.",
-        timestamp: ref.created_at ?? null,
-      })
-    })
-
-  if (order.deliveredAt) {
-    entries.push({
-      id: "delivered",
-      title: "Pesanan Diterima Pelanggan",
-      detail: "Pengiriman selesai.",
-      timestamp: order.deliveredAt,
-    })
-  }
-  if (order.canceledAt || order.status.toLowerCase() === "canceled") {
-    entries.push({
-      id: "canceled",
-      title: "Pesanan Dibatalkan",
-      detail: "Status pesanan diubah menjadi dibatalkan.",
-      timestamp: order.canceledAt ?? order.updatedAt,
-    })
-  }
-
-  entries.sort((a, b) => {
-    const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0
-    const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0
-    return tb - ta
-  })
-  if (entries.length > 0) entries[0].active = true
-  return entries
 }
 
 /**
@@ -125,8 +40,8 @@ export function OrderDetailSections({
 }: OrderDetailSectionsProps) {
   const paymentMeta = getMidtransPaymentMeta(order.paymentStatus)
   const shippingMeta = getOrderShippingMeta(order.interdispo?.shipping_status)
-  const showRequestPickup =
-    !order.waybillId && canDispatchPickup && order.status.toLowerCase() !== "canceled"
+  const canShipOrPrint = canShipOrPrintOrder(order.paymentStatus, order.status)
+  const showRequestPickup = canShipOrPrint && !order.waybillId && canDispatchPickup
 
   const refunds = useMemo<OrderPaymentRefund[]>(
     () => order.paymentCollections.flatMap((c) => c.payments ?? []).flatMap((p) => p.refunds ?? []),
@@ -361,10 +276,12 @@ export function OrderDetailSections({
         actions={
           <div className="flex items-center gap-2">
             <AdminStatusBadge tone={shippingMeta.tone} label={shippingMeta.label} />
-            <Button variant="secondary" size="small" onClick={onPrintLabel}>
-              <CubeSolid className="w-3.5 h-3.5" />
-              Cetak Resi
-            </Button>
+            {canShipOrPrint ? (
+              <Button variant="secondary" size="small" onClick={onPrintLabel}>
+                <CubeSolid className="w-3.5 h-3.5" />
+                Cetak Resi
+              </Button>
+            ) : null}
             {showRequestPickup ? (
               <Button variant="primary" size="small" disabled={creatingShipment} onClick={onRequestPickup}>
                 <TruckFast className="w-3.5 h-3.5" />
@@ -425,8 +342,9 @@ export function OrderDetailSections({
 
           {latestTracking.length === 0 ? (
             <p className="text-xs" style={{ color: "var(--id-text-muted)" }}>
-              Belum ada pembaruan pelacakan kurir. Terbitkan resi atau klik &ldquo;Minta Pickup&rdquo;
-              untuk memulai pengiriman.
+              {canShipOrPrint
+                ? 'Belum ada pembaruan pelacakan kurir. Terbitkan resi atau klik "Minta Pickup" untuk memulai pengiriman.'
+                : "Pengiriman dan cetak resi hanya aktif setelah pembayaran berstatus Lunas dan pesanan tidak dibatalkan."}
             </p>
           ) : (
             <div className="flex flex-col gap-2.5">

@@ -2,6 +2,7 @@ import { Button, toast } from "@medusajs/ui"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useParams } from "react-router-dom"
 import {
+  canShipOrPrintOrder,
   formatPaymentChannel,
   getMidtransPaymentMeta,
   getOrderShippingMeta,
@@ -130,7 +131,8 @@ function OrderDetailContent({ orderId }: { orderId: string }) {
   const paymentMeta = getMidtransPaymentMeta(order?.paymentStatus)
   const shippingMeta = getOrderShippingMeta(order?.interdispo?.shipping_status)
   const isCanceled = (order?.status ?? "").toLowerCase() === "canceled"
-  const showPickupButton = Boolean(order && !order.waybillId && canDispatchPickup && !isCanceled)
+  const canShipOrPrint = Boolean(order && canShipOrPrintOrder(order.paymentStatus, order.status))
+  const showPickupButton = Boolean(canShipOrPrint && !order?.waybillId && canDispatchPickup)
 
   const kpiItems: AdminKpiItem[] = useMemo(() => {
     if (!order) return []
@@ -175,10 +177,12 @@ function OrderDetailContent({ orderId }: { orderId: string }) {
             </Button>
             {order ? (
               <>
-                <Button variant="secondary" size="small" onClick={() => setLabelOpen(true)}>
-                  <CubeSolid className="w-4 h-4" />
-                  Cetak Resi
-                </Button>
+                {canShipOrPrint ? (
+                  <Button variant="secondary" size="small" onClick={() => setLabelOpen(true)}>
+                    <CubeSolid className="w-4 h-4" />
+                    Cetak Resi
+                  </Button>
+                ) : null}
                 {showPickupButton ? (
                   <Button variant="primary" size="small" disabled={creatingShipment} onClick={() => void handleRequestPickup()}>
                     <TruckFast className="w-4 h-4" />
