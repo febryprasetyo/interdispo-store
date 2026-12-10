@@ -1,5 +1,5 @@
-import { useId, useState } from "react"
-import type { CSSProperties, ReactNode } from "react"
+import { cloneElement, isValidElement, useId, useState } from "react"
+import type { CSSProperties, ReactElement, ReactNode } from "react"
 import { InformationCircle } from "../../ui/admin-icons"
 import { isSafeCmsHref } from "./cms-api"
 import { charCounter, type CounterTone } from "./cms-field-meta"
@@ -84,27 +84,46 @@ function CmsFieldHint({ label, hint }: { label: string; hint: ReactNode }) {
   )
 }
 
+const NATIVE_CONTROLS = new Set(["input", "select", "textarea"])
+
+/**
+ * The wrapper is a div, so the hint button never becomes the label's target.
+ * A direct native control child gets the id and the label text binds to it via htmlFor;
+ * custom children (icon picker, color dots) keep a plain, unbound label.
+ */
 export function CmsFieldShell({ label, hint, error, counter, children, className }: FieldShellProps) {
+  const autoId = useId()
+  const only = isValidElement(children) ? (children as ReactElement<{ id?: string }>) : null
+  const isNative = only !== null && typeof only.type === "string" && NATIVE_CONTROLS.has(only.type)
+  const controlId = isNative ? (only.props.id ?? autoId) : undefined
+  const control = isNative && only.props.id === undefined ? cloneElement(only, { id: autoId }) : children
+  const labelClass = "text-[11px] font-semibold"
   return (
-    <label className={`flex flex-col gap-1 ${className ?? ""}`}>
-      <span className="flex items-center gap-1 min-w-0">
-        <span className="text-[11px] font-semibold" style={{ color: "var(--id-text)" }}>
-          {label}
-        </span>
+    <div className={`flex flex-col gap-1 ${className ?? ""}`}>
+      <div className="flex items-center gap-1 min-w-0">
+        {controlId ? (
+          <label htmlFor={controlId} className={labelClass} style={{ color: "var(--id-text)" }}>
+            {label}
+          </label>
+        ) : (
+          <span className={labelClass} style={{ color: "var(--id-text)" }}>
+            {label}
+          </span>
+        )}
         {hint ? <CmsFieldHint label={label} hint={hint} /> : null}
         {counter ? (
           <span className="ml-auto text-[11px] tabular-nums" style={{ color: counterColor[counter.tone] }}>
             {counter.text}
           </span>
         ) : null}
-      </span>
-      {children}
+      </div>
+      {control}
       {error ? (
         <span className="text-[11px] font-medium" style={{ color: "var(--id-danger)" }}>
           {error}
         </span>
       ) : null}
-    </label>
+    </div>
   )
 }
 
