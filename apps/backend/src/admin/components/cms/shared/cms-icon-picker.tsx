@@ -1,4 +1,5 @@
-import type { ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { ChevronDownMini } from "../../ui/admin-icons"
 import { CmsFieldShell } from "./cms-form-controls"
 
 /** Lucide-compatible SVG paths for curated storefront icons (keys match storefront ICON_MAP). */
@@ -138,29 +139,86 @@ interface CmsIconPickerProps {
 }
 
 export function CmsIconPicker({ label = "Ikon", value, onChange, disabled, options = CMS_ICON_OPTIONS }: CmsIconPickerProps) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener("mousedown", onDown)
+    return () => document.removeEventListener("mousedown", onDown)
+  }, [open])
+
+  const select = (name: string) => {
+    onChange(name)
+    setOpen(false)
+    triggerRef.current?.focus()
+  }
+
   return (
     <CmsFieldShell label={label} hint={`Terpilih: ${value}`}>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((name) => {
-          const active = name === value
-          return (
-            <button
-              key={name}
-              type="button"
-              title={name}
-              disabled={disabled}
-              onClick={() => onChange(name)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-              style={{
-                backgroundColor: active ? "var(--id-primary)" : "var(--id-surface)",
-                color: active ? "var(--id-on-primary)" : "var(--id-text)",
-                border: `1px solid ${active ? "var(--id-primary)" : "var(--id-border)"}`,
-              }}
-            >
-              <CmsIcon name={name} />
-            </button>
-          )
-        })}
+      <div ref={rootRef} className="relative">
+        <button
+          ref={triggerRef}
+          type="button"
+          disabled={disabled}
+          aria-haspopup="true"
+          aria-expanded={open}
+          onClick={(e) => {
+            e.preventDefault()
+            setOpen((o) => !o)
+          }}
+          className="h-8 w-full rounded-lg px-2.5 flex items-center gap-2 text-[13px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[var(--id-primary)]"
+          style={{ backgroundColor: "var(--id-surface)", border: "1px solid var(--id-border)", color: "var(--id-text)" }}
+        >
+          <CmsIcon name={value} />
+          <span className="flex-1 min-w-0 truncate text-left">{value}</span>
+          <ChevronDownMini className="w-4 h-4 shrink-0" />
+        </button>
+        {open ? (
+          <div
+            role="group"
+            aria-label={`Pilih ${label.toLowerCase()}`}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.stopPropagation()
+                setOpen(false)
+                triggerRef.current?.focus()
+              }
+            }}
+            className="absolute left-0 top-full mt-1 z-30 grid grid-cols-6 gap-1 p-2 rounded-lg shadow-lg"
+            style={{ backgroundColor: "var(--id-surface)", border: "1px solid var(--id-border)" }}
+          >
+            {options.map((name) => {
+              const active = name === value
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={active}
+                  autoFocus={active}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    select(name)
+                  }}
+                  className="w-8 h-8 rounded-md flex items-center justify-center cursor-pointer"
+                  style={{
+                    backgroundColor: active ? "var(--id-primary)" : "var(--id-surface)",
+                    color: active ? "var(--id-on-primary)" : "var(--id-text)",
+                    border: `1px solid ${active ? "var(--id-primary)" : "var(--id-border)"}`,
+                  }}
+                >
+                  <CmsIcon name={name} />
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
       </div>
     </CmsFieldShell>
   )

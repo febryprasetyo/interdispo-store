@@ -150,26 +150,35 @@ export function CmsColorField({ label, value, presets, onChange, disabled }: Col
   const valid = /^#[0-9a-fA-F]{6}$/.test(value)
   return (
     <CmsFieldShell label={label} error={valid ? null : "Format hex 6 digit, contoh #014EA2"}>
-      <div className="flex flex-wrap items-center gap-2">
-        {presets.map((p) => (
-          <button
-            key={p.value}
-            type="button"
-            title={p.label}
-            disabled={disabled}
-            onClick={() => onChange(p.value)}
-            className="w-7 h-7 rounded-md cursor-pointer disabled:cursor-not-allowed"
-            style={{
-              backgroundColor: p.value,
-              border: value.toLowerCase() === p.value.toLowerCase() ? "2px solid var(--id-text)" : "1px solid var(--id-border)",
-            }}
-          />
-        ))}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {presets.map((p) => {
+          const selected = value.toLowerCase() === p.value.toLowerCase()
+          return (
+            <button
+              key={p.value}
+              type="button"
+              title={p.label}
+              aria-label={p.label}
+              aria-pressed={selected}
+              disabled={disabled}
+              onClick={(e) => {
+                e.preventDefault()
+                onChange(p.value)
+              }}
+              className="w-[18px] h-[18px] rounded-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+              style={{
+                background: p.value,
+                border: "1px solid var(--id-border)",
+                boxShadow: selected ? "0 0 0 2px var(--id-surface), 0 0 0 4px var(--id-primary)" : "none",
+              }}
+            />
+          )
+        })}
         <input
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          className={`${cmsInputClass} font-mono !w-28`}
+          className={`${cmsInputClass} font-mono !w-24 !py-1`}
           style={cmsInputStyle}
         />
       </div>
