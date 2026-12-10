@@ -9,6 +9,7 @@ import {
   ChatBubbleLeftRight as RawChatBubbleLeftRight,
   CheckCircleSolid as RawCheckCircleSolid,
   ChevronDownMini as RawChevronDownMini,
+  ChevronUpMini as RawChevronUpMini,
   ClockSolid as RawClockSolid,
   CreditCard as RawCreditCard,
   CubeSolid as RawCubeSolid,
@@ -51,6 +52,7 @@ export const BuildingStorefront = RawBuildingStorefront as unknown as AdminIconC
 export const ChatBubbleLeftRight = RawChatBubbleLeftRight as unknown as AdminIconComponent
 export const CheckCircleSolid = RawCheckCircleSolid as unknown as AdminIconComponent
 export const ChevronDownMini = RawChevronDownMini as unknown as AdminIconComponent
+export const ChevronUpMini = RawChevronUpMini as unknown as AdminIconComponent
 export const ClockSolid = RawClockSolid as unknown as AdminIconComponent
 export const CreditCard = RawCreditCard as unknown as AdminIconComponent
 export const CubeSolid = RawCubeSolid as unknown as AdminIconComponent

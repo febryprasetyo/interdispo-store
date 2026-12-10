@@ -18,6 +18,8 @@ export {
   resequence,
   sortBySortOrder,
 } from "./cms-form-controls"
+export { CmsListEditor } from "./cms-list-editor"
+export type { CmsListEditorProps, CmsListRowSummary } from "./cms-list-editor"
 export { CmsIcon, CmsIconPicker, CMS_ICON_OPTIONS } from "./cms-icon-picker"
 export { CmsImageField } from "./cms-image-field"
 export { CmsProductPickerModal } from "./cms-product-picker-modal"

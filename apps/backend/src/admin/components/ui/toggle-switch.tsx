@@ -8,6 +8,8 @@ export interface ToggleSwitchProps {
   disabled?: boolean
   id?: string
   className?: string
+  /** Render only the switch; `label` becomes its `aria-label` and `description` is ignored. */
+  compact?: boolean
 }
 
 /**
@@ -21,9 +23,33 @@ export function ToggleSwitch({
   disabled = false,
   id,
   className = "",
+  compact = false,
 }: ToggleSwitchProps) {
   const generatedId = useId()
   const labelId = id ?? generatedId
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        role="switch"
+        id={id}
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => !disabled && onChange(!checked)}
+        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:shadow-borders-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+          checked ? "bg-ui-bg-interactive" : "bg-ui-bg-switch-off hover:bg-ui-bg-switch-off-hover"
+        } ${className}`.trim()}
+      >
+        <span
+          className={`pointer-events-none mt-0.5 inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+            checked ? "translate-x-[18px]" : "translate-x-0.5"
+          }`}
+        />
+      </button>
+    )
+  }
 
   return (
     <div

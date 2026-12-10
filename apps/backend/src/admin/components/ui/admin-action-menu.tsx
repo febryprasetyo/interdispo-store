@@ -20,6 +20,7 @@ export interface AdminActionMenuProps {
   groups: AdminActionMenuGroup[]
   variant?: "transparent" | "primary"
   ariaLabel?: string
+  disabled?: boolean
 }
 
 /**
@@ -30,6 +31,7 @@ export function AdminActionMenu({
   groups,
   variant = "transparent",
   ariaLabel = "Menu aksi",
+  disabled = false,
 }: AdminActionMenuProps) {
   const nonEmptyGroups = groups.filter((group) => group.actions.length > 0)
   if (nonEmptyGroups.length === 0) return null
@@ -41,6 +43,7 @@ export function AdminActionMenu({
           size="small"
           variant={variant}
           aria-label={ariaLabel}
+          disabled={disabled}
           onClick={(e) => e.stopPropagation()}
         >
           <EllipsisHorizontal className="w-4 h-4" />
