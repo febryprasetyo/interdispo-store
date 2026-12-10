@@ -114,14 +114,37 @@ export function Footer({ categories, storeConfig }: FooterProps) {
                 Pembayaran:
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
-                {activePayments.map((pm) => (
-                  <span
-                    key={pm.id}
-                    className="rounded-md bg-[#163A63] py-1 px-2 font-mono text-[10px] font-semibold text-slate-200"
-                  >
-                    {pm.label}
-                  </span>
-                ))}
+                {activePayments.map((pm) => {
+                  const iconUrl = pm.icon_url?.trim()
+                  if (iconUrl) {
+                    return (
+                      <span
+                        key={pm.id}
+                        title={pm.label}
+                        className="h-7 w-12 rounded-lg bg-white px-1.5 py-1 flex items-center justify-center shrink-0 shadow-sm"
+                      >
+                        <span className="relative block w-full h-full">
+                          <Image
+                            src={iconUrl}
+                            alt={pm.label}
+                            fill
+                            unoptimized
+                            sizes="48px"
+                            className="object-contain"
+                          />
+                        </span>
+                      </span>
+                    )
+                  }
+                  return (
+                    <span
+                      key={pm.id}
+                      className="rounded-md bg-[#163A63] py-1 px-2 font-mono text-[10px] font-semibold text-slate-200"
+                    >
+                      {pm.label}
+                    </span>
+                  )
+                })}
               </div>
             </div>
           )}

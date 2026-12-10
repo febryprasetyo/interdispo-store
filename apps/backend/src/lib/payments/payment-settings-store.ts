@@ -5,7 +5,7 @@ import type {
   StoreBadgeConfigItem,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { z } from "zod"
-import { getAdminStoreConfig, updateStoreConfig } from "../cms/store-config"
+import { defaultPaymentLogoUrl, getAdminStoreConfig, updateStoreConfig } from "../cms/store-config"
 import { PAYMENT_SETTINGS_KEY } from "../cms/unification-defaults"
 import {
   ensureUnificationSectionsSeeded,
@@ -79,13 +79,17 @@ export function buildStorePaymentBadges(channels: PaymentChannelConfig[]): Store
     .filter((c) => c.enabled)
     .slice()
     .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((c, index) => ({
-      id: `pay-${c.id}`,
-      code: String(c.id),
-      label: c.shortBadge || c.label,
-      is_active: true,
-      sort_order: index + 1,
-    }))
+    .map((c, index) => {
+      const iconUrl = c.logoUrl?.trim() || defaultPaymentLogoUrl(String(c.id))
+      return {
+        id: `pay-${c.id}`,
+        code: String(c.id),
+        label: c.shortBadge || c.label,
+        ...(iconUrl ? { icon_url: iconUrl } : {}),
+        is_active: true,
+        sort_order: index + 1,
+      }
+    })
 }
 
 /**

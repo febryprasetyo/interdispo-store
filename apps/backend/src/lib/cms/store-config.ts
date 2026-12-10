@@ -50,6 +50,50 @@ export function defaultCourierLogoUrl(code: string | null | undefined): string {
   return file ? storefrontAssetUrl(`courier/${file}`) : ""
 }
 
+/** Logo bawaan metode pembayaran di Garage (`storefront-assets/payment/`). */
+export const PAYMENT_LOGO_FILES: Record<string, string> = {
+  qris: "qris.svg",
+  va_bca: "bca.svg",
+  bca: "bca.svg",
+  va_mandiri: "mandiri.svg",
+  mandiri: "mandiri.svg",
+  va_bni: "bni.svg",
+  bni: "bni.svg",
+  va_bri: "bri.svg",
+  bri: "bri.svg",
+  va_permata: "permata.svg",
+  permata: "permata.svg",
+  va_cimb: "cimb-niaga.svg",
+  cimb: "cimb-niaga.svg",
+  cimb_niaga: "cimb-niaga.svg",
+  va_bsi: "bsi.svg",
+  bsi: "bsi.svg",
+  va_danamon: "danamon.svg",
+  danamon: "danamon.svg",
+  va_seabank: "seabank.svg",
+  seabank: "seabank.svg",
+  va_saqu: "bank-saqu.svg",
+  bank_saqu: "bank-saqu.svg",
+  saqu: "bank-saqu.svg",
+  va_other: "other.svg",
+  other: "other.svg",
+  gopay: "gopay.svg",
+  shopeepay: "shopeepay.svg",
+  shopee: "shopeepay.svg",
+  dana: "dana.svg",
+  ovo: "ovo.svg",
+  gopay_later: "gopay-later.svg",
+  shopee_paylater: "shopee-paylater.svg",
+  spaylater: "shopee-paylater.svg",
+}
+
+export function defaultPaymentLogoUrl(code: string | null | undefined): string {
+  if (!code) return ""
+  const normalized = code.trim().toLowerCase().replace(/[\s-]+/g, "_")
+  const file = PAYMENT_LOGO_FILES[normalized]
+  return file ? storefrontAssetUrl(`payment/${file}`) : ""
+}
+
 export const DEFAULT_STORE_CONFIG: StoreConfigPayload = {
   paymentMethods: [
     { id: "pay-qris", code: "qris", label: "QRIS", is_active: true, sort_order: 1 },
@@ -109,12 +153,16 @@ function sortByOrder<T extends { sort_order?: number }>(items: unknown, activeOn
 
 function normalizeListConfig(raw: unknown, activeOnly: boolean): StoreConfigPayload {
   const src = raw && typeof raw === "object" ? (raw as Partial<StoreConfigPayload>) : DEFAULT_STORE_CONFIG
+  const paymentMethods = sortByOrder<StoreBadgeConfigItem>(src.paymentMethods, activeOnly).map((item) => {
+    const iconUrl = item.icon_url?.trim() || defaultPaymentLogoUrl(item.code)
+    return iconUrl ? { ...item, icon_url: iconUrl } : item
+  })
   const shippingPartners = sortByOrder<StoreBadgeConfigItem>(src.shippingPartners, activeOnly).map((item) => {
     const iconUrl = item.icon_url?.trim() || defaultCourierLogoUrl(item.code)
     return iconUrl ? { ...item, icon_url: iconUrl } : item
   })
   return {
-    paymentMethods: sortByOrder<StoreBadgeConfigItem>(src.paymentMethods, activeOnly),
+    paymentMethods,
     shippingPartners,
     marketplaces: sortByOrder<StoreMarketplaceConfigItem>(src.marketplaces, activeOnly),
   }
