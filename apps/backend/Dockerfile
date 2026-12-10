@@ -24,6 +24,11 @@ RUN if [ -d /app/node_modules/@medusajs/dashboard/node_modules/@medusajs/ui ]; t
       ln -sf /app/node_modules/@medusajs/dashboard/node_modules/@medusajs/ui /app/apps/backend/node_modules/@medusajs/ui; \
     fi
 
+# Admin SPA di-bundle saat build: backendUrl dibaca sekarang, bukan saat container start.
+# "/" = same-origin, jadi Admin memanggil API di domain tempat ia dibuka.
+ARG ADMIN_BACKEND_URL=/
+ENV ADMIN_BACKEND_URL=${ADMIN_BACKEND_URL}
+
 RUN npm run build
 
 # medusa-config.js membaca aset brand Admin saat start; migrasi SQL dipakai run-migrations.js.
