@@ -2,11 +2,13 @@ import type { ReactNode } from "react"
 import type { CmsSectionConfigMap, CmsSectionKey } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { RoutePermissionGuard } from "../../rbac/route-permission-guard"
 import { CmsPageShell, CmsSaveBar } from "./cms-page-shell"
+import type { CmsIssue } from "./cms-issues"
 import { useCmsSection } from "./use-cms-section"
 
 export interface CmsSectionRenderArgs<K extends CmsSectionKey> {
   draft: CmsSectionConfigMap[K]
   disabled: boolean
+  issues: CmsIssue[]
   update: (updater: (cur: CmsSectionConfigMap[K]) => CmsSectionConfigMap[K]) => void
 }
 
@@ -46,7 +48,7 @@ function CmsSectionPageContent<K extends CmsSectionKey>(props: CmsSectionPagePro
       onRetry={() => void section.reload()}
       updatedAt={section.updatedAt}
       updatedBy={section.updatedBy}
-      editor={draft ? props.renderEditor({ draft, disabled: !section.canEdit, update: section.updateDraft }) : null}
+      editor={draft ? props.renderEditor({ draft, disabled: !section.canEdit, issues: section.issues, update: section.updateDraft }) : null}
       preview={draft && props.renderPreview ? props.renderPreview(draft) : undefined}
     />
   )

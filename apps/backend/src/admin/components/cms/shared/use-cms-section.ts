@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import type { CmsSectionConfigMap, CmsSectionKey } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { useAdminAccess } from "../../../lib/admin-access"
 import { CmsApiError, fetchCmsSection, saveCmsSection } from "./cms-api"
+import type { CmsIssue } from "./cms-issues"
 
 export interface CmsFeedback {
   type: "success" | "error" | "info" | "warning"
@@ -15,6 +16,7 @@ export interface UseCmsSectionResult<K extends CmsSectionKey> {
   saving: boolean
   loadError: string | null
   feedback: CmsFeedback | null
+  issues: CmsIssue[]
   setFeedback: (next: CmsFeedback | null) => void
   canEdit: boolean
   updatedBy: string | null
@@ -37,6 +39,7 @@ export function useCmsSection<K extends CmsSectionKey>(key: K): UseCmsSectionRes
   const [saving, setSaving] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<CmsFeedback | null>(null)
+  const [issues, setIssues] = useState<CmsIssue[]>([])
   const [meta, setMeta] = useState<{ updatedBy: string | null; updatedAt: string | null }>({
     updatedBy: null,
     updatedAt: null,
@@ -45,6 +48,7 @@ export function useCmsSection<K extends CmsSectionKey>(key: K): UseCmsSectionRes
   const reload = useCallback(async () => {
     setLoading(true)
     setLoadError(null)
+    setIssues([])
     try {
       const record = await fetchCmsSection(key)
       setSaved(clone(record.payload))
@@ -76,6 +80,7 @@ export function useCmsSection<K extends CmsSectionKey>(key: K): UseCmsSectionRes
   const resetDraft = useCallback(() => {
     if (saved) setDraft(clone(saved))
     setFeedback(null)
+    setIssues([])
   }, [saved])
 
   const handleSave = useCallback(async () => {
@@ -87,9 +92,11 @@ export function useCmsSection<K extends CmsSectionKey>(key: K): UseCmsSectionRes
       setSaved(clone(record.payload))
       setDraft(clone(record.payload))
       setMeta({ updatedBy: record.updatedBy, updatedAt: record.updatedAt })
+      setIssues([])
       setFeedback({ type: "success", text: "Perubahan tersimpan dan langsung tampil di Storefront." })
     } catch (err) {
       const text = err instanceof CmsApiError || err instanceof Error ? err.message : "Gagal menyimpan perubahan."
+      setIssues(err instanceof CmsApiError ? err.issues : [])
       setFeedback({ type: "error", text })
     } finally {
       setSaving(false)
@@ -103,6 +110,7 @@ export function useCmsSection<K extends CmsSectionKey>(key: K): UseCmsSectionRes
     saving,
     loadError,
     feedback,
+    issues,
     setFeedback,
     canEdit,
     updatedBy: meta.updatedBy,

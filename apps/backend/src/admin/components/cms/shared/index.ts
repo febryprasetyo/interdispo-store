@@ -1,4 +1,6 @@
 export * from "./cms-api"
+export { itemIndexesWithIssues, tabForIssues } from "./cms-issues"
+export type { CmsIssue, CmsIssueTab } from "./cms-issues"
 export { useCmsSection } from "./use-cms-section"
 export type { CmsFeedback, UseCmsSectionResult } from "./use-cms-section"
 export {
