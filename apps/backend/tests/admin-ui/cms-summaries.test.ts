@@ -3,6 +3,7 @@ import { heroSlideSummary } from "../../src/admin/components/cms/hero-slider/her
 import { utilityItemSummary } from "../../src/admin/components/cms/top-utility-bar/top-utility-bar-summary"
 import { featuredCategorySummary } from "../../src/admin/components/cms/featured-categories/featured-categories-summary"
 import { showcaseSummary } from "../../src/admin/components/cms/category-showcases/category-showcases-summary"
+import { badgeSummary, marketplaceSummary, navLinkSummary } from "../../src/admin/components/cms/store-settings/store-settings-summary"
 import {
   faqSummary,
   guaranteeSummary,
@@ -103,4 +104,28 @@ describe("showcaseSummary", () => {
     expect(s.imageUrl).toBe("")
     expect(s.active).toBe(false)
   })
+})
+
+describe("navLinkSummary", () => {
+  const link = { id: "1", label: " Katalog ", href: "/katalog", isActive: true, sortOrder: 1, badge: null, openInNewTab: false }
+  it("maps label, href and active", () =>
+    expect(navLinkSummary(link)).toEqual({ title: "Katalog", subtitle: "/katalog", active: true }))
+  it("appends tab baru when openInNewTab", () =>
+    expect(navLinkSummary({ ...link, openInNewTab: true, isActive: false }))
+      .toEqual({ title: "Katalog", subtitle: "/katalog · tab baru", active: false }))
+})
+
+describe("marketplaceSummary", () => {
+  const mp = { id: "1", code: "tokopedia", name: " Tokopedia ", icon_url: " /i.png ", url: " https://t.co/x ", is_active: true, sort_order: 1 }
+  it("maps name, url, trimmed icon and active", () =>
+    expect(marketplaceSummary(mp)).toEqual({ title: "Tokopedia", subtitle: "https://t.co/x", imageUrl: "/i.png", active: true }))
+  it("keeps an empty icon empty", () => expect(marketplaceSummary({ ...mp, icon_url: "" }).imageUrl).toBe(""))
+})
+
+describe("badgeSummary", () => {
+  const badge = { id: "1", code: "bca", label: " BCA ", icon_url: "/b.png", is_active: false, sort_order: 1 }
+  it("maps label, code, icon and active", () =>
+    expect(badgeSummary(badge)).toEqual({ title: "BCA", subtitle: "bca", imageUrl: "/b.png", active: false }))
+  it("uses an empty image when icon_url is missing", () =>
+    expect(badgeSummary({ ...badge, icon_url: undefined }).imageUrl).toBe(""))
 })

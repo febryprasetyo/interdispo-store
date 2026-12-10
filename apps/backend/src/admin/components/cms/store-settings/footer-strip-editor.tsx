@@ -4,16 +4,10 @@ import type {
   StoreMarketplaceConfigItem,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { navigateAdmin } from "../../../lib/admin-navigation"
-import { SectionCard, ToggleSwitch } from "../../ui"
-import {
-  CmsAddButton,
-  CmsImageField,
-  CmsItemCard,
-  CmsItemToolbar,
-  CmsStatusPill,
-  CmsTextField,
-  generateCmsId,
-} from "../shared"
+import { SectionCard } from "../../ui"
+import { CmsImageField, CmsListEditor, CmsTextField, generateCmsId } from "../shared"
+import { badgeSummary, marketplaceSummary } from "./store-settings-summary"
+import { SummaryThumb } from "./summary-thumb"
 import { ShippingPartnersPicker } from "./shipping-partners-picker"
 
 interface Props {
@@ -49,6 +43,10 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
     onChange((cur) => ({ ...cur, marketplaces: next }))
   const setPayments = (next: StoreBadgeConfigItem[]) =>
     onChange((cur) => ({ ...cur, paymentMethods: next }))
+  const patchMarketplace = (id: string, patch: Partial<StoreMarketplaceConfigItem>) =>
+    setMarketplaces(marketplaces.map((x) => (x.id === id ? { ...x, ...patch } : x)))
+  const patchPayment = (id: string, patch: Partial<StoreBadgeConfigItem>) =>
+    setPayments(payments.map((x) => (x.id === id ? { ...x, ...patch } : x)))
 
   return (
     <div className="flex flex-col gap-5">
@@ -64,44 +62,49 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
         title="Toko Resmi di Marketplace"
         subtitle="Tautan dan ikon toko resmi Interdispo di marketplace eksternal."
       >
-        <div className="flex flex-col gap-3">
-          {marketplaces.map((item, idx) => (
-            <CmsItemCard
-              key={item.id}
-              title={`${idx + 1}. ${item.name || item.code}`}
-              badge={<CmsStatusPill active={item.is_active} />}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-mono" style={{ color: "var(--id-text-muted)" }}>
-                  Kode: {item.code || "-"}
-                </span>
-                <CmsItemToolbar
-                  index={idx}
-                  total={marketplaces.length}
-                  disabled={disabled}
-                  onMove={(from, to) => setMarketplaces(moveSnake(marketplaces, from, to))}
-                  onRemove={() => setMarketplaces(resequenceSnake(marketplaces.filter((x) => x.id !== item.id)))}
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <CmsListEditor<StoreMarketplaceConfigItem>
+          items={marketplaces}
+          getKey={(item) => item.id}
+          disabled={disabled}
+          addLabel="Tambah Marketplace"
+          emptyText="Belum ada marketplace."
+          summarize={(item) => {
+            const s = marketplaceSummary(item)
+            return { title: s.title || item.code, subtitle: s.subtitle, active: s.active, leading: <SummaryThumb url={s.imageUrl} /> }
+          }}
+          onToggleActive={(index, next) => patchMarketplace(marketplaces[index].id, { is_active: next })}
+          onMove={(from, to) => setMarketplaces(moveSnake(marketplaces, from, to))}
+          onRemove={(index) => setMarketplaces(resequenceSnake(marketplaces.filter((_, i) => i !== index)))}
+          onAdd={() => {
+            const created: StoreMarketplaceConfigItem = {
+              id: generateCmsId("mp"),
+              code: "marketplace",
+              name: "Marketplace Baru",
+              icon_url: "",
+              url: "https://",
+              is_active: true,
+              sort_order: marketplaces.length + 1,
+            }
+            setMarketplaces([...marketplaces, created])
+            return created
+          }}
+          renderEditor={(item) => (
+            <div className="flex flex-col gap-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 <CmsTextField
                   label="Kode"
                   mono
                   value={item.code}
                   maxLength={32}
                   disabled={disabled}
-                  onChange={(v) =>
-                    setMarketplaces(marketplaces.map((x) => (x.id === item.id ? { ...x, code: v.toLowerCase().trim() } : x)))
-                  }
+                  onChange={(v) => patchMarketplace(item.id, { code: v.toLowerCase().trim() })}
                 />
                 <CmsTextField
                   label="Nama Marketplace"
                   value={item.name}
                   maxLength={50}
                   disabled={disabled}
-                  onChange={(v) =>
-                    setMarketplaces(marketplaces.map((x) => (x.id === item.id ? { ...x, name: v } : x)))
-                  }
+                  onChange={(v) => patchMarketplace(item.id, { name: v })}
                 />
                 <CmsTextField
                   label="URL Toko Resmi"
@@ -110,9 +113,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
                   value={item.url}
                   maxLength={240}
                   disabled={disabled}
-                  onChange={(v) =>
-                    setMarketplaces(marketplaces.map((x) => (x.id === item.id ? { ...x, url: v } : x)))
-                  }
+                  onChange={(v) => patchMarketplace(item.id, { url: v })}
                 />
               </div>
               <CmsImageField
@@ -121,39 +122,11 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
                 sizeGuide="64 x 64 px (PNG/WebP)"
                 aspectRatio="1 / 1"
                 disabled={disabled}
-                onChange={(v) =>
-                  setMarketplaces(marketplaces.map((x) => (x.id === item.id ? { ...x, icon_url: v } : x)))
-                }
+                onChange={(v) => patchMarketplace(item.id, { icon_url: v })}
               />
-              <ToggleSwitch
-                label="Tampilkan di Footer"
-                checked={item.is_active}
-                disabled={disabled}
-                onChange={(v) =>
-                  setMarketplaces(marketplaces.map((x) => (x.id === item.id ? { ...x, is_active: v } : x)))
-                }
-              />
-            </CmsItemCard>
-          ))}
-          <CmsAddButton
-            label="Tambah Marketplace"
-            disabled={disabled}
-            onClick={() =>
-              setMarketplaces([
-                ...marketplaces,
-                {
-                  id: generateCmsId("mp"),
-                  code: "marketplace",
-                  name: "Marketplace Baru",
-                  icon_url: "",
-                  url: "https://",
-                  is_active: true,
-                  sort_order: marketplaces.length + 1,
-                },
-              ])
-            }
-          />
-        </div>
+            </div>
+          )}
+        />
       </SectionCard>
 
       <SectionCard
@@ -190,55 +163,37 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
             </span>
           ))}
         </div>
-        <div className="flex flex-col gap-2.5">
-          {payments.map((item, idx) => (
-            <div
-              key={item.id}
-              className="p-3 rounded-lg flex flex-col sm:flex-row sm:items-center gap-3"
-              style={{ border: "1px solid var(--id-border)", backgroundColor: "var(--id-surface-subtle)" }}
-            >
-              <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <CmsTextField
-                  label="Kode Metode"
-                  mono
-                  value={item.code}
-                  maxLength={32}
-                  disabled={disabled}
-                  onChange={(v) =>
-                    setPayments(payments.map((x) => (x.id === item.id ? { ...x, code: v.toLowerCase().trim() } : x)))
-                  }
-                />
-                <CmsTextField
-                  label="Label"
-                  value={item.label}
-                  maxLength={40}
-                  disabled={disabled}
-                  onChange={(v) =>
-                    setPayments(payments.map((x) => (x.id === item.id ? { ...x, label: v } : x)))
-                  }
-                />
-              </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() =>
-                    setPayments(payments.map((x) => (x.id === item.id ? { ...x, is_active: !x.is_active } : x)))
-                  }
-                  className="cursor-pointer disabled:opacity-50"
-                >
-                  <CmsStatusPill active={item.is_active} />
-                </button>
-                <CmsItemToolbar
-                  index={idx}
-                  total={payments.length}
-                  disabled={disabled}
-                  onMove={(from, to) => setPayments(moveSnake(payments, from, to))}
-                />
-              </div>
+        <CmsListEditor<StoreBadgeConfigItem>
+          items={payments}
+          getKey={(item) => item.id}
+          disabled={disabled}
+          emptyText="Belum ada metode pembayaran."
+          summarize={(item) => {
+            const s = badgeSummary(item)
+            return { title: s.title || item.code, subtitle: s.subtitle, active: s.active, leading: <SummaryThumb url={s.imageUrl} /> }
+          }}
+          onToggleActive={(index, next) => patchPayment(payments[index].id, { is_active: next })}
+          onMove={(from, to) => setPayments(moveSnake(payments, from, to))}
+          renderEditor={(item) => (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <CmsTextField
+                label="Kode Metode"
+                mono
+                value={item.code}
+                maxLength={32}
+                disabled={disabled}
+                onChange={(v) => patchPayment(item.id, { code: v.toLowerCase().trim() })}
+              />
+              <CmsTextField
+                label="Label"
+                value={item.label}
+                maxLength={40}
+                disabled={disabled}
+                onChange={(v) => patchPayment(item.id, { label: v })}
+              />
             </div>
-          ))}
-        </div>
+          )}
+        />
       </SectionCard>
     </div>
   )
