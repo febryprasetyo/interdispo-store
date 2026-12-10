@@ -11,11 +11,11 @@ import {
   AdminDataTable,
   type AdminDataColumn,
   AdminEmptyState,
+  AdminPanel,
   AdminStatusBadge,
   ArrowUpRightOnBox,
   Eye,
   MapPin,
-  SectionCard,
 } from "../ui"
 import {
   formatPhoneDisplay,
@@ -39,9 +39,10 @@ export function CustomerProfileOverviewCard({ customer }: CustomerDetailSections
   const phoneCopy = customer.whatsapp_e164 || customer.phone || ""
 
   return (
-    <SectionCard
+    <AdminPanel
       title="Profil & Catatan Internal Admin"
-      subtitle="Ringkasan identitas pelanggan, keanggotaan grup, dan catatan tim operasional."
+      description="Ringkasan identitas pelanggan, keanggotaan grup, dan catatan tim operasional."
+      bodyClassName="flex flex-col gap-4"
     >
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="flex flex-col gap-1">
@@ -105,7 +106,7 @@ export function CustomerProfileOverviewCard({ customer }: CustomerDetailSections
           </p>
         </div>
       ) : null}
-    </SectionCard>
+    </AdminPanel>
   )
 }
 
@@ -267,9 +268,9 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
 
   return (
     <div className="flex flex-col gap-y-5">
-      <SectionCard
+      <AdminPanel
         title="Daftar Alamat Tersimpan"
-        subtitle="Alamat pengiriman yang tersimpan pada akun pelanggan beserta kode area Biteship."
+        description="Alamat pengiriman yang tersimpan pada akun pelanggan beserta kode area Biteship."
       >
         {customer.addresses.length === 0 ? (
           <AdminEmptyState
@@ -310,11 +311,12 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
             ))}
           </div>
         )}
-      </SectionCard>
+      </AdminPanel>
 
-      <SectionCard
+      <AdminPanel
         title="Riwayat Pesanan"
-        subtitle="Daftar seluruh transaksi non-draft yang terhubung ke pelanggan ini."
+        description="Daftar seluruh transaksi non-draft yang terhubung ke pelanggan ini."
+        padding="flush"
         actions={
           <Button
             variant="secondary"
@@ -337,11 +339,12 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
             />
           }
         />
-      </SectionCard>
+      </AdminPanel>
 
-      <SectionCard
+      <AdminPanel
         title="Riwayat Klaim Retur"
-        subtitle="Klaim retur dan pengembalian dana yang diajukan pelanggan."
+        description="Klaim retur dan pengembalian dana yang diajukan pelanggan."
+        padding="flush"
         actions={
           <Button
             variant="secondary"
@@ -364,7 +367,7 @@ export function CustomerDetailSections({ customer }: CustomerDetailSectionsProps
             />
           }
         />
-      </SectionCard>
+      </AdminPanel>
     </div>
   )
 }

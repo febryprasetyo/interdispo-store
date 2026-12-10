@@ -77,7 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
     defaultOpen: false,
     items: [
       { label: "Daftar Pelanggan", href: "/app/interdispo-customers", requiredPermission: "module.customers" },
-      { label: "Grup Pelanggan", href: "/app/customer-groups", requiredPermission: "module.customers" },
+      { label: "Grup Pelanggan", href: "/app/interdispo-customer-groups", requiredPermission: "module.customers" },
     ],
   },
   {
