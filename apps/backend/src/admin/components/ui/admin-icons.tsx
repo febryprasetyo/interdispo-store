@@ -18,6 +18,7 @@ import {
   ExclamationCircleSolid as RawExclamationCircleSolid,
   Eye as RawEye,
   GlobeEurope as RawGlobeEurope,
+  InformationCircle as RawInformationCircle,
   Key as RawKey,
   ListCheckbox as RawListCheckbox,
   LockClosedSolid as RawLockClosedSolid,
@@ -59,6 +60,7 @@ export const ExclamationCircle = RawExclamationCircle as unknown as AdminIconCom
 export const ExclamationCircleSolid = RawExclamationCircleSolid as unknown as AdminIconComponent
 export const Eye = RawEye as unknown as AdminIconComponent
 export const GlobeEurope = RawGlobeEurope as unknown as AdminIconComponent
+export const InformationCircle = RawInformationCircle as unknown as AdminIconComponent
 export const Key = RawKey as unknown as AdminIconComponent
 export const ListCheckbox = RawListCheckbox as unknown as AdminIconComponent
 export const LockClosedSolid = RawLockClosedSolid as unknown as AdminIconComponent

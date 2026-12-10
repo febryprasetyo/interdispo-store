@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react"
 import { TrashIcon } from "../../ui"
+import { InformationCircle } from "../../ui/admin-icons"
 import { isSafeCmsHref } from "./cms-api"
+import { charCounter, type CounterTone } from "./cms-field-meta"
 
 export const cmsInputStyle: CSSProperties = {
   backgroundColor: "var(--id-surface)",
@@ -9,30 +11,47 @@ export const cmsInputStyle: CSSProperties = {
 }
 
 export const cmsInputClass =
-  "w-full rounded-lg px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-[var(--id-primary)] disabled:opacity-60"
+  "w-full rounded-lg px-3 py-1.5 text-[13px] outline-none focus:ring-2 focus:ring-[var(--id-primary)] disabled:opacity-60"
 
 interface FieldShellProps {
   label: string
   hint?: ReactNode
   error?: string | null
+  counter?: { text: string; tone: CounterTone } | null
   children: ReactNode
   className?: string
 }
 
-export function CmsFieldShell({ label, hint, error, children, className }: FieldShellProps) {
+const counterColor: Record<CounterTone, string> = {
+  muted: "var(--id-text-muted)",
+  warning: "var(--id-warning)",
+  danger: "var(--id-danger)",
+}
+
+export function CmsFieldShell({ label, hint, error, counter, children, className }: FieldShellProps) {
+  const hintText = typeof hint === "string" ? hint : undefined
   return (
-    <label className={`flex flex-col gap-1.5 ${className ?? ""}`}>
-      <span className="text-[11px] font-semibold" style={{ color: "var(--id-text)" }}>
-        {label}
+    <label className={`flex flex-col gap-1 ${className ?? ""}`}>
+      <span className="flex items-center gap-1 min-w-0">
+        <span className="text-[11px] font-semibold" style={{ color: "var(--id-text)" }}>
+          {label}
+        </span>
+        {hint ? (
+          <span title={hintText} className="inline-flex" style={{ color: "var(--id-text-muted)" }}>
+            <InformationCircle className="w-3.5 h-3.5" />
+            <span className="sr-only">{hint}</span>
+          </span>
+        ) : null}
+        {counter ? (
+          <span className="ml-auto text-[11px] tabular-nums" style={{ color: counterColor[counter.tone] }}>
+            {counter.text}
+          </span>
+        ) : null}
       </span>
       {children}
       {error ? (
-        <span className="text-[11px] font-medium" style={{ color: "#ef4444" }}>
+        <span className="text-[11px] font-medium" style={{ color: "var(--id-danger)" }}>
           {error}
-        </span>
-      ) : hint ? (
-        <span className="text-[11px]" style={{ color: "var(--id-text-muted)" }}>
-          {hint}
         </span>
       ) : null}
     </label>
@@ -63,7 +82,7 @@ export function CmsTextField(props: TextFieldProps) {
     href && !(optional && value.trim() === "") && !isSafeCmsHref(value)
       ? "Gunakan tautan diawali '/' atau https://"
       : null
-  const counter = maxLength ? `${value.length}/${maxLength}` : null
+  const counter = charCounter(value.length, maxLength)
   const common = {
     value,
     disabled,
@@ -76,7 +95,8 @@ export function CmsTextField(props: TextFieldProps) {
     <CmsFieldShell
       label={label}
       error={hrefError}
-      hint={hint ?? counter ?? undefined}
+      hint={hint}
+      counter={counter}
       className={props.className}
     >
       {multiline ? (
