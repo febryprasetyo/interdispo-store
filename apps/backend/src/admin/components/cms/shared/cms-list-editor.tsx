@@ -29,8 +29,7 @@ export interface CmsListEditorProps<T> {
   onExpand?: (index: number) => void
   addLabel?: string
   maxItems?: number
-  /** Row positions (not keys) marked invalid; the first auto-expands when the list content changes, so re-validate or
-   *  clear after moves. A repeated identical failure will not reopen a row the user closed. */
+  /** Row positions (not keys) marked invalid; the first auto-expands when the list content changes (re-validate after moves). */
   errorIndexes?: number[]
   disabled?: boolean
   emptyText?: string
@@ -65,12 +64,16 @@ export function CmsListEditor<T>({
   const baseId = useId()
   const [expanded, setExpanded] = useState<ExpandedKey>(null)
   const errorSet = new Set(errorIndexes ?? [])
-  const errorSignature = [...errorSet].join(",")  const reachedMax = maxItems !== undefined && items.length >= maxItems
+  const errorSignature = [...errorSet].join(",")
+  const reachedMax = maxItems !== undefined && items.length >= maxItems
+
   useEffect(() => {
     const idx = errorIndexes?.[0] ?? -1
     if (items[idx] === undefined) return
     setExpanded(getKey(items[idx]))
-    onExpand?.(idx)  }, [errorSignature])
+    onExpand?.(idx)
+  }, [errorSignature])
+
   const toggleRow = (index: number, key: string) => {
     if (expanded !== key) onExpand?.(index)
     setExpanded(toggleExpanded(expanded, key))
@@ -85,6 +88,7 @@ export function CmsListEditor<T>({
     setExpanded((cur) => expandedAfterRemove(cur, key))
     onRemove(index)
   }
+
   return (
     <div className="space-y-2">
       {title ? (
