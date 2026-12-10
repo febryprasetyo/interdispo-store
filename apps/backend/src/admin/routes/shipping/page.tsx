@@ -12,21 +12,20 @@ import type {
   ShippingLabelPaperSize,
   ShippingLabelSettings,
 } from "../../components/shipping/shipping-label-format"
-import { rbacFetch } from "../../lib/admin-access"
+import { rbacFetch, useAdminAccess } from "../../lib/admin-access"
 import {
   AdminFeedbackBanner,
   AdminKpiStrip,
   type AdminKpiItem,
   AdminPageHeader,
+  AdminStatusBadge,
   ArrowPath,
   CheckCircleSolid,
   ClockSolid,
   CubeSolid,
   ToggleSwitch,
   TruckFast,
-  AdminStatusBadge,
 } from "../../components/ui"
-import { useAdminAccess } from "../../lib/admin-access"
 import "../../styles/interdispo-admin.css"
 
 function ShippingContent() {
@@ -35,10 +34,7 @@ function ShippingContent() {
   const [labelOrderId, setLabelOrderId] = useState<string | null>(null)
   const [batchPrinting, setBatchPrinting] = useState(false)
   const [batchDispatching, setBatchDispatching] = useState(false)
-  const [batchNotice, setBatchNotice] = useState<{
-    type: "success" | "warning" | "error"
-    message: string
-  } | null>(null)
+  const [batchNotice, setBatchNotice] = useState<{ type: "success" | "warning" | "error"; message: string } | null>(null)
 
   const {
     shipments,
@@ -65,12 +61,10 @@ function ShippingContent() {
     handleCopyWaybill,
   } = useAdminShipping(canDispatchPickup)
 
-  const handleBatchPrint = async (
-    orderIds: string[],
-    paperSize: ShippingLabelPaperSize
-  ) => {
+  const handleBatchPrint = async (orderIds: string[], paperSize: ShippingLabelPaperSize) => {
     if (orderIds.length === 0) return
     setBatchPrinting(true)
+    setBatchNotice(null)
     try {
       const res = await rbacFetch("/admin/shipping/labels/batch", {
         method: "POST",
@@ -80,8 +74,13 @@ function ShippingContent() {
       const data = (await res.json().catch(() => ({}))) as {
         labels?: ShippingLabelData[]
         settings?: ShippingLabelSettings
+        message?: string
       }
-      if (res.ok && Array.isArray(data.labels) && data.labels.length > 0) {
+      if (!res.ok) {
+        setBatchNotice({ type: "error", message: data.message ?? "Gagal menyiapkan label pengiriman massal." })
+        return
+      }
+      if (Array.isArray(data.labels) && data.labels.length > 0) {
         openBatchPrintWindow(data.labels, paperSize, data.settings)
         await fetchShipments()
       }

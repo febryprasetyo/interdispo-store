@@ -1,11 +1,21 @@
+import { Button } from "@medusajs/ui"
+import {
+  AdminSegmentedControl,
+  type AdminSegmentedOption,
+  AdminStatusBadge,
+  CubeSolid,
+  TruckFast,
+} from "../ui"
+
 export type PrintFilterType = "all" | "unprinted" | "printed"
 
-interface ShipmentPrintToolbarProps {
+export interface ShipmentPrintToolbarProps {
   totalCount: number
   unprintedCount: number
   printedCount: number
   printFilter: PrintFilterType
   onPrintFilterChange: (filter: PrintFilterType) => void
+  selectedCount: number
   selectedPrintCount: number
   selectedDispatchCount: number
   unprintedIds: string[]
@@ -21,7 +31,8 @@ interface ShipmentPrintToolbarProps {
 }
 
 /**
- * Filter pills and bulk actions toolbar (Request Pickup + Cetak Resi) for Admin Shipping table.
+ * Secondary toolbar inside AdminPanel: print status segmented filter on the left
+ * and bulk dispatch / label printing controls on the right.
  */
 export function ShipmentPrintToolbar({
   totalCount,
@@ -29,6 +40,7 @@ export function ShipmentPrintToolbar({
   printedCount,
   printFilter,
   onPrintFilterChange,
+  selectedCount,
   selectedPrintCount,
   selectedDispatchCount,
   unprintedIds,
@@ -42,84 +54,73 @@ export function ShipmentPrintToolbar({
   onTriggerBatchPrint,
   onTriggerBatchDispatch,
 }: ShipmentPrintToolbarProps) {
+  const printFilterOptions: AdminSegmentedOption<PrintFilterType>[] = [
+    { value: "all", label: `Semua (${totalCount})` },
+    { value: "unprinted", label: `Belum Cetak (${unprintedCount})` },
+    { value: "printed", label: `Sudah Cetak (${printedCount})` },
+  ]
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <div className="flex flex-wrap items-center gap-1.5">
-        {[
-          { id: "all" as const, label: "Semua Status Cetak", count: totalCount },
-          { id: "unprinted" as const, label: "Belum Dicetak", count: unprintedCount },
-          { id: "printed" as const, label: "Sudah Dicetak", count: printedCount },
-        ].map((pf) => {
-          const active = printFilter === pf.id
-          return (
-            <button
-              key={pf.id}
+    <div
+      className="flex flex-wrap items-center justify-between gap-2.5 border-b border-ui-border-base px-5 py-2.5"
+      style={{ backgroundColor: "var(--id-surface-subtle)" }}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          className="text-xs font-medium"
+          style={{ color: "var(--id-text-muted)" }}
+        >
+          Status Cetak:
+        </span>
+        <AdminSegmentedControl
+          label="Filter status cetak label"
+          options={printFilterOptions}
+          value={printFilter}
+          onChange={onPrintFilterChange}
+        />
+        {selectedCount > 0 ? (
+          <div className="inline-flex items-center gap-1.5">
+            <AdminStatusBadge tone="info" label={`${selectedCount} dipilih`} />
+            <Button
               type="button"
-              onClick={() => onPrintFilterChange(pf.id)}
-              className="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
-              style={{
-                backgroundColor: active ? "var(--id-badge-teal-bg)" : "var(--id-surface-subtle)",
-                border: `1px solid ${active ? "var(--id-badge-teal-border)" : "var(--id-border)"}`,
-                color: active ? "var(--id-teal)" : "var(--id-text-muted)",
-              }}
+              variant="transparent"
+              size="small"
+              onClick={() => onSelectIds([])}
             >
-              {pf.label} ({pf.count})
-            </button>
-          )
-        })}
+              Batal
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {awaitingIds.length > 0 && (
-          <button
+        {awaitingIds.length > 0 ? (
+          <Button
             type="button"
+            variant="secondary"
+            size="small"
             onClick={() => onSelectIds(awaitingIds)}
-            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text)",
-            }}
           >
             Pilih Perlu Resi ({awaitingIds.length})
-          </button>
-        )}
+          </Button>
+        ) : null}
 
-        <button
-          type="button"
-          disabled={!canDispatchPickup || selectedDispatchCount === 0 || batchDispatching}
-          onClick={onTriggerBatchDispatch}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-          style={{
-            backgroundColor: "var(--id-teal)",
-            color: "#ffffff",
-          }}
-        >
-          {batchDispatching
-            ? "Membuat Resi..."
-            : `Minta Pickup (${selectedDispatchCount})`}
-        </button>
-
-        {unprintedIds.length > 0 && (
-          <button
+        {unprintedIds.length > 0 ? (
+          <Button
             type="button"
+            variant="secondary"
+            size="small"
             onClick={() => onSelectIds(unprintedIds)}
-            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text)",
-            }}
           >
-            Pilih Belum Dicetak ({unprintedIds.length})
-          </button>
-        )}
+            Pilih Belum Cetak ({unprintedIds.length})
+          </Button>
+        ) : null}
 
         <select
           value={paperSize}
           onChange={(e) => onPaperSizeChange(e.target.value as "thermal" | "a4")}
           aria-label="Ukuran Kertas Cetak Massal"
-          className="rounded-lg border px-2.5 py-1.5 text-xs font-medium"
+          className="h-7 rounded-md border px-2.5 text-xs font-medium outline-none"
           style={{
             backgroundColor: "var(--id-bg-surface)",
             borderColor: "var(--id-border)",
@@ -127,23 +128,42 @@ export function ShipmentPrintToolbar({
           }}
         >
           <option value="thermal">Thermal 100×150 mm</option>
-          <option value="a4">A4</option>
+          <option value="a4">Kertas A4</option>
         </select>
 
-        <button
+        <span
+          title={
+            !canDispatchPickup
+              ? "Perlu izin “Minta Pickup Kurir & Cetak Label Massal”"
+              : undefined
+          }
+        >
+          <Button
+            type="button"
+            variant="secondary"
+            size="small"
+            disabled={!canDispatchPickup || selectedDispatchCount === 0 || batchDispatching}
+            onClick={onTriggerBatchDispatch}
+          >
+            <TruckFast className="w-3.5 h-3.5" />
+            {batchDispatching
+              ? "Membuat Resi..."
+              : `Buat Resi & Pickup Massal (${selectedDispatchCount})`}
+          </Button>
+        </span>
+
+        <Button
           type="button"
+          variant="primary"
+          size="small"
           disabled={selectedPrintCount === 0 || batchPrinting}
           onClick={onTriggerBatchPrint}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-          style={{
-            backgroundColor: "var(--id-primary)",
-            color: "#ffffff",
-          }}
         >
+          <CubeSolid className="w-3.5 h-3.5" />
           {batchPrinting
-            ? "Menyiapkan Resi..."
-            : `Cetak Resi (${selectedPrintCount})`}
-        </button>
+            ? "Menyiapkan Label..."
+            : `Cetak Label Massal (${selectedPrintCount})`}
+        </Button>
       </div>
     </div>
   )
