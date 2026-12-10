@@ -231,7 +231,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=storefront
 
       - name: Scan backend Docker image with Trivy (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@v0.30.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: "${{ steps.meta-backend.outputs.image }}:${{ github.sha }}"
           format: "table"
@@ -240,7 +240,7 @@ jobs:
           severity: "CRITICAL"
 
       - name: Scan storefront Docker image with Trivy (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@v0.30.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: "${{ steps.meta-storefront.outputs.image }}:${{ github.sha }}"
           format: "table"
