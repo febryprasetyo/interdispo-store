@@ -1,8 +1,8 @@
 import { Button } from "@medusajs/ui"
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { formatDateTimeId } from "../../../lib/format"
 import { AdminFeedbackBanner, AdminPageHeader, AdminStatusBadge, SpinnerIcon } from "../../ui"
-import { PREVIEW_PREF_KEY, readPreviewHidden, writePreviewHidden } from "./cms-preferences"
+import { readPreviewHidden, writePreviewHidden } from "./cms-preferences"
 import type { CmsFeedback } from "./use-cms-section"
 
 
@@ -64,6 +64,17 @@ export function CmsPageShell(props: CmsPageShellProps) {
       /* storage blocked */
     }
   }, [])
+  const headerRef = useRef<HTMLDivElement>(null)
+  const [headerHeight, setHeaderHeight] = useState(0)
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    const update = () => setHeaderHeight(Math.round(el.getBoundingClientRect().height))
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   const togglePreview = () => {
     const next = !previewHidden
     setPreviewHidden(next)
@@ -74,7 +85,7 @@ export function CmsPageShell(props: CmsPageShellProps) {
     }
   }
   const previewToggle = props.preview ? (
-    <Button variant="secondary" size="small" onClick={togglePreview} aria-pressed={previewHidden} data-pref={PREVIEW_PREF_KEY}>
+    <Button variant="secondary" size="small" onClick={togglePreview}>
       {previewHidden ? "Tampilkan pratinjau" : "Sembunyikan pratinjau"}
     </Button>
   ) : null
@@ -87,6 +98,7 @@ export function CmsPageShell(props: CmsPageShellProps) {
   return (
     <div className="w-full flex flex-col gap-y-4">
       <div
+        ref={headerRef}
         className="sticky top-0 z-20 flex flex-col gap-y-1 pb-2"
         style={{ background: "var(--id-surface)", borderBottom: "1px solid var(--id-border)" }}
       >
@@ -114,7 +126,11 @@ export function CmsPageShell(props: CmsPageShellProps) {
       ) : props.preview ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div className={`${previewHidden ? "xl:col-span-12" : "xl:col-span-7"} flex flex-col gap-5 min-w-0`}>{props.editor}</div>
-          <div hidden={previewHidden} className="xl:col-span-5 xl:sticky xl:top-24 flex flex-col gap-3 min-w-0">
+          <div
+            hidden={previewHidden}
+            className={`xl:col-span-5 xl:sticky ${previewHidden ? "hidden" : "flex"} flex-col gap-3 min-w-0`}
+            style={{ top: headerHeight + 16 }}
+          >
             <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--id-text-muted)" }}>
               Pratinjau Storefront
             </span>
