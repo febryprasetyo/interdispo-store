@@ -50,6 +50,12 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/apps/backend ./apps/backend
 
+# Runtime hanya butuh `node`. npm bawaan image (cross-spawn lama) dan binary esbuild (Go stdlib lama,
+# dipakai vite saat build Admin) tidak dipakai `medusa start`, jadi dibuang agar lolos scan Trivy CRITICAL.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    && find /app/node_modules /app/apps/backend/node_modules -type d -path "*/@esbuild/*" -prune -exec rm -rf {} + 2>/dev/null || true
+
 # Medusa v2 dijalankan dari hasil build (.medusa/server); dependensi di-resolve dari /app/node_modules.
 WORKDIR /app/apps/backend/.medusa/server
 EXPOSE 9000
