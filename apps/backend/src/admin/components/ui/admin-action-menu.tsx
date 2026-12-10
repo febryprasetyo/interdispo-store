@@ -38,7 +38,7 @@ export function AdminActionMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenu.Trigger asChild>
+      <DropdownMenu.Trigger asChild disabled={disabled}>
         <IconButton
           size="small"
           variant={variant}

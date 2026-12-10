@@ -17,6 +17,7 @@ export interface CmsListRowSummary {
 export interface CmsListEditorProps<T> {
   title?: string
   items: T[]
+  /** Must be stable across edits (id or client uuid), never derived from editable fields; otherwise rows remount and collapse on each keystroke. */
   getKey: (item: T) => string
   summarize: (item: T, index: number) => CmsListRowSummary
   renderEditor: (item: T, index: number) => ReactNode
@@ -26,7 +27,9 @@ export interface CmsListEditorProps<T> {
   onAdd?: () => T // returns the new item so it can be expanded
   addLabel?: string
   maxItems?: number
-  errorIndexes?: number[] // rows marked; first one auto-expands when this prop changes
+  /** Row positions (not keys) marked invalid; the first auto-expands when the list content changes, so re-validate or
+   *  clear after moves. A repeated identical failure will not reopen a row the user closed. */
+  errorIndexes?: number[]
   disabled?: boolean
   emptyText?: string
 }
@@ -69,7 +72,6 @@ export function CmsListEditor<T>({
     if (first === undefined) return
     const item = items[first]
     if (item !== undefined) setExpanded(getKey(item))
-    // Only re-run when the set of error rows changes, not on every items/getKey identity change.
   }, [errorSignature])
 
   const handleAdd = () => {
