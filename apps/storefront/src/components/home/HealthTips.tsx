@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { MobileSnapRail } from "@/components/ui"
 import type { EdukasiSettingsConfig, HealthTipData } from "@/lib/api/types"
 
 export interface HealthTipsProps {
@@ -31,7 +32,7 @@ export function HealthTips({
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <MobileSnapRail label={settings.homepageHeading}>
         {tips.map((n) => (
           <Link
             key={n.id}
@@ -45,7 +46,7 @@ export function HealthTips({
                   alt={n.title}
                   fill
                   unoptimized
-                  sizes="(max-width: 768px) 100vw, 33vw"
+                  sizes="(max-width: 768px) 85vw, 33vw"
                   className="object-cover"
                 />
                 <span
@@ -64,7 +65,7 @@ export function HealthTips({
             <div className="px-4 pb-4 text-xs font-bold text-[#048987]">Baca Selengkapnya →</div>
           </Link>
         ))}
-      </div>
+      </MobileSnapRail>
     </section>
   )
 }

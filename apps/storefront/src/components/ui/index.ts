@@ -15,3 +15,6 @@ export type { ServiceUnavailableProps } from "./ServiceUnavailable"
 
 export { Skeleton, SkeletonText, SkeletonCircle, SkeletonCard, SkeletonRegion } from "./Skeleton"
 export type { SkeletonProps, SkeletonTextProps } from "./Skeleton"
+
+export { MobileSnapRail } from "./MobileSnapRail"
+export type { MobileSnapRailProps } from "./MobileSnapRail"

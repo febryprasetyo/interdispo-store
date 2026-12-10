@@ -7,7 +7,7 @@ import { ArticleCard } from "@/components/edukasi/ArticleCard"
 import { ArticleHtmlBody } from "@/components/edukasi/ArticleHtmlBody"
 import { ArticleMarkdownBody } from "@/components/edukasi/ArticleMarkdownBody"
 import { ProductCard } from "@/components/product/ProductCard"
-import { Breadcrumb } from "@/components/ui"
+import { Breadcrumb, MobileSnapRail } from "@/components/ui"
 import { storefrontServerApi } from "@/lib/api/server"
 import { formatArticleDate } from "@/lib/cms/article-format"
 import { JsonLd } from "@/components/seo/JsonLd"
@@ -117,11 +117,11 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             <h2 id="related-articles-heading" className="text-lg font-bold text-[#0F172A]">
               Artikel Terkait Lainnya
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <MobileSnapRail label="Artikel Terkait Lainnya">
               {relatedArticles.map((a) => (
                 <ArticleCard key={a.id} article={a} />
               ))}
-            </div>
+            </MobileSnapRail>
           </section>
         ) : null}
       </div>
