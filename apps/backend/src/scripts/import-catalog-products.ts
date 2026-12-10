@@ -1,5 +1,5 @@
 import type { ExecArgs } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { upsertCategories } from "../lib/catalog-import/categories"
 import { loadManifest } from "../lib/catalog-import/manifest"
 import { upsertPermits } from "../lib/catalog-import/permits"
@@ -25,15 +25,43 @@ function readOptions(env: NodeJS.ProcessEnv = process.env): ImportOptions {
   return { dir, apply: env.CATALOG_IMPORT_APPLY === "1", status }
 }
 
+/**
+ * The store default location can point at a location that no longer exists (seen on the VPS), and
+ * stock placed there is invisible to the storefront. Use it only when it is active; otherwise take
+ * the active location linked to the default sales channel.
+ */
+async function resolveStockLocation(
+  container: ExecArgs["container"],
+  defaultLocationId: string | null,
+  salesChannelId: string
+): Promise<string> {
+  const stockLocations = container.resolve(Modules.STOCK_LOCATION)
+  const active = await stockLocations.listStockLocations({}, { select: ["id"] })
+  const activeIds = new Set(active.map((l) => l.id))
+  if (defaultLocationId && activeIds.has(defaultLocationId)) return defaultLocationId
+
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "sales_channel",
+    fields: ["id", "stock_locations.id"],
+    filters: { id: salesChannelId },
+  })
+  const linked = (data[0] as { stock_locations?: Array<{ id: string } | null> } | undefined)?.stock_locations ?? []
+  const locationId = linked.map((l) => l?.id).find((id): id is string => !!id && activeIds.has(id))
+  if (!locationId) throw new Error("Tidak ada stock location aktif yang tertaut ke default sales channel.")
+  if (defaultLocationId) {
+    console.warn(`  [toko] lokasi default toko ${defaultLocationId} tidak aktif; stok memakai ${locationId}`)
+  }
+  return locationId
+}
+
 async function resolveStoreDefaults(container: ExecArgs["container"]) {
   const store = container.resolve(Modules.STORE)
-  const stockLocations = container.resolve(Modules.STOCK_LOCATION)
   const fulfillment = container.resolve(Modules.FULFILLMENT)
   const [defaultStore] = await store.listStores({}, { select: ["id", "default_sales_channel_id", "default_location_id"] })
   const salesChannelId = defaultStore?.default_sales_channel_id
   if (!salesChannelId) throw new Error("Store tidak punya default sales channel.")
-  const locationId = defaultStore.default_location_id ?? (await stockLocations.listStockLocations({}, { take: 1 }))[0]?.id
-  if (!locationId) throw new Error("Tidak ada stock location aktif.")
+  const locationId = await resolveStockLocation(container, defaultStore.default_location_id ?? null, salesChannelId)
   const [profile] = await fulfillment.listShippingProfiles({ type: "default" })
   if (!profile) throw new Error("Tidak ada shipping profile default.")
   return { salesChannelId, locationId, shippingProfileId: profile.id }
