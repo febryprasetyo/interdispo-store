@@ -20,7 +20,7 @@
     "@medusajs/admin-sdk": "2.18.0",
     "@medusajs/auth-emailpass": "^2.18.0",
     "@medusajs/cli": "2.18.0",
-    "@medusajs/file-local": "^2.18.0",
+    "@medusajs/file-local": "^2.23.2",
     "@medusajs/framework": "2.18.0",
     "@medusajs/fulfillment-manual": "^2.18.0",
     "@medusajs/medusa": "^2.18.0",
