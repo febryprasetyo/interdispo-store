@@ -10,7 +10,7 @@ export function heroSlideSummary(s: HeroSlideConfigItem): {
   return {
     title: s.title.trim(),
     subtitle: [summarizeText(s.pill), summarizeText(s.desc)].filter(Boolean).join(" · "),
-    imageUrl: s.imgSrc,
+    imageUrl: s.imgSrc.trim(),
     active: s.isActive,
   }
 }

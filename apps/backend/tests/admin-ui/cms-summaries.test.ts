@@ -50,6 +50,8 @@ describe("heroSlideSummary", () => {
       .toEqual({ title: "Promo", subtitle: "Baru · Diskon besar", imageUrl: "/a.jpg", active: true }))
   it("skips an empty pill", () =>
     expect(heroSlideSummary({ ...baseSlide, desc: "Diskon" }).subtitle).toBe("Diskon"))
+  it("trims a whitespace-only image url to empty", () =>
+    expect(heroSlideSummary({ ...baseSlide, imgSrc: "   " }).imageUrl).toBe(""))
   it("returns empty subtitle when both are blank and passes inactive", () => {
     const s = heroSlideSummary({ ...baseSlide, isActive: false })
     expect(s.subtitle).toBe("")

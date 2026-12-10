@@ -94,18 +94,19 @@ export function HeroSlideEditor({ value, disabled, errorIndexes, onChange, activ
             onChange((cur) => ({ ...cur, slides: moveItem(cur.slides, from, to) }))
             onSelect(to)
           }}
+          onExpand={onSelect}
           onRemove={
             value.slides.length > 1
               ? (index) => {
                   onChange((cur) => ({ ...cur, slides: resequence(cur.slides.filter((_, i) => i !== index)) }))
-                  onSelect(0)
+                  const next = index < activeIndex ? activeIndex - 1 : activeIndex
+                  onSelect(Math.min(next, value.slides.length - 2))
                 }
               : undefined
           }
           onAdd={() => {
             const created = newSlide(value.slides.length + 1)
             onChange((cur) => ({ ...cur, slides: [...cur.slides, { ...created, sortOrder: cur.slides.length + 1 }] }))
-            onSelect(value.slides.length)
             return created
           }}
           renderEditor={(slide, index) => (
@@ -147,20 +148,6 @@ export function HeroSlideEditor({ value, disabled, errorIndexes, onChange, activ
                   hint="Deskripsi singkat isi banner untuk SEO dan pembaca layar."
                   onChange={(v) => patchSlide(index, { imgAlt: v })}
                 />
-              </div>
-              <div className="md:col-span-2">
-                <button
-                  type="button"
-                  onClick={() => onSelect(index)}
-                  className="cursor-pointer rounded-md px-2 py-1 text-[11px] font-semibold"
-                  style={{
-                    backgroundColor: activeIndex === index ? "var(--id-primary)" : "var(--id-surface)",
-                    color: activeIndex === index ? "var(--id-on-primary)" : "var(--id-text)",
-                    border: "1px solid var(--id-border)",
-                  }}
-                >
-                  Pratinjau
-                </button>
               </div>
             </div>
           )}

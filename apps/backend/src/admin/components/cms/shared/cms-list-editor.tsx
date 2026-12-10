@@ -25,6 +25,8 @@ export interface CmsListEditorProps<T> {
   onRemove?: (index: number) => void
   onToggleActive?: (index: number, next: boolean) => void
   onAdd?: () => T // returns the new item so it can be expanded
+  /** Called with the row position when a row opens (toggle or add), never when it closes. */
+  onExpand?: (index: number) => void
   addLabel?: string
   maxItems?: number
   /** Row positions (not keys) marked invalid; the first auto-expands when the list content changes, so re-validate or
@@ -37,9 +39,7 @@ export interface CmsListEditorProps<T> {
 const iconBtnClass =
   "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--id-text-muted)] hover:bg-[var(--id-surface-muted)] hover:text-[var(--id-heading)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
 
-function stop(event: MouseEvent) {
-  event.stopPropagation()
-}
+const stop = (event: MouseEvent) => event.stopPropagation()
 
 /**
  * Compact accordion list for CMS items: one ~52 px summary row per item, only one editor open at a time.
@@ -55,6 +55,7 @@ export function CmsListEditor<T>({
   onRemove,
   onToggleActive,
   onAdd,
+  onExpand,
   addLabel = "Tambah item",
   maxItems,
   errorIndexes,
@@ -63,21 +64,19 @@ export function CmsListEditor<T>({
 }: CmsListEditorProps<T>) {
   const baseId = useId()
   const [expanded, setExpanded] = useState<ExpandedKey>(null)
-  const errorSignature = (errorIndexes ?? []).join(",")
   const errorSet = new Set(errorIndexes ?? [])
+  const errorSignature = [...errorSet].join(",")
   const reachedMax = maxItems !== undefined && items.length >= maxItems
 
   useEffect(() => {
-    const first = errorIndexes?.[0]
-    if (first === undefined) return
-    const item = items[first]
+    const item = items[errorIndexes?.[0] ?? -1]
     if (item !== undefined) setExpanded(getKey(item))
   }, [errorSignature])
 
   const handleAdd = () => {
     if (!onAdd || disabled || reachedMax) return
-    const created = onAdd()
-    setExpanded(expandedAfterAdd(getKey(created)))
+    setExpanded(expandedAfterAdd(getKey(onAdd())))
+    onExpand?.(items.length)
   }
 
   const handleRemove = (index: number, key: string) => {
@@ -85,7 +84,6 @@ export function CmsListEditor<T>({
     setExpanded((current) => expandedAfterRemove(current, key))
     onRemove(index)
   }
-
   return (
     <div className="space-y-2">
       {title ? (
@@ -127,7 +125,10 @@ export function CmsListEditor<T>({
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={bodyId}
-                    onClick={() => setExpanded((current) => toggleExpanded(current, key))}
+                    onClick={() => {
+                      if (!isOpen) onExpand?.(index)
+                      setExpanded(toggleExpanded(expanded, key))
+                    }}
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus-visible:outline-none focus-visible:shadow-borders-focus rounded-md"
                   >
                     {summary.leading ? (
