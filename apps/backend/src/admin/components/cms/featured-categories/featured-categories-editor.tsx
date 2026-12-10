@@ -1,26 +1,27 @@
 import { useEffect, useState } from "react"
 import type { FeaturedCategoriesConfig, FeaturedCategoryConfigItem } from "@interdispo/shared-types" with { "resolution-mode": "import" }
-import { AdminFeedbackBanner, SectionCard, ToggleSwitch } from "../../ui"
+import { AdminFeedbackBanner, SectionCard } from "../../ui"
 import {
   type CmsLookupCategory,
   CmsIcon,
-  CmsItemCard,
-  CmsItemToolbar,
-  CmsStatusPill,
+  CmsListEditor,
   CmsTextField,
   fetchAdminCategories,
   generateCmsId,
   moveItem,
 } from "../shared"
+import { featuredCategorySummary } from "./featured-categories-summary"
 
 interface FeaturedCategoriesEditorProps {
   value: FeaturedCategoriesConfig
   disabled: boolean
+  /** Row positions with server validation issues (from `itemIndexesWithIssues(issues, "items")`). */
+  errorIndexes?: number[]
   onChange: (updater: (cur: FeaturedCategoriesConfig) => FeaturedCategoriesConfig) => void
   onCategoriesLoaded?: (categories: CmsLookupCategory[]) => void
 }
 
-export function FeaturedCategoriesEditor({ value, disabled, onChange, onCategoriesLoaded }: FeaturedCategoriesEditorProps) {
+export function FeaturedCategoriesEditor({ value, disabled, errorIndexes, onChange, onCategoriesLoaded }: FeaturedCategoriesEditorProps) {
   const [categories, setCategories] = useState<CmsLookupCategory[]>([])
   const [error, setError] = useState<string | null>(null)
 
@@ -36,6 +37,7 @@ export function FeaturedCategoriesEditor({ value, disabled, onChange, onCategori
   const configured = new Set(value.items.map((i) => i.categorySlug))
   const unconfigured = categories.filter((c) => !configured.has(c.slug))
   const bySlug = new Map(categories.map((c) => [c.slug, c]))
+  const nameBySlug = Object.fromEntries(categories.map((c) => [c.slug, c.name]))
   const patch = (index: number, next: Partial<FeaturedCategoryConfigItem>) =>
     onChange((cur) => ({ ...cur, items: cur.items.map((it, i) => (i === index ? { ...it, ...next } : it)) }))
 
@@ -52,44 +54,56 @@ export function FeaturedCategoriesEditor({ value, disabled, onChange, onCategori
       <SectionCard number={2} title="Kategori yang Ditampilkan" subtitle="Jumlah produk & varian diambil otomatis dari katalog.">
         <div className="flex flex-col gap-4">
           {error ? <AdminFeedbackBanner type="error" message={error} /> : null}
-          {value.items.map((item, index) => {
-            const cat = bySlug.get(item.categorySlug)
-            const missing = categories.length > 0 && !cat
-            return (
-              <CmsItemCard
-                key={item.id}
-                title={item.labelOverride || cat?.name || item.categorySlug}
-                badge={<CmsStatusPill active={item.isActive && !missing} inactiveLabel={missing ? "Kategori tidak ditemukan" : "Disembunyikan"} />}
-              >
-                <CmsItemToolbar
-                  index={index}
-                  total={value.items.length}
-                  disabled={disabled}
-                  onMove={(from, to) => onChange((cur) => ({ ...cur, items: moveItem(cur.items, from, to) }))}
-                  onRemove={() => onChange((cur) => ({ ...cur, items: cur.items.filter((_, i) => i !== index) }))}
-                />
-                <p className="text-[11px]" style={{ color: "var(--id-text-muted)" }}>
-                  Slug: <span className="font-mono">{item.categorySlug}</span>
-                  {cat ? ` • ${cat.skuCount} produk • ${cat.variantCount} varian` : ""}
-                </p>
-                <ToggleSwitch label="Tampilkan di beranda" checked={item.isActive} disabled={disabled} onChange={(v) => patch(index, { isActive: v })} />
-                <CmsTextField
-                  label="Nama Tampilan (opsional)"
-                  value={item.labelOverride ?? ""}
-                  maxLength={60}
-                  disabled={disabled}
-                  hint={`Kosongkan untuk memakai nama kategori: ${cat?.name ?? "-"}`}
-                  onChange={(v) => patch(index, { labelOverride: v.trim() ? v : null })}
-                />
-                <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--id-text-muted)" }}>
-                  <span className="w-7 h-7 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--id-tint)", color: cat?.accentColor ?? "var(--id-primary)" }}>
-                    <CmsIcon name={cat?.iconName ?? item.iconName} className="w-3.5 h-3.5" />
+          <CmsListEditor<FeaturedCategoryConfigItem>
+            items={value.items}
+            getKey={(item) => item.id}
+            disabled={disabled}
+            errorIndexes={errorIndexes}
+            emptyText="Belum ada kategori. Tambahkan dari daftar di bawah."
+            summarize={(item) => {
+              const cat = bySlug.get(item.categorySlug)
+              const s = featuredCategorySummary(item, nameBySlug)
+              const missing = categories.length > 0 && !cat
+              return {
+                title: s.title,
+                subtitle: missing ? `${s.subtitle} (kategori tidak ditemukan)` : s.subtitle,
+                active: s.active && !missing,
+                leading: (
+                  <span
+                    className="flex h-7 w-7 items-center justify-center rounded-full"
+                    style={{ backgroundColor: "var(--id-tint)", color: cat?.accentColor ?? "var(--id-primary)" }}
+                  >
+                    <CmsIcon name={cat?.iconName ?? item.iconName} className="h-3.5 w-3.5" />
                   </span>
-                  Ikon & warna mengikuti pengaturan kategori (Produk &gt; Kategori &gt; Tampilan di Storefront).
+                ),
+              }
+            }}
+            onToggleActive={(index, next) => patch(index, { isActive: next })}
+            onMove={(from, to) => onChange((cur) => ({ ...cur, items: moveItem(cur.items, from, to) }))}
+            onRemove={(index) => onChange((cur) => ({ ...cur, items: cur.items.filter((_, i) => i !== index) }))}
+            renderEditor={(item, index) => {
+              const cat = bySlug.get(item.categorySlug)
+              return (
+                <div className="flex flex-col gap-3">
+                  <p className="text-[11px]" style={{ color: "var(--id-text-muted)" }}>
+                    Slug: <span className="font-mono">{item.categorySlug}</span>
+                    {cat ? ` • ${cat.skuCount} produk • ${cat.variantCount} varian` : ""}
+                  </p>
+                  <CmsTextField
+                    label="Nama Tampilan (opsional)"
+                    value={item.labelOverride ?? ""}
+                    maxLength={60}
+                    disabled={disabled}
+                    hint={`Kosongkan untuk memakai nama kategori: ${cat?.name ?? "-"}`}
+                    onChange={(v) => patch(index, { labelOverride: v.trim() ? v : null })}
+                  />
+                  <p className="text-[11px]" style={{ color: "var(--id-text-muted)" }}>
+                    Ikon & warna mengikuti pengaturan kategori (Produk &gt; Kategori &gt; Tampilan di Storefront).
+                  </p>
                 </div>
-              </CmsItemCard>
-            )
-          })}
+              )
+            }}
+          />
           {unconfigured.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-semibold" style={{ color: "var(--id-text-muted)" }}>

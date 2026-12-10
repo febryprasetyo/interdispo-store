@@ -1,6 +1,8 @@
 import { trustPillarSummary } from "../../src/admin/components/cms/trust-pillars/trust-pillars-summary"
 import { heroSlideSummary } from "../../src/admin/components/cms/hero-slider/hero-slider-summary"
 import { utilityItemSummary } from "../../src/admin/components/cms/top-utility-bar/top-utility-bar-summary"
+import { featuredCategorySummary } from "../../src/admin/components/cms/featured-categories/featured-categories-summary"
+import { showcaseSummary } from "../../src/admin/components/cms/category-showcases/category-showcases-summary"
 import {
   faqSummary,
   guaranteeSummary,
@@ -67,4 +69,38 @@ describe("utilityItemSummary", () => {
     expect(utilityItemSummary({ ...item, href: null }).subtitle).toBe("Tanpa tautan"))
   it("passes inactive state", () =>
     expect(utilityItemSummary({ ...item, isActive: false }).active).toBe(false))
+})
+
+describe("featuredCategorySummary", () => {
+  const item = { id: "1", categorySlug: "wound-care", labelOverride: null, iconName: "Tag", isActive: true, sortOrder: 1 }
+  const names = { "wound-care": "Perawatan Luka" }
+  it("prefers a trimmed label override and links to /katalog/<slug>", () =>
+    expect(featuredCategorySummary({ ...item, labelOverride: " Luka " }, names))
+      .toEqual({ title: "Luka", subtitle: "/katalog/wound-care", active: true }))
+  it("falls back to the category name when the override is blank", () =>
+    expect(featuredCategorySummary({ ...item, labelOverride: "   " }, names).title).toBe("Perawatan Luka"))
+  it("falls back to the slug when the name is unknown", () =>
+    expect(featuredCategorySummary(item, {}).title).toBe("wound-care"))
+  it("passes inactive state", () =>
+    expect(featuredCategorySummary({ ...item, isActive: false }, names).active).toBe(false))
+})
+
+describe("showcaseSummary", () => {
+  const showcase = {
+    id: "1", sectionTitle: " Luka ", kiker: "", bannerTitle: "Banner", bannerImage: " /b.jpg ", categorySlug: "wound-care",
+    variant: "blue" as const, selectionMode: "auto_category" as const, productIds: [], sourceCategories: [],
+    kikerColor: null, titleColor: null, buttonBgColor: null, buttonTextColor: null, isActive: true, sortOrder: 1,
+  }
+  it("auto mode names the category slug", () =>
+    expect(showcaseSummary(showcase)).toEqual({ title: "Luka", subtitle: "Otomatis dari wound-care", imageUrl: "/b.jpg", active: true }))
+  it("manual mode counts 0 products", () =>
+    expect(showcaseSummary({ ...showcase, selectionMode: "manual" }).subtitle).toBe("0 produk dipilih"))
+  it("manual mode counts 4 products", () =>
+    expect(showcaseSummary({ ...showcase, selectionMode: "manual", productIds: ["a", "b", "c", "d"] }).subtitle).toBe("4 produk dipilih"))
+  it("falls back to the banner title and trims an empty image", () => {
+    const s = showcaseSummary({ ...showcase, sectionTitle: " ", bannerImage: " ", isActive: false })
+    expect(s.title).toBe("Banner")
+    expect(s.imageUrl).toBe("")
+    expect(s.active).toBe(false)
+  })
 })

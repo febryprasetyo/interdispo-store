@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react"
 import "../../../styles/interdispo-admin.css"
-import { ShowcaseCardEditor } from "../../../components/cms/category-showcases/showcase-card-editor"
-import { ShowcaseStorefrontPreview } from "../../../components/cms/category-showcases/showcase-storefront-preview"
+import { showcaseSummary } from "../../../components/cms/category-showcases/category-showcases-summary"
+import { ShowcaseItemEditor } from "../../../components/cms/category-showcases/showcase-item-editor"
 import {
-  CmsAddButton,
-  CmsItemCard,
-  CmsItemToolbar,
+  CmsListEditor,
   CmsSectionPage,
-  CmsStatusPill,
   fetchAdminCategories,
   generateCmsId,
+  itemIndexesWithIssues,
   moveItem,
   resequence,
   type CategoryShowcaseConfigItem,
@@ -39,51 +37,52 @@ function newShowcase(sortOrder: number, slug: string): CategoryShowcaseConfigIte
   }
 }
 
-function ShowcasesEditor({ draft, disabled, update }: CmsSectionRenderArgs<"category_showcases">) {
+function ShowcasesEditor({ draft, disabled, issues, update }: CmsSectionRenderArgs<"category_showcases">) {
   const [categories, setCategories] = useState<CmsLookupCategory[]>([])
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     fetchAdminCategories().then(setCategories).catch((err: Error) => setError(err.message))
   }, [])
 
+  const errorIndexes = itemIndexesWithIssues(issues, "items")
   const patch = (index: number, next: Partial<CategoryShowcaseConfigItem>) =>
     update((cur) => ({ ...cur, items: cur.items.map((it, i) => (i === index ? { ...it, ...next } : it)) }))
 
   return (
     <SectionCard number={1} title="Daftar Etalase" subtitle="Setiap etalase berisi 1 banner dan maksimal 4 produk. Disarankan 3 etalase aktif.">
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {error ? <AdminFeedbackBanner type="error" message={error} /> : null}
-        {draft.items.map((item, index) => (
-          <CmsItemCard key={item.id} title={`Showcase ${index + 1}: ${item.sectionTitle}`} badge={<CmsStatusPill active={item.isActive} />}>
-            <CmsItemToolbar
-              index={index}
-              total={draft.items.length}
-              disabled={disabled}
-              onMove={(from, to) => update((cur) => ({ ...cur, items: moveItem(cur.items, from, to) }))}
-              onRemove={() => update((cur) => ({ ...cur, items: resequence(cur.items.filter((_, i) => i !== index)) }))}
-            />
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-              <div className="xl:col-span-6 min-w-0">
-                <ShowcaseCardEditor item={item} categories={categories} disabled={disabled} onPatch={(p) => patch(index, p)} />
-              </div>
-              <div className="xl:col-span-6 xl:sticky xl:top-4 min-w-0 flex flex-col gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--id-text-muted)" }}>
-                  Pratinjau Storefront: Showcase {index + 1}
-                </span>
-                <ShowcaseStorefrontPreview item={item} />
-              </div>
-            </div>
-          </CmsItemCard>
-        ))}
-        <CmsAddButton
-          label="Tambah Etalase"
-          disabled={disabled || draft.items.length >= 6}
-          onClick={() =>
-            update((cur) => ({
-              ...cur,
-              items: [...cur.items, newShowcase(cur.items.length + 1, categories[0]?.slug ?? "wound-care-bedah")],
-            }))
-          }
+        <CmsListEditor<CategoryShowcaseConfigItem>
+          items={draft.items}
+          getKey={(item) => item.id}
+          disabled={disabled}
+          maxItems={6}
+          addLabel="Tambah Etalase"
+          errorIndexes={errorIndexes}
+          summarize={(item) => {
+            const s = showcaseSummary(item)
+            return {
+              title: s.title,
+              subtitle: s.subtitle,
+              active: s.active,
+              leading: s.imageUrl ? (
+                <img src={s.imageUrl} alt="" className="h-5 w-10 rounded-sm object-cover" />
+              ) : (
+                <span aria-hidden="true" className="block h-5 w-10 rounded-sm border border-[var(--id-border)] bg-[var(--id-surface-muted)]" />
+              ),
+            }
+          }}
+          onToggleActive={(index, next) => patch(index, { isActive: next })}
+          onMove={(from, to) => update((cur) => ({ ...cur, items: moveItem(cur.items, from, to) }))}
+          onRemove={(index) => update((cur) => ({ ...cur, items: resequence(cur.items.filter((_, i) => i !== index)) }))}
+          onAdd={() => {
+            const created = newShowcase(draft.items.length + 1, categories[0]?.slug ?? "wound-care-bedah")
+            update((cur) => ({ ...cur, items: [...cur.items, { ...created, sortOrder: cur.items.length + 1 }] }))
+            return created
+          }}
+          renderEditor={(item, index) => (
+            <ShowcaseItemEditor item={item} index={index} categories={categories} disabled={disabled} onPatch={(p) => patch(index, p)} />
+          )}
         />
       </div>
     </SectionCard>
