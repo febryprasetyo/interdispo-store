@@ -62,7 +62,7 @@ x-medusa-common: &medusa-common
     ADMIN_BACKEND_URL: ${ADMIN_BACKEND_URL:-/}
     # A9 Observability: JSON logs, error tracking (Sentry/GlitchTip DSN), ops alerts
     LOG_FORMAT: ${LOG_FORMAT:-json}
-    SENTRY_DSN: ${SENTRY_DSN_BACKEND:-}
+    SENTRY_DSN: ${SENTRY_DSN_BACKEND:-${SENTRY_DSN:-}}
     APP_RELEASE: ${BACKEND_IMAGE:-}
     OPS_ALERT_TELEGRAM_BOT_TOKEN: ${OPS_ALERT_TELEGRAM_BOT_TOKEN:-}
     OPS_ALERT_TELEGRAM_CHAT_ID: ${OPS_ALERT_TELEGRAM_CHAT_ID:-}
@@ -110,7 +110,6 @@ x-medusa-common: &medusa-common
     TRACKING_TOKEN_SECRET: ${TRACKING_TOKEN_SECRET:-}
     ORDER_TRACKING_MAGIC_TTL_SECONDS: ${ORDER_TRACKING_MAGIC_TTL_SECONDS:-2592000}
     STOREFRONT_PUBLIC_URL: ${STOREFRONT_PUBLIC_URL:-}
-    SENTRY_DSN: ${SENTRY_DSN:-}
   networks:
     - interdispo_internal
   logging: *prod-logging
