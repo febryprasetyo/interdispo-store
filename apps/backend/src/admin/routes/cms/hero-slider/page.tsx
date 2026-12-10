@@ -2,7 +2,7 @@ import { useState } from "react"
 import "../../../styles/interdispo-admin.css"
 import { HeroSlideEditor } from "../../../components/cms/hero-slider/hero-slide-editor"
 import { HeroSliderPreview } from "../../../components/cms/hero-slider/hero-slider-preview"
-import { CmsPageShell, CmsSaveBar, useCmsSection } from "../../../components/cms/shared"
+import { CmsPageShell, CmsSaveBar, itemIndexesWithIssues, useCmsSection } from "../../../components/cms/shared"
 import { RoutePermissionGuard } from "../../../components/rbac/route-permission-guard"
 import { MediaPlay } from "../../../components/ui"
 
@@ -39,6 +39,7 @@ function HeroSliderContent() {
           <HeroSlideEditor
             value={draft}
             disabled={!section.canEdit}
+            errorIndexes={itemIndexesWithIssues(section.issues, "slides")}
             onChange={section.updateDraft}
             activeIndex={activeIndex}
             onSelect={setActiveIndex}

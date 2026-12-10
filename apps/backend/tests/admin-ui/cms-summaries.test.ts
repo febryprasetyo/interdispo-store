@@ -1,4 +1,6 @@
 import { trustPillarSummary } from "../../src/admin/components/cms/trust-pillars/trust-pillars-summary"
+import { heroSlideSummary } from "../../src/admin/components/cms/hero-slider/hero-slider-summary"
+import { utilityItemSummary } from "../../src/admin/components/cms/top-utility-bar/top-utility-bar-summary"
 import {
   faqSummary,
   guaranteeSummary,
@@ -38,4 +40,29 @@ describe("faqSummary", () => {
   it("uses question as title and collapses multi-line answer", () =>
     expect(faqSummary({ id: "1", question: " Apakah ada garansi? ", answer: "Ya,\n\nada garansi   resmi." }))
       .toEqual({ title: "Apakah ada garansi?", subtitle: "Ya, ada garansi resmi." }))
+})
+
+const baseSlide = { id: "1", bgColor: "#fff", dark: false, pill: "", title: " Promo ", desc: "", cta1Label: "", cta1Href: "", cta2Label: "", cta2Href: "", imgSrc: "/a.jpg", imgAlt: "", isActive: true, sortOrder: 1 }
+
+describe("heroSlideSummary", () => {
+  it("joins pill and desc with a middle dot", () =>
+    expect(heroSlideSummary({ ...baseSlide, pill: "Baru", desc: "Diskon\nbesar" }))
+      .toEqual({ title: "Promo", subtitle: "Baru · Diskon besar", imageUrl: "/a.jpg", active: true }))
+  it("skips an empty pill", () =>
+    expect(heroSlideSummary({ ...baseSlide, desc: "Diskon" }).subtitle).toBe("Diskon"))
+  it("returns empty subtitle when both are blank and passes inactive", () => {
+    const s = heroSlideSummary({ ...baseSlide, isActive: false })
+    expect(s.subtitle).toBe("")
+    expect(s.active).toBe(false)
+  })
+})
+
+describe("utilityItemSummary", () => {
+  const item = { id: "1", iconName: "Truck", iconColorClass: "text-white", text: " Gratis ongkir ", href: "/promo", visibility: "lg" as const, isActive: true, sortOrder: 1 }
+  it("uses href as subtitle", () =>
+    expect(utilityItemSummary(item)).toEqual({ title: "Gratis ongkir", subtitle: "/promo", iconName: "Truck", active: true }))
+  it("shows Tanpa tautan for null href", () =>
+    expect(utilityItemSummary({ ...item, href: null }).subtitle).toBe("Tanpa tautan"))
+  it("passes inactive state", () =>
+    expect(utilityItemSummary({ ...item, isActive: false }).active).toBe(false))
 })

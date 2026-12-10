@@ -131,7 +131,7 @@ export function CmsListEditor<T>({
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus-visible:outline-none focus-visible:shadow-borders-focus rounded-md"
                   >
                     {summary.leading ? (
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md">
+                      <span className="flex h-7 min-w-7 shrink-0 items-center justify-center overflow-hidden rounded-md">
                         {summary.leading}
                       </span>
                     ) : null}
