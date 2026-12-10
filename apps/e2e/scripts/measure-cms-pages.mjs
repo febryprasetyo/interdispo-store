@@ -9,14 +9,16 @@ const baseUrl = (process.argv[2] ?? "http://192.168.10.23:9000").replace(/\/+$/,
 const VIEWPORT = { width: 1440, height: 900 }
 const ALLOWED_HOSTS = new Set([new URL(baseUrl).host, "fonts.googleapis.com", "fonts.gstatic.com"])
 
+// The SDD section 1 baseline has no numbers for top-utility-bar, featured-categories and category-showcases:
+// their limits are the measured height (973 / 717 / 421 px) + 10%.
 const PAGES = [
-  { page: "top-utility-bar", path: "/app/cms/top-utility-bar" },
+  { page: "top-utility-bar", path: "/app/cms/top-utility-bar", max: 1070 },
   { page: "hero-slider", path: "/app/cms/hero-slider", max: 1100 },
   { page: "trust-pillars", path: "/app/cms/trust-pillars", max: 1100 },
-  { page: "featured-categories", path: "/app/cms/featured-categories" },
+  { page: "featured-categories", path: "/app/cms/featured-categories", max: 789 },
   { page: "best-deals", path: "/app/cms/best-deals" },
   { page: "best-sellers", path: "/app/cms/best-sellers" },
-  { page: "category-showcases", path: "/app/cms/category-showcases" },
+  { page: "category-showcases", path: "/app/cms/category-showcases", max: 464 },
   ...["header", "gudang", "cs", "jaminan", "faq"].map((tab) => ({
     page: "store-location",
     tab,

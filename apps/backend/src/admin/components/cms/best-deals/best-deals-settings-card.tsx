@@ -61,8 +61,7 @@ export function BestDealsSettingsCard({ value, disabled, onChange }: Props) {
           {value.countdownMode === "fixed_deadline" ? (
             <CmsFieldShell
               label="Berakhir Pada (WIB)"
-              error={!value.countdownEndAt ? "Wajib diisi untuk batas waktu tetap" : null}
-              hint={deadlineExpired ? "Batas waktu sudah lewat." : undefined}
+              error={!value.countdownEndAt ? "Wajib diisi untuk batas waktu tetap" : deadlineExpired ? "Batas waktu sudah lewat." : null}
             >
               <input
                 type="datetime-local"

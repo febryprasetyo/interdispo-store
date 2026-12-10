@@ -11,7 +11,8 @@ export interface CmsListRowSummary {
   title: string
   subtitle?: string
   leading?: ReactNode // CmsIcon / thumbnail 28px
-  active?: boolean // shows status pill + switch when onToggleActive given
+  /** With `onToggleActive` the row shows a switch; without it, a read-only Aktif/Nonaktif pill. */
+  active?: boolean
 }
 
 export interface CmsListEditorProps<T> {
@@ -29,7 +30,7 @@ export interface CmsListEditorProps<T> {
   onExpand?: (index: number) => void
   addLabel?: string
   maxItems?: number
-  /** Row positions (not keys) marked invalid; the first auto-expands when the list content changes (re-validate after moves). */
+  /** Row positions (not keys) marked invalid; the first auto-expands when the list content changes (re-validate after moves). A repeated identical failure does not reopen a closed row. */
   errorIndexes?: number[]
   disabled?: boolean
   emptyText?: string
@@ -67,26 +68,31 @@ export function CmsListEditor<T>({
   const errorSignature = [...errorSet].join(",")
   const reachedMax = maxItems !== undefined && items.length >= maxItems
 
+
   useEffect(() => {
     const idx = errorIndexes?.[0] ?? -1
     if (items[idx] === undefined) return
     setExpanded(getKey(items[idx]))
     onExpand?.(idx)
   }, [errorSignature])
+
   const toggleRow = (index: number, key: string) => {
     if (expanded !== key) onExpand?.(index)
     setExpanded(toggleExpanded(expanded, key))
   }
+
   const handleAdd = () => {
     if (!onAdd || disabled || reachedMax) return
     setExpanded(expandedAfterAdd(getKey(onAdd())))
     onExpand?.(items.length)
   }
+
   const handleRemove = (index: number, key: string) => {
     if (!onRemove || disabled) return
     setExpanded((cur) => expandedAfterRemove(cur, key))
     onRemove(index)
   }
+
   return (
     <div className="space-y-2">
       {title ? (
@@ -114,6 +120,7 @@ export function CmsListEditor<T>({
             const rowTitle = summary.title.trim() || "Tanpa judul"
             const subtitle = summary.subtitle?.trim()
             const showSwitch = summary.active !== undefined && onToggleActive !== undefined
+            const showPill = summary.active !== undefined && !onToggleActive
 
             return (
               <li
@@ -150,7 +157,7 @@ export function CmsListEditor<T>({
                     </span>
                   </button>
 
-                  {summary.active !== undefined ? <CmsStatusPill active={summary.active} /> : null}
+                  {showPill ? <CmsStatusPill active={Boolean(summary.active)} /> : null}
 
                   {showSwitch ? (
                     <span className="inline-flex" onClick={stop}>

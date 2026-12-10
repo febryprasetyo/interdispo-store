@@ -1,3 +1,4 @@
+import { useId, useState } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import { InformationCircle } from "../../ui/admin-icons"
 import { isSafeCmsHref } from "./cms-api"
@@ -27,20 +28,70 @@ const counterColor: Record<CounterTone, string> = {
   danger: "var(--id-danger)",
 }
 
+/** Focusable hint trigger: the text shows on hover, keyboard focus or tap, and is wired through aria-describedby. */
+function CmsFieldHint({ label, hint }: { label: string; hint: ReactNode }) {
+  const tipId = useId()
+  const [hover, setHover] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const [pinned, setPinned] = useState(false)
+  const open = hover || focus || pinned
+  return (
+    <span
+      className="relative inline-flex"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      <button
+        type="button"
+        aria-label={`Bantuan: ${label}`}
+        aria-describedby={tipId}
+        aria-expanded={open}
+        onClick={(event) => {
+          event.preventDefault()
+          setPinned((cur) => !cur)
+        }}
+        onFocus={() => setFocus(true)}
+        onBlur={() => {
+          setFocus(false)
+          setPinned(false)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setHover(false)
+            setPinned(false)
+            event.currentTarget.blur()
+          }
+        }}
+        className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--id-primary)]"
+        style={{ color: "var(--id-text-muted)", backgroundColor: "transparent" }}
+      >
+        <InformationCircle className="w-3.5 h-3.5" />
+      </button>
+      <span
+        id={tipId}
+        role="tooltip"
+        hidden={!open}
+        className="absolute left-0 top-full z-30 mt-1 w-max max-w-[260px] rounded-lg px-2.5 py-1.5 text-[11px] font-normal leading-snug shadow-lg"
+        style={{
+          backgroundColor: "var(--id-surface)",
+          border: "1px solid var(--id-border)",
+          color: "var(--id-text)",
+        }}
+      >
+        {hint}
+      </span>
+    </span>
+  )
+}
+
 export function CmsFieldShell({ label, hint, error, counter, children, className }: FieldShellProps) {
-  const hintText = typeof hint === "string" ? hint : undefined
   return (
     <label className={`flex flex-col gap-1 ${className ?? ""}`}>
       <span className="flex items-center gap-1 min-w-0">
         <span className="text-[11px] font-semibold" style={{ color: "var(--id-text)" }}>
           {label}
         </span>
-        {hint ? (
-          <span title={hintText} className="inline-flex" style={{ color: "var(--id-text-muted)" }}>
-            <InformationCircle className="w-3.5 h-3.5" />
-            <span className="sr-only">{hint}</span>
-          </span>
-        ) : null}
+        {hint ? <CmsFieldHint label={label} hint={hint} /> : null}
         {counter ? (
           <span className="ml-auto text-[11px] tabular-nums" style={{ color: counterColor[counter.tone] }}>
             {counter.text}

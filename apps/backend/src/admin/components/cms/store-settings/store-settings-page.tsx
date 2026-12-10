@@ -74,7 +74,7 @@ function StoreSettingsContent() {
               })}
             </div>
 
-            {activeTab === "branding" ? (
+            <div hidden={activeTab !== "branding"}>
               <BrandingTab
                 value={s.draft.storeBrandingPolicies.branding}
                 disabled={disabled}
@@ -82,7 +82,8 @@ function StoreSettingsContent() {
                   s.updateBrandingPolicies((cur) => ({ ...cur, branding: updater(cur.branding) }))
                 }
               />
-            ) : activeTab === "navigation" ? (
+            </div>
+            <div hidden={activeTab !== "navigation"}>
               <NavigationTab
                 policies={s.draft.storeBrandingPolicies}
                 storeConfig={s.draft.storeConfig}
@@ -90,7 +91,8 @@ function StoreSettingsContent() {
                 onChangePolicies={s.updateBrandingPolicies}
                 onChangeConfig={s.updateStoreConfig}
               />
-            ) : activeTab === "businessRules" ? (
+            </div>
+            <div hidden={activeTab !== "businessRules"}>
               <BusinessRulesTab
                 value={s.draft.storeBrandingPolicies.businessRules}
                 disabled={disabled}
@@ -101,7 +103,8 @@ function StoreSettingsContent() {
                   }))
                 }
               />
-            ) : (
+            </div>
+            <div hidden={activeTab !== "policies"}>
               <PoliciesTab
                 value={s.draft.storeBrandingPolicies.policies}
                 disabled={disabled}
@@ -109,7 +112,7 @@ function StoreSettingsContent() {
                   s.updateBrandingPolicies((cur) => ({ ...cur, policies: updater(cur.policies) }))
                 }
               />
-            )}
+            </div>
 
             {s.isDirty && s.canEdit ? (
               <div

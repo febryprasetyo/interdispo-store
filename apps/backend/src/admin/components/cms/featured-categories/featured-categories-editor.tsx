@@ -67,7 +67,7 @@ export function FeaturedCategoriesEditor({ value, disabled, errorIndexes, onChan
               return {
                 title: s.title,
                 subtitle: missing ? `${s.subtitle} (kategori tidak ditemukan)` : s.subtitle,
-                active: s.active && !missing,
+                active: s.active,
                 leading: (
                   <span
                     className="flex h-7 w-7 items-center justify-center rounded-full"

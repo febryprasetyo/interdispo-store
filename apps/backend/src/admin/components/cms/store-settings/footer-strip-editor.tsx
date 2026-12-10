@@ -5,9 +5,8 @@ import type {
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { navigateAdmin } from "../../../lib/admin-navigation"
 import { SectionCard } from "../../ui"
-import { CmsImageField, CmsListEditor, CmsTextField, generateCmsId } from "../shared"
+import { CmsImageField, CmsListEditor, CmsRowThumb, CmsTextField, generateCmsId } from "../shared"
 import { badgeSummary, marketplaceSummary } from "./store-settings-summary"
-import { SummaryThumb } from "./summary-thumb"
 import { ShippingPartnersPicker } from "./shipping-partners-picker"
 
 interface Props {
@@ -70,7 +69,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
           emptyText="Belum ada marketplace."
           summarize={(item) => {
             const s = marketplaceSummary(item)
-            return { title: s.title || item.code, subtitle: s.subtitle, active: s.active, leading: <SummaryThumb url={s.imageUrl} /> }
+            return { title: s.title || item.code, subtitle: s.subtitle, active: s.active, leading: <CmsRowThumb variant="square" src={s.imageUrl} alt="" /> }
           }}
           onToggleActive={(index, next) => patchMarketplace(marketplaces[index].id, { is_active: next })}
           onMove={(from, to) => setMarketplaces(moveSnake(marketplaces, from, to))}
@@ -170,7 +169,7 @@ export function FooterStripEditor({ value, disabled, onChange }: Props) {
           emptyText="Belum ada metode pembayaran."
           summarize={(item) => {
             const s = badgeSummary(item)
-            return { title: s.title || item.code, subtitle: s.subtitle, active: s.active, leading: <SummaryThumb url={s.imageUrl} /> }
+            return { title: s.title || item.code, subtitle: s.subtitle, active: s.active, leading: <CmsRowThumb variant="square" src={s.imageUrl} alt="" /> }
           }}
           onToggleActive={(index, next) => patchPayment(payments[index].id, { is_active: next })}
           onMove={(from, to) => setPayments(moveSnake(payments, from, to))}

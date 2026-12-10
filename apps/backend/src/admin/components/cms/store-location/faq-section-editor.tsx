@@ -31,7 +31,7 @@ export function FaqSectionEditor({ value, disabled, issues, onChange }: Props) {
     set({ items: faq.items.map((it, i) => (i === index ? { ...it, ...patch } : it)) })
 
   return (
-    <SectionCard number={5} title="Pertanyaan Umum (FAQ)" subtitle="Tanya jawab di bagian bawah /lokasi-toko. Kosongkan untuk menyembunyikan bagian ini.">
+    <SectionCard title="Pertanyaan Umum (FAQ)" subtitle="Tanya jawab di bagian bawah /lokasi-toko. Kosongkan untuk menyembunyikan bagian ini.">
       <div className="flex flex-col gap-3">
         <CmsTextField label="Judul Bagian" value={faq.heading} maxLength={120} disabled={disabled} onChange={(v) => set({ heading: v })} />
         <CmsListEditor<StoreFaqItem>

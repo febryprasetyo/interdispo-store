@@ -4,6 +4,7 @@ import { showcaseSummary } from "../../../components/cms/category-showcases/cate
 import { ShowcaseItemEditor } from "../../../components/cms/category-showcases/showcase-item-editor"
 import {
   CmsListEditor,
+  CmsRowThumb,
   CmsSectionPage,
   fetchAdminCategories,
   generateCmsId,
@@ -65,11 +66,7 @@ function ShowcasesEditor({ draft, disabled, issues, update }: CmsSectionRenderAr
               title: s.title,
               subtitle: s.subtitle,
               active: s.active,
-              leading: s.imageUrl ? (
-                <img src={s.imageUrl} alt="" className="h-5 w-10 rounded-sm object-cover" />
-              ) : (
-                <span aria-hidden="true" className="block h-5 w-10 rounded-sm border border-[var(--id-border)] bg-[var(--id-surface-muted)]" />
-              ),
+              leading: <CmsRowThumb variant="wide" src={s.imageUrl} alt="" />,
             }
           }}
           onToggleActive={(index, next) => patch(index, { isActive: next })}

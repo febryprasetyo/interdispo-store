@@ -3,6 +3,7 @@ import { SectionCard } from "../../ui"
 import {
   CmsImageField,
   CmsListEditor,
+  CmsRowThumb,
   CmsTextField,
   generateCmsId,
   moveItem,
@@ -79,14 +80,7 @@ export function HeroSlideEditor({ value, disabled, errorIndexes, onChange, activ
               title: s.title,
               subtitle: s.subtitle,
               active: s.active,
-              leading: s.imageUrl ? (
-                <img src={s.imageUrl} alt={slide.imgAlt} className="h-5 w-10 rounded-sm object-cover" />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="block h-5 w-10 rounded-sm border border-[var(--id-border)] bg-[var(--id-surface-muted)]"
-                />
-              ),
+              leading: <CmsRowThumb variant="wide" src={s.imageUrl} alt={slide.imgAlt} />,
             }
           }}
           onToggleActive={(index, next) => patchSlide(index, { isActive: next })}
