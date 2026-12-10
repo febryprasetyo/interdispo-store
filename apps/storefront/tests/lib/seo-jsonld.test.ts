@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- assertions walk loosely typed JSON-LD output */
 import { describe, expect, it } from "vitest"
 import type { CmsArticleRecord, Product, StoreBrandingConfig, StoreLocationConfig } from "@interdispo/shared-types"
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld/organization"

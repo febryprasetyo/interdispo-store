@@ -20,6 +20,11 @@ vi.mock("@/context/StoreSettingsContext", () => ({
   }),
 }))
 
+// Guest shopper: the account cart sync stays off.
+vi.mock("@/context/AuthContext", () => ({
+  useAuth: () => ({ user: null }),
+}))
+
 import { CartProvider, useCart } from "@/context/CartContext"
 import { CartDrawer } from "@/components/cart/CartDrawer"
 
