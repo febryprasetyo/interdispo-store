@@ -22,7 +22,7 @@
     "@medusajs/cli": "2.18.0",
     "@medusajs/file-local": "^2.18.0",
     "@medusajs/framework": "2.18.0",
-    "@medusajs/fulfillment-manual": "^2.18.0",
+    "@medusajs/fulfillment-manual": "^2.23.2",
     "@medusajs/medusa": "^2.18.0",
     "@medusajs/notification-local": "^2.18.0",
     "@medusajs/ui": "4.2.0",
