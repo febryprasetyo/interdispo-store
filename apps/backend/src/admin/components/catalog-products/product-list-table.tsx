@@ -1,8 +1,22 @@
-import { useState } from "react"
+import { Button, Table } from "@medusajs/ui"
+import { useEffect, useMemo, useState } from "react"
 import { navigateAdmin } from "../../lib/admin-navigation"
-import { formatRupiah, getStatusToneStyle } from "../../lib/format"
-import { EditIcon, ImageFallbackIcon, TrashIcon } from "../ui"
+import { formatRupiah } from "../../lib/format"
+import {
+  AdminActionMenu,
+  type AdminActionMenuGroup,
+  AdminDataTable,
+  type AdminDataColumn,
+  AdminEmptyState,
+  AdminStatusBadge,
+  ArrowUpRightOnBox,
+  ImageFallbackIcon,
+  PencilSquare,
+  Trash,
+} from "../ui"
 import type { ProductListItem } from "./types"
+
+const PAGE_SIZE = 20
 
 function resolveImageUrl(url: string | null | undefined): string | null {
   if (!url) return null
@@ -36,7 +50,10 @@ function getProductPriceLabel(product: ProductListItem): string {
     )
     if (idr && typeof idr.amount === "number") {
       prices.push(idr.amount)
-    } else if (variant.prices?.[0] && typeof variant.prices[0].amount === "number") {
+    } else if (
+      variant.prices?.[0] &&
+      typeof variant.prices[0].amount === "number"
+    ) {
       prices.push(variant.prices[0].amount)
     } else if (variant.metadata && typeof variant.metadata.price === "number") {
       prices.push(variant.metadata.price)
@@ -57,290 +74,348 @@ function getPrimarySku(product: ProductListItem): string {
   return firstSku ? firstSku.trim() : "—"
 }
 
-function getCategoryLabel(product: ProductListItem): string {
-  if (product.categories && product.categories.length > 0 && product.categories[0]?.name) {
-    return product.categories[0].name
-  }
+function getCategoryNames(product: ProductListItem): string[] {
+  const names = (product.categories || [])
+    .map((c) => c.name?.trim())
+    .filter((name): name is string => Boolean(name))
+  if (names.length > 0) return names
   const metaCat = product.metadata?.category_name
-  if (typeof metaCat === "string" && metaCat.trim()) return metaCat.trim()
-  return "Tanpa Kategori"
+  if (typeof metaCat === "string" && metaCat.trim()) return [metaCat.trim()]
+  return []
 }
 
 export interface ProductListTableProps {
   products: ProductListItem[]
   totalCount: number
   loading: boolean
+  hasActiveFilter?: boolean
+  onResetFilters?: () => void
   onDelete: (product: ProductListItem) => void
 }
 
 /**
- * Product catalog table displaying thumbnails, SKU/AKD-AKL badges, categories, IDR pricing, and actions.
+ * UI Kit v2 product catalog data table with thumbnails, SKU/AKD-AKL badges,
+ * categories, IDR price range, status badge, quick edit, overflow action menu, and pagination.
  */
 export function ProductListTable({
   products,
   totalCount,
   loading,
+  hasActiveFilter = false,
+  onResetFilters,
   onDelete,
 }: ProductListTableProps) {
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({})
+  const [pageIndex, setPageIndex] = useState(0)
 
-  return (
-    <div
-      className="rounded-xl border shadow-sm overflow-hidden"
-      style={{
-        backgroundColor: "var(--id-surface)",
-        borderColor: "var(--id-border)",
-      }}
-    >
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr
-              className="border-b text-[11px] font-bold uppercase tracking-wider"
+  const pageCount = Math.max(1, Math.ceil(products.length / PAGE_SIZE))
+  const safePageIndex = Math.min(pageIndex, pageCount - 1)
+
+  useEffect(() => {
+    setPageIndex(0)
+  }, [products.length])
+
+  const paginatedProducts = useMemo(() => {
+    const start = safePageIndex * PAGE_SIZE
+    return products.slice(start, start + PAGE_SIZE)
+  }, [products, safePageIndex])
+
+  const columns: AdminDataColumn<ProductListItem>[] = useMemo(
+    () => [
+      {
+        key: "thumbnail",
+        header: "Foto",
+        width: 68,
+        render: (product) => {
+          const thumb = getProductThumbnail(product)
+          return (
+            <div
+              className="w-10 h-10 rounded-lg border overflow-hidden flex items-center justify-center shrink-0"
               style={{
-                backgroundColor: "var(--id-table-head)",
+                backgroundColor: "var(--id-surface-subtle)",
                 borderColor: "var(--id-border)",
                 color: "var(--id-text-muted)",
               }}
             >
-              <th className="py-3 px-4 w-16">Foto</th>
-              <th className="py-3 px-4 min-w-[240px]">Produk</th>
-              <th className="py-3 px-4 min-w-[180px]">SKU &amp; Izin Edar</th>
-              <th className="py-3 px-4 min-w-[140px]">Kategori</th>
-              <th className="py-3 px-4 min-w-[130px]">Harga</th>
-              <th className="py-3 px-4 min-w-[110px]">Status</th>
-              <th className="py-3 px-4 text-right min-w-[130px]">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y" style={{ borderColor: "var(--id-border)" }}>
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={7}
-                  className="py-12 text-center text-sm font-medium"
-                  style={{ color: "var(--id-text-muted)" }}
-                >
-                  Memuat daftar produk...
-                </td>
-              </tr>
-            ) : products.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="py-12 text-center">
-                  <div
-                    className="text-sm font-semibold"
-                    style={{ color: "var(--id-heading)" }}
-                  >
-                    Tidak ada produk yang cocok
-                  </div>
-                  <p
-                    className="text-xs mt-1"
+              {thumb && !brokenImages[product.id] ? (
+                <img
+                  src={thumb}
+                  alt={product.title}
+                  className="w-full h-full object-cover"
+                  onError={() =>
+                    setBrokenImages((prev) => ({
+                      ...prev,
+                      [product.id]: true,
+                    }))
+                  }
+                />
+              ) : (
+                <ImageFallbackIcon className="w-4 h-4" />
+              )}
+            </div>
+          )
+        },
+      },
+      {
+        key: "title",
+        header: "Produk",
+        render: (product) => (
+          <div className="min-w-[200px] py-1">
+            <div
+              className="text-sm font-semibold leading-snug"
+              style={{ color: "var(--id-heading)" }}
+            >
+              {product.title}
+            </div>
+            {product.subtitle ? (
+              <div
+                className="text-xs mt-0.5 line-clamp-1"
+                style={{ color: "var(--id-text-muted)" }}
+              >
+                {product.subtitle}
+              </div>
+            ) : product.handle ? (
+              <div
+                className="text-[11px] font-mono mt-0.5"
+                style={{ color: "var(--id-text-muted)" }}
+              >
+                /{product.handle}
+              </div>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        key: "sku_nie",
+        header: "SKU & Izin Edar",
+        render: (product) => {
+          const sku = getPrimarySku(product)
+          const variantCount = (product.variants || []).length
+          const nie = String(product.metadata?.nie_akd_akl || "").trim()
+          return (
+            <div className="flex flex-col gap-1 items-start py-1">
+              <span
+                className="font-mono text-xs font-semibold"
+                style={{ color: "var(--id-text)" }}
+              >
+                {sku}
+                {variantCount > 1 ? (
+                  <span
+                    className="ml-1.5 text-[11px] font-sans font-normal"
                     style={{ color: "var(--id-text-muted)" }}
                   >
-                    Coba ubah kata kunci pencarian atau tambahkan produk baru.
-                  </p>
-                </td>
-              </tr>
+                    (+{variantCount - 1} varian)
+                  </span>
+                ) : null}
+              </span>
+              {nie ? (
+                <AdminStatusBadge
+                  tone="success"
+                  label={nie}
+                  className="font-mono"
+                />
+              ) : (
+                <span
+                  className="text-[11px]"
+                  style={{ color: "var(--id-text-muted)" }}
+                >
+                  Belum ada AKD/AKL
+                </span>
+              )}
+            </div>
+          )
+        },
+      },
+      {
+        key: "categories",
+        header: "Kategori",
+        render: (product) => {
+          const categoryNames = getCategoryNames(product)
+          if (categoryNames.length === 0) {
+            return (
+              <span
+                className="text-xs"
+                style={{ color: "var(--id-text-muted)" }}
+              >
+                Tanpa Kategori
+              </span>
+            )
+          }
+          return (
+            <div className="flex flex-wrap gap-1 py-1">
+              {categoryNames.slice(0, 2).map((name) => (
+                <AdminStatusBadge key={name} tone="info" label={name} />
+              ))}
+              {categoryNames.length > 2 ? (
+                <AdminStatusBadge
+                  tone="neutral"
+                  label={`+${categoryNames.length - 2}`}
+                />
+              ) : null}
+            </div>
+          )
+        },
+      },
+      {
+        key: "price",
+        header: "Harga",
+        align: "right",
+        mono: true,
+        render: (product) => (
+          <span
+            className="font-mono text-xs font-semibold whitespace-nowrap"
+            style={{ color: "var(--id-text)" }}
+          >
+            {getProductPriceLabel(product)}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        header: "Status",
+        render: (product) => {
+          const isPublished =
+            (product.status || "").toLowerCase() === "published"
+          return (
+            <AdminStatusBadge
+              tone={isPublished ? "success" : "neutral"}
+              label={isPublished ? "Aktif" : "Draft"}
+            />
+          )
+        },
+      },
+      {
+        key: "actions",
+        header: "Aksi",
+        align: "right",
+        width: 136,
+        render: (product) => {
+          const editPath = `/app/catalog-products/${encodeURIComponent(product.id)}`
+          const advancedPath = `/app/products/${encodeURIComponent(product.id)}`
+          const groups: AdminActionMenuGroup[] = [
+            {
+              actions: [
+                {
+                  label: "Edit Produk",
+                  icon: <PencilSquare className="w-4 h-4" />,
+                  onClick: () => navigateAdmin(editPath),
+                },
+                {
+                  label: "Buka Tampilan Lanjutan",
+                  icon: <ArrowUpRightOnBox className="w-4 h-4" />,
+                  onClick: () => navigateAdmin(advancedPath),
+                },
+              ],
+            },
+            {
+              actions: [
+                {
+                  label: "Hapus Produk",
+                  icon: <Trash className="w-4 h-4" />,
+                  danger: true,
+                  onClick: () => onDelete(product),
+                },
+              ],
+            },
+          ]
+
+          return (
+            <div className="inline-flex items-center justify-end gap-1.5">
+              <Button
+                type="button"
+                variant="secondary"
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  navigateAdmin(editPath)
+                }}
+              >
+                <PencilSquare className="w-3.5 h-3.5" />
+                Edit
+              </Button>
+              <AdminActionMenu
+                ariaLabel={`Aksi untuk ${product.title}`}
+                groups={groups}
+              />
+            </div>
+          )
+        },
+      },
+    ],
+    [brokenImages, onDelete]
+  )
+
+  return (
+    <AdminDataTable
+      columns={columns}
+      rows={paginatedProducts}
+      getRowId={(row) => row.id}
+      loading={loading}
+      onRowClick={(product) =>
+        navigateAdmin(`/app/catalog-products/${encodeURIComponent(product.id)}`)
+      }
+      empty={
+        <AdminEmptyState
+          title="Tidak ada produk yang cocok"
+          description={
+            hasActiveFilter
+              ? "Ubah kata kunci pencarian, filter status, atau kategori untuk melihat produk lainnya."
+              : "Mulai tambahkan produk medis pertama ke katalog Interdispo."
+          }
+          action={
+            hasActiveFilter && onResetFilters ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="small"
+                onClick={onResetFilters}
+              >
+                Reset Filter
+              </Button>
             ) : (
-              products.map((product) => {
-                const thumb = getProductThumbnail(product)
-                const sku = getPrimarySku(product)
-                const nie = String(product.metadata?.nie_akd_akl || "").trim()
-                const categoryName = getCategoryLabel(product)
-                const priceLabel = getProductPriceLabel(product)
-                const isPublished =
-                  (product.status || "").toLowerCase() === "published"
-                const variantCount = (product.variants || []).length
-
-                return (
-                  <tr
-                    key={product.id}
-                    className="transition-colors hover:bg-slate-500/5"
-                    style={{ borderColor: "var(--id-border)" }}
-                  >
-                    {/* Thumbnail */}
-                    <td className="py-3 px-4">
-                      <div
-                        className="w-11 h-11 rounded-lg border overflow-hidden flex items-center justify-center shrink-0"
-                        style={{
-                          backgroundColor: "var(--id-surface-subtle)",
-                          borderColor: "var(--id-border)",
-                          color: "var(--id-text-muted)",
-                        }}
-                      >
-                        {thumb && !brokenImages[product.id] ? (
-                          <img
-                            src={thumb}
-                            alt={product.title}
-                            className="w-full h-full object-cover"
-                            onError={() =>
-                              setBrokenImages((prev) => ({
-                                ...prev,
-                                [product.id]: true,
-                              }))
-                            }
-                          />
-                        ) : (
-                          <ImageFallbackIcon className="w-5 h-5" />
-                        )}
-                      </div>
-                    </td>
-
-                    {/* Title & Subtitle */}
-                    <td className="py-3 px-4">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigateAdmin(`/app/catalog-products/${product.id}`)
-                        }
-                        className="text-left group cursor-pointer"
-                      >
-                        <div
-                          className="text-sm font-bold group-hover:underline leading-snug"
-                          style={{ color: "var(--id-heading)" }}
-                        >
-                          {product.title}
-                        </div>
-                        {product.subtitle ? (
-                          <div
-                            className="text-xs mt-0.5 line-clamp-1"
-                            style={{ color: "var(--id-text-muted)" }}
-                          >
-                            {product.subtitle}
-                          </div>
-                        ) : product.handle ? (
-                          <div
-                            className="text-[11px] font-mono mt-0.5"
-                            style={{ color: "var(--id-text-muted)" }}
-                          >
-                            /{product.handle}
-                          </div>
-                        ) : null}
-                      </button>
-                    </td>
-
-                    {/* SKU & Izin Edar */}
-                    <td className="py-3 px-4">
-                      <div className="flex flex-col gap-1 items-start">
-                        <span
-                          className="font-mono text-xs font-semibold"
-                          style={{ color: "var(--id-text)" }}
-                        >
-                          {sku}
-                          {variantCount > 1 ? (
-                            <span
-                              className="ml-1.5 text-[10px] font-sans font-medium"
-                              style={{ color: "var(--id-text-muted)" }}
-                            >
-                              (+{variantCount - 1} varian)
-                            </span>
-                          ) : null}
-                        </span>
-                        {nie ? (
-                          <span
-                            className="inline-flex items-center px-2 py-0.5 rounded font-mono text-[10px] font-bold"
-                            style={getStatusToneStyle("success")}
-                          >
-                            {nie}
-                          </span>
-                        ) : (
-                          <span
-                            className="text-[11px]"
-                            style={{ color: "var(--id-text-muted)" }}
-                          >
-                            Belum ada AKD/AKL
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* Category */}
-                    <td className="py-3 px-4">
-                      <span
-                        className="text-xs font-medium"
-                        style={{ color: "var(--id-text)" }}
-                      >
-                        {categoryName}
-                      </span>
-                    </td>
-
-                    {/* Price */}
-                    <td className="py-3 px-4">
-                      <span
-                        className="font-mono text-xs font-bold whitespace-nowrap"
-                        style={{ color: "var(--id-text)" }}
-                      >
-                        {priceLabel}
-                      </span>
-                    </td>
-
-                    {/* Status */}
-                    <td className="py-3 px-4">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] ${
-                          isPublished ? "font-bold" : "font-semibold"
-                        }`}
-                        style={getStatusToneStyle(
-                          isPublished ? "success" : "neutral"
-                        )}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            isPublished ? "bg-teal-500" : "bg-slate-400"
-                          }`}
-                        />
-                        {isPublished ? "Aktif" : "Draft"}
-                      </span>
-                    </td>
-
-                    {/* Actions */}
-                    <td className="py-3 px-4 text-right">
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigateAdmin(`/app/catalog-products/${product.id}`)
-                          }
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors hover:opacity-85 cursor-pointer"
-                          style={{
-                            backgroundColor: "var(--id-tint)",
-                            borderColor: "var(--id-badge-blue-border)",
-                            color: "var(--id-primary)",
-                          }}
-                        >
-                          <EditIcon className="w-3.5 h-3.5" />
-                          Ubah
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDelete(product)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-                          style={{ borderColor: "var(--id-border)" }}
-                        >
-                          <TrashIcon className="w-3.5 h-3.5" />
-                          Hapus
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div
-        className="px-4 py-3 border-t text-xs flex items-center justify-between"
-        style={{
-          borderColor: "var(--id-border)",
-          color: "var(--id-text-muted)",
-        }}
-      >
-        <span>
-          Menampilkan <strong style={{ color: "var(--id-text)" }}>{products.length}</strong>{" "}
-          dari <strong style={{ color: "var(--id-text)" }}>{totalCount}</strong> produk
-        </span>
-      </div>
-    </div>
+              <Button
+                type="button"
+                variant="primary"
+                size="small"
+                onClick={() => navigateAdmin("/app/catalog-products/new")}
+              >
+                Tambah Produk
+              </Button>
+            )
+          }
+        />
+      }
+      footer={
+        products.length > 0 ? (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-xs" style={{ color: "var(--id-text-muted)" }}>
+              Total katalog:{" "}
+              <strong style={{ color: "var(--id-text)" }}>{totalCount}</strong>{" "}
+              produk
+            </span>
+            <Table.Pagination
+              className="px-0 py-0"
+              count={products.length}
+              pageSize={PAGE_SIZE}
+              pageIndex={safePageIndex}
+              pageCount={pageCount}
+              canPreviousPage={safePageIndex > 0 && !loading}
+              canNextPage={safePageIndex < pageCount - 1 && !loading}
+              previousPage={() => setPageIndex((p) => Math.max(0, p - 1))}
+              nextPage={() =>
+                setPageIndex((p) => Math.min(pageCount - 1, p + 1))
+              }
+              translations={{
+                of: "dari",
+                results: "produk",
+                pages: "halaman",
+                prev: "Sebelumnya",
+                next: "Berikutnya",
+              }}
+            />
+          </div>
+        ) : null
+      }
+    />
   )
 }

@@ -1,14 +1,39 @@
-import { formatDateId, getStatusToneStyle, isDateExpired } from "../../lib/format"
-import { MagnifyingGlass, PencilSquare, Trash } from "../ui"
+import { Button, Table } from "@medusajs/ui"
+import { useMemo } from "react"
+import { formatDateId, isDateExpired } from "../../lib/format"
+import {
+  AdminActionMenu,
+  AdminDataTable,
+  AdminEmptyState,
+  AdminFilterToolbar,
+  AdminPanel,
+  AdminSegmentedControl,
+  AdminStatusBadge,
+  DocumentText,
+  ExclamationCircle,
+  MedusaSelect,
+  PencilSquare,
+  Plus,
+  Trash,
+  type AdminDataColumn,
+  type AdminSegmentedOption,
+} from "../ui"
 import type {
   MasterAkdJenisFilter,
   MasterAkdRecord,
   MasterAkdStatusFilter,
 } from "./types"
 
+const JENIS_FILTER_OPTIONS: AdminSegmentedOption<MasterAkdJenisFilter>[] = [
+  { value: "ALL", label: "Semua" },
+  { value: "AKD", label: "AKD" },
+  { value: "AKL", label: "AKL" },
+]
+
 export interface MasterAkdTableProps {
   items: MasterAkdRecord[]
   filteredItems: MasterAkdRecord[]
+  paginatedItems: MasterAkdRecord[]
   loading: boolean
   error: string | null
   searchQuery: string
@@ -17,6 +42,12 @@ export interface MasterAkdTableProps {
   onJenisFilterChange: (value: MasterAkdJenisFilter) => void
   statusFilter: MasterAkdStatusFilter
   onStatusFilterChange: (value: MasterAkdStatusFilter) => void
+  pageIndex: number
+  pageSize: number
+  pageCount: number
+  onPageChange: (nextPage: number) => void
+  onResetFilters: () => void
+  onCreate: () => void
   onRetry: () => void
   onEdit: (item: MasterAkdRecord) => void
   onDelete: (item: MasterAkdRecord) => void
@@ -24,11 +55,12 @@ export interface MasterAkdTableProps {
 }
 
 /**
- * Search toolbar, AKD/AKL & status filters, and data table for Master Izin Edar records.
+ * UI Kit v2 filterable, paginated data table for Kemenkes RI Master Izin Edar (AKD/AKL) records.
  */
 export function MasterAkdTable({
   items,
   filteredItems,
+  paginatedItems,
   loading,
   error,
   searchQuery,
@@ -37,315 +69,256 @@ export function MasterAkdTable({
   onJenisFilterChange,
   statusFilter,
   onStatusFilterChange,
+  pageIndex,
+  pageSize,
+  pageCount,
+  onPageChange,
+  onResetFilters,
+  onCreate,
   onRetry,
   onEdit,
   onDelete,
   canManageMasterAkd = true,
 }: MasterAkdTableProps) {
-  return (
-    <div
-      className="w-full rounded-xl overflow-hidden"
-      style={{
-        backgroundColor: "var(--id-surface)",
-        border: "1px solid var(--id-border)",
-      }}
-    >
-      {/* Toolbar */}
-      <div
-        className="p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
-        style={{ borderBottom: "1px solid var(--id-border)" }}
-      >
-        <div className="relative flex-1 max-w-md">
+  const columns = useMemo<AdminDataColumn<MasterAkdRecord>[]>(
+    () => [
+      {
+        key: "nomor_izin",
+        header: "Nomor Izin Edar",
+        mono: true,
+        render: (item) => (
           <span
-            className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="font-mono text-[13px] font-semibold whitespace-nowrap"
+            style={{ color: "var(--id-heading)" }}
+          >
+            {item.nomor_izin}
+          </span>
+        ),
+      },
+      {
+        key: "jenis",
+        header: "Jenis",
+        width: 96,
+        render: (item) => (
+          <AdminStatusBadge
+            tone={item.jenis === "AKD" ? "success" : "info"}
+            label={item.jenis}
+          />
+        ),
+      },
+      {
+        key: "nama_produk",
+        header: "Nama Produk Sesuai Izin",
+        render: (item) => (
+          <div
+            className="text-sm font-medium max-w-xl"
+            style={{ color: "var(--id-text)" }}
+          >
+            {item.nama_produk}
+          </div>
+        ),
+      },
+      {
+        key: "masa_berlaku",
+        header: "Masa Berlaku",
+        render: (item) => {
+          const expired = isDateExpired(item.masa_berlaku)
+          return (
+            <div className="inline-flex items-center gap-2 whitespace-nowrap text-sm">
+              <span
+                style={{
+                  color: expired ? "var(--id-danger, #ef4444)" : "var(--id-text-muted)",
+                  fontWeight: expired ? 600 : 400,
+                }}
+              >
+                {formatDateId(item.masa_berlaku)}
+              </span>
+              {expired ? (
+                <AdminStatusBadge tone="danger" label="Kedaluwarsa" />
+              ) : null}
+            </div>
+          )
+        },
+      },
+      {
+        key: "status",
+        header: "Status",
+        width: 112,
+        render: (item) => (
+          <AdminStatusBadge
+            tone={item.is_active ? "success" : "neutral"}
+            label={item.is_active ? "Aktif" : "Nonaktif"}
+          />
+        ),
+      },
+      {
+        key: "actions",
+        header: "Aksi",
+        align: "right",
+        width: 72,
+        render: (item) => (
+          <div className="flex justify-end">
+            <AdminActionMenu
+              ariaLabel={`Aksi untuk ${item.nomor_izin}`}
+              disabled={!canManageMasterAkd}
+              groups={[
+                {
+                  actions: [
+                    {
+                      label: "Ubah Izin Edar",
+                      icon: <PencilSquare className="w-4 h-4" />,
+                      disabled: !canManageMasterAkd,
+                      onClick: () => onEdit(item),
+                    },
+                  ],
+                },
+                {
+                  actions: [
+                    {
+                      label: "Hapus Izin Edar",
+                      icon: <Trash className="w-4 h-4" />,
+                      danger: true,
+                      disabled: !canManageMasterAkd,
+                      onClick: () => onDelete(item),
+                    },
+                  ],
+                },
+              ]}
+            />
+          </div>
+        ),
+      },
+    ],
+    [canManageMasterAkd, onEdit, onDelete]
+  )
+
+  const hasActiveFilter =
+    Boolean(searchQuery.trim()) || jenisFilter !== "ALL" || statusFilter !== "ALL"
+
+  return (
+    <AdminPanel padding="flush">
+      <AdminFilterToolbar
+        search={{
+          value: searchQuery,
+          onChange: onSearchChange,
+          placeholder: "Cari nomor izin atau nama produk...",
+        }}
+        filters={
+          <>
+            <AdminSegmentedControl
+              label="Filter jenis izin edar"
+              options={JENIS_FILTER_OPTIONS}
+              value={jenisFilter}
+              onChange={onJenisFilterChange}
+            />
+            <div className="w-40">
+              <MedusaSelect
+                size="small"
+                value={statusFilter}
+                onValueChange={(value) =>
+                  onStatusFilterChange(value as MasterAkdStatusFilter)
+                }
+              >
+                <MedusaSelect.Trigger aria-label="Filter status izin edar">
+                  <MedusaSelect.Value placeholder="Semua Status" />
+                </MedusaSelect.Trigger>
+                <MedusaSelect.Content>
+                  <MedusaSelect.Item value="ALL">Semua Status</MedusaSelect.Item>
+                  <MedusaSelect.Item value="ACTIVE">Aktif Saja</MedusaSelect.Item>
+                  <MedusaSelect.Item value="INACTIVE">Nonaktif Saja</MedusaSelect.Item>
+                </MedusaSelect.Content>
+              </MedusaSelect>
+            </div>
+          </>
+        }
+        actions={
+          <span
+            className="text-xs font-medium"
             style={{ color: "var(--id-text-muted)" }}
           >
-            <MagnifyingGlass className="w-4 h-4" />
-          </span>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cari nomor izin atau nama produk..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg text-sm outline-none"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text)",
-            }}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            className="inline-flex rounded-lg p-1"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-            }}
-          >
-            {(["ALL", "AKD", "AKL"] as const).map((tab) => {
-              const active = jenisFilter === tab
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => onJenisFilterChange(tab)}
-                  className="px-3 py-1 rounded-md text-xs font-semibold cursor-pointer transition-colors"
-                  style={{
-                    backgroundColor: active ? "var(--id-primary)" : "transparent",
-                    color: active ? "#ffffff" : "var(--id-text-muted)",
-                  }}
-                >
-                  {tab === "ALL" ? "Semua" : tab}
-                </button>
-              )
-            })}
-          </div>
-
-          <select
-            value={statusFilter}
-            onChange={(e) =>
-              onStatusFilterChange(e.target.value as MasterAkdStatusFilter)
-            }
-            aria-label="Filter status izin edar"
-            className="px-3 py-2 rounded-lg text-xs font-medium outline-none cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text)",
-            }}
-          >
-            <option value="ALL">Semua Status</option>
-            <option value="ACTIVE">Aktif Saja</option>
-            <option value="INACTIVE">Nonaktif Saja</option>
-          </select>
-
-          <span className="text-xs font-medium" style={{ color: "var(--id-text-muted)" }}>
             Menampilkan {filteredItems.length} dari {items.length} data
           </span>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Error State */}
       {error ? (
         <div
-          className="m-4 p-4 rounded-lg text-sm flex items-center justify-between gap-3"
+          className="m-4 px-4 py-3 rounded-lg text-sm flex items-center justify-between gap-3"
           style={{
             backgroundColor: "rgba(239, 68, 68, 0.1)",
             border: "1px solid rgba(239, 68, 68, 0.3)",
-            color: "#ef4444",
+            color: "var(--id-danger, #ef4444)",
           }}
         >
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-surface)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text)",
-            }}
-          >
+          <div className="flex items-center gap-2 min-w-0">
+            <ExclamationCircle className="w-4 h-4 shrink-0" />
+            <span className="truncate">{error}</span>
+          </div>
+          <Button variant="secondary" size="small" onClick={onRetry}>
             Coba Lagi
-          </button>
+          </Button>
         </div>
       ) : null}
 
-      {/* Table */}
-      <div className="w-full overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr
-              style={{
-                backgroundColor: "var(--id-table-head)",
-                borderBottom: "1px solid var(--id-border)",
+      <AdminDataTable
+        columns={columns}
+        rows={paginatedItems}
+        getRowId={(row) => row.id}
+        loading={loading}
+        onRowClick={canManageMasterAkd ? onEdit : undefined}
+        empty={
+          items.length === 0 ? (
+            <AdminEmptyState
+              icon={<DocumentText className="w-6 h-6" />}
+              title="Belum ada data nomor izin edar"
+              description="Tambahkan nomor izin edar Kemenkes RI (AKD/AKL) sebagai referensi terpusat katalog produk."
+              action={
+                canManageMasterAkd ? (
+                  <Button size="small" onClick={onCreate}>
+                    <Plus className="w-4 h-4" />
+                    Tambah Nomor Izin
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <AdminEmptyState
+              icon={<DocumentText className="w-6 h-6" />}
+              title="Tidak ada izin edar yang sesuai"
+              description="Ubah kata kunci pencarian atau reset filter jenis dan status untuk melihat data lainnya."
+              action={
+                hasActiveFilter ? (
+                  <Button variant="secondary" size="small" onClick={onResetFilters}>
+                    Reset Filter
+                  </Button>
+                ) : undefined
+              }
+            />
+          )
+        }
+        footer={
+          filteredItems.length > 0 ? (
+            <Table.Pagination
+              className="px-0 py-0"
+              count={filteredItems.length}
+              pageSize={pageSize}
+              pageIndex={pageIndex}
+              pageCount={pageCount}
+              canPreviousPage={pageIndex > 0 && !loading}
+              canNextPage={pageIndex + 1 < pageCount && !loading}
+              previousPage={() => onPageChange(Math.max(0, pageIndex - 1))}
+              nextPage={() => onPageChange(Math.min(pageCount - 1, pageIndex + 1))}
+              translations={{
+                of: "dari",
+                results: "izin edar",
+                pages: "halaman",
+                prev: "Sebelumnya",
+                next: "Berikutnya",
               }}
-            >
-              <th
-                className="px-4 py-3 text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "var(--id-text-muted)" }}
-              >
-                Nomor Izin Edar
-              </th>
-              <th
-                className="px-4 py-3 text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "var(--id-text-muted)" }}
-              >
-                Jenis
-              </th>
-              <th
-                className="px-4 py-3 text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "var(--id-text-muted)" }}
-              >
-                Nama Produk Sesuai Izin
-              </th>
-              <th
-                className="px-4 py-3 text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "var(--id-text-muted)" }}
-              >
-                Masa Berlaku
-              </th>
-              <th
-                className="px-4 py-3 text-xs font-semibold uppercase tracking-wider"
-                style={{ color: "var(--id-text-muted)" }}
-              >
-                Status
-              </th>
-              <th
-                className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-right"
-                style={{ color: "var(--id-text-muted)" }}
-              >
-                Aksi
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-12 text-center text-sm"
-                  style={{ color: "var(--id-text-muted)" }}
-                >
-                  Memuat daftar nomor izin edar...
-                </td>
-              </tr>
-            ) : filteredItems.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="px-4 py-12 text-center text-sm"
-                  style={{ color: "var(--id-text-muted)" }}
-                >
-                  {items.length === 0
-                    ? "Belum ada data nomor izin edar. Klik 'Tambah Nomor Izin' untuk menambahkan."
-                    : "Tidak ada data izin edar yang sesuai dengan pencarian atau filter Anda."}
-                </td>
-              </tr>
-            ) : (
-              filteredItems.map((item) => {
-                const expired = isDateExpired(item.masa_berlaku)
-                return (
-                  <tr
-                    key={item.id}
-                    style={{ borderBottom: "1px solid var(--id-border)" }}
-                  >
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span
-                        className="font-mono text-sm font-semibold"
-                        style={{ color: "var(--id-heading)" }}
-                      >
-                        {item.nomor_izin}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span
-                        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                        style={getStatusToneStyle(
-                          item.jenis === "AKD" ? "success" : "info"
-                        )}
-                      >
-                        {item.jenis}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div
-                        className="text-sm font-medium max-w-xl"
-                        style={{ color: "var(--id-text)" }}
-                      >
-                        {item.nama_produk}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-sm">
-                      <span
-                        style={{
-                          color: expired ? "#ef4444" : "var(--id-text-muted)",
-                          fontWeight: expired ? 600 : 400,
-                        }}
-                      >
-                        {formatDateId(item.masa_berlaku)}
-                      </span>
-                      {expired ? (
-                        <span
-                          className="ml-2 text-xs px-1.5 py-0.5 rounded font-semibold"
-                          style={{
-                            backgroundColor: "rgba(239, 68, 68, 0.12)",
-                            color: "#ef4444",
-                          }}
-                        >
-                          Kedaluwarsa
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span
-                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold"
-                        style={getStatusToneStyle(
-                          item.is_active ? "success" : "neutral"
-                        )}
-                      >
-                        <span
-                          className="w-1.5 h-1.5 rounded-full"
-                          style={{
-                            backgroundColor: item.is_active
-                              ? "var(--id-teal)"
-                              : "var(--id-text-muted)",
-                          }}
-                        />
-                        {item.is_active ? "Aktif" : "Nonaktif"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                      <div className="inline-flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={!canManageMasterAkd}
-                          title={
-                            !canManageMasterAkd
-                              ? "Perlu izin “Kelola Master Izin Edar AKD/AKL”"
-                              : undefined
-                          }
-                          onClick={() => onEdit(item)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                          style={{
-                            backgroundColor: "var(--id-surface-subtle)",
-                            border: "1px solid var(--id-border)",
-                            color: "var(--id-text)",
-                          }}
-                        >
-                          <PencilSquare className="w-3.5 h-3.5" />
-                          Ubah
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!canManageMasterAkd}
-                          title={
-                            !canManageMasterAkd
-                              ? "Perlu izin “Kelola Master Izin Edar AKD/AKL”"
-                              : undefined
-                          }
-                          onClick={() => onDelete(item)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                          style={{
-                            backgroundColor: "rgba(239, 68, 68, 0.08)",
-                            border: "1px solid rgba(239, 68, 68, 0.25)",
-                            color: "#ef4444",
-                          }}
-                        >
-                          <Trash className="w-3.5 h-3.5" />
-                          Hapus
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+            />
+          ) : null
+        }
+      />
+    </AdminPanel>
   )
 }

@@ -55,9 +55,8 @@ export const NAV_GROUPS: NavGroup[] = [
     defaultOpen: false,
     items: [
       { label: "Semua Produk", href: "/app/catalog-products", requiredPermission: "module.products" },
-      { label: "Kategori Produk", href: "/app/categories", requiredPermission: "module.products" },
-      { label: "Koleksi Produk", href: "/app/collections", requiredPermission: "module.products" },
-      { label: "Varian & Opsi Produk", href: "/app/product-options", requiredPermission: "module.products" },
+      { label: "Kategori & Koleksi", href: "/app/interdispo-categories", requiredPermission: "module.products" },
+      { label: "Varian & Opsi", href: "/app/product-options", requiredPermission: "module.products" },
       { label: "Master Izin Edar", href: "/app/master-akd", requiredPermission: "module.products" },
     ],
   },

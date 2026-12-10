@@ -1,5 +1,19 @@
-import { RefreshIcon, SearchIcon } from "../ui"
+import { Button } from "@medusajs/ui"
+import {
+  AdminFilterToolbar,
+  AdminSegmentedControl,
+  type AdminSegmentedOption,
+  ArrowPath,
+  MedusaSelect,
+} from "../ui"
 import type { ProductCategory, ProductStatusFilter } from "./types"
+
+const PRODUCT_STATUS_OPTIONS: AdminSegmentedOption<ProductStatusFilter>[] = [
+  { value: "all", label: "Semua" },
+  { value: "published", label: "Aktif" },
+  { value: "draft", label: "Draft" },
+  { value: "with_akd", label: "Dengan Izin Edar" },
+]
 
 export interface ProductFilterBarProps {
   searchQuery: string
@@ -9,11 +23,12 @@ export interface ProductFilterBarProps {
   statusFilter: ProductStatusFilter
   onStatusFilterChange: (value: ProductStatusFilter) => void
   categories: ProductCategory[]
+  loading?: boolean
   onRefresh: () => void
 }
 
 /**
- * Search input, category/status filters, and refresh control for the catalog products list.
+ * UI Kit v2 filter toolbar for the catalog products list: search, segmented status, category select, and refresh.
  */
 export function ProductFilterBar({
   searchQuery,
@@ -23,89 +38,57 @@ export function ProductFilterBar({
   statusFilter,
   onStatusFilterChange,
   categories,
+  loading = false,
   onRefresh,
 }: ProductFilterBarProps) {
   return (
-    <div
-      className="rounded-xl border p-4 shadow-sm flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between"
-      style={{
-        backgroundColor: "var(--id-surface)",
-        borderColor: "var(--id-border)",
+    <AdminFilterToolbar
+      search={{
+        value: searchQuery,
+        onChange: onSearchChange,
+        placeholder: "Cari nama produk, SKU, atau nomor AKD/AKL...",
       }}
-    >
-      <div className="relative flex-1 min-w-0">
-        <span
-          className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ color: "var(--id-text-muted)" }}
-        >
-          <SearchIcon className="w-4 h-4" />
-        </span>
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Cari nama produk, SKU, atau nomor AKD/AKL..."
-          className="w-full rounded-lg border pl-9 pr-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500/30"
-          style={{
-            backgroundColor: "var(--id-surface-subtle)",
-            borderColor: "var(--id-border)",
-            color: "var(--id-text)",
-          }}
-        />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2.5">
-        <select
-          value={categoryFilter}
-          onChange={(e) => onCategoryFilterChange(e.target.value)}
-          aria-label="Filter kategori produk"
-          className="rounded-lg border px-3 py-2 text-xs font-semibold outline-none cursor-pointer"
-          style={{
-            backgroundColor: "var(--id-surface-subtle)",
-            borderColor: "var(--id-border)",
-            color: "var(--id-text)",
-          }}
-        >
-          <option value="all">Semua Kategori</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={statusFilter}
-          onChange={(e) =>
-            onStatusFilterChange(e.target.value as ProductStatusFilter)
-          }
-          aria-label="Filter status produk"
-          className="rounded-lg border px-3 py-2 text-xs font-semibold outline-none cursor-pointer"
-          style={{
-            backgroundColor: "var(--id-surface-subtle)",
-            borderColor: "var(--id-border)",
-            color: "var(--id-text)",
-          }}
-        >
-          <option value="all">Semua Status</option>
-          <option value="published">Aktif</option>
-          <option value="draft">Draf</option>
-        </select>
-
-        <button
+      filters={
+        <>
+          <AdminSegmentedControl
+            label="Filter status produk"
+            options={PRODUCT_STATUS_OPTIONS}
+            value={statusFilter}
+            onChange={onStatusFilterChange}
+          />
+          <div className="w-48">
+            <MedusaSelect
+              size="small"
+              value={categoryFilter}
+              onValueChange={onCategoryFilterChange}
+            >
+              <MedusaSelect.Trigger aria-label="Filter kategori produk">
+                <MedusaSelect.Value placeholder="Semua Kategori" />
+              </MedusaSelect.Trigger>
+              <MedusaSelect.Content>
+                <MedusaSelect.Item value="all">Semua Kategori</MedusaSelect.Item>
+                {categories.map((cat) => (
+                  <MedusaSelect.Item key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </MedusaSelect.Item>
+                ))}
+              </MedusaSelect.Content>
+            </MedusaSelect>
+          </div>
+        </>
+      }
+      actions={
+        <Button
           type="button"
+          variant="secondary"
+          size="small"
+          disabled={loading}
           onClick={onRefresh}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-colors hover:opacity-85 cursor-pointer"
-          style={{
-            backgroundColor: "var(--id-surface-subtle)",
-            borderColor: "var(--id-border)",
-            color: "var(--id-text)",
-          }}
         >
-          <RefreshIcon className="w-3.5 h-3.5" />
+          <ArrowPath className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           Muat ulang
-        </button>
-      </div>
-    </div>
+        </Button>
+      }
+    />
   )
 }

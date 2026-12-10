@@ -1,6 +1,7 @@
+import { Button } from "@medusajs/ui"
 import type { Dispatch, FormEvent, SetStateAction } from "react"
 import { useId } from "react"
-import { AdminModal, ExclamationCircle } from "../ui"
+import { AdminModal, ExclamationCircle, ToggleSwitch } from "../ui"
 import type { MasterAkdFormState, MasterAkdRecord } from "./types"
 
 export interface MasterAkdFormModalProps {
@@ -41,35 +42,28 @@ export function MasterAkdFormModal({
       subtitle="Masukkan informasi registrasi Kemenkes RI (AKD / AKL) yang valid."
       footer={
         <>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="small"
             onClick={onClose}
             disabled={saving}
-            className="px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-60"
-            style={{
-              backgroundColor: "var(--id-surface-subtle)",
-              border: "1px solid var(--id-border)",
-              color: "var(--id-text)",
-            }}
           >
             Batal
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             form={formId}
+            size="small"
             disabled={saving}
-            className="px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-70"
-            style={{
-              backgroundColor: "var(--id-primary)",
-              color: "#ffffff",
-            }}
+            isLoading={saving}
           >
             {saving
               ? "Menyimpan..."
               : editingItem
                 ? "Simpan Perubahan"
                 : "Simpan Nomor Izin"}
-          </button>
+          </Button>
         </>
       }
     >
@@ -84,7 +78,7 @@ export function MasterAkdFormModal({
             style={{
               backgroundColor: "rgba(239, 68, 68, 0.1)",
               border: "1px solid rgba(239, 68, 68, 0.3)",
-              color: "#ef4444",
+              color: "var(--id-danger, #ef4444)",
             }}
           >
             <ExclamationCircle className="w-4 h-4 shrink-0" />
@@ -98,7 +92,7 @@ export function MasterAkdFormModal({
             className="text-xs font-semibold"
             style={{ color: "var(--id-heading)" }}
           >
-            Nomor Izin Edar <span style={{ color: "#ef4444" }}>*</span>
+            Nomor Izin Edar <span style={{ color: "var(--id-danger, #ef4444)" }}>*</span>
           </label>
           <input
             id="akd-nomor-izin"
@@ -123,7 +117,7 @@ export function MasterAkdFormModal({
               className="text-xs font-semibold"
               style={{ color: "var(--id-heading)" }}
             >
-              Jenis Izin <span style={{ color: "#ef4444" }}>*</span>
+              Jenis Izin <span style={{ color: "var(--id-danger, #ef4444)" }}>*</span>
             </label>
             <select
               id="akd-jenis"
@@ -177,7 +171,8 @@ export function MasterAkdFormModal({
             className="text-xs font-semibold"
             style={{ color: "var(--id-heading)" }}
           >
-            Nama Produk Sesuai Izin <span style={{ color: "#ef4444" }}>*</span>
+            Nama Produk Sesuai Izin{" "}
+            <span style={{ color: "var(--id-danger, #ef4444)" }}>*</span>
           </label>
           <input
             id="akd-nama-produk"
@@ -197,30 +192,15 @@ export function MasterAkdFormModal({
           />
         </div>
 
-        <label
-          className="flex items-center justify-between gap-3 p-3 rounded-lg cursor-pointer"
-          style={{
-            backgroundColor: "var(--id-surface-subtle)",
-            border: "1px solid var(--id-border)",
-          }}
-        >
-          <div className="flex flex-col">
-            <span className="text-xs font-semibold" style={{ color: "var(--id-heading)" }}>
-              Status Aktif
-            </span>
-            <span className="text-xs" style={{ color: "var(--id-text-muted)" }}>
-              Tampilkan nomor izin ini sebagai pilihan di form produk.
-            </span>
-          </div>
-          <input
-            type="checkbox"
-            checked={form.is_active}
-            onChange={(e) =>
-              onChangeForm((prev) => ({ ...prev, is_active: e.target.checked }))
-            }
-            className="w-4 h-4 accent-[#048987] cursor-pointer"
-          />
-        </label>
+        <ToggleSwitch
+          checked={form.is_active}
+          onChange={(checked) =>
+            onChangeForm((prev) => ({ ...prev, is_active: checked }))
+          }
+          label="Status Aktif"
+          description="Tampilkan nomor izin ini sebagai pilihan di form produk."
+          disabled={saving}
+        />
       </form>
     </AdminModal>
   )

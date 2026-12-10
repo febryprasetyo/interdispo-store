@@ -33,6 +33,8 @@ export interface MasterAkdNotice {
   text: string
 }
 
+export const MASTER_AKD_PAGE_SIZE = 20
+
 export const EMPTY_MASTER_AKD_FORM: MasterAkdFormState = {
   nomor_izin: "",
   jenis: "AKD",

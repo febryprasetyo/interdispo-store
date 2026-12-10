@@ -1,7 +1,9 @@
 import type { FormEvent } from "react"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { rbacFetch } from "../../lib/admin-access"
 import {
   EMPTY_MASTER_AKD_FORM,
+  MASTER_AKD_PAGE_SIZE,
   type MasterAkdFormState,
   type MasterAkdJenisFilter,
   type MasterAkdNotice,
@@ -11,7 +13,7 @@ import {
 } from "./types"
 
 /**
- * State management, filtering, and CRUD actions for the Master Izin Edar (AKD/AKL) page.
+ * State management, filtering, pagination, and CRUD actions for the Master Izin Edar (AKD/AKL) page.
  */
 export function useMasterAkd() {
   const [items, setItems] = useState<MasterAkdRecord[]>([])
@@ -22,6 +24,7 @@ export function useMasterAkd() {
   const [searchQuery, setSearchQuery] = useState("")
   const [jenisFilter, setJenisFilter] = useState<MasterAkdJenisFilter>("ALL")
   const [statusFilter, setStatusFilter] = useState<MasterAkdStatusFilter>("ALL")
+  const [pageIndex, setPageIndex] = useState(0)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<MasterAkdRecord | null>(null)
@@ -36,7 +39,7 @@ export function useMasterAkd() {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch("/admin/master-akd", { credentials: "include" })
+      const res = await rbacFetch("/admin/master-akd")
       if (!res.ok) {
         const errJson = (await res.json().catch(() => ({}))) as { message?: string }
         throw new Error(errJson.message || `Gagal memuat data izin edar (${res.status})`)
@@ -92,6 +95,31 @@ export function useMasterAkd() {
       )
     })
   }, [items, searchQuery, jenisFilter, statusFilter])
+
+  const pageSize = MASTER_AKD_PAGE_SIZE
+  const pageCount = Math.max(1, Math.ceil(filteredItems.length / pageSize))
+
+  useEffect(() => {
+    setPageIndex(0)
+  }, [searchQuery, jenisFilter, statusFilter])
+
+  useEffect(() => {
+    if (pageIndex >= pageCount) {
+      setPageIndex(Math.max(0, pageCount - 1))
+    }
+  }, [pageIndex, pageCount])
+
+  const paginatedItems = useMemo(() => {
+    const start = pageIndex * pageSize
+    return filteredItems.slice(start, start + pageSize)
+  }, [filteredItems, pageIndex, pageSize])
+
+  const resetFilters = useCallback(() => {
+    setSearchQuery("")
+    setJenisFilter("ALL")
+    setStatusFilter("ALL")
+    setPageIndex(0)
+  }, [])
 
   const openCreateModal = useCallback(() => {
     setEditingItem(null)
@@ -171,9 +199,8 @@ export function useMasterAkd() {
           : "/admin/master-akd"
         const method = editingItem ? "PUT" : "POST"
 
-        const res = await fetch(url, {
+        const res = await rbacFetch(url, {
           method,
-          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         })
@@ -211,11 +238,10 @@ export function useMasterAkd() {
     if (!deleteTarget) return
     setDeleting(true)
     try {
-      const res = await fetch(
+      const res = await rbacFetch(
         `/admin/master-akd/${encodeURIComponent(deleteTarget.id)}`,
         {
           method: "DELETE",
-          credentials: "include",
         }
       )
       const json = (await res.json().catch(() => ({}))) as { message?: string }
@@ -244,6 +270,7 @@ export function useMasterAkd() {
   return {
     items,
     filteredItems,
+    paginatedItems,
     stats,
     loading,
     error,
@@ -255,6 +282,11 @@ export function useMasterAkd() {
     setJenisFilter,
     statusFilter,
     setStatusFilter,
+    pageIndex,
+    setPageIndex,
+    pageSize,
+    pageCount,
+    resetFilters,
     modalOpen,
     editingItem,
     form,

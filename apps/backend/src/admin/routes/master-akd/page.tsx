@@ -22,6 +22,7 @@ function MasterAkdContent() {
   const {
     items,
     filteredItems,
+    paginatedItems,
     stats,
     loading,
     error,
@@ -33,6 +34,11 @@ function MasterAkdContent() {
     setJenisFilter,
     statusFilter,
     setStatusFilter,
+    pageIndex,
+    setPageIndex,
+    pageSize,
+    pageCount,
+    resetFilters,
     modalOpen,
     editingItem,
     form,
@@ -101,7 +107,11 @@ function MasterAkdContent() {
             <Button
               size="small"
               disabled={!canManageMasterAkd}
-              title={!canManageMasterAkd ? "Perlu izin “Kelola Master Izin Edar AKD/AKL”" : undefined}
+              title={
+                !canManageMasterAkd
+                  ? "Perlu izin “Kelola Master Izin Edar AKD/AKL”"
+                  : undefined
+              }
               onClick={openCreateModal}
             >
               <Plus className="w-4 h-4" />
@@ -124,6 +134,7 @@ function MasterAkdContent() {
       <MasterAkdTable
         items={items}
         filteredItems={filteredItems}
+        paginatedItems={paginatedItems}
         loading={loading}
         error={error}
         searchQuery={searchQuery}
@@ -132,6 +143,12 @@ function MasterAkdContent() {
         onJenisFilterChange={setJenisFilter}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
+        pageIndex={pageIndex}
+        pageSize={pageSize}
+        pageCount={pageCount}
+        onPageChange={setPageIndex}
+        onResetFilters={resetFilters}
+        onCreate={openCreateModal}
         onRetry={() => void loadItems()}
         onEdit={openEditModal}
         onDelete={setDeleteTarget}

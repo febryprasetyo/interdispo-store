@@ -1,3 +1,4 @@
+import { Button } from "@medusajs/ui"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import "../../styles/interdispo-admin.css"
 import { ProductFilterBar } from "../../components/catalog-products/product-filter-bar"
@@ -8,25 +9,26 @@ import type {
   ProductListStats,
   ProductStatusFilter,
 } from "../../components/catalog-products/types"
+import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
 import {
   AdminFeedbackBanner,
   AdminKpiStrip,
   AdminPageHeader,
+  AdminPanel,
   ConfirmDeleteModal,
-  PlusIcon,
+  Plus,
 } from "../../components/ui"
+import { rbacFetch } from "../../lib/admin-access"
 import { navigateAdmin } from "../../lib/admin-navigation"
 
 function getCategoryIds(product: ProductListItem): string[] {
   const ids = (product.categories || []).map((c) => c.id)
-  const metaId = product.metadata?.category_id
-  if (typeof metaId === "string" && metaId.trim() && !ids.includes(metaId.trim())) {
-    ids.push(metaId.trim())
-  }
+  const metaId = typeof product.metadata?.category_id === "string" ? product.metadata.category_id.trim() : ""
+  if (metaId && !ids.includes(metaId)) ids.push(metaId)
   return ids
 }
 
-export default function CatalogProductsPage() {
+function CatalogProductsContent() {
   const [products, setProducts] = useState<ProductListItem[]>([])
   const [categories, setCategories] = useState<ProductCategory[]>([])
   const [loading, setLoading] = useState(true)
@@ -44,31 +46,24 @@ export default function CatalogProductsPage() {
     setError(null)
     try {
       const [prodRes, catRes] = await Promise.all([
-        fetch(
-          "/admin/products?limit=100&fields=+metadata,+categories,+variants,+variants.prices,+images",
-          { credentials: "include" }
+        rbacFetch(
+          "/admin/products?limit=100&fields=+metadata,+categories,+variants,+variants.prices,+images"
         ),
-        fetch("/admin/product-categories?limit=100", { credentials: "include" }).catch(
-          () => null
-        ),
+        rbacFetch("/admin/product-categories?limit=100").catch(() => null),
       ])
 
       const finalProdRes = prodRes.ok
         ? prodRes
-        : await fetch("/admin/products?limit=100", { credentials: "include" })
+        : await rbacFetch("/admin/products?limit=100")
       if (!finalProdRes.ok) {
         throw new Error(`Gagal memuat daftar produk (HTTP ${finalProdRes.status})`)
       }
       const prodJson = (await finalProdRes.json()) as { products?: ProductListItem[] }
       setProducts(Array.isArray(prodJson.products) ? prodJson.products : [])
 
-      if (catRes && catRes.ok) {
-        const catJson = (await catRes.json()) as {
-          product_categories?: ProductCategory[]
-        }
-        setCategories(
-          Array.isArray(catJson.product_categories) ? catJson.product_categories : []
-        )
+      if (catRes?.ok) {
+        const catJson = (await catRes.json()) as { product_categories?: ProductCategory[] }
+        setCategories(Array.isArray(catJson.product_categories) ? catJson.product_categories : [])
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal terhubung ke server.")
@@ -98,37 +93,42 @@ export default function CatalogProductsPage() {
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return products.filter((p) => {
-      if (statusFilter !== "all" && (p.status || "").toLowerCase() !== statusFilter) {
+      const nie = String(p.metadata?.nie_akd_akl || "").trim()
+      if (statusFilter === "with_akd" && !nie) return false
+      if (statusFilter !== "all" && statusFilter !== "with_akd" && (p.status || "").toLowerCase() !== statusFilter) {
         return false
       }
-      if (categoryFilter !== "all" && !getCategoryIds(p).includes(categoryFilter)) {
-        return false
-      }
+      if (categoryFilter !== "all" && !getCategoryIds(p).includes(categoryFilter)) return false
       if (!q) return true
-      const nie = String(p.metadata?.nie_akd_akl || "").toLowerCase()
       const variantMatch = (p.variants || []).some(
-        (v) =>
-          (v.sku || "").toLowerCase().includes(q) ||
-          (v.title || "").toLowerCase().includes(q)
+        (v) => (v.sku || "").toLowerCase().includes(q) || (v.title || "").toLowerCase().includes(q)
       )
       return (
         p.title.toLowerCase().includes(q) ||
         (p.subtitle || "").toLowerCase().includes(q) ||
         (p.handle || "").toLowerCase().includes(q) ||
-        nie.includes(q) ||
+        nie.toLowerCase().includes(q) ||
         variantMatch
       )
     })
   }, [products, searchQuery, categoryFilter, statusFilter])
+
+  const hasActiveFilter = Boolean(searchQuery.trim() || categoryFilter !== "all" || statusFilter !== "all")
+
+  const resetFilters = () => {
+    setSearchQuery("")
+    setCategoryFilter("all")
+    setStatusFilter("all")
+  }
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return
     setDeleting(true)
     setError(null)
     try {
-      const res = await fetch(
+      const res = await rbacFetch(
         `/admin/products/${encodeURIComponent(deleteTarget.id)}`,
-        { method: "DELETE", credentials: "include" }
+        { method: "DELETE" }
       )
       if (!res.ok) {
         throw new Error(`Gagal menghapus produk (HTTP ${res.status})`)
@@ -155,31 +155,24 @@ export default function CatalogProductsPage() {
       <AdminPageHeader
         variant="surface"
         title="Semua Produk"
-        subtitle="Kelola katalog produk, harga Rupiah, SKU gudang, dan kelengkapan nomor izin edar Kemenkes RI."
+        subtitle="Kelola katalog produk medis, harga Rupiah, SKU gudang, dan kelengkapan nomor izin edar Kemenkes RI."
         actions={
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="small"
             onClick={() => navigateAdmin("/app/catalog-products/new")}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-opacity hover:opacity-95 shrink-0 cursor-pointer"
-            style={{
-              backgroundColor: "var(--id-primary)",
-              color: "var(--id-on-primary)",
-            }}
           >
-            <PlusIcon className="w-4 h-4" />
+            <Plus className="w-4 h-4" />
             Tambah Produk
-          </button>
+          </Button>
         }
       />
 
       <AdminKpiStrip items={kpiItems} loading={loading} accentValue />
 
       {notice ? (
-        <AdminFeedbackBanner
-          type="success"
-          message={notice}
-          onClose={() => setNotice(null)}
-        />
+        <AdminFeedbackBanner type="success" message={notice} onClose={() => setNotice(null)} />
       ) : null}
 
       {error ? (
@@ -191,23 +184,28 @@ export default function CatalogProductsPage() {
         />
       ) : null}
 
-      <ProductFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        categoryFilter={categoryFilter}
-        onCategoryFilterChange={setCategoryFilter}
-        statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
-        categories={categories}
-        onRefresh={() => void loadData()}
-      />
+      <AdminPanel padding="flush">
+        <ProductFilterBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          categoryFilter={categoryFilter}
+          onCategoryFilterChange={setCategoryFilter}
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          categories={categories}
+          loading={loading}
+          onRefresh={() => void loadData()}
+        />
 
-      <ProductListTable
-        products={filteredProducts}
-        totalCount={products.length}
-        loading={loading}
-        onDelete={setDeleteTarget}
-      />
+        <ProductListTable
+          products={filteredProducts}
+          totalCount={products.length}
+          loading={loading}
+          hasActiveFilter={hasActiveFilter}
+          onResetFilters={resetFilters}
+          onDelete={setDeleteTarget}
+        />
+      </AdminPanel>
 
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
@@ -220,14 +218,19 @@ export default function CatalogProductsPage() {
           deleteTarget ? (
             <>
               Anda yakin ingin menghapus{" "}
-              <strong style={{ color: "var(--id-text)" }}>
-                {deleteTarget.title}
-              </strong>
-              ? Tindakan ini tidak dapat dibatalkan.
+              <strong style={{ color: "var(--id-text)" }}>{deleteTarget.title}</strong>? Tindakan ini tidak dapat dibatalkan.
             </>
           ) : null
         }
       />
     </div>
+  )
+}
+
+export default function CatalogProductsPage() {
+  return (
+    <RoutePermissionGuard requiredPermission="module.products">
+      <CatalogProductsContent />
+    </RoutePermissionGuard>
   )
 }

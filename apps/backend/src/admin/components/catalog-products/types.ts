@@ -30,7 +30,7 @@ export interface ProductListItem {
   metadata?: Record<string, unknown> | null
 }
 
-export type ProductStatusFilter = "all" | "published" | "draft"
+export type ProductStatusFilter = "all" | "published" | "draft" | "with_akd"
 
 export interface ProductListStats {
   total: number
