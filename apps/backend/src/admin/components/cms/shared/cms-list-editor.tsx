@@ -65,23 +65,24 @@ export function CmsListEditor<T>({
   const baseId = useId()
   const [expanded, setExpanded] = useState<ExpandedKey>(null)
   const errorSet = new Set(errorIndexes ?? [])
-  const errorSignature = [...errorSet].join(",")
-  const reachedMax = maxItems !== undefined && items.length >= maxItems
-
+  const errorSignature = [...errorSet].join(",")  const reachedMax = maxItems !== undefined && items.length >= maxItems
   useEffect(() => {
-    const item = items[errorIndexes?.[0] ?? -1]
-    if (item !== undefined) setExpanded(getKey(item))
-  }, [errorSignature])
-
+    const idx = errorIndexes?.[0] ?? -1
+    if (items[idx] === undefined) return
+    setExpanded(getKey(items[idx]))
+    onExpand?.(idx)  }, [errorSignature])
+  const toggleRow = (index: number, key: string) => {
+    if (expanded !== key) onExpand?.(index)
+    setExpanded(toggleExpanded(expanded, key))
+  }
   const handleAdd = () => {
     if (!onAdd || disabled || reachedMax) return
     setExpanded(expandedAfterAdd(getKey(onAdd())))
     onExpand?.(items.length)
   }
-
   const handleRemove = (index: number, key: string) => {
     if (!onRemove || disabled) return
-    setExpanded((current) => expandedAfterRemove(current, key))
+    setExpanded((cur) => expandedAfterRemove(cur, key))
     onRemove(index)
   }
   return (
@@ -125,10 +126,7 @@ export function CmsListEditor<T>({
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={bodyId}
-                    onClick={() => {
-                      if (!isOpen) onExpand?.(index)
-                      setExpanded(toggleExpanded(expanded, key))
-                    }}
+                    onClick={() => toggleRow(index, key)}
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus-visible:outline-none focus-visible:shadow-borders-focus rounded-md"
                   >
                     {summary.leading ? (
@@ -219,7 +217,7 @@ export function CmsListEditor<T>({
                     type="button"
                     tabIndex={-1}
                     aria-hidden="true"
-                    onClick={() => setExpanded((current) => toggleExpanded(current, key))}
+                    onClick={() => toggleRow(index, key)}
                     className={iconBtnClass}
                   >
                     <ChevronDownMini className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
