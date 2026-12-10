@@ -23,6 +23,8 @@ export type { CmsListEditorProps, CmsListRowSummary } from "./cms-list-editor"
 export { CmsIcon, CmsIconPicker, CMS_ICON_OPTIONS } from "./cms-icon-picker"
 export { CmsImageField } from "./cms-image-field"
 export { CmsProductPickerModal } from "./cms-product-picker-modal"
+export { CmsSectionTabs } from "./cms-section-tabs"
+export type { CmsSectionTab, CmsSectionTabsProps } from "./cms-section-tabs"
 export { CmsPageShell, CmsSaveBar } from "./cms-page-shell"
 
 export const BRAND_COLOR_PRESETS = [
