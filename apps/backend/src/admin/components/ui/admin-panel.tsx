@@ -55,7 +55,7 @@ export function AdminPanel({
     >
       {hasHeader ? (
         <header
-          className={`flex items-start justify-between gap-3 px-5 py-4${isOpen ? " border-b border-ui-border-base" : ""}`}
+          className={`flex items-start justify-between gap-3 px-5 py-3${isOpen ? " border-b border-ui-border-base" : ""}`}
         >
           {collapsible ? (
             <button
@@ -80,7 +80,7 @@ export function AdminPanel({
           {actions && isOpen ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
         </header>
       ) : null}
-      <div id={bodyId} hidden={!isOpen} className={`${padding === "flush" ? "" : "p-5"} ${bodyClassName}`.trim()}>
+      <div id={bodyId} hidden={!isOpen} className={`${padding === "flush" ? "" : "p-4"} ${bodyClassName}`.trim()}>
         {children}
       </div>
     </section>

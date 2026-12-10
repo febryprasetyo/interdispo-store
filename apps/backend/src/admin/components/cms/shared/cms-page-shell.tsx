@@ -1,7 +1,8 @@
 import { Button } from "@medusajs/ui"
-import type { ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { formatDateTimeId } from "../../../lib/format"
 import { AdminFeedbackBanner, AdminPageHeader, AdminStatusBadge, SpinnerIcon } from "../../ui"
+import { PREVIEW_PREF_KEY, readPreviewHidden, writePreviewHidden } from "./cms-preferences"
 import type { CmsFeedback } from "./use-cms-section"
 
 
@@ -55,21 +56,54 @@ interface CmsPageShellProps {
 /** Standard CMS page frame: header, banners, then 7/5 editor-preview grid. */
 export function CmsPageShell(props: CmsPageShellProps) {
   const { loading, loadError, canEdit, feedback } = props
+  const [previewHidden, setPreviewHidden] = useState(false)
+  useEffect(() => {
+    try {
+      setPreviewHidden(readPreviewHidden(window.localStorage))
+    } catch {
+      /* storage blocked */
+    }
+  }, [])
+  const togglePreview = () => {
+    const next = !previewHidden
+    setPreviewHidden(next)
+    try {
+      writePreviewHidden(window.localStorage, next)
+    } catch {
+      /* storage blocked */
+    }
+  }
+  const previewToggle = props.preview ? (
+    <Button variant="secondary" size="small" onClick={togglePreview} aria-pressed={previewHidden} data-pref={PREVIEW_PREF_KEY}>
+      {previewHidden ? "Tampilkan pratinjau" : "Sembunyikan pratinjau"}
+    </Button>
+  ) : null
+  const headerActions = (
+    <>
+      {previewToggle}
+      {props.actions}
+    </>
+  )
   return (
-    <div className="w-full flex flex-col gap-y-5">
-      <AdminPageHeader badge={props.badge} badgeIcon={props.icon} title={props.title} subtitle={props.subtitle} actions={props.actions} />
+    <div className="w-full flex flex-col gap-y-4">
+      <div
+        className="sticky top-0 z-20 flex flex-col gap-y-1 pb-2"
+        style={{ background: "var(--id-surface)", borderBottom: "1px solid var(--id-border)" }}
+      >
+        <AdminPageHeader badge={props.badge} badgeIcon={props.icon} title={props.title} subtitle={props.subtitle} actions={headerActions} />
+        {props.updatedAt ? (
+          <p className="text-[11px]" style={{ color: "var(--id-text-muted)" }}>
+            Terakhir diperbarui {formatDateTimeId(props.updatedAt)}
+            {props.updatedBy ? ` oleh ${props.updatedBy}` : ""}
+          </p>
+        ) : null}
+      </div>
       {feedback ? <AdminFeedbackBanner type={feedback.type} message={feedback.text} onClose={props.onCloseFeedback} /> : null}
       {!canEdit && !loading ? (
         <AdminFeedbackBanner
           type="info"
           message="Anda hanya punya akses lihat. Untuk mengubah konten, minta izin “Kelola & Publikasikan Tampilan Toko” ke Super Admin."
         />
-      ) : null}
-      {props.updatedAt ? (
-        <p className="text-[11px] -mt-2" style={{ color: "var(--id-text-muted)" }}>
-          Terakhir diperbarui {formatDateTimeId(props.updatedAt)}
-          {props.updatedBy ? ` oleh ${props.updatedBy}` : ""}
-        </p>
       ) : null}
       {loading ? (
         <div className="py-16 flex items-center justify-center gap-2 text-xs" style={{ color: "var(--id-text-muted)" }}>
@@ -79,8 +113,8 @@ export function CmsPageShell(props: CmsPageShellProps) {
         <AdminFeedbackBanner type="error" message={loadError} actionLabel="Coba Lagi" onAction={props.onRetry} />
       ) : props.preview ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <div className="xl:col-span-7 flex flex-col gap-5 min-w-0">{props.editor}</div>
-          <div className="xl:col-span-5 xl:sticky xl:top-4 flex flex-col gap-3 min-w-0">
+          <div className={`${previewHidden ? "xl:col-span-12" : "xl:col-span-7"} flex flex-col gap-5 min-w-0`}>{props.editor}</div>
+          <div hidden={previewHidden} className="xl:col-span-5 xl:sticky xl:top-24 flex flex-col gap-3 min-w-0">
             <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: "var(--id-text-muted)" }}>
               Pratinjau Storefront
             </span>
