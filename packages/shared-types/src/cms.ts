@@ -55,7 +55,10 @@ export interface HeroSlideConfigItem {
   cta1Href: string
   cta2Label: string
   cta2Href: string
+  /** Desktop/tablet full-banner image, 4:1 (2944 x 736 px). */
   imgSrc: string
+  /** Optional mobile banner, 2:1 (1200 x 600 px); empty = reuse `imgSrc`. */
+  imgMobileSrc?: string
   imgAlt: string
   isActive: boolean
   sortOrder: number

@@ -36,6 +36,7 @@ function newSlide(sortOrder: number): HeroSlideConfigItem {
     cta2Label: "",
     cta2Href: "",
     imgSrc: "",
+    imgMobileSrc: "",
     imgAlt: "Banner Promo Interdispo",
     isActive: false,
     sortOrder,
@@ -65,7 +66,7 @@ export function HeroSlideEditor({ value, disabled, errorIndexes, onChange, activ
       <SectionCard
         number={2}
         title="Daftar Banner Utama"
-        subtitle={`${value.slides.filter((s) => s.isActive).length} dari ${value.slides.length} slide aktif. Maksimal 8 slide. Gunakan desain rasio tepat 2:1 (1600 × 800 px) agar tampil penuh tanpa terpotong.`}
+        subtitle={`${value.slides.filter((s) => s.isActive).length} dari ${value.slides.length} slide aktif. Maksimal 8 slide. Desktop rasio 4:1 (2944 × 736 px) dan mobile rasio 2:1 (1200 × 600 px). Letakkan teks & tombol di area tengah agar aman dari panah dan indikator slide.`}
       >
         <CmsListEditor<HeroSlideConfigItem>
           items={value.slides}
@@ -107,12 +108,22 @@ export function HeroSlideEditor({ value, disabled, errorIndexes, onChange, activ
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="md:col-span-2">
                 <CmsImageField
-                  label="Gambar Banner Penuh (Rasio 2:1)"
+                  label="Gambar Banner Desktop (Rasio 4:1)"
                   value={slide.imgSrc}
-                  sizeGuide="1600 x 800 px (rasio tepat 2:1, minimal 1200 x 600 px)"
-                  aspectRatio="2 / 1"
+                  sizeGuide="2944 x 736 px (rasio tepat 4:1, minimal 1920 x 480 px). Tampil di tablet & desktop."
+                  aspectRatio="4 / 1"
                   disabled={disabled}
                   onChange={(v) => patchSlide(index, { imgSrc: v })}
+                />
+              </div>
+              <div className="md:col-span-2">
+                <CmsImageField
+                  label="Gambar Banner Mobile (Rasio 2:1, opsional)"
+                  value={slide.imgMobileSrc ?? ""}
+                  sizeGuide="1200 x 600 px (rasio tepat 2:1). Kosongkan untuk memakai gambar desktop di HP."
+                  aspectRatio="2 / 1"
+                  disabled={disabled}
+                  onChange={(v) => patchSlide(index, { imgMobileSrc: v })}
                 />
               </div>
               <CmsTextField

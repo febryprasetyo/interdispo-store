@@ -1,7 +1,5 @@
 "use client"
 
-import Image from "next/image"
-
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
@@ -37,6 +35,10 @@ export function HeroSlider({ slides, autoplayMs }: HeroSliderProps) {
   const slide = slides[activeIndex]
   const href = slide.cta1Href?.trim() || ""
   const altText = slide.imgAlt?.trim() || slide.title || `Banner ${storeName}`
+  const mobileSrc = slide.imgMobileSrc?.trim() || ""
+  // Desktop/tablet 4:1; mobile 2:1 only when a dedicated mobile banner exists,
+  // otherwise the desktop banner is shown whole at 4:1 so no baked-in text is cropped.
+  const frameRatio = mobileSrc ? "aspect-[2/1] md:aspect-[4/1]" : "aspect-[4/1]"
 
   function moveSlide(delta: number) {
     setCurSlide((prev) => (prev + delta + slides.length) % slides.length)
@@ -63,17 +65,18 @@ export function HeroSlider({ slides, autoplayMs }: HeroSliderProps) {
       </span>
     </div>
   ) : (
-    <Image
-      src={slide.imgSrc}
-      alt={altText}
-      width={0}
-      height={0}
-      sizes="100vw"
-      unoptimized
-      priority={activeIndex === 0}
-      className="w-full h-full object-cover block select-none"
-      onError={() => setBrokenImages((prev) => ({ ...prev, [slide.id]: true }))}
-    />
+    <picture>
+      {mobileSrc ? <source media="(max-width: 767px)" srcSet={mobileSrc} /> : null}
+      <img
+        src={slide.imgSrc}
+        alt={altText}
+        fetchPriority={activeIndex === 0 ? "high" : "auto"}
+        decoding="async"
+        draggable={false}
+        className="w-full h-full object-cover block select-none"
+        onError={() => setBrokenImages((prev) => ({ ...prev, [slide.id]: true }))}
+      />
+    </picture>
   )
 
   return (
@@ -86,7 +89,7 @@ export function HeroSlider({ slides, autoplayMs }: HeroSliderProps) {
     >
       <h1 className="sr-only">{slide.title || storeName}</h1>
 
-      <div className="relative w-full aspect-[2/1] rounded-none sm:rounded-2xl overflow-hidden bg-[#EEF5FC] sm:shadow-sm">
+      <div className={`relative w-full ${frameRatio} rounded-none sm:rounded-2xl overflow-hidden bg-[#EEF5FC] sm:shadow-sm`}>
         {href ? (
           isExternalHref(href) ? (
             <a

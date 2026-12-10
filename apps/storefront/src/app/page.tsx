@@ -40,7 +40,7 @@ export default async function HomePage() {
           websiteJsonLd(branding.storeName),
         ]}
       />
-      {/* 1. Full-Width Pure Full-Image 2:1 Hero Slider (full-bleed on mobile) */}
+      {/* 1. Full-banner hero: 4:1 desktop, 2:1 mobile art direction (full-bleed on mobile) */}
       <HeroSlider slides={data.heroSlides} autoplayMs={data.heroAutoplayMs} />
 
       {/* 2. 4 Clinical Trust Pillars */}

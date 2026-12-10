@@ -22,7 +22,7 @@ export function HomePageSkeleton() {
     >
       {/* Hero */}
       <div className="relative -mx-4 sm:mx-0">
-        <Skeleton className="w-full aspect-[2/1] rounded-none sm:rounded-2xl" tone="soft" />
+        <Skeleton className="w-full aspect-[2/1] md:aspect-[4/1] rounded-none sm:rounded-2xl" tone="soft" />
       </div>
 
       {/* Trust pillars */}

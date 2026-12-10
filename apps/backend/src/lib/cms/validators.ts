@@ -105,6 +105,7 @@ const heroSliderSchema = z.object({
         cta2Label: text(40),
         cta2Href: optionalHrefSchema,
         imgSrc: safeHrefSchema,
+        imgMobileSrc: optionalHrefSchema.optional().default(""),
         imgAlt: text(160),
         isActive: z.boolean(),
         sortOrder: sortOrderSchema,

@@ -92,6 +92,8 @@ export interface HeroSlideData {
   cta2Label: string
   cta2Href: string
   imgSrc: string
+  /** Optional 2:1 mobile banner; empty/undefined = reuse `imgSrc`. */
+  imgMobileSrc?: string
   imgAlt: string
 }
 

@@ -7,20 +7,22 @@ interface HeroSliderPreviewProps {
   onSelect: (index: number) => void
 }
 
-/** Mirrors storefront pure full-image 2:1 HeroSlider proportions and indicator overlay. */
+/** Mirrors storefront full-banner HeroSlider: 4:1 desktop frame + 2:1 mobile frame. */
 export function HeroSliderPreview({ value, activeIndex, onSelect }: HeroSliderPreviewProps) {
   const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({})
   const slide = value.slides[activeIndex] ?? value.slides[0]
   if (!slide) return null
 
   const showFallback = !slide.imgSrc || brokenIds[slide.id]
+  const mobileSrc = slide.imgMobileSrc?.trim() || slide.imgSrc
+  const mobileKey = `${slide.id}:m`
 
   return (
     <div className="flex flex-col gap-3">
       <div
         className="relative w-full rounded-2xl overflow-hidden"
         style={{
-          aspectRatio: "2 / 1",
+          aspectRatio: "4 / 1",
           backgroundColor: "var(--id-surface-subtle)",
           border: "1px solid var(--id-border)",
           opacity: slide.isActive ? 1 : 0.55,
@@ -32,7 +34,7 @@ export function HeroSliderPreview({ value, activeIndex, onSelect }: HeroSliderPr
               {slide.title || "Belum ada gambar banner"}
             </span>
             <span className="text-[11px]" style={{ color: "var(--id-text-muted)" }}>
-              Unggah gambar 1600 &times; 800 px (rasio 2:1)
+              Unggah gambar 2944 &times; 736 px (rasio 4:1)
             </span>
           </div>
         ) : (
@@ -67,8 +69,34 @@ export function HeroSliderPreview({ value, activeIndex, onSelect }: HeroSliderPr
         ) : null}
       </div>
 
+      <div className="flex items-end gap-3">
+        <div
+          className="relative w-40 shrink-0 rounded-lg overflow-hidden"
+          style={{
+            aspectRatio: slide.imgMobileSrc?.trim() ? "2 / 1" : "4 / 1",
+            backgroundColor: "var(--id-surface-subtle)",
+            border: "1px solid var(--id-border)",
+            opacity: slide.isActive ? 1 : 0.55,
+          }}
+        >
+          {mobileSrc && !brokenIds[mobileKey] ? (
+            <img
+              src={mobileSrc}
+              alt=""
+              className="w-full h-full object-cover block"
+              onError={() => setBrokenIds((prev) => ({ ...prev, [mobileKey]: true }))}
+            />
+          ) : null}
+        </div>
+        <span className="text-[11px]" style={{ color: "var(--id-text-muted)" }}>
+          {slide.imgMobileSrc?.trim()
+            ? "Pratinjau mobile (2:1)."
+            : "Belum ada gambar mobile: HP menampilkan gambar desktop utuh pada rasio 4:1 (teks jadi kecil)."}
+        </span>
+      </div>
+
       <div className="flex items-center justify-between gap-2 text-[11px]" style={{ color: "var(--id-text-muted)" }}>
-        <span>Rasio tampilan: 2:1 (tanpa terpotong)</span>
+        <span>Desktop 4:1 &middot; Mobile 2:1</span>
         <span className="truncate font-mono">{slide.cta1Href?.trim() || "Tanpa tautan klik"}</span>
       </div>
 
