@@ -3,8 +3,25 @@ import type {
   ReturnClaimRecord,
   ReturnClaimStatus,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
+import type { AdminStatusTone } from "../ui"
 
 export type { ReturnClaimItem, ReturnClaimRecord, ReturnClaimStatus }
+
+export interface ReturnListCounts {
+  all: number
+  pending_review: number
+  approved: number
+  rejected: number
+  refunded: number
+}
+
+export const EMPTY_RETURN_COUNTS: ReturnListCounts = {
+  all: 0,
+  pending_review: 0,
+  approved: 0,
+  rejected: 0,
+  refunded: 0,
+}
 
 export const RETURN_STATUS_TABS: ReadonlyArray<{
   id: "all" | ReturnClaimStatus
@@ -29,6 +46,26 @@ export interface ReturnStatusBadge {
   bg: string
   border: string
   color: string
+}
+
+export interface ReturnStatusMeta {
+  label: string
+  tone: AdminStatusTone
+}
+
+export function getReturnStatusMeta(
+  status: ReturnClaimStatus
+): ReturnStatusMeta {
+  switch (status) {
+    case "pending_review":
+      return { label: "Menunggu Tinjauan", tone: "warning" }
+    case "approved":
+      return { label: "Disetujui", tone: "info" }
+    case "refunded":
+      return { label: "Refund Selesai", tone: "success" }
+    case "rejected":
+      return { label: "Ditolak", tone: "danger" }
+  }
 }
 
 export function getReturnStatusBadge(

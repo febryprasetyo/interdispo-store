@@ -2,7 +2,7 @@ import { Button } from "@medusajs/ui"
 import { useMemo, useState } from "react"
 import { RoutePermissionGuard } from "../../components/rbac/route-permission-guard"
 import {
-  ReturnQaDetailPanel,
+  type ReturnClaimRecord,
   ReturnsQueueTable,
   useAdminReturns,
   VideoPreviewModal,
@@ -12,49 +12,44 @@ import {
   AdminKpiStrip,
   type AdminKpiItem,
   AdminPageHeader,
+  AdminStatusBadge,
   ArrowPath,
   ArrowUturnLeft,
   CheckCircleSolid,
   ClockSolid,
   ExclamationCircleSolid,
   ShieldCheck,
-  AdminStatusBadge,
 } from "../../components/ui"
-import { useAdminAccess } from "../../lib/admin-access"
 import { formatRupiah } from "../../lib/format"
 import "../../styles/interdispo-admin.css"
 
 function ReturnsPageContent() {
-  const { can } = useAdminAccess()
-  const canApproveRefund = can("action.approve_refund")
   const {
     claims,
+    counts,
     loading,
-    submitting,
     statusFilter,
     setStatusFilter,
     searchQuery,
     setSearchQuery,
-    selectedClaimId,
-    setSelectedClaimId,
     feedback,
     setFeedback,
     refresh,
-    processDecision,
   } = useAdminReturns()
 
-  const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({
-    0: false,
-    1: false,
-    2: false,
-    3: false,
-  })
-  const [reviewNote, setReviewNote] = useState("")
-  const [videoModalOpen, setVideoModalOpen] = useState(false)
+  const [previewClaim, setPreviewClaim] = useState<ReturnClaimRecord | null>(
+    null
+  )
 
   const metrics = useMemo(() => {
-    const pending = claims.filter((c) => c.status === "pending_review").length
-    const approved = claims.filter((c) => c.status === "approved").length
+    const pending =
+      statusFilter === "all" && !searchQuery.trim()
+        ? counts.pending_review
+        : claims.filter((c) => c.status === "pending_review").length
+    const approved =
+      statusFilter === "all" && !searchQuery.trim()
+        ? counts.approved
+        : claims.filter((c) => c.status === "approved").length
     const activeValue = claims
       .filter((c) => c.status === "pending_review" || c.status === "approved")
       .reduce((acc, c) => acc + c.refund_amount, 0)
@@ -64,7 +59,7 @@ function ReturnsPageContent() {
     const videoCompliance =
       claims.length > 0 ? Math.round((withVideo / claims.length) * 100) : 0
     return { pending, approved, activeValue, videoCompliance }
-  }, [claims])
+  }, [claims, counts, statusFilter, searchQuery])
 
   const kpiItems: AdminKpiItem[] = useMemo(
     () => [
@@ -100,31 +95,8 @@ function ReturnsPageContent() {
     [metrics]
   )
 
-  const selectedClaim = useMemo(
-    () => claims.find((c) => c.id === selectedClaimId) ?? null,
-    [claims, selectedClaimId]
-  )
-
-  const handleDecision = async (
-    claimId: string,
-    nextStatus: "approved" | "rejected" | "refunded"
-  ) => {
-    if (!canApproveRefund) {
-      setFeedback({
-        type: "error",
-        message:
-          "Anda belum punya izin “Setujui Retur, Pembatalan & Refund” untuk memproses retur.",
-      })
-      return
-    }
-    const ok = await processDecision(claimId, nextStatus, reviewNote)
-    if (ok) {
-      setReviewNote("")
-    }
-  }
-
   return (
-    <div className="w-full flex flex-col gap-y-5">
+    <div className="w-full flex flex-col gap-y-5 pb-10">
       <AdminPageHeader
         badge="Pemeriksaan Kualitas & Retur"
         badgeIcon={<ArrowUturnLeft className="w-4 h-4" />}
@@ -132,8 +104,16 @@ function ReturnsPageContent() {
         subtitle="Verifikasi klaim retur produk medis dengan kewajiban bukti video unboxing utuh sesuai standar keamanan alat kesehatan Kemenkes RI."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <AdminStatusBadge tone="success" label="SOP Wajib Video Unboxing Aktif" />
-            <Button variant="secondary" size="small" onClick={refresh} disabled={loading}>
+            <AdminStatusBadge
+              tone="success"
+              label="SOP Wajib Video Unboxing Aktif"
+            />
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={refresh}
+              disabled={loading}
+            >
               <ArrowPath className="w-3.5 h-3.5" />
               Muat Ulang
             </Button>
@@ -149,45 +129,27 @@ function ReturnsPageContent() {
         />
       ) : null}
 
-      <AdminKpiStrip items={kpiItems} loading={loading && claims.length === 0} columns={4} />
+      <AdminKpiStrip
+        items={kpiItems}
+        loading={loading && claims.length === 0}
+        columns={4}
+      />
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-        <ReturnsQueueTable
-          claims={claims}
-          loading={loading}
-          statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
-          selectedClaimId={selectedClaimId}
-          onSelectClaim={setSelectedClaimId}
-          onOpenVideoPreview={(claim) => {
-            setSelectedClaimId(claim.id)
-            setVideoModalOpen(true)
-          }}
-        />
-
-        <ReturnQaDetailPanel
-          claim={selectedClaim}
-          checkedSteps={checkedSteps}
-          onToggleStep={(idx) =>
-            setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
-          }
-          reviewNote={reviewNote}
-          onReviewNoteChange={setReviewNote}
-          onDecision={(claimId, nextStatus) => {
-            void handleDecision(claimId, nextStatus)
-          }}
-          onOpenVideoModal={() => setVideoModalOpen(true)}
-          canApproveRefund={canApproveRefund}
-          submitting={submitting}
-        />
-      </div>
+      <ReturnsQueueTable
+        claims={claims}
+        counts={counts}
+        loading={loading}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        onOpenVideoPreview={(claim) => setPreviewClaim(claim)}
+      />
 
       <VideoPreviewModal
-        claim={selectedClaim}
-        open={videoModalOpen}
-        onClose={() => setVideoModalOpen(false)}
+        claim={previewClaim}
+        open={Boolean(previewClaim)}
+        onClose={() => setPreviewClaim(null)}
       />
     </div>
   )

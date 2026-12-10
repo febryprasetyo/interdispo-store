@@ -259,6 +259,27 @@ export async function listAdminReturnClaims(params: {
   }
 }
 
+export async function getAdminReturnClaim(
+  claimId: string
+): Promise<ReturnClaimRecord> {
+  const id = (claimId ?? "").trim()
+  if (!id) {
+    throw new ReturnsError(400, "INVALID_RETURN_ID", "ID klaim retur tidak valid.")
+  }
+
+  const pool = getPgPool()
+  const res = await pool.query<ReturnClaimDbRow>(
+    `SELECT * FROM interdispo_return_claims WHERE id = $1 LIMIT 1`,
+    [id]
+  )
+
+  if (!res.rows[0]) {
+    throw new ReturnsError(404, "RETURN_CLAIM_NOT_FOUND", "Klaim retur tidak ditemukan.")
+  }
+
+  return mapReturnClaimRow(res.rows[0])
+}
+
 export async function updateAdminReturnClaim(
   claimId: string,
   input: AdminReturnUpdateInput,
