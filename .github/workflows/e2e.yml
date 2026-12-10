@@ -44,7 +44,7 @@ jobs:
             echo "::error::Set the E2E_BASE_URL secret or pass base_url"; exit 1
           fi
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v6
         with:
