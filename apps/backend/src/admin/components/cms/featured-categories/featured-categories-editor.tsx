@@ -59,7 +59,7 @@ export function FeaturedCategoriesEditor({ value, disabled, errorIndexes, onChan
             getKey={(item) => item.id}
             disabled={disabled}
             errorIndexes={errorIndexes}
-            emptyText="Belum ada kategori. Tambahkan dari daftar di bawah."
+            emptyText="Belum ada kategori yang ditampilkan."
             summarize={(item) => {
               const cat = bySlug.get(item.categorySlug)
               const s = featuredCategorySummary(item, nameBySlug)

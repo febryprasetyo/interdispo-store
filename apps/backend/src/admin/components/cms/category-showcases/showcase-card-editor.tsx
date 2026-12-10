@@ -1,5 +1,4 @@
 import { useState } from "react"
-import { ToggleSwitch } from "../../ui"
 import {
   type CategoryShowcaseConfigItem,
   type CmsLookupCategory,
@@ -70,7 +69,6 @@ export function ShowcaseCardEditor({ item, categories, disabled, onPatch }: Prop
 
   return (
     <div className="flex flex-col gap-3">
-      <ToggleSwitch label="Tampilkan etalase" checked={item.isActive} disabled={disabled} onChange={(v) => onPatch({ isActive: v })} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <CmsTextField label="Judul Bagian" value={item.sectionTitle} maxLength={100} disabled={disabled} onChange={(v) => onPatch({ sectionTitle: v })} />
         <CmsSelectField
