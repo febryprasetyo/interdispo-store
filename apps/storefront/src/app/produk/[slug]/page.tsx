@@ -11,6 +11,7 @@ import { ProductCard } from "@/components/product/ProductCard"
 import type { BreadcrumbItem } from "@/components/ui"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { buildPageMetadata } from "@/lib/seo/metadata"
+import { toMetaDescription } from "@/lib/seo/meta-description"
 import { productJsonLd } from "@/lib/seo/jsonld/product"
 import { breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
 import { getSeoShell } from "@/lib/seo/page-data"
@@ -50,13 +51,15 @@ export async function generateMetadata({
     fallbackImage: branding.logoUrl || undefined,
     description:
       seoDescription ||
-      [
-        `${product.shortName} (${product.metadata.kemasan_unit})`,
-        product.metadata.nie_akd_akl,
-        product.description,
-      ]
-        .filter(Boolean)
-        .join(" — "),
+      toMetaDescription(
+        [
+          `${product.shortName} (${product.metadata.kemasan_unit})`,
+          product.metadata.nie_akd_akl,
+          product.description,
+        ]
+          .filter(Boolean)
+          .join(" — ")
+      ),
   })
 }
 
