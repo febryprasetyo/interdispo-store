@@ -10,6 +10,21 @@ import type {
 } from "./types"
 import { assertChargeAccepted } from "./errors"
 
+/**
+ * Halaman pembayaran order di storefront, tujuan kembali setelah membayar di aplikasi GoPay/ShopeePay.
+ * Tanpa guest token (token akses order tidak dibagikan ke pihak ketiga): halaman memakai sesi login
+ * atau data order di browser pelanggan. Tanpa STOREFRONT_PUBLIC_URL, Midtrans memakai Finish Redirect URL
+ * di dashboard.
+ */
+export function buildPaymentCallbackUrl(
+  displayId: string,
+  env: NodeJS.ProcessEnv = process.env
+): string | null {
+  const base = env.STOREFRONT_PUBLIC_URL?.trim().replace(/\/+$/, "")
+  if (!base || !/^https?:\/\//.test(base)) return null
+  return `${base}/checkout/payment/${encodeURIComponent(displayId)}`
+}
+
 function getMidtransBaseUrl(): string {
   return process.env.MIDTRANS_IS_PRODUCTION === "true"
     ? "https://api.midtrans.com/v2"
@@ -87,18 +102,22 @@ function buildChargeBody(input: MidtransChargeInput): Record<string, unknown> {
     case "va_saqu":
     case "va_other":
       return { ...base, payment_type: "permata" }
-    case "gopay":
-      return { ...base, payment_type: "gopay" }
-    case "shopeepay":
+    case "gopay": {
+      const callbackUrl = buildPaymentCallbackUrl(input.displayId)
+      return {
+        ...base,
+        payment_type: "gopay",
+        ...(callbackUrl ? { gopay: { enable_callback: true, callback_url: callbackUrl } } : {}),
+      }
+    }
+    case "shopeepay": {
+      const callbackUrl = buildPaymentCallbackUrl(input.displayId)
       return {
         ...base,
         payment_type: "shopeepay",
-        shopeepay: {
-          callback_url:
-            process.env.APP_PUBLIC_URL ||
-            "https://interdispo-staging.cahayamascemerlang.co.id",
-        },
+        ...(callbackUrl ? { shopeepay: { callback_url: callbackUrl } } : {}),
       }
+    }
     case "cc":
       return {
         ...base,

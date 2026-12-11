@@ -1,4 +1,4 @@
-import { LiveMidtransProvider } from "../../src/lib/providers/midtrans/live-midtrans"
+import { LiveMidtransProvider, buildPaymentCallbackUrl } from "../../src/lib/providers/midtrans/live-midtrans"
 import { MidtransChargeError, assertChargeAccepted } from "../../src/lib/providers/midtrans/errors"
 
 const chargeInput = {
@@ -75,5 +75,45 @@ describe("LiveMidtransProvider.charge with HTTP 200 rejection", () => {
     })) as unknown as typeof fetch
     const provider = new LiveMidtransProvider("Mid-server-prod")
     await expect(provider.charge(chargeInput)).rejects.toMatchObject({ code: "PAYMENT_GATEWAY_UNAVAILABLE" })
+  })
+})
+
+describe("GoPay/ShopeePay callback URL", () => {
+  const originalFetch = global.fetch
+  const originalEnv = process.env
+  afterEach(() => {
+    global.fetch = originalFetch
+    process.env = originalEnv
+  })
+
+  test("buildPaymentCallbackUrl points to the storefront payment page without a token", () => {
+    expect(buildPaymentCallbackUrl("IDP 1/2", { STOREFRONT_PUBLIC_URL: "https://interdispo.co.id/" })).toBe(
+      "https://interdispo.co.id/checkout/payment/IDP%201%2F2"
+    )
+    expect(buildPaymentCallbackUrl("IDP-1", {})).toBeNull()
+    expect(buildPaymentCallbackUrl("IDP-1", { STOREFRONT_PUBLIC_URL: "interdispo.co.id" })).toBeNull()
+  })
+
+  test("charge bodies carry the per-order callback, or none when the storefront URL is unset", async () => {
+    const bodies: Array<Record<string, any>> = []
+    global.fetch = jest.fn(async (_url: string, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)))
+      return { ok: true, status: 201, json: async () => ({ status_code: "201", transaction_status: "pending" }) }
+    }) as unknown as typeof fetch
+    const provider = new LiveMidtransProvider("Mid-server-prod")
+
+    process.env = { ...originalEnv, STOREFRONT_PUBLIC_URL: "https://interdispo.co.id" }
+    await provider.charge({ ...chargeInput, channel: "gopay" })
+    await provider.charge({ ...chargeInput, channel: "shopeepay" })
+    process.env = { ...originalEnv, STOREFRONT_PUBLIC_URL: "" }
+    await provider.charge({ ...chargeInput, channel: "shopeepay" })
+
+    expect(bodies[0].gopay).toEqual({
+      enable_callback: true,
+      callback_url: "https://interdispo.co.id/checkout/payment/IDP-1",
+    })
+    expect(bodies[1].shopeepay).toEqual({ callback_url: "https://interdispo.co.id/checkout/payment/IDP-1" })
+    expect(bodies[2].shopeepay).toBeUndefined()
+    expect(JSON.stringify(bodies)).not.toContain("token=")
   })
 })
