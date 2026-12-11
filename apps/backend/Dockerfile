@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS builder
+FROM node:25-alpine AS builder
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat python3 make g++
@@ -38,7 +38,7 @@ RUN mkdir -p .medusa/server/src/admin .medusa/server/src/data && \
     cp src/migrations/*.sql .medusa/server/src/migrations/ && \
     cp src/data/wilayah-kodepos.tsv.gz .medusa/server/src/data/
 
-FROM node:22-alpine AS runner
+FROM node:25-alpine AS runner
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat
