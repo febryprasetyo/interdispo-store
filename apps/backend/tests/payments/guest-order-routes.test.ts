@@ -12,6 +12,7 @@ jest.mock("../../src/lib/payments", () => {
 })
 
 import { GuestOrderError } from "../../src/lib/payments/guest-order-error"
+import { MidtransChargeError } from "../../src/lib/providers/midtrans/errors"
 import { POST as chargePost } from "../../src/api/store/interdispo/guest-orders/[display_id]/charge/route"
 import { POST as cancelPost } from "../../src/api/store/interdispo/guest-orders/[display_id]/cancel/route"
 
@@ -80,6 +81,19 @@ describe("POST /store/interdispo/guest-orders/:display_id/charge", () => {
     expect(out.status).toBe(500)
     expect(out.body).toMatchObject({ ...ERROR_SHAPE, code: "CHARGE_FAILED" })
     expect(JSON.stringify(out.body)).not.toContain("10.0.0.5")
+    spy.mockRestore()
+  })
+
+  test("502 with a customer-safe message when Midtrans rejects the charge", async () => {
+    const spy = jest.spyOn(console, "warn").mockImplementation(() => {})
+    mockCharge.mockRejectedValue(
+      new MidtransChargeError("PAYMENT_CHANNEL_NOT_ACTIVE", 402, "Payment channel is not activated.")
+    )
+    const out = await call(chargePost, { body: { channel: "qris" } })
+    expect(out.status).toBe(502)
+    expect(out.body).toMatchObject({ code: "PAYMENT_CHANNEL_NOT_ACTIVE" })
+    expect(JSON.stringify(out.body)).not.toContain("not activated")
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining("Payment channel is not activated."))
     spy.mockRestore()
   })
 })

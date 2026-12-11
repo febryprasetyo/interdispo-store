@@ -2,6 +2,7 @@ import type { PaymentChannel } from "@interdispo/shared-types" with { "resolutio
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "zod"
 import { GuestOrderError, chargeGuestOrder } from "../../../../../../lib/payments"
+import { MidtransChargeError } from "../../../../../../lib/providers/midtrans"
 import { queryString } from "../../../../../cms-http"
 import { safeError } from "../../../../../../lib/safe-error"
 
@@ -57,6 +58,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   } catch (error) {
     if (error instanceof GuestOrderError) {
       res.status(error.status).json({ type: "invalid_data", code: error.code, message: error.message })
+      return
+    }
+    if (error instanceof MidtransChargeError) {
+      console.warn(
+        `[guest-orders] Midtrans menolak charge (${error.providerStatus}): ${error.providerMessage}`
+      )
+      res.status(502).json({ type: "payment_error", code: error.code, message: error.message })
       return
     }
     console.error("[guest-orders] charge error:", safeError(error))

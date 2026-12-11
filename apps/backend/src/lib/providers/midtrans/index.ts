@@ -6,6 +6,7 @@ export {
   resolveMidtransMode,
 } from "./factory"
 export { LiveMidtransProvider, computeMidtransSignature } from "./live-midtrans"
+export { MidtransChargeError, assertChargeAccepted, type MidtransChargeErrorCode } from "./errors"
 export { MockMidtransProvider } from "./mock-midtrans"
 export type {
   MidtransCancelResult,

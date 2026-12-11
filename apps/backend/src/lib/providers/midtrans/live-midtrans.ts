@@ -8,6 +8,7 @@ import type {
   MidtransWebhookBody,
   PaymentGatewayProvider,
 } from "./types"
+import { assertChargeAccepted } from "./errors"
 
 function getMidtransBaseUrl(): string {
   return process.env.MIDTRANS_IS_PRODUCTION === "true"
@@ -160,15 +161,8 @@ export class LiveMidtransProvider implements PaymentGatewayProvider {
       headers: this.authHeaders(),
       body: JSON.stringify(buildChargeBody(input)),
     })
-    const raw = (await res.json()) as Record<string, unknown>
-    if (!res.ok) {
-      const details = Array.isArray(raw.validation_messages)
-        ? ` (${raw.validation_messages.join("; ")})`
-        : ""
-      throw new Error(
-        `Midtrans charge failed (${res.status}): ${String(raw.status_message ?? res.statusText)}${details}`
-      )
-    }
+    const raw = (await res.json().catch(() => ({}))) as Record<string, unknown>
+    assertChargeAccepted(res.status, raw)
     const expiresAtIso = new Date(Date.now() + input.expiryMinutes * 60 * 1000).toISOString()
     return {
       transaction_id: String(raw.transaction_id ?? ""),

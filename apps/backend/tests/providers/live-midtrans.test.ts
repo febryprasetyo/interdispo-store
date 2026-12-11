@@ -100,7 +100,12 @@ describe("LiveMidtransProvider (HTTP Core API & signature)", () => {
         customer: { name: "A", email: "a@b.com", phone: "081" },
         items: [{ id: "1", title: "A", sku: "A", price: 50000, quantity: 1 }],
       })
-    ).rejects.toThrow(/Invalid card \(token_id required\)/)
+    ).rejects.toMatchObject({
+      name: "MidtransChargeError",
+      code: "PAYMENT_REJECTED",
+      providerStatus: 400,
+      providerMessage: "Invalid card (token_id required)",
+    })
 
     await expect(provider.getStatus("IDP-1-1")).rejects.toThrow(/Midtrans status failed/)
     await expect(provider.cancel("IDP-1-1")).rejects.toThrow(/Midtrans cancel failed/)
