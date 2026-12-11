@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import type { BiteshipAreaOption } from "@/lib/api/types"
-import { fetchRegionsApi, fetchShippingAreasApi } from "./checkout-api"
+import { fetchRegionsApi } from "./checkout-api"
 import { SearchableRegionSelect } from "./SearchableRegionSelect"
 
 export interface CascadingAreaPickerProps {
@@ -10,29 +10,14 @@ export interface CascadingAreaPickerProps {
   onSelectArea: (area: BiteshipAreaOption | null) => void
 }
 
-function stripRegionPrefix(value: string): string {
-  return value.replace(/^(kota|kab\.|kabupaten)\s+/i, "").trim()
-}
-
-function normalizeText(value: string): string {
-  return stripRegionPrefix(value).toLowerCase()
-}
-
-function deduplicateByPostalCode(areas: BiteshipAreaOption[]): BiteshipAreaOption[] {
-  const seen = new Map<string, BiteshipAreaOption>()
-  for (const area of areas) {
-    const code = (area.postalCode || "").trim()
-    if (!code || seen.has(code)) continue
-    seen.set(code, area)
-  }
-  return Array.from(seen.values()).sort((a, b) =>
-    a.postalCode.localeCompare(b.postalCode)
-  )
+function villageLabel(area: BiteshipAreaOption): string {
+  return `${area.village || area.district} — ${area.postalCode}`
 }
 
 /**
- * Pemilihan wilayah bertingkat 4 tahap menggunakan data wilayah Indonesia lengkap
- * (34 Provinsi -> 514 Kota/Kabupaten -> 7.215 Kecamatan) dan resolve kode pos ke Biteship.
+ * Pemilihan wilayah bertingkat 4 tahap dari direktori wilayah lokal (Kemendagri 2025):
+ * 38 Provinsi -> 514 Kota/Kabupaten -> 7.285 Kecamatan -> 83.762 Kelurahan/Desa + kode pos.
+ * Tidak memanggil Biteship Maps API.
  */
 export function CascadingAreaPicker({
   selectedArea,
@@ -41,7 +26,7 @@ export function CascadingAreaPicker({
   const [provinces, setProvinces] = useState<string[]>([])
   const [cities, setCities] = useState<string[]>([])
   const [districts, setDistricts] = useState<string[]>([])
-  const [postalAreas, setPostalAreas] = useState<BiteshipAreaOption[]>([])
+  const [villageAreas, setVillageAreas] = useState<BiteshipAreaOption[]>([])
 
   const [selectedProvince, setSelectedProvince] = useState("")
   const [selectedCity, setSelectedCity] = useState("")
@@ -50,7 +35,7 @@ export function CascadingAreaPicker({
   const [loadingProvinces, setLoadingProvinces] = useState(false)
   const [loadingCities, setLoadingCities] = useState(false)
   const [loadingDistricts, setLoadingDistricts] = useState(false)
-  const [loadingPostal, setLoadingPostal] = useState(false)
+  const [loadingVillages, setLoadingVillages] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -75,7 +60,9 @@ export function CascadingAreaPicker({
     if (selectedArea.province) setSelectedProvince(selectedArea.province)
     if (selectedArea.city) setSelectedCity(selectedArea.city)
     if (selectedArea.district) setSelectedDistrict(selectedArea.district)
-    setPostalAreas((prev) => deduplicateByPostalCode([...prev, selectedArea]))
+    setVillageAreas((prev) =>
+      prev.some((a) => a.id === selectedArea.id) ? prev : [...prev, selectedArea]
+    )
   }, [selectedArea, selectedDistrict])
 
   const handleProvinceSelect = async (province: string) => {
@@ -84,7 +71,7 @@ export function CascadingAreaPicker({
     setSelectedDistrict("")
     setCities([])
     setDistricts([])
-    setPostalAreas([])
+    setVillageAreas([])
     onSelectArea(null)
 
     setLoadingCities(true)
@@ -100,7 +87,7 @@ export function CascadingAreaPicker({
     setSelectedCity(city)
     setSelectedDistrict("")
     setDistricts([])
-    setPostalAreas([])
+    setVillageAreas([])
     onSelectArea(null)
 
     setLoadingDistricts(true)
@@ -114,35 +101,25 @@ export function CascadingAreaPicker({
 
   const handleDistrictSelect = async (district: string) => {
     setSelectedDistrict(district)
-    setPostalAreas([])
+    setVillageAreas([])
     onSelectArea(null)
-    setLoadingPostal(true)
+    setLoadingVillages(true)
     try {
-      const cleanCity = stripRegionPrefix(selectedCity)
-      const res = await fetchShippingAreasApi(`${district} ${cleanCity}`)
+      const res = await fetchRegionsApi({
+        province: selectedProvince,
+        city: selectedCity,
+        district,
+      })
       const list = Array.isArray(res?.areas) ? res.areas : []
-      const normDist = normalizeText(district)
-      const normCity = normalizeText(selectedCity)
-
-      const exactMatches = list.filter(
-        (a) =>
-          normalizeText(a.district).includes(normDist) &&
-          normalizeText(a.city).includes(normCity)
-      )
-      const unique = deduplicateByPostalCode(
-        exactMatches.length > 0 ? exactMatches : list
-      )
-      setPostalAreas(unique)
-      if (unique.length > 0) {
-        onSelectArea(unique[0])
-      }
+      setVillageAreas(list)
+      if (list.length === 1) onSelectArea(list[0])
     } finally {
-      setLoadingPostal(false)
+      setLoadingVillages(false)
     }
   }
 
-  const handlePostalSelect = (postalCode: string) => {
-    const found = postalAreas.find((a) => a.postalCode === postalCode)
+  const handleVillageSelect = (areaId: string) => {
+    const found = villageAreas.find((a) => a.id === areaId)
     if (found) onSelectArea(found)
   }
 
@@ -158,13 +135,9 @@ export function CascadingAreaPicker({
     () => districts.map((d) => ({ value: d, label: d })),
     [districts]
   )
-  const postalOptions = useMemo(
-    () =>
-      postalAreas.map((a) => ({
-        value: a.postalCode,
-        label: a.postalCode,
-      })),
-    [postalAreas]
+  const villageOptions = useMemo(
+    () => villageAreas.map((a) => ({ value: a.id, label: villageLabel(a) })),
+    [villageAreas]
   )
 
   return (
@@ -209,17 +182,18 @@ export function CascadingAreaPicker({
 
       <SearchableRegionSelect
         id="checkout-area-postal"
-        label="4. Kode Pos Tujuan"
-        value={selectedArea?.postalCode ?? ""}
-        options={postalOptions}
+        label="4. Kelurahan / Desa (Kode Pos)"
+        value={selectedArea?.id ?? ""}
+        options={villageOptions}
         disabled={!selectedDistrict}
-        loading={loadingPostal}
-        mono
+        loading={loadingVillages}
         placeholder={
-          selectedDistrict ? "Pilih kode pos..." : "Pilih kecamatan dahulu"
+          selectedDistrict
+            ? "Pilih atau cari kelurahan/desa..."
+            : "Pilih kecamatan dahulu"
         }
-        emptyText="Kode pos untuk kecamatan ini belum tersedia. Coba pilih ulang atau hubungi CS kami."
-        onSelect={handlePostalSelect}
+        emptyText="Kelurahan/desa untuk kecamatan ini belum tersedia. Coba pilih ulang atau hubungi CS kami."
+        onSelect={handleVillageSelect}
       />
     </div>
   )

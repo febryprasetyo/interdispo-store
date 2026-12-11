@@ -212,21 +212,6 @@ describe("LiveBiteshipProvider (HTTP API)", () => {
       .mockResolvedValueOnce({
         ok: true,
         json: async () => ({
-          areas: [
-            {
-              id: "IDN.JKT.1",
-              name: "Cakung, Jakarta Timur",
-              administrative_division_level_1_name: "DKI Jakarta",
-              administrative_division_level_2_name: "Jakarta Timur",
-              administrative_division_level_3_name: "Cakung",
-              postal_code: 13920,
-            },
-          ],
-        }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
           pricing: [
             { courier_code: "jne", courier_service_code: "reg", courier_name: "JNE", courier_service_name: "REG", price: 12000 },
             { courier_code: "gojek", courier_service_code: "instant", courier_name: "Gojek", courier_service_name: "Instant", price: 35000 },
@@ -245,9 +230,6 @@ describe("LiveBiteshipProvider (HTTP API)", () => {
       .mockResolvedValueOnce({ rows: [dbRow({ provider_mode: "live", waybill_id: "JNE-LIVE-1" })] })
 
     const provider = new LiveBiteshipProvider("biteship_test_key")
-
-    const areas = await provider.searchAreas("Cakung")
-    expect(areas[0].id).toBe("IDN.JKT.1")
 
     const rates = await provider.getRates({
       areaId: "IDN.JKT.1",
@@ -283,6 +265,45 @@ describe("LiveBiteshipProvider (HTTP API)", () => {
     expect(shipment.waybillId).toBe("JNE-LIVE-1")
   })
 
+  test("searchAreas reads the local area directory and never calls the Biteship Maps API", async () => {
+    const mockFetch = jest.fn()
+    global.fetch = mockFetch as unknown as typeof fetch
+    mockQuery.mockReset()
+    mockQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes("village IS NOT NULL")) return { rows: [{ "?column?": 1 }] }
+      if (sql.includes("FROM interdispo_shipping_areas")) {
+        return {
+          rows: [
+            {
+              id: "idw_3175061006",
+              label: "Cakung Barat, Cakung, Kota Jakarta Timur, DKI Jakarta 13910",
+              city: "Kota Jakarta Timur",
+              district: "Cakung",
+              province: "DKI Jakarta",
+              village: "Cakung Barat",
+              postal_code: "13910",
+              zone_multiplier: "1.00",
+              instant_available: true,
+              latitude: -6.17742,
+              longitude: 106.93152,
+            },
+          ],
+        }
+      }
+      return { rows: [] }
+    })
+
+    const provider = new LiveBiteshipProvider("biteship_test_key")
+    const areas = await provider.searchAreas("cakung barat")
+    expect(mockFetch).not.toHaveBeenCalled()
+    expect(areas[0]).toMatchObject({
+      id: "idw_3175061006",
+      village: "Cakung Barat",
+      postalCode: "13910",
+      latitude: -6.17742,
+    })
+  })
+
   test("getTracking, cancelShipment, verifyWebhookSecret, and non-OK HTTP error handling", async () => {
     global.fetch = jest
       .fn()
@@ -309,7 +330,7 @@ describe("LiveBiteshipProvider (HTTP API)", () => {
       status: "cancelled",
       cancelled: true,
     })
-    await expect(provider.searchAreas("Jakarta")).rejects.toThrow(/Invalid API key/)
+    await expect(provider.getTracking("bit_2")).rejects.toThrow(/Invalid API key/)
 
     expect(provider.verifyWebhookSecret("wh_secret_123")).toBe(true)
     expect(provider.verifyWebhookSecret("wrong")).toBe(false)

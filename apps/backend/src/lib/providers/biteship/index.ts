@@ -1,9 +1,12 @@
+export { SHIPPING_AREA_SEEDS, ensureShippingAreasSeeded } from "./area-seed"
 export {
-  SHIPPING_AREA_SEEDS,
-  ensureShippingAreasSeeded,
   getShippingAreaById,
+  listAreaCities,
+  listAreaDistricts,
+  listAreaProvinces,
+  listAreaVillages,
   queryLocalShippingAreas,
-} from "./area-seed"
+} from "./area-directory"
 export { COURIER_TEMPLATES, buildCourierRates, getWaybillPrefix } from "./courier-catalog"
 export {
   BITESHIP_INSUFFICIENT_BALANCE_MESSAGE,

@@ -66,15 +66,18 @@ export interface RegionsResponse {
   provinces?: string[]
   cities?: string[]
   districts?: string[]
+  areas?: BiteshipAreaOption[]
 }
 
 export async function fetchRegionsApi(params?: {
   province?: string
   city?: string
+  district?: string
 }): Promise<RegionsResponse | null> {
   const qs = new URLSearchParams()
   if (params?.province?.trim()) qs.set("province", params.province.trim())
   if (params?.city?.trim()) qs.set("city", params.city.trim())
+  if (params?.district?.trim()) qs.set("district", params.district.trim())
   const suffix = qs.toString() ? `?${qs.toString()}` : ""
   const res = await fetch(`/api/store/interdispo/regions${suffix}`)
   if (!res.ok) return null

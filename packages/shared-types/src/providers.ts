@@ -18,6 +18,8 @@ export interface BiteshipAreaOption {
   city: string
   district: string
   province?: string
+  /** Kelurahan/desa (direktori wilayah lokal). */
+  village?: string
   postalCode: string
   zoneMultiplier?: number
   instantAvailable: boolean

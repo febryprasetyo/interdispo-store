@@ -177,6 +177,8 @@ export interface BiteshipAreaOption {
   postalCode: string
   instantAvailable: boolean
   province?: string
+  /** Kelurahan/desa dari direktori wilayah lokal. */
+  village?: string
   zoneMultiplier?: number
   latitude?: number
   longitude?: number

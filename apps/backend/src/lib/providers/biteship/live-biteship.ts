@@ -9,6 +9,7 @@ import {
   resolveWarehouseOrigin,
   saveShipmentRecord,
 } from "./shipment-store"
+import { getShippingAreaById, queryLocalShippingAreas } from "./area-directory"
 import { createBiteshipApiError } from "./errors"
 import type {
   CancelShipmentResult,
@@ -20,6 +21,27 @@ import type {
 } from "./types"
 
 const BITESHIP_BASE_URL = "https://api.biteship.com/v1"
+
+/**
+ * Melengkapi kode pos & koordinat tujuan dari direktori wilayah lokal bila area bukan ID
+ * Biteship (`IDN…`), sehingga tarif bisa dihitung hanya dengan kode pos/koordinat.
+ */
+async function withLocalAreaDestination(input: GetRatesInput): Promise<GetRatesInput> {
+  if (input.areaId.startsWith("IDN")) return input
+  const hasPostal = Boolean(input.destinationPostalCode?.trim())
+  const hasCoords =
+    typeof input.destinationLatitude === "number" &&
+    typeof input.destinationLongitude === "number"
+  if (hasPostal && hasCoords) return input
+  const area = await getShippingAreaById(input.areaId).catch(() => null)
+  if (!area) return input
+  return {
+    ...input,
+    destinationPostalCode: hasPostal ? input.destinationPostalCode : area.postalCode,
+    destinationLatitude: hasCoords ? input.destinationLatitude : area.latitude,
+    destinationLongitude: hasCoords ? input.destinationLongitude : area.longitude,
+  }
+}
 
 export class LiveBiteshipProvider implements ShippingProvider {
   readonly mode = "live" as const
@@ -45,32 +67,13 @@ export class LiveBiteshipProvider implements ShippingProvider {
     return json as T
   }
 
+  /** Area tujuan dari direktori wilayah lokal — tidak memanggil Biteship Maps API (berbayar). */
   async searchAreas(query: string): Promise<BiteshipAreaOption[]> {
-    const q = encodeURIComponent(query.trim() || "Jakarta")
-    const data = await this.request<{
-      areas?: Array<{
-        id: string
-        name: string
-        country_name?: string
-        administrative_division_level_1_name?: string
-        administrative_division_level_2_name?: string
-        administrative_division_level_3_name?: string
-        postal_code?: number | string
-      }>
-    }>(`/maps/areas?countries=ID&input=${q}&type=single`)
-
-    return (data.areas ?? []).map((a) => ({
-      id: a.id,
-      label: a.name,
-      city: a.administrative_division_level_2_name ?? "",
-      district: a.administrative_division_level_3_name ?? "",
-      province: a.administrative_division_level_1_name ?? "",
-      postalCode: String(a.postal_code ?? ""),
-      instantAvailable: true,
-    }))
+    return queryLocalShippingAreas(query, 15)
   }
 
-  async getRates(input: GetRatesInput): Promise<GetRatesResult> {
+  async getRates(rawInput: GetRatesInput): Promise<GetRatesResult> {
+    const input = await withLocalAreaDestination(rawInput)
     const [config, origin] = await Promise.all([
       loadShippingConfigFromDb({
         activeCourierCodes: input.activeCourierCodes,
@@ -159,6 +162,14 @@ export class LiveBiteshipProvider implements ShippingProvider {
     const origin = input.origin ?? (await resolveWarehouseOrigin())
     let destLat = input.destinationLatitude
     let destLng = input.destinationLongitude
+
+    if ((typeof destLat !== "number" || typeof destLng !== "number") && input.areaId) {
+      const area = await getShippingAreaById(input.areaId).catch(() => null)
+      if (typeof area?.latitude === "number" && typeof area?.longitude === "number") {
+        destLat = area.latitude
+        destLng = area.longitude
+      }
+    }
 
     if (
       (typeof destLat !== "number" || typeof destLng !== "number") &&

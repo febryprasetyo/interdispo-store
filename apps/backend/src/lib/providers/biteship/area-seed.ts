@@ -1,4 +1,3 @@
-import type { BiteshipAreaOption } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getPgPool } from "../../db"
 
 export interface ShippingAreaSeedRow {
@@ -47,11 +46,18 @@ export const SHIPPING_AREA_SEEDS: ShippingAreaSeedRow[] = [
 
 let seedPromise: Promise<void> | null = null
 
-/** Lazily seeds `interdispo_shipping_areas` once per process (`ON CONFLICT DO NOTHING`). */
+/**
+ * Lazily seeds the small sample area list once per process (`ON CONFLICT DO NOTHING`).
+ * Skipped once the full village-level directory has been imported (area-directory-import.ts).
+ */
 export function ensureShippingAreasSeeded(): Promise<void> {
   if (!seedPromise) {
     seedPromise = (async () => {
       const pool = getPgPool()
+      const directory = await pool
+        .query(`SELECT 1 FROM interdispo_shipping_areas WHERE village IS NOT NULL LIMIT 1`)
+        .catch(() => ({ rows: [] as unknown[] }))
+      if (directory.rows.length > 0) return
       for (const row of SHIPPING_AREA_SEEDS) {
         await pool.query(
           `INSERT INTO interdispo_shipping_areas
@@ -76,87 +82,4 @@ export function ensureShippingAreasSeeded(): Promise<void> {
     })
   }
   return seedPromise
-}
-
-interface AreaDbRow {
-  id: string
-  label: string
-  city: string
-  district: string
-  province: string
-  postal_code: string
-  zone_multiplier: string | number
-  instant_available: boolean
-}
-
-function mapAreaRow(row: AreaDbRow): BiteshipAreaOption {
-  return {
-    id: row.id,
-    label: row.label,
-    city: row.city,
-    district: row.district,
-    province: row.province,
-    postalCode: row.postal_code,
-    zoneMultiplier: Number(row.zone_multiplier),
-    instantAvailable: Boolean(row.instant_available),
-  }
-}
-
-export async function queryLocalShippingAreas(query: string, limit = 15): Promise<BiteshipAreaOption[]> {
-  await ensureShippingAreasSeeded()
-  const q = query.trim().toLowerCase()
-  const pool = getPgPool()
-  if (!q) {
-    const res = await pool.query<AreaDbRow>(
-      `SELECT id, label, city, district, province, postal_code, zone_multiplier, instant_available
-       FROM interdispo_shipping_areas
-       WHERE is_active = TRUE
-       ORDER BY instant_available DESC, zone_multiplier ASC, city ASC
-       LIMIT $1`,
-      [limit]
-    )
-    return res.rows.map(mapAreaRow)
-  }
-
-  const pattern = `%${q}%`
-  const res = await pool.query<AreaDbRow>(
-    `SELECT id, label, city, district, province, postal_code, zone_multiplier, instant_available
-     FROM interdispo_shipping_areas
-     WHERE is_active = TRUE
-       AND (
-         LOWER(label) LIKE $1
-         OR LOWER(city) LIKE $1
-         OR LOWER(district) LIKE $1
-         OR LOWER(province) LIKE $1
-         OR postal_code LIKE $1
-       )
-     ORDER BY instant_available DESC, zone_multiplier ASC, city ASC
-     LIMIT $2`,
-    [pattern, limit]
-  )
-  return res.rows.map(mapAreaRow)
-}
-
-export async function getShippingAreaById(areaId: string): Promise<BiteshipAreaOption | null> {
-  await ensureShippingAreasSeeded()
-  const res = await getPgPool().query<AreaDbRow>(
-    `SELECT id, label, city, district, province, postal_code, zone_multiplier, instant_available
-     FROM interdispo_shipping_areas
-     WHERE id = $1 AND is_active = TRUE
-     LIMIT 1`,
-    [areaId]
-  )
-  if (res.rows[0]) return mapAreaRow(res.rows[0])
-  const seed = SHIPPING_AREA_SEEDS.find((s) => s.id === areaId)
-  if (!seed) return null
-  return {
-    id: seed.id,
-    label: seed.label,
-    city: seed.city,
-    district: seed.district,
-    province: seed.province,
-    postalCode: seed.postal_code,
-    zoneMultiplier: seed.zone_multiplier,
-    instantAvailable: seed.instant_available,
-  }
 }

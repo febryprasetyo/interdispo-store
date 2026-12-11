@@ -4,7 +4,7 @@ import type {
   BiteshipTrackingEvent,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { getPgPool } from "../../db"
-import { getShippingAreaById, queryLocalShippingAreas } from "./area-seed"
+import { getShippingAreaById, queryLocalShippingAreas } from "./area-directory"
 import { buildCourierRates, getWaybillPrefix } from "./courier-catalog"
 import {
   createSimulatedInsufficientBalanceError,

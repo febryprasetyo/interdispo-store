@@ -31,10 +31,12 @@ ENV ADMIN_BACKEND_URL=${ADMIN_BACKEND_URL}
 
 RUN npm run build
 
-# medusa-config.js membaca aset brand Admin saat start; migrasi SQL dipakai run-migrations.js.
-RUN mkdir -p .medusa/server/src/admin && \
+# medusa-config.js membaca aset brand Admin saat start; migrasi SQL dipakai run-migrations.js;
+# src/data berisi direktori wilayah (wilayah-kodepos.tsv.gz) yang diimpor saat migrasi.
+RUN mkdir -p .medusa/server/src/admin .medusa/server/src/data && \
     cp -r src/admin/brand .medusa/server/src/admin/brand && \
-    cp src/migrations/*.sql .medusa/server/src/migrations/
+    cp src/migrations/*.sql .medusa/server/src/migrations/ && \
+    cp src/data/wilayah-kodepos.tsv.gz .medusa/server/src/data/
 
 FROM node:22-alpine AS runner
 WORKDIR /app

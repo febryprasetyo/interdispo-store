@@ -2,6 +2,10 @@ import { Client } from "pg"
 import * as fs from "fs"
 import * as path from "path"
 import * as dotenv from "dotenv"
+import {
+  importAreaDirectory,
+  resolveAreaDatasetPath,
+} from "../lib/providers/biteship/area-directory-import"
 
 dotenv.config()
 
@@ -27,6 +31,13 @@ async function runCustomMigrations() {
       console.log(`Executing ${fileName}...`)
       await client.query(sql)
       console.log(`Migration ${fileName} completed successfully!`)
+    }
+
+    const datasetPath = resolveAreaDatasetPath(__dirname)
+    if (datasetPath) {
+      await importAreaDirectory(client, datasetPath)
+    } else {
+      console.warn("Dataset wilayah (wilayah-kodepos.tsv.gz) tidak ditemukan; impor dilewati.")
     }
   } catch (error) {
     console.error("Failed to run custom migration:", error)

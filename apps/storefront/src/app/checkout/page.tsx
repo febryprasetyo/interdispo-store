@@ -264,7 +264,9 @@ export default function CheckoutPage() {
                 isFreeShippingEligible={form.isFreeShippingEligible}
                 areaLabel={
                   form.selectedArea
-                    ? `${form.selectedArea.district}, ${form.selectedArea.city}`
+                    ? [form.selectedArea.village, form.selectedArea.district, form.selectedArea.city]
+                        .filter(Boolean)
+                        .join(", ")
                     : undefined
                 }
                 totalWeightGrams={form.totalWeightGrams}
