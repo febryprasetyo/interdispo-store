@@ -3,6 +3,7 @@ import {
   guardUserAccessMutation,
   requireAnyPermission,
   requireOrderAccess,
+  requireSuperAdminForStoreWrites,
   requirePermission,
 } from "./rbac-middleware"
 import {
@@ -326,8 +327,9 @@ export default defineMiddlewares({
       ],
     },
     {
+      // Store settings: Super Admin only (GET stays open for the Admin shell boot)
       matcher: "/admin/stores*",
-      middlewares: [requirePermission("action.manage_store_config", WRITE_METHODS)],
+      middlewares: [requireSuperAdminForStoreWrites],
     },
 
     // User Management (exempt GET /admin/users/me for Medusa Admin shell session boot)

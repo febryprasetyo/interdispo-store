@@ -5,6 +5,7 @@ import { useAdminAccess } from "../lib/admin-access"
 import { LOCATION_EVENT, navigateAdmin } from "../lib/admin-navigation"
 import "../lib/force-light-theme"
 import "../lib/landing-redirect"
+import "../lib/admin-chrome"
 import "../styles/interdispo-admin.css"
 import {
   DASHBOARD_ITEM,
@@ -23,6 +24,8 @@ import {
   DashboardIcon,
 } from "../components/sidebar/sidebar-icons"
 
+const STORE_SETTINGS_HREF = "/app/settings/store"
+
 let persistedOpenGroupId: string | null | undefined = undefined
 
 const InterdispoCollapsibleSidebar = () => {
@@ -32,7 +35,15 @@ const InterdispoCollapsibleSidebar = () => {
     if (accessLoading || !access) {
       return []
     }
+    // "Pengaturan Toko" (store settings) is reserved for Super Admin
     return filterNavGroupsByAccess(NAV_GROUPS, can)
+      .map((group) => ({
+        ...group,
+        items: group.items.filter(
+          (item) => item.href !== STORE_SETTINGS_HREF || access.isSuperAdmin
+        ),
+      }))
+      .filter((group) => group.items.length > 0)
   }, [accessLoading, access, can])
 
   const showDashboardLink = useMemo(

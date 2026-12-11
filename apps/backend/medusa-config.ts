@@ -22,6 +22,12 @@ const ADMIN_FAVICON_HREF = `data:image/svg+xml;base64,${readFileSync(
   join(__dirname, "src/admin/brand/favicon.svg")
 ).toString("base64")}`
 
+// Admin branding: wordmark (sidebar header) + favicon icon, exposed to admin extensions via window.__INTERDISPO_BRAND__.
+const ADMIN_BRAND_SCRIPT = `window.__INTERDISPO_BRAND__=${JSON.stringify({
+  logo: `data:image/png;base64,${readFileSync(join(__dirname, "src/admin/brand/logo-interdispo.png")).toString("base64")}`,
+  icon: ADMIN_FAVICON_HREF,
+})};`
+
 const ADMIN_LOCALE_LOCK_SCRIPT = readFileSync(join(__dirname, "src/admin/brand/locale-lock.js"), "utf8")
 
 const hasGarageS3 = Boolean(
@@ -85,6 +91,15 @@ module.exports = defineConfig({
           name: "interdispo-admin-environment-switch",
           transformIndexHtml(html: string) {
             return html.replace("</body>", `<script>${ENVIRONMENT_SWITCH_SCRIPT}</script></body>`)
+          },
+        },
+        {
+          // Interdispo branding: page title + logo assets for lib/admin-chrome.ts (sidebar header, store menu).
+          name: "interdispo-admin-brand",
+          transformIndexHtml(html: string) {
+            return html
+              .replace(/<title>[^<]*<\/title>/, "<title>Interdispo Admin</title>")
+              .replace("</head>", `<script>${ADMIN_BRAND_SCRIPT}</script></head>`)
           },
         },
         {

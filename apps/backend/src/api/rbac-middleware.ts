@@ -219,3 +219,28 @@ export function requireOrderAccess(
   const guard = isSingleOrderDetailRead(req) ? orderDetailReadGuard : ordersModuleGuard
   return guard(req, res, next)
 }
+
+/**
+ * Store settings (/admin/stores* writes) are reserved for Super Admin. GET stays open because the
+ * Medusa Admin shell loads the store on boot for every signed-in staff member.
+ */
+export async function requireSuperAdminForStoreWrites(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const method = req.method.toUpperCase()
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+    next()
+    return
+  }
+  const actorId = (req as unknown as { auth_context?: AuthContextLike }).auth_context?.actor_id
+  const record = actorId ? await getUserEffectiveAccess(actorId) : null
+  if (!record?.access.isSuperAdmin) {
+    res
+      .status(403)
+      .json(buildForbiddenPayload("action.manage_store_config", record?.access.role ?? "admin_cs"))
+    return
+  }
+  next()
+}

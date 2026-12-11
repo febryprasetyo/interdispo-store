@@ -11,6 +11,7 @@ import {
 } from "../lib/admin-access"
 import "../lib/force-light-theme"
 import "../lib/landing-redirect"
+import "../lib/admin-chrome"
 import "../styles/interdispo-admin.css"
 
 /**
