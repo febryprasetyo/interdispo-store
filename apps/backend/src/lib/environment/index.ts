@@ -27,7 +27,8 @@ export function getAppEnvironmentInfo(env: NodeJS.ProcessEnv = process.env): App
     environment: getAppEnvironment(env),
     switchUrls: {
       production: trimOrigin(env.ENV_SWITCH_PRODUCTION_URL),
-      sandbox: trimOrigin(env.ENV_SWITCH_SANDBOX_URL),
+      // Sandbox hanya berjalan lokal: production tidak pernah menautkan ke sandbox.
+      sandbox: getAppEnvironment(env) === "production" ? "" : trimOrigin(env.ENV_SWITCH_SANDBOX_URL),
     },
     paymentLive: mode === "live" && env.MIDTRANS_IS_PRODUCTION === "true",
     shippingLive: (env.BITESHIP_PROVIDER_MODE ?? "").trim().toLowerCase() === "live",
@@ -53,6 +54,10 @@ export function findEnvironmentConfigErrors(env: NodeJS.ProcessEnv = process.env
       errors.push("Lingkungan sandbox wajib memakai MIDTRANS_SERVER_KEY sandbox (awalan SB-).")
     }
   } else if (midtransLive) {
+    if (!serverKey || serverKey.startsWith("CHANGE_ME")) {
+      // Tanpa ini provider diam-diam jatuh ke mode mock (webhook tanpa signature) di production.
+      errors.push("Lingkungan production dengan Midtrans live wajib MIDTRANS_SERVER_KEY yang valid.")
+    }
     if (isSandboxKey) {
       errors.push("Lingkungan production tidak boleh memakai MIDTRANS_SERVER_KEY sandbox (awalan SB-).")
     }

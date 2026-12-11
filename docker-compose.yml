@@ -185,7 +185,7 @@ services:
     image: dxflrs/garage:v1.0.1
     restart: unless-stopped
     ports:
-      - "0.0.0.0:${GARAGE_S3_PORT:-3900}:3900"
+      - "127.0.0.1:${GARAGE_S3_PORT:-3900}:3900"
     volumes:
       - ./infra/garage/garage.toml:/etc/garage.toml:ro
       - garage_meta:/var/lib/garage/meta
@@ -209,7 +209,7 @@ services:
       garage:
         condition: service_started
     ports:
-      - "0.0.0.0:${GARAGE_WEB_PORT:-3902}:3902"
+      - "127.0.0.1:${GARAGE_WEB_PORT:-3902}:3902"
     volumes:
       - ./infra/garage/nginx-web.conf:/etc/nginx/conf.d/default.conf:ro
     networks:
@@ -296,8 +296,8 @@ services:
       ENV_SWITCH_PRODUCTION_URL: ${ENV_SWITCH_PRODUCTION_URL:-}
       ENV_SWITCH_SANDBOX_URL: ${ENV_SWITCH_SANDBOX_URL:-}
     ports:
-      - "0.0.0.0:9000:9000"
-      - "0.0.0.0:9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - ./apps/backend/src:/app/apps/backend/src
       - ./apps/backend/medusa-config.ts:/app/apps/backend/medusa-config.ts
@@ -327,7 +327,7 @@ services:
       NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: "${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}"
       MEDUSA_PUBLISHABLE_KEY: "${MEDUSA_PUBLISHABLE_KEY:-}"
     ports:
-      - "0.0.0.0:3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - ./apps/storefront/src:/app/apps/storefront/src
       - ./apps/storefront/public:/app/apps/storefront/public

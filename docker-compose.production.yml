@@ -26,7 +26,6 @@ services:
       PORT: "9000"
       APP_ENVIRONMENT: production
       ENV_SWITCH_PRODUCTION_URL: ${ENV_SWITCH_PRODUCTION_URL}
-      ENV_SWITCH_SANDBOX_URL: ${ENV_SWITCH_SANDBOX_URL}
       ADMIN_BACKEND_URL: ${ADMIN_BACKEND_URL:-/}
       APP_PUBLIC_URL: ${APP_PUBLIC_URL}
       DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:6432/${POSTGRES_DB}?sslmode=disable"
@@ -73,7 +72,7 @@ services:
       TRACKING_TOKEN_SECRET: ${TRACKING_TOKEN_SECRET}
       STOREFRONT_PUBLIC_URL: ${STOREFRONT_PUBLIC_URL}
     ports:
-      - "0.0.0.0:9200:9000"
+      - "127.0.0.1:9200:9000"
     networks:
       - interdispo_internal
     logging: *prod-logging
@@ -101,7 +100,7 @@ services:
       SITE_ENV: production
       SITE_URL: https://www.interdispo.co.id
     ports:
-      - "0.0.0.0:3200:3000"
+      - "127.0.0.1:3200:3000"
     networks:
       - interdispo_internal
     logging: *prod-logging
