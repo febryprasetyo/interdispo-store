@@ -1,4 +1,4 @@
-# Caddy Reverse Proxy (Local / Staging behind Cloudflare Tunnel)
+# Caddy Reverse Proxy (PRODUCTION di balik Cloudflare Tunnel)
 # Jalankan di host:
 #   caddy run --config infra/caddy/Caddyfile.staging
 # atau via Docker (network host):
@@ -8,10 +8,9 @@
 # - Listen di HTTP :8088 (port kosong, menghindari bentrok dengan 8080/8081) karena TLS/HTTPS sudah di-terminate oleh Cloudflare Tunnel.
 # - Tidak bentrok dengan port 80/443 di host dan tidak butuh sertifikat Let's Encrypt lokal.
 #
-# Dua lingkungan terpisah (pola Midtrans):
-# - PRODUCTION: interdispo.co.id, www, api.interdispo.co.id -> backend :9200, storefront :3200, bucket interdispo-media-prod
-# - SANDBOX   : sandbox.interdispo.co.id, sandbox-api.interdispo.co.id (+ host cahayamascemerlang & staging lama)
-#               -> backend :9000, storefront :3000 (stack dev), bucket interdispo-media
+# Hanya PRODUCTION yang dipublikasikan: interdispo.co.id, www, api.interdispo.co.id
+#   -> backend :9200, storefront :3200, bucket interdispo-media-prod
+# SANDBOX/staging sengaja TIDAK punya domain publik: akses hanya lokal (http://localhost:3000 dan :9000).
 
 {
 	auto_https off
@@ -39,7 +38,7 @@
 	}
 }
 
-# Header keamanan standar + CSP baseline untuk produksi & sandbox di balik Cloudflare Tunnel
+# Header keamanan standar + CSP baseline untuk produksi di balik Cloudflare Tunnel
 (security_headers) {
 	header {
 		X-Content-Type-Options "nosniff"
@@ -123,26 +122,5 @@ http://api.interdispo.co.id:8088 {
 	handle {
 		header Cache-Control "no-store"
 		import backend 9200
-	}
-}
-
-# ---------- SANDBOX ----------
-http://sandbox.interdispo.co.id:8088, http://interdispo-staging.cahayamascemerlang.co.id:8088, http://staging.interdispo.co.id:8088 {
-	import storefront_site 9000 3000
-}
-
-http://sandbox-api.interdispo.co.id:8088, http://interdispo-api.cahayamascemerlang.co.id:8088 {
-	import observability
-	import security_headers
-	encode zstd gzip
-
-	# Garage bucket sandbox (strip /media prefix -> 127.0.0.1:3902)
-	handle_path /media/* {
-		reverse_proxy 127.0.0.1:3902
-	}
-
-	handle {
-		header Cache-Control "no-store"
-		import backend 9000
 	}
 }

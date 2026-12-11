@@ -25,8 +25,8 @@ interface RawUserRow {
   metadata: Record<string, unknown> | null
 }
 
-const DEFAULT_DEMO_PASSWORD =
-  process.env.RBAC_DEMO_PASSWORD || "Interdispo2026!"
+// Tidak ada password bawaan: repo publik, jadi password demo wajib datang dari env.
+const DEFAULT_DEMO_PASSWORD = (process.env.RBAC_DEMO_PASSWORD ?? "").trim()
 
 const DEMO_ACCOUNTS: DemoAdminAccountSpec[] = [
   {
@@ -116,6 +116,12 @@ async function findActiveUserByEmail(email: string): Promise<RawUserRow | null> 
  * with their assigned names, roles, and permission overrides.
  */
 export async function seedRbacDemoUsers(): Promise<void> {
+  if ((process.env.APP_ENVIRONMENT ?? "").trim().toLowerCase() === "production") {
+    throw new Error("[seed-rbac-demo-users] Akun demo tidak boleh dibuat di production.")
+  }
+  if (DEFAULT_DEMO_PASSWORD.length < 12) {
+    throw new Error("[seed-rbac-demo-users] Set RBAC_DEMO_PASSWORD (minimal 12 karakter) sebelum menjalankan seed.")
+  }
   const db = getPgPool()
 
   for (const account of DEMO_ACCOUNTS) {
