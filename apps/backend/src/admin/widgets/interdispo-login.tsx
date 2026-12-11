@@ -10,6 +10,7 @@ import {
   getDefaultLandingRoute,
 } from "../lib/admin-access"
 import "../lib/force-light-theme"
+import "../lib/landing-redirect"
 import "../styles/interdispo-admin.css"
 
 /**
