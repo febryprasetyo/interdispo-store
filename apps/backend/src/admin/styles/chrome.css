@@ -15,22 +15,34 @@ button[aria-label="Customize layout"] {
   display: none !important;
 }
 
-/* Sidebar header: Interdispo wordmark only (no letter avatar, no store name) */
-button[data-interdispo-store-trigger="true"] > span:first-child,
-button[data-interdispo-store-trigger="true"] > div {
+/* Sidebar header: full-width white card with the Interdispo wordmark centered
+   (no letter avatar, store name or "more" dots; the whole card opens the store menu) */
+button[data-interdispo-store-trigger="true"] {
+  display: block;
+  padding: 0;
+}
+
+button[data-interdispo-store-trigger="true"] > * {
   display: none;
 }
 
 button[data-interdispo-store-trigger="true"]::before {
   content: "";
-  grid-column: 1 / 3;
-  height: 30px;
-  border-radius: 6px;
+  display: block;
+  width: 100%;
+  height: 40px;
+  border-radius: 8px;
   background-color: #ffffff;
   background-image: var(--id-brand-logo);
   background-repeat: no-repeat;
-  background-position: left 8px center;
-  background-size: auto 20px;
+  background-position: center;
+  background-size: auto 24px;
+  transition: box-shadow 0.15s ease;
+}
+
+button[data-interdispo-store-trigger="true"]:hover::before,
+button[data-interdispo-store-trigger="true"][data-state="open"]::before {
+  box-shadow: 0 0 0 2px rgba(5, 178, 176, 0.55);
 }
 
 /* Store menu (opened from the header): Interdispo icon instead of the letter avatar */
