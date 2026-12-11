@@ -96,6 +96,8 @@ x-medusa-common: &medusa-common
     # Notifications (Email & WhatsApp Adapter)
     EMAIL_PROVIDER: ${EMAIL_PROVIDER:-ses}
     EMAIL_FROM: ${EMAIL_FROM:-}
+    EMAIL_FROM_ORDERS: ${EMAIL_FROM_ORDERS:-}
+    EMAIL_FROM_NOREPLY: ${EMAIL_FROM_NOREPLY:-}
     RESEND_API_KEY: ${RESEND_API_KEY:-}
     AWS_SES_REGION: ${AWS_SES_REGION:-ap-southeast-1}
     AWS_SES_ACCESS_KEY_ID: ${AWS_SES_ACCESS_KEY_ID:-}

@@ -214,6 +214,7 @@ describe("Email Notification Outbox & Webhook Triggers", () => {
         eventType: "shipment_dispatched",
         recipientEmail: "guest@klinik.id",
         sendInput: expect.objectContaining({
+          sender: "transaction",
           html: expect.stringContaining("JNE987654"),
         }),
       }),

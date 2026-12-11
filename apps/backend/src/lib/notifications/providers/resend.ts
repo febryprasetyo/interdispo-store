@@ -1,6 +1,7 @@
 import {
   EmailSendError,
   type EmailProviderAdapter,
+  type EmailSenderCategory,
   type EmailSendInput,
   type EmailSendResult,
 } from "../email-types"
@@ -9,19 +10,33 @@ const RESEND_API_URL = "https://api.resend.com/emails"
 const REQUEST_TIMEOUT_MS = 10000
 
 /**
+ * Alamat pengirim per kategori: transaksi -> EMAIL_FROM_ORDERS, akun/sistem -> EMAIL_FROM_NOREPLY.
+ * EMAIL_FROM tetap dipakai sebagai cadangan agar konfigurasi lama tetap berjalan.
+ */
+export function resolveEmailSender(
+  category: EmailSenderCategory = "account",
+  env: NodeJS.ProcessEnv = process.env
+): string | null {
+  const specific = category === "transaction" ? env.EMAIL_FROM_ORDERS : env.EMAIL_FROM_NOREPLY
+  return specific?.trim() || env.EMAIL_FROM?.trim() || null
+}
+
+/**
  * Adapter pengiriman email transaksi menggunakan Resend REST API (strict mode).
- * Gagal permanen (non-retryable) apabila RESEND_API_KEY atau EMAIL_FROM belum dikonfigurasi.
+ * Gagal permanen (non-retryable) apabila RESEND_API_KEY atau alamat pengirim belum dikonfigurasi.
  */
 export class ResendEmailProvider implements EmailProviderAdapter {
   readonly provider = "resend" as const
 
   async sendEmail(input: EmailSendInput): Promise<EmailSendResult> {
     const apiKey = process.env.RESEND_API_KEY?.trim()
-    const fromEmail = process.env.EMAIL_FROM?.trim()
+    const fromEmail = resolveEmailSender(input.sender)
 
     if (!apiKey || !fromEmail) {
       throw new EmailSendError(
-        "Konfigurasi Resend belum lengkap: RESEND_API_KEY dan EMAIL_FROM wajib diisi.",
+        input.sender === "transaction"
+          ? "Konfigurasi Resend belum lengkap: RESEND_API_KEY dan EMAIL_FROM_ORDERS wajib diisi."
+          : "Konfigurasi Resend belum lengkap: RESEND_API_KEY dan EMAIL_FROM_NOREPLY wajib diisi.",
         {
           retryable: false,
           errorCode: "RESEND_NOT_CONFIGURED",

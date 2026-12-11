@@ -1,4 +1,4 @@
-import { ResendEmailProvider } from "../notifications/providers/resend"
+import { ResendEmailProvider, resolveEmailSender } from "../notifications/providers/resend"
 import { WahaWhatsAppAdapter } from "../notifications/providers/waha"
 import { safeError } from "../safe-error"
 import { getOpsRedis } from "./health"
@@ -28,7 +28,7 @@ export function formatAlertText(alert: OpsAlert, env = process.env.APP_ENVIRONME
 export function configuredChannels(env: NodeJS.ProcessEnv = process.env): string[] {
   const out: string[] = []
   if (env.OPS_ALERT_TELEGRAM_BOT_TOKEN && env.OPS_ALERT_TELEGRAM_CHAT_ID) out.push("telegram")
-  if (env.OPS_ALERT_EMAIL && env.RESEND_API_KEY && env.EMAIL_FROM) out.push("email")
+  if (env.OPS_ALERT_EMAIL && env.RESEND_API_KEY && resolveEmailSender("account", env)) out.push("email")
   if (env.OPS_ALERT_WA && env.WAHA_BASE_URL) out.push("whatsapp")
   return out
 }

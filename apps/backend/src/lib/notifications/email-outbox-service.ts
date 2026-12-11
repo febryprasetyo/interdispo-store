@@ -103,6 +103,7 @@ async function insertAndEnqueueEmailNotification(params: {
         recipientEmail,
         provider: "resend",
         sendInput: {
+          sender: "transaction",
           toEmail: recipientEmail,
           subject: composed.subject,
           html: composed.html,

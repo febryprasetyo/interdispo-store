@@ -8,7 +8,14 @@ export interface EmailAttachment {
   contentId?: string
 }
 
+/**
+ * Kategori alamat pengirim: `transaction` (pesanan & pembayaran, EMAIL_FROM_ORDERS) atau
+ * `account` (akun Store & Admin/CMS, sistem; EMAIL_FROM_NOREPLY). Default `account`.
+ */
+export type EmailSenderCategory = "transaction" | "account"
+
 export interface EmailSendInput {
+  sender?: EmailSenderCategory
   toEmail: string
   subject: string
   html: string

@@ -1,4 +1,4 @@
-import { ResendEmailProvider } from "../../src/lib/notifications/providers/resend"
+import { ResendEmailProvider, resolveEmailSender } from "../../src/lib/notifications/providers/resend"
 import { EmailSendError } from "../../src/lib/notifications/email-types"
 import {
   buildPaymentPaidEmail,
@@ -62,6 +62,58 @@ describe("Resend Email Provider & HTML Templates", () => {
         retryable: false,
         errorCode: "RESEND_NOT_CONFIGURED",
       })
+    })
+
+    it("resolves the sender per category with EMAIL_FROM as fallback", () => {
+      const env = {
+        EMAIL_FROM: "fallback@interdispo.co.id",
+        EMAIL_FROM_ORDERS: "Interdispo <orders@interdispo.co.id>",
+        EMAIL_FROM_NOREPLY: " Interdispo <noreply@interdispo.co.id> ",
+      }
+      expect(resolveEmailSender("transaction", env)).toBe("Interdispo <orders@interdispo.co.id>")
+      expect(resolveEmailSender("account", env)).toBe("Interdispo <noreply@interdispo.co.id>")
+      expect(resolveEmailSender(undefined, env)).toBe("Interdispo <noreply@interdispo.co.id>")
+      expect(resolveEmailSender("transaction", { EMAIL_FROM: "fallback@interdispo.co.id" })).toBe(
+        "fallback@interdispo.co.id"
+      )
+      expect(resolveEmailSender("account", { EMAIL_FROM_NOREPLY: "  " })).toBeNull()
+    })
+
+    it("sends transaction mail from EMAIL_FROM_ORDERS and account mail from EMAIL_FROM_NOREPLY", async () => {
+      process.env.EMAIL_FROM_ORDERS = "Interdispo <orders@interdispo.co.id>"
+      process.env.EMAIL_FROM_NOREPLY = "Interdispo <noreply@interdispo.co.id>"
+      const fetchMock = jest.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ id: "re_msg_1" }),
+      }))
+      global.fetch = fetchMock as unknown as typeof fetch
+      const provider = new ResendEmailProvider()
+      const base = { toEmail: "buyer@example.com", subject: "S", html: "<p>H</p>", text: "H" }
+
+      await provider.sendEmail({ ...base, sender: "transaction" })
+      await provider.sendEmail(base)
+      const froms = fetchMock.mock.calls.map(
+        (call) => JSON.parse(String((call as unknown as [string, RequestInit])[1].body)).from
+      )
+      expect(froms).toEqual([
+        "Interdispo <orders@interdispo.co.id>",
+        "Interdispo <noreply@interdispo.co.id>",
+      ])
+    })
+
+    it("names the missing sender variable for transaction mail", async () => {
+      delete process.env.EMAIL_FROM
+      delete process.env.EMAIL_FROM_ORDERS
+      await expect(
+        new ResendEmailProvider().sendEmail({
+          sender: "transaction",
+          toEmail: "buyer@example.com",
+          subject: "S",
+          html: "<p>H</p>",
+          text: "H",
+        })
+      ).rejects.toThrow(/EMAIL_FROM_ORDERS/)
     })
 
     it("sends email via Resend REST API and returns messageId", async () => {
