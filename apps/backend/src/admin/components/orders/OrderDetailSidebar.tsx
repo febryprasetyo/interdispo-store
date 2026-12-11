@@ -16,6 +16,7 @@ import {
   resolveOrderCustomerName,
   type OrderDetailRecord,
 } from "./order-api"
+import { useAdminAccess } from "../../lib/admin-access"
 import { OrderEmailNotificationCard } from "./order-email-notification-card"
 
 export interface OrderDetailSidebarProps {
@@ -59,6 +60,7 @@ function extractOperationalNotes(order: OrderDetailRecord): {
  * operational notes, Poin Dispo, QA packing checklist, and email notifications.
  */
 export function OrderDetailSidebar({ order }: OrderDetailSidebarProps) {
+  const { can } = useAdminAccess()
   const [checkedQa, setCheckedQa] = useState<Record<string, boolean>>({
     lot_expiry: true,
     sterile_seal: true,
@@ -358,11 +360,13 @@ export function OrderDetailSidebar({ order }: OrderDetailSidebarProps) {
       </AdminPanel>
 
       {/* 6. Notifikasi Email (existing operational card) */}
-      <OrderEmailNotificationCard
-        orderId={order.id}
-        paymentStatus={order.interdispo?.payment_status ?? order.paymentStatus}
-        hasWaybill={Boolean(order.waybillId)}
-      />
+      {can("module.orders") ? (
+        <OrderEmailNotificationCard
+          orderId={order.id}
+          paymentStatus={order.interdispo?.payment_status ?? order.paymentStatus}
+          hasWaybill={Boolean(order.waybillId)}
+        />
+      ) : null}
     </div>
   )
 }

@@ -58,6 +58,8 @@ function OrderDetailContent({ orderId }: { orderId: string }) {
   const { can } = useAdminAccess()
   const canDispatchPickup = can("action.dispatch_pickup")
   const canApproveRefund = can("action.approve_refund")
+  // Staf Gudang (module.shipping tanpa module.orders) membuka detail ini dari Antrean Pengiriman: hanya-baca
+  const canManageOrders = can("module.orders")
 
   const fetchDetail = useCallback(async () => {
     if (!orderId) return
@@ -153,16 +155,22 @@ function OrderDetailContent({ orderId }: { orderId: string }) {
           ...(canApproveRefund && refundableTarget
             ? [{ label: "Proses Refund", icon: <ArrowUturnLeft className="w-4 h-4" />, onClick: () => setRefundOpen(true) }]
             : []),
-          { label: "Buka Tampilan Lanjutan", icon: <ArrowUpRightOnBox className="w-4 h-4" />, onClick: () => navigateAdmin(`/app/orders/${encodeURIComponent(order.id)}`) },
+          ...(canManageOrders
+            ? [{ label: "Buka Tampilan Lanjutan", icon: <ArrowUpRightOnBox className="w-4 h-4" />, onClick: () => navigateAdmin(`/app/orders/${encodeURIComponent(order.id)}`) }]
+            : []),
         ],
       },
-      {
-        actions: [
-          { label: "Batalkan Pesanan", icon: <XMark className="w-4 h-4" />, danger: true, disabled: isCanceled, onClick: () => setCancelOpen(true) },
-        ],
-      },
-    ]
-  }, [order, canApproveRefund, refundableTarget, isCanceled])
+      ...(canManageOrders
+        ? [
+            {
+              actions: [
+                { label: "Batalkan Pesanan", icon: <XMark className="w-4 h-4" />, danger: true, disabled: isCanceled, onClick: () => setCancelOpen(true) },
+              ],
+            },
+          ]
+        : []),
+    ].filter((group) => group.actions.length > 0)
+  }, [order, canApproveRefund, canManageOrders, refundableTarget, isCanceled])
 
   return (
     <div className="w-full flex flex-col gap-y-5 pb-10">
@@ -171,9 +179,13 @@ function OrderDetailContent({ orderId }: { orderId: string }) {
         subtitle={order ? `${resolveOrderCustomerName(order)} • Dibuat ${formatDateTimeId(order.createdAt)}` : "Memuat rincian pesanan..."}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="transparent" size="small" onClick={() => navigateAdmin("/app/interdispo-orders")}>
+            <Button
+              variant="transparent"
+              size="small"
+              onClick={() => navigateAdmin(canManageOrders ? "/app/interdispo-orders" : "/app/shipping")}
+            >
               <ArrowLeft className="w-4 h-4" />
-              Daftar Pesanan
+              {canManageOrders ? "Daftar Pesanan" : "Antrean Pengiriman"}
             </Button>
             {order ? (
               <>
@@ -243,7 +255,7 @@ export default function InterdispoOrderDetailPage() {
   const params = useParams<{ id?: string }>()
   const fallbackId = typeof window !== "undefined" ? window.location.pathname.split("/").filter(Boolean).pop() ?? "" : ""
   return (
-    <RoutePermissionGuard requiredPermission="module.orders">
+    <RoutePermissionGuard requiredPermission="module.orders" alternativePermissions={["module.shipping"]}>
       <OrderDetailContent orderId={params.id || fallbackId} />
     </RoutePermissionGuard>
   )

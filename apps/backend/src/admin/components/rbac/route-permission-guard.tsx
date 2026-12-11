@@ -6,6 +6,8 @@ import { AccessDeniedView } from "./access-denied-view"
 
 export interface RoutePermissionGuardProps {
   requiredPermission: ModulePermissionKey
+  /** Also grants access when any of these permissions is enabled (e.g. read-only detail views). */
+  alternativePermissions?: ModulePermissionKey[]
   children: ReactNode
 }
 
@@ -14,6 +16,7 @@ export interface RoutePermissionGuardProps {
  */
 export function RoutePermissionGuard({
   requiredPermission,
+  alternativePermissions = [],
   children,
 }: RoutePermissionGuardProps) {
   const { loading, can, landingRoute, roleBadgeLabel } = useAdminAccess()
@@ -30,7 +33,7 @@ export function RoutePermissionGuard({
     )
   }
 
-  if (!can(requiredPermission)) {
+  if (!can(requiredPermission) && !alternativePermissions.some((key) => can(key))) {
     return (
       <AccessDeniedView
         landingRoute={landingRoute}

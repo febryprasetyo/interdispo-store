@@ -188,3 +188,34 @@ export function guardUserAccessMutation(
 
   next()
 }
+
+const ORDER_DETAIL_READ_PATTERNS = [
+  /^\/admin\/orders\/interdispo\/[^/]+$/,
+  /^\/admin\/orders\/(?!interdispo$)[^/]+$/,
+]
+
+/** True for a read of ONE order (GET /admin/orders/:id or /admin/orders/interdispo/:id), never the list. */
+export function isSingleOrderDetailRead(req: MedusaRequest): boolean {
+  const r = req as unknown as { method?: string; originalUrl?: string; url?: string }
+  const method = (r.method || "").toUpperCase()
+  if (method !== "GET" && method !== "HEAD") return false
+  const urlPath = (r.originalUrl || r.url || "").split("?")[0].replace(/\/+$/, "")
+  return ORDER_DETAIL_READ_PATTERNS.some((re) => re.test(urlPath))
+}
+
+const ordersModuleGuard = requirePermission("module.orders")
+const orderDetailReadGuard = requireAnyPermission(["module.orders", "module.shipping"])
+
+/**
+ * /admin/orders* guard: the order list and every mutation need module.orders, while reading a single
+ * order is also allowed for module.shipping so warehouse staff can open it from the shipping queue
+ * to pick and pack items.
+ */
+export function requireOrderAccess(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const guard = isSingleOrderDetailRead(req) ? orderDetailReadGuard : ordersModuleGuard
+  return guard(req, res, next)
+}

@@ -2,6 +2,7 @@ import { defineMiddlewares } from "@medusajs/framework/http"
 import {
   guardUserAccessMutation,
   requireAnyPermission,
+  requireOrderAccess,
   requirePermission,
 } from "./rbac-middleware"
 import {
@@ -133,8 +134,9 @@ export default defineMiddlewares({
       middlewares: [requirePermission("module.orders")],
     },
     {
+      // List & mutations -> module.orders; GET of a single order also allowed for module.shipping (gudang)
       matcher: "/admin/orders*",
-      middlewares: [requirePermission("module.orders")],
+      middlewares: [requireOrderAccess],
     },
     {
       matcher: "/admin/draft-orders*",
