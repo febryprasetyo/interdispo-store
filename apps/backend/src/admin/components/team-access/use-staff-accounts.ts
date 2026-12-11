@@ -3,8 +3,10 @@ import { rbacFetch } from "../../lib/admin-access"
 import type {
   AdminCredentialIssueResponse,
   InterdispoRole,
+  PermissionKey,
   RbacUserRecord,
 } from "./types"
+import type { TeamFeedback } from "./use-team-access"
 
 export interface CreateStaffInput {
   email: string
@@ -13,118 +15,142 @@ export interface CreateStaffInput {
   role: InterdispoRole
 }
 
+export interface UpdateStaffInput {
+  first_name: string
+  last_name: string
+  role: InterdispoRole
+  overrides: Partial<Record<PermissionKey, boolean>>
+  /** Required (min 5 chars) only when the role or overrides change. */
+  reason: string
+  accessChanged: boolean
+}
+
 export interface CredentialResult extends AdminCredentialIssueResponse {
   kind: "created" | "reset"
 }
 
-type Feedback = (feedback: { type: "success" | "error" | "info"; text: string } | null) => void
-
-async function postJson<T>(url: string, body: unknown, fallback: string): Promise<T> {
+async function sendJson<T>(url: string, method: string, body: unknown, fallback: string): Promise<T> {
   const res = await rbacFetch(url, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body ?? {}),
   })
   const data = (await res.json().catch(() => ({}))) as T & { message?: string }
-  if (!res.ok) {
-    throw new Error(data.message || fallback)
-  }
+  if (!res.ok) throw new Error(data.message || fallback)
   return data
 }
 
 /**
- * Super Admin staff account actions: create account, reset password, enable/disable.
- * Calls `onChanged` with the affected user id so the list can reload and keep the selection.
+ * Super Admin staff account actions: create, edit (name, role, per-user overrides), reset password,
+ * enable/disable and delete. `onChanged` reloads the list afterwards.
  */
 export function useStaffAccounts(params: {
-  onChanged: (userId: string) => Promise<void>
-  setFeedback: Feedback
+  onChanged: () => Promise<void>
+  setFeedback: (feedback: TeamFeedback) => void
 }) {
   const { onChanged, setFeedback } = params
   const [busy, setBusy] = useState(false)
   const [credentialResult, setCredentialResult] = useState<CredentialResult | null>(null)
 
-  const createStaff = useCallback(
-    async (input: CreateStaffInput): Promise<boolean> => {
+  const run = useCallback(
+    async (fallback: string, action: () => Promise<string | null>): Promise<boolean> => {
       setBusy(true)
       setFeedback(null)
       try {
-        const data = await postJson<AdminCredentialIssueResponse>(
+        const message = await action()
+        await onChanged()
+        if (message) setFeedback({ type: "success", text: message })
+        return true
+      } catch (error) {
+        setFeedback({ type: "error", text: error instanceof Error ? error.message : fallback })
+        return false
+      } finally {
+        setBusy(false)
+      }
+    },
+    [onChanged, setFeedback]
+  )
+
+  const createStaff = useCallback(
+    (input: CreateStaffInput) =>
+      run("Gagal membuat akun staf.", async () => {
+        const data = await sendJson<AdminCredentialIssueResponse>(
           "/admin/rbac/users",
+          "POST",
           input,
           "Gagal membuat akun staf."
         )
-        await onChanged(data.user.id)
         setCredentialResult({ ...data, kind: "created" })
-        return true
-      } catch (error) {
-        setFeedback({
-          type: "error",
-          text: error instanceof Error ? error.message : "Gagal membuat akun staf.",
-        })
-        return false
-      } finally {
-        setBusy(false)
-      }
-    },
-    [onChanged, setFeedback]
+        return null
+      }),
+    [run]
+  )
+
+  const updateStaff = useCallback(
+    (user: RbacUserRecord, input: UpdateStaffInput) =>
+      run("Gagal menyimpan perubahan akun.", async () => {
+        const nameChanged =
+          input.first_name.trim() !== (user.first_name ?? "") ||
+          input.last_name.trim() !== (user.last_name ?? "")
+        if (input.accessChanged && input.reason.trim().length < 5) {
+          throw new Error("Isi alasan perubahan role/hak akses minimal 5 karakter.")
+        }
+        if (nameChanged) {
+          await sendJson(
+            `/admin/rbac/users/${user.id}/profile`,
+            "POST",
+            { first_name: input.first_name, last_name: input.last_name },
+            "Gagal memperbarui nama staf."
+          )
+        }
+        if (input.accessChanged) {
+          await sendJson(
+            `/admin/rbac/users/${user.id}`,
+            "PATCH",
+            { role: input.role, overrides: input.overrides, reason: input.reason.trim() },
+            "Gagal menyimpan hak akses."
+          )
+        }
+        return nameChanged || input.accessChanged
+          ? `Perubahan akun ${user.email} tersimpan dan tercatat di audit log.`
+          : "Tidak ada perubahan untuk disimpan."
+      }),
+    [run]
   )
 
   const resetPassword = useCallback(
-    async (user: RbacUserRecord): Promise<boolean> => {
-      setBusy(true)
-      setFeedback(null)
-      try {
-        const data = await postJson<AdminCredentialIssueResponse>(
+    (user: RbacUserRecord) =>
+      run("Gagal mereset kata sandi.", async () => {
+        const data = await sendJson<AdminCredentialIssueResponse>(
           `/admin/rbac/users/${user.id}/reset-password`,
+          "POST",
           {},
           "Gagal mereset kata sandi."
         )
-        await onChanged(user.id)
         setCredentialResult({ ...data, kind: "reset" })
-        return true
-      } catch (error) {
-        setFeedback({
-          type: "error",
-          text: error instanceof Error ? error.message : "Gagal mereset kata sandi.",
-        })
-        return false
-      } finally {
-        setBusy(false)
-      }
-    },
-    [onChanged, setFeedback]
+        return null
+      }),
+    [run]
   )
 
   const setAccountActive = useCallback(
-    async (user: RbacUserRecord, active: boolean, reason: string): Promise<boolean> => {
-      setBusy(true)
-      setFeedback(null)
-      try {
-        await postJson<{ user: RbacUserRecord }>(
-          `/admin/rbac/users/${user.id}/status`,
-          { active, reason },
-          "Gagal mengubah status akun."
-        )
-        await onChanged(user.id)
-        setFeedback({
-          type: "success",
-          text: active
-            ? `Akun ${user.email} diaktifkan kembali.`
-            : `Akun ${user.email} dinonaktifkan. Sesi yang sedang berjalan akan ditolak.`,
-        })
-        return true
-      } catch (error) {
-        setFeedback({
-          type: "error",
-          text: error instanceof Error ? error.message : "Gagal mengubah status akun.",
-        })
-        return false
-      } finally {
-        setBusy(false)
-      }
-    },
-    [onChanged, setFeedback]
+    (user: RbacUserRecord, active: boolean, reason: string) =>
+      run("Gagal mengubah status akun.", async () => {
+        await sendJson(`/admin/rbac/users/${user.id}/status`, "POST", { active, reason }, "Gagal mengubah status akun.")
+        return active
+          ? `Akun ${user.email} diaktifkan kembali.`
+          : `Akun ${user.email} dinonaktifkan. Sesi yang sedang berjalan akan ditolak.`
+      }),
+    [run]
+  )
+
+  const deleteStaff = useCallback(
+    (user: RbacUserRecord, reason: string) =>
+      run("Gagal menghapus akun staf.", async () => {
+        await sendJson(`/admin/rbac/users/${user.id}`, "DELETE", { reason }, "Gagal menghapus akun staf.")
+        return `Akun ${user.email} dihapus. Riwayat audit tetap tersimpan.`
+      }),
+    [run]
   )
 
   return {
@@ -132,7 +158,9 @@ export function useStaffAccounts(params: {
     credentialResult,
     clearCredentialResult: () => setCredentialResult(null),
     createStaff,
+    updateStaff,
     resetPassword,
     setAccountActive,
+    deleteStaff,
   }
 }

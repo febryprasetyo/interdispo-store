@@ -13,7 +13,7 @@ export interface Queryable {
   ) => Promise<{ rows: T[]; rowCount?: number | null }>
 }
 
-const USER_COLUMNS = "id, email, first_name, last_name, metadata, updated_at"
+const USER_COLUMNS = "id, email, first_name, last_name, metadata, created_at, updated_at"
 
 export async function findUserById(
   db: Queryable,

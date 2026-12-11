@@ -2,11 +2,12 @@ import { Button } from "@medusajs/ui"
 import { FormEvent, useEffect, useState } from "react"
 import { AdminModal } from "../ui"
 import { FormField } from "./form-field"
-import { ROLE_OPTIONS, type InterdispoRole } from "./types"
+import type { InterdispoRole, RbacRoleRecord } from "./types"
 import type { CreateStaffInput } from "./use-staff-accounts"
 
 export interface CreateStaffModalProps {
   open: boolean
+  roles: RbacRoleRecord[]
   busy: boolean
   onClose: () => void
   onSubmit: (input: CreateStaffInput) => Promise<boolean>
@@ -20,7 +21,7 @@ const EMPTY_FORM: CreateStaffInput = {
 }
 
 /** Super Admin form to create a staff account; the backend issues the temporary password and activation email. */
-export function CreateStaffModal({ open, busy, onClose, onSubmit }: CreateStaffModalProps) {
+export function CreateStaffModal({ open, roles, busy, onClose, onSubmit }: CreateStaffModalProps) {
   const [form, setForm] = useState<CreateStaffInput>(EMPTY_FORM)
 
   useEffect(() => {
@@ -41,7 +42,7 @@ export function CreateStaffModal({ open, busy, onClose, onSubmit }: CreateStaffM
     if (ok) onClose()
   }
 
-  const selectedRole = ROLE_OPTIONS.find((opt) => opt.value === form.role)
+  const selectedRole = roles.find((role) => role.key === form.role)
 
   return (
     <AdminModal
@@ -98,15 +99,16 @@ export function CreateStaffModal({ open, busy, onClose, onSubmit }: CreateStaffM
               color: "var(--id-text)",
             }}
           >
-            {ROLE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
+            {roles.map((role) => (
+              <option key={role.key} value={role.key}>
+                {role.name}
+                {role.is_system ? "" : " (kustom)"}
               </option>
             ))}
           </select>
           {selectedRole ? (
             <p className="text-[11px]" style={{ color: "var(--id-text-muted)" }}>
-              {selectedRole.summary} Hak akses detail bisa diatur setelah akun dibuat.
+              {selectedRole.description ?? ""} Pengecualian hak akses per akun bisa diatur lewat Edit setelah akun dibuat.
             </p>
           ) : null}
         </div>

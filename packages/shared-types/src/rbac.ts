@@ -1,4 +1,8 @@
-export type InterdispoRole = "super_admin" | "admin_cs" | "warehouse_staff"
+/** Built-in roles (cannot be deleted). Super Admin always has full access. */
+export type SystemRoleKey = "super_admin" | "admin_cs" | "warehouse_staff"
+
+/** Role key: a system role or a custom role created by Super Admin (slug, e.g. "finance_staff"). */
+export type InterdispoRole = string
 
 export type ModulePermissionKey =
   | "module.dashboard"
@@ -37,6 +41,8 @@ export interface UserAccessMetadata {
 
 export interface EffectiveAccessResult {
   role: InterdispoRole
+  /** Display name of the role (custom roles included). */
+  roleLabel: string
   isSuperAdmin: boolean
   permissions: Record<PermissionKey, boolean>
   overrides: Partial<Record<PermissionKey, boolean>>
@@ -58,6 +64,19 @@ export interface RbacUserRecord {
   last_name: string | null
   access: EffectiveAccessResult
   account: AdminAccountState
+  created_at: string | null
+  updated_at: string | null
+}
+
+/** A role (system or custom) with its permission preset, for the "Role & Hak Akses" tab. */
+export interface RbacRoleRecord {
+  key: InterdispoRole
+  name: string
+  description: string | null
+  is_system: boolean
+  is_super_admin: boolean
+  permissions: Record<PermissionKey, boolean>
+  user_count: number
   updated_at: string | null
 }
 
@@ -99,6 +118,11 @@ export type RbacAuditEventType =
   | "account_enabled"
   | "password_reset"
   | "password_changed"
+  | "account_deleted"
+  | "profile_updated"
+  | "role_created"
+  | "role_updated"
+  | "role_deleted"
 
 /** Respons setelah Super Admin membuat akun atau mereset kata sandi staf. */
 export interface AdminCredentialIssueResponse {

@@ -98,6 +98,14 @@ export default defineMiddlewares({
       matcher: "/admin/rbac/audit-logs",
       middlewares: [requirePermission("module.team_access")],
     },
+    {
+      matcher: "/admin/rbac/role-presets",
+      middlewares: [requirePermission("module.team_access")],
+    },
+    {
+      matcher: "/admin/rbac/role-presets/*",
+      middlewares: [requirePermission("module.team_access")],
+    },
 
     // Storefront CMS (read -> module.storefront_cms; write -> action.manage_storefront_cms)
     {

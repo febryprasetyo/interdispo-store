@@ -7,7 +7,8 @@ import type {
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 import { hashEmailpassPassword } from "../account/auth-identity-service"
 import { getPgPool } from "../db"
-import { isValidRole, normalizeOverrides, ROLE_LABELS } from "../rbac"
+import { getRoleLabel, isValidRole, normalizeOverrides } from "../rbac"
+import { ensureRoleRegistry } from "../rbac-role-loader"
 import {
   countActiveSuperAdmins,
   invalidateUserAccessCache,
@@ -46,7 +47,7 @@ export interface StaffActor {
   ipAddress: string | null
 }
 
-function requireSuperAdmin(actor: StaffActor): void {
+export function requireSuperAdmin(actor: StaffActor): void {
   if (!actor.isSuperAdmin) {
     throw new RbacStoreError(
       403,
@@ -56,7 +57,7 @@ function requireSuperAdmin(actor: StaffActor): void {
   }
 }
 
-function normalizeName(value: unknown, field: string, required: boolean): string | null {
+export function normalizeName(value: unknown, field: string, required: boolean): string | null {
   const trimmed = typeof value === "string" ? value.trim() : ""
   if (!trimmed) {
     if (required) {
@@ -70,7 +71,7 @@ function normalizeName(value: unknown, field: string, required: boolean): string
   return trimmed
 }
 
-function readReason(value: unknown): string {
+export function readReason(value: unknown): string {
   const reason = typeof value === "string" ? value.trim() : ""
   if (reason.length < 5) {
     throw new RbacStoreError(
@@ -82,7 +83,7 @@ function readReason(value: unknown): string {
   return reason.slice(0, 500)
 }
 
-function currentAccessMetadata(row: RawAdminUserRow): UserAccessMetadata {
+export function currentAccessMetadata(row: RawAdminUserRow): UserAccessMetadata {
   const resolved = resolveUserRowAccess(row)
   return { version: 1, role: resolved.role, overrides: resolved.overrides }
 }
@@ -101,7 +102,7 @@ async function deliverActivationEmail(params: {
     await sendStaffActivationEmail({
       email: params.user.email,
       firstName: params.user.first_name,
-      roleLabel: ROLE_LABELS[resolveUserRowAccess(params.user).role],
+      roleLabel: getRoleLabel(resolveUserRowAccess(params.user).role),
       activationUrl: params.activationUrl,
       expiresHours:
         params.purpose === "reset" ? RESET_TOKEN_TTL_HOURS : ACTIVATION_TOKEN_TTL_HOURS,
@@ -142,6 +143,7 @@ export async function createStaffAccount(
   }
   const firstName = normalizeName(input.firstName, "Nama depan", true)
   const lastName = normalizeName(input.lastName, "Nama belakang", false)
+  await ensureRoleRegistry()
   if (!isValidRole(input.role)) {
     throw new RbacStoreError(400, "INVALID_ROLE", "Pilih peran staf yang valid.")
   }
@@ -211,7 +213,7 @@ export async function createStaffAccount(
     actorEmail: input.actor.email,
     target: userRow,
     access,
-    reason: `Akun staf dibuat dengan peran ${ROLE_LABELS[role]}.`,
+    reason: `Akun staf dibuat dengan peran ${getRoleLabel(role)}.`,
     ipAddress: input.actor.ipAddress,
   })
 
@@ -340,7 +342,7 @@ export async function setStaffAccountStatus(input: {
   try {
     await client.query("BEGIN")
     const { rows: allUsers } = await client.query<RawAdminUserRow>(
-      `SELECT id, email, first_name, last_name, metadata, updated_at
+      `SELECT id, email, first_name, last_name, metadata, created_at, updated_at
        FROM "user" WHERE deleted_at IS NULL FOR UPDATE`
     )
     const target = allUsers.find((row) => row.id === input.targetUserId)

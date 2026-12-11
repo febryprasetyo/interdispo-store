@@ -2,6 +2,7 @@ const mockQuery = jest.fn()
 const mockClientQuery = jest.fn()
 const mockRelease = jest.fn()
 
+jest.mock("../../src/lib/rbac-role-loader", () => ({ ensureRoleRegistry: async () => undefined }))
 jest.mock("../../src/lib/db", () => ({
   getPgPool: () => ({
     query: mockQuery,

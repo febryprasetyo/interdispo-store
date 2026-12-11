@@ -1,252 +1,135 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { rbacFetch, useAdminAccess } from "../../lib/admin-access"
-import {
-  ACTION_PARENTS,
-  type InterdispoRole,
-  type PermissionKey,
-  type RbacAuditLogRecord,
-  type RbacUserRecord,
-  type SensitiveActionKey,
-  type TeamAccessPresetMap,
+import type {
+  AdminAccountStatus,
+  RbacAuditLogRecord,
+  RbacRoleRecord,
+  RbacUserRecord,
+  TeamAccessPresetMap,
 } from "./types"
 
+export type TeamFeedback = { type: "success" | "error" | "info"; text: string } | null
+export type StatusFilter = "all" | AdminAccountStatus
+
+async function readJson<T>(path: string, fallback: string): Promise<T> {
+  const res = await rbacFetch(path)
+  const data = (await res.json().catch(() => ({}))) as T & { message?: string }
+  if (!res.ok) throw new Error(data.message || `${fallback} (${res.status})`)
+  return data
+}
+
+/** Data + filters for "Tim & Hak Akses": staff accounts, roles and the audit log. */
 export function useTeamAccess() {
   const { me: currentAdmin, refreshAccess } = useAdminAccess()
 
   const [users, setUsers] = useState<RbacUserRecord[]>([])
+  const [roles, setRoles] = useState<RbacRoleRecord[]>([])
   const [superAdminCount, setSuperAdminCount] = useState(0)
   const [presets, setPresets] = useState<TeamAccessPresetMap | null>(null)
   const [auditLogs, setAuditLogs] = useState<RbacAuditLogRecord[]>([])
   const [loading, setLoading] = useState(true)
+  const [rolesLoading, setRolesLoading] = useState(true)
   const [logsLoading, setLogsLoading] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error" | "info"
-    text: string
-  } | null>(null)
+  const [feedback, setFeedback] = useState<TeamFeedback>(null)
 
   const [searchQuery, setSearchQuery] = useState("")
-  const [roleFilter, setRoleFilter] = useState<"all" | InterdispoRole>("all")
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+  const [roleFilter, setRoleFilter] = useState<string>("all")
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
 
-  const [draftRole, setDraftRole] = useState<InterdispoRole>("admin_cs")
-  const [draftOverrides, setDraftOverrides] = useState<
-    Partial<Record<PermissionKey, boolean>>
-  >({})
-  const [reason, setReason] = useState("")
+  const reportError = useCallback((error: unknown, fallback: string) => {
+    setFeedback({ type: "error", text: error instanceof Error ? error.message : fallback })
+  }, [])
 
   const loadUsers = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await rbacFetch("/admin/rbac/users")
-      if (!res.ok) {
-        throw new Error(`Gagal memuat data staf (${res.status})`)
-      }
-      const data = (await res.json()) as {
+      const data = await readJson<{
         users: RbacUserRecord[]
         super_admin_count: number
         presets: TeamAccessPresetMap
-      }
+      }>("/admin/rbac/users", "Gagal memuat data staf")
       setUsers(data.users)
       setSuperAdminCount(data.super_admin_count)
       setPresets(data.presets)
-      setSelectedUserId((prev) =>
-        prev && data.users.some((u) => u.id === prev)
-          ? prev
-          : data.users[0]?.id ?? null
-      )
     } catch (error) {
-      setFeedback({
-        type: "error",
-        text:
-          error instanceof Error
-            ? error.message
-            : "Gagal memuat daftar staf admin.",
-      })
+      reportError(error, "Gagal memuat daftar staf admin.")
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [reportError])
+
+  const loadRoles = useCallback(async () => {
+    setRolesLoading(true)
+    try {
+      const data = await readJson<{ roles: RbacRoleRecord[] }>("/admin/rbac/role-presets", "Gagal memuat role")
+      setRoles(data.roles)
+    } catch (error) {
+      reportError(error, "Gagal memuat daftar role.")
+    } finally {
+      setRolesLoading(false)
+    }
+  }, [reportError])
 
   const loadAuditLogs = useCallback(async () => {
     setLogsLoading(true)
     try {
-      const res = await rbacFetch("/admin/rbac/audit-logs?limit=50")
-      if (!res.ok) {
-        throw new Error(`Gagal memuat audit log (${res.status})`)
-      }
-      const data = (await res.json()) as { logs: RbacAuditLogRecord[] }
+      const data = await readJson<{ logs: RbacAuditLogRecord[] }>(
+        "/admin/rbac/audit-logs?limit=50",
+        "Gagal memuat audit log"
+      )
       setAuditLogs(data.logs)
     } catch (error) {
-      setFeedback({
-        type: "error",
-        text:
-          error instanceof Error
-            ? error.message
-            : "Gagal memuat riwayat audit hak akses.",
-      })
+      reportError(error, "Gagal memuat riwayat audit hak akses.")
     } finally {
       setLogsLoading(false)
     }
-  }, [])
+  }, [reportError])
+
+  /** Reloads users and roles; refreshes the signed-in admin's own access when it may have changed. */
+  const reloadAll = useCallback(async () => {
+    await Promise.all([loadUsers(), loadRoles()])
+    await refreshAccess()
+  }, [loadUsers, loadRoles, refreshAccess])
 
   useEffect(() => {
     void loadUsers()
-  }, [loadUsers])
-
-  const selectedUser = useMemo(
-    () => users.find((u) => u.id === selectedUserId) ?? null,
-    [users, selectedUserId]
-  )
-
-  useEffect(() => {
-    if (!selectedUser) return
-    setDraftRole(selectedUser.access.role)
-    setDraftOverrides({ ...selectedUser.access.overrides })
-    setReason("")
-  }, [selectedUser])
+    void loadRoles()
+  }, [loadUsers, loadRoles])
 
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return users.filter((u) => {
       if (roleFilter !== "all" && u.access.role !== roleFilter) return false
+      if (statusFilter !== "all" && u.account.status !== statusFilter) return false
       if (!q) return true
       const fullName = `${u.first_name ?? ""} ${u.last_name ?? ""}`.toLowerCase()
       return u.email.toLowerCase().includes(q) || fullName.includes(q)
     })
-  }, [users, searchQuery, roleFilter])
-
-  const effectiveDraftPermissions = useMemo(() => {
-    if (!presets) return null
-    const base = { ...presets[draftRole] }
-    if (draftRole === "super_admin") {
-      return base
-    }
-    for (const [k, v] of Object.entries(draftOverrides)) {
-      if (typeof v === "boolean") {
-        base[k as PermissionKey] = v
-      }
-    }
-    for (const [actionKey, parents] of Object.entries(ACTION_PARENTS)) {
-      const anyParentOn = parents.some((p) => base[p])
-      if (!anyParentOn) {
-        base[actionKey as SensitiveActionKey] = false
-      }
-    }
-    return base
-  }, [presets, draftRole, draftOverrides])
-
-  const handleTogglePermission = useCallback(
-    (key: PermissionKey, nextVal: boolean) => {
-      if (!presets || draftRole === "super_admin") return
-      const presetVal = presets[draftRole][key]
-      setDraftOverrides((prev) => {
-        const next = { ...prev }
-        if (nextVal === presetVal) {
-          delete next[key]
-        } else {
-          next[key] = nextVal
-        }
-        return next
-      })
-    },
-    [presets, draftRole]
-  )
-
-  const handleResetToDefault = useCallback(() => {
-    setDraftOverrides({})
-  }, [])
-
-  const handleSave = useCallback(async () => {
-    if (!selectedUser) return
-    if (reason.trim().length < 5) {
-      setFeedback({
-        type: "error",
-        text: "Isi alasan perubahan minimal 5 karakter.",
-      })
-      return
-    }
-
-    setSaving(true)
-    setFeedback(null)
-    try {
-      const res = await rbacFetch(`/admin/rbac/users/${selectedUser.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          role: draftRole,
-          overrides: draftRole === "super_admin" ? {} : draftOverrides,
-          reason: reason.trim(),
-        }),
-      })
-
-      const body = (await res.json()) as {
-        message?: string
-        user?: RbacUserRecord
-      }
-      if (!res.ok) {
-        throw new Error(body.message || "Gagal menyimpan perubahan hak akses.")
-      }
-
-      await loadUsers()
-      if (selectedUser.id === currentAdmin?.user_id) {
-        await refreshAccess()
-      }
-      setReason("")
-      setFeedback({
-        type: "success",
-        text: `Hak akses untuk ${selectedUser.email} berhasil disimpan dan dicatat ke audit log.`,
-      })
-    } catch (error) {
-      setFeedback({
-        type: "error",
-        text:
-          error instanceof Error
-            ? error.message
-            : "Terjadi kesalahan saat menyimpan hak akses.",
-      })
-    } finally {
-      setSaving(false)
-    }
-  }, [
-    selectedUser,
-    reason,
-    draftRole,
-    draftOverrides,
-    loadUsers,
-    currentAdmin?.user_id,
-    refreshAccess,
-  ])
+  }, [users, searchQuery, roleFilter, statusFilter])
 
   return {
     currentAdmin,
+    isSuperAdmin: Boolean(currentAdmin?.access.isSuperAdmin),
     users,
     filteredUsers,
-    selectedUser,
-    selectedUserId,
-    setSelectedUserId,
+    roles,
     superAdminCount,
     presets,
     auditLogs,
     loading,
+    rolesLoading,
     logsLoading,
-    saving,
     feedback,
     setFeedback,
     searchQuery,
     setSearchQuery,
     roleFilter,
     setRoleFilter,
-    draftRole,
-    setDraftRole,
-    draftOverrides,
-    effectiveDraftPermissions,
-    reason,
-    setReason,
+    statusFilter,
+    setStatusFilter,
     loadUsers,
+    loadRoles,
     loadAuditLogs,
-    handleTogglePermission,
-    handleResetToDefault,
-    handleSave,
+    reloadAll,
   }
 }

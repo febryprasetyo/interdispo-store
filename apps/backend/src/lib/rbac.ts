@@ -4,6 +4,7 @@ import type {
   ModulePermissionKey,
   PermissionKey,
   SensitiveActionKey,
+  SystemRoleKey,
   UserAccessMetadata,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 
@@ -39,7 +40,9 @@ export const ALL_PERMISSION_KEYS: PermissionKey[] = [
   ...SENSITIVE_ACTION_KEYS,
 ]
 
-export const ROLE_LABELS: Record<InterdispoRole, string> = {
+export const SYSTEM_ROLE_KEYS: SystemRoleKey[] = ["super_admin", "admin_cs", "warehouse_staff"]
+
+export const ROLE_LABELS: Record<SystemRoleKey, string> = {
   super_admin: "Super Admin",
   admin_cs: "Admin CS & Order",
   warehouse_staff: "Staf Gudang",
@@ -73,7 +76,8 @@ function buildAllPermissions(defaultValue: boolean): Record<PermissionKey, boole
   return result
 }
 
-export const ROLE_PRESETS: Record<InterdispoRole, Record<PermissionKey, boolean>> = {
+/** Default permission presets of the built-in roles (Super Admin edits are stored per role in the DB). */
+export const ROLE_PRESETS: Record<SystemRoleKey, Record<PermissionKey, boolean>> = {
   super_admin: buildAllPermissions(true),
   admin_cs: {
     "module.dashboard": true,
@@ -123,15 +127,127 @@ export const ROLE_PRESETS: Record<InterdispoRole, Record<PermissionKey, boolean>
   },
 }
 
+const SYSTEM_ROLE_DESCRIPTIONS: Record<SystemRoleKey, string> = {
+  super_admin: "Akses penuh seluruh modul, aksi sensitif, dan pengelolaan akun staf.",
+  admin_cs: "Dashboard, pesanan, retur, dan pelanggan. Aksi sensitif default nonaktif.",
+  warehouse_staff: "Pengiriman & resi, inventaris, stock opname, dan dispatch pickup.",
+}
+
+/** A role available for assignment: a built-in system role or a custom role created by Super Admin. */
+export interface RoleDefinition {
+  key: InterdispoRole
+  name: string
+  description: string | null
+  isSystem: boolean
+  permissions: Record<PermissionKey, boolean>
+  updatedAt: string | null
+}
+
+export interface StoredRoleRow {
+  key: string
+  name: string
+  description: string | null
+  permissions: Partial<Record<PermissionKey, unknown>> | null
+  updated_at: string | Date | null
+}
+
+/** Normalizes a raw permission map: every key boolean, actions forced off when no parent module is on. */
+export function normalizePermissionSet(
+  raw: Partial<Record<PermissionKey, unknown>> | null | undefined
+): Record<PermissionKey, boolean> {
+  const permissions = buildAllPermissions(false)
+  for (const key of ALL_PERMISSION_KEYS) {
+    permissions[key] = raw?.[key] === true
+  }
+  for (const actionKey of SENSITIVE_ACTION_KEYS) {
+    if (!ACTION_PARENT_MODULES[actionKey].some((parent) => permissions[parent])) {
+      permissions[actionKey] = false
+    }
+  }
+  return permissions
+}
+
+function systemRoleDefinitions(): RoleDefinition[] {
+  return SYSTEM_ROLE_KEYS.map((key) => ({
+    key,
+    name: ROLE_LABELS[key],
+    description: SYSTEM_ROLE_DESCRIPTIONS[key],
+    isSystem: true,
+    permissions: { ...ROLE_PRESETS[key] },
+    updatedAt: null,
+  }))
+}
+
+let roleRegistry = new Map<string, RoleDefinition>(
+  systemRoleDefinitions().map((def) => [def.key, def])
+)
+
 /**
- * Type guard verifying whether a raw string matches a supported Interdispo role.
+ * Rebuilds the in-memory role registry from stored rows: system defaults first, then stored edits of
+ * Admin CS / Staf Gudang and custom roles. Super Admin is never overridable.
+ */
+export function applyStoredRoles(rows: StoredRoleRow[]): void {
+  const next = new Map<string, RoleDefinition>(systemRoleDefinitions().map((def) => [def.key, def]))
+  for (const row of rows) {
+    if (!row.key || row.key === "super_admin") continue
+    const updatedAt =
+      row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at ?? null
+    const existing = next.get(row.key)
+    if (existing?.isSystem) {
+      next.set(row.key, {
+        ...existing,
+        description: row.description ?? existing.description,
+        permissions: normalizePermissionSet(row.permissions),
+        updatedAt,
+      })
+    } else {
+      next.set(row.key, {
+        key: row.key,
+        name: row.name,
+        description: row.description,
+        isSystem: false,
+        permissions: normalizePermissionSet(row.permissions),
+        updatedAt,
+      })
+    }
+  }
+  roleRegistry = next
+}
+
+/** Roles in display order: system roles first, then custom roles by name. */
+export function listRoleDefinitions(): RoleDefinition[] {
+  const all = Array.from(roleRegistry.values())
+  const system = SYSTEM_ROLE_KEYS.map((key) => roleRegistry.get(key)).filter(
+    (def): def is RoleDefinition => Boolean(def)
+  )
+  const custom = all
+    .filter((def) => !def.isSystem)
+    .sort((a, b) => a.name.localeCompare(b.name, "id"))
+  return [...system, ...custom]
+}
+
+export function getRoleDefinition(key: unknown): RoleDefinition | null {
+  return typeof key === "string" ? roleRegistry.get(key) ?? null : null
+}
+
+export function getRoleLabel(key: InterdispoRole): string {
+  return roleRegistry.get(key)?.name ?? key
+}
+
+/** Permission presets of every registered role, keyed by role key. */
+export function getRolePresetMap(): Record<InterdispoRole, Record<PermissionKey, boolean>> {
+  const map: Record<InterdispoRole, Record<PermissionKey, boolean>> = {}
+  for (const def of roleRegistry.values()) {
+    map[def.key] = { ...def.permissions }
+  }
+  return map
+}
+
+/**
+ * Type guard verifying whether a raw string is a registered role (system or custom).
  */
 export function isValidRole(value: unknown): value is InterdispoRole {
-  return (
-    value === "super_admin" ||
-    value === "admin_cs" ||
-    value === "warehouse_staff"
-  )
+  return typeof value === "string" && roleRegistry.has(value)
 }
 
 /**
@@ -145,7 +261,7 @@ export function normalizeOverrides(
     return {}
   }
 
-  const preset = ROLE_PRESETS[role]
+  const preset = getRoleDefinition(role)?.permissions ?? buildAllPermissions(false)
   const normalized: Partial<Record<PermissionKey, boolean>> = {}
 
   for (const key of ALL_PERMISSION_KEYS) {
@@ -172,6 +288,7 @@ export function resolveEffectiveAccess(
   if (role === "super_admin") {
     return {
       role: "super_admin",
+      roleLabel: getRoleLabel("super_admin"),
       isSuperAdmin: true,
       permissions: buildAllPermissions(true),
       overrides: {},
@@ -179,8 +296,7 @@ export function resolveEffectiveAccess(
     }
   }
 
-  const preset = ROLE_PRESETS[role]
-  const permissions = { ...preset }
+  const permissions = { ...(getRoleDefinition(role)?.permissions ?? buildAllPermissions(false)) }
   const normalizedOverrides = normalizeOverrides(role, access?.overrides)
 
   for (const key of ALL_PERMISSION_KEYS) {
@@ -200,6 +316,7 @@ export function resolveEffectiveAccess(
 
   return {
     role,
+    roleLabel: getRoleLabel(role),
     isSuperAdmin: false,
     permissions,
     overrides: normalizedOverrides,
@@ -245,12 +362,12 @@ export function computeAccessDiff(
 ): string[] {
   const changes: string[] = []
   if (!previous) {
-    changes.push(`Role ditetapkan ke ${ROLE_LABELS[next.role]}`)
+    changes.push(`Role ditetapkan ke ${getRoleLabel(next.role)}`)
     return changes
   }
   if (previous.role !== next.role) {
     changes.push(
-      `Role: ${ROLE_LABELS[previous.role]} -> ${ROLE_LABELS[next.role]}`
+      `Role: ${getRoleLabel(previous.role)} -> ${getRoleLabel(next.role)}`
     )
   }
   for (const key of ALL_PERMISSION_KEYS) {

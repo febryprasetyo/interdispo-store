@@ -13,9 +13,10 @@ import {
   isValidRole,
   normalizeOverrides,
   resolveEffectiveAccess,
-  ROLE_PRESETS,
+  getRolePresetMap,
 } from "./rbac"
 import { isAccountActive, readAdminAccountState } from "./rbac-account/account-state"
+import { ensureRoleRegistry } from "./rbac-role-loader"
 
 const RBAC_CACHE_TTL_SECONDS = 30
 const RBAC_CACHE_KEY_PREFIX = "rbac:user:"
@@ -61,6 +62,7 @@ export interface RawAdminUserRow {
   first_name: string | null
   last_name: string | null
   metadata: Record<string, unknown> | null
+  created_at?: string | null
   updated_at: string | null
 }
 
@@ -114,6 +116,7 @@ export function toRbacUserRecord(row: RawAdminUserRow): RbacUserRecord {
     last_name: row.last_name,
     access: resolveUserRowAccess(row),
     account: readAdminAccountState(row.metadata),
+    created_at: row.created_at ?? null,
     updated_at: row.updated_at,
   }
 }
@@ -123,6 +126,18 @@ export function countActiveSuperAdmins(rows: RawAdminUserRow[]): number {
   return rows.filter(
     (row) => isAccountActive(row.metadata) && resolveUserRowAccess(row).isSuperAdmin
   ).length
+}
+
+/** Drops every cached effective-access entry (after a role preset change affects many users). */
+export async function invalidateAllUserAccessCache(): Promise<void> {
+  const redis = getRedisClient()
+  if (!redis) return
+  try {
+    const keys = await redis.keys(`${RBAC_CACHE_KEY_PREFIX}*`)
+    if (keys.length > 0) await redis.del(...keys)
+  } catch {
+    // Ignore transient Redis error; entries expire within the cache TTL
+  }
 }
 
 /**
@@ -145,6 +160,7 @@ export async function getUserEffectiveAccess(userId: string): Promise<{
   user: RawAdminUserRow
   access: EffectiveAccessResult
 } | null> {
+  await ensureRoleRegistry()
   const redis = getRedisClient()
   const cacheKey = `${RBAC_CACHE_KEY_PREFIX}${userId}`
 
@@ -165,7 +181,7 @@ export async function getUserEffectiveAccess(userId: string): Promise<{
   const db = getPgPool()
   const { rows } = await db.query<RawAdminUserRow>(
     `
-    SELECT id, email, first_name, last_name, metadata, updated_at
+    SELECT id, email, first_name, last_name, metadata, created_at, updated_at
     FROM "user"
     WHERE id = $1 AND deleted_at IS NULL
     LIMIT 1
@@ -205,12 +221,13 @@ export async function getUserEffectiveAccess(userId: string): Promise<{
 export async function listRbacUsers(): Promise<{
   users: RbacUserRecord[]
   super_admin_count: number
-  presets: typeof ROLE_PRESETS
+  presets: ReturnType<typeof getRolePresetMap>
 }> {
+  await ensureRoleRegistry()
   const db = getPgPool()
   const { rows } = await db.query<RawAdminUserRow>(
     `
-    SELECT id, email, first_name, last_name, metadata, updated_at
+    SELECT id, email, first_name, last_name, metadata, created_at, updated_at
     FROM "user"
     WHERE deleted_at IS NULL
     ORDER BY created_at ASC
@@ -223,7 +240,7 @@ export async function listRbacUsers(): Promise<{
   return {
     users,
     super_admin_count: superAdminCount,
-    presets: ROLE_PRESETS,
+    presets: getRolePresetMap(),
   }
 }
 
@@ -258,7 +275,7 @@ export function validateAndBuildNextAccess(
     throw new RbacStoreError(
       400,
       "INVALID_ROLE",
-      "Role tidak valid. Pilih salah satu: super_admin, admin_cs, atau warehouse_staff."
+      "Role tidak valid atau sudah dihapus. Pilih role yang tersedia."
     )
   }
 
@@ -330,6 +347,7 @@ export interface UpdateUserRbacInput {
 export async function updateUserRbacAccess(
   input: UpdateUserRbacInput
 ): Promise<{ user: RbacUserRecord; audit_log_id: string }> {
+  await ensureRoleRegistry()
   const db = getPgPool()
   const client = await db.connect()
 
@@ -338,7 +356,7 @@ export async function updateUserRbacAccess(
 
     const { rows: allUsers } = await client.query<RawAdminUserRow>(
       `
-      SELECT id, email, first_name, last_name, metadata, updated_at
+      SELECT id, email, first_name, last_name, metadata, created_at, updated_at
       FROM "user"
       WHERE deleted_at IS NULL
       FOR UPDATE
@@ -389,7 +407,7 @@ export async function updateUserRbacAccess(
       UPDATE "user"
       SET metadata = $1::jsonb, updated_at = NOW()
       WHERE id = $2
-      RETURNING id, email, first_name, last_name, metadata, updated_at
+      RETURNING id, email, first_name, last_name, metadata, created_at, updated_at
       `,
       [JSON.stringify(nextMetadata), targetRow.id]
     )

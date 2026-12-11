@@ -1,10 +1,12 @@
 import { formatDateId } from "../../lib/format"
-import { ROLE_OPTIONS, type RbacAuditLogRecord } from "./types"
+import type { RbacAuditLogRecord, RbacRoleRecord } from "./types"
 
 export interface AuditLogTabProps {
   logs: RbacAuditLogRecord[]
   loading: boolean
   onRefresh: () => void
+  /** Current roles, used to show role names instead of keys. */
+  roles: RbacRoleRecord[]
 }
 
 const ACCOUNT_EVENT_LABELS: Record<string, string> = {
@@ -14,14 +16,19 @@ const ACCOUNT_EVENT_LABELS: Record<string, string> = {
   account_enabled: "Akun diaktifkan kembali",
   password_reset: "Kata sandi direset",
   password_changed: "Kata sandi diganti",
+  account_deleted: "Akun dihapus",
+  profile_updated: "Profil diubah",
+  role_created: "Role dibuat",
+  role_updated: "Hak akses role diubah",
+  role_deleted: "Role dihapus",
 }
 
-function getRoleName(role: string | undefined): string {
-  if (!role) return "Belum Diatur"
-  return ROLE_OPTIONS.find((opt) => opt.value === role)?.label ?? role
-}
+export function AuditLogTab({ logs, loading, onRefresh, roles }: AuditLogTabProps) {
+  const getRoleName = (role: string | undefined): string => {
+    if (!role) return "Belum Diatur"
+    return roles.find((r) => r.key === role)?.name ?? role
+  }
 
-export function AuditLogTab({ logs, loading, onRefresh }: AuditLogTabProps) {
   return (
     <div
       className="rounded-xl border overflow-hidden shadow-sm"

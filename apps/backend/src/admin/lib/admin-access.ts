@@ -93,7 +93,7 @@ export function formatRoleBadgeLabel(
   access: EffectiveAccessResult | null | undefined
 ): string {
   if (!access) return "Staf Operasional"
-  const base = ROLE_DISPLAY_LABELS[access.role] ?? "Staf Operasional"
+  const base = access.roleLabel || ROLE_DISPLAY_LABELS[access.role] || "Staf Operasional"
   return access.hasCustomOverrides ? `${base} (+Custom)` : base
 }
 

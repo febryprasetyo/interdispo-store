@@ -6,6 +6,7 @@ import type {
   ModulePermissionKey,
   PermissionKey,
   RbacAuditLogRecord,
+  RbacRoleRecord,
   RbacUserRecord,
   SensitiveActionKey,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
@@ -22,28 +23,6 @@ export interface SensitiveActionDescriptor {
   description: string
   parentModules: ModulePermissionKey[]
 }
-
-export const ROLE_OPTIONS: Array<{
-  value: InterdispoRole
-  label: string
-  summary: string
-}> = [
-  {
-    value: "super_admin",
-    label: "Super Admin",
-    summary: "Akses penuh seluruh modul & aksi sensitif (terkunci ON).",
-  },
-  {
-    value: "admin_cs",
-    label: "Admin CS & Order",
-    summary: "Dashboard, pesanan, retur, pelanggan (aksi sensitif default OFF).",
-  },
-  {
-    value: "warehouse_staff",
-    label: "Staf Gudang",
-    summary: "Pengiriman & resi, inventaris, stock opname, & dispatch pickup.",
-  },
-]
 
 export const MODULE_DESCRIPTORS: ModulePermissionDescriptor[] = [
   {
@@ -181,10 +160,31 @@ export const ACTION_PARENTS: Record<SensitiveActionKey, ModulePermissionKey[]> =
 
 export type ToggleBadgeKind = "default" | "custom_on" | "custom_off" | "parent_off"
 
-export interface TeamAccessPresetMap {
-  super_admin: Record<PermissionKey, boolean>
-  admin_cs: Record<PermissionKey, boolean>
-  warehouse_staff: Record<PermissionKey, boolean>
+export type TeamAccessPresetMap = Record<InterdispoRole, Record<PermissionKey, boolean>>
+
+export const SUPER_ADMIN_ROLE = "super_admin"
+
+/** Builds a permission map with every key set to the given value. */
+export function buildPermissionMap(value: boolean): Record<PermissionKey, boolean> {
+  const map = {} as Record<PermissionKey, boolean>
+  for (const mod of MODULE_DESCRIPTORS) map[mod.key] = value
+  for (const action of SENSITIVE_ACTION_DESCRIPTORS) map[action.key] = value
+  return map
+}
+
+/** Forces sensitive actions off when none of their parent modules is on. */
+export function applyActionParents(
+  permissions: Record<PermissionKey, boolean>
+): Record<PermissionKey, boolean> {
+  const next = { ...permissions }
+  for (const [actionKey, parents] of Object.entries(ACTION_PARENTS)) {
+    if (!parents.some((parent) => next[parent])) next[actionKey as SensitiveActionKey] = false
+  }
+  return next
+}
+
+export function countEnabledPermissions(permissions: Record<PermissionKey, boolean>): number {
+  return Object.values(permissions).filter(Boolean).length
 }
 
 export const ACCOUNT_STATUS_META: Record<
@@ -204,6 +204,7 @@ export type {
   ModulePermissionKey,
   PermissionKey,
   RbacAuditLogRecord,
+  RbacRoleRecord,
   RbacUserRecord,
   SensitiveActionKey,
 }
