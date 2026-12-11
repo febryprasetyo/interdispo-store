@@ -20,7 +20,7 @@ Dokumen ini melengkapi **Global Coding Standards** (`global-coding-standards`) d
   * Mock & API: Domain mocks di `lib/api/mocks/*`, kontrak tipe bersama di `packages/shared-types/src/index.ts` (`MedicalProductMetadata`; tidak ada tipe berawalan akronim lama).
 
 ## 4. Aturan Teknis Medusa v2 Admin & Storefront
-* **Tema Admin:** Seluruh UI Admin wajib memakai semantic CSS variables `--id-*` dari `apps/backend/src/admin/styles/interdispo-admin.css` agar sinkron di Light Mode dan Dark Clinical Mode; **zero emoji** di UI.
+* **Tema Admin:** Seluruh UI Admin wajib memakai semantic CSS variables `--id-*` dari `apps/backend/src/admin/styles/interdispo-admin.css` (Admin hanya Light Mode; dark mode dikunci mati oleh `lib/force-light-theme.ts`); **zero emoji** di UI.
 * **Widget Medusa Admin:** Jangan menaruh file helper `.ts` di dalam `apps/backend/src/admin/widgets/**` (karena `@medusajs/admin-vite-plugin` hanya mem-parse `.tsx` di direktori `widgets/`). Simpan helper atau sub-komponen widget di `apps/backend/src/admin/components/**`.
 * **Routing & API Prefix:** Route produk kustom Admin menggunakan `/app/catalog-products` (hindari `/app/products` bawaan Medusa). Prefix public Storefront API menggunakan `/store/interdispo/*`.
 

@@ -9,6 +9,7 @@ import {
   fetchCurrentAdminAccess,
   getDefaultLandingRoute,
 } from "../lib/admin-access"
+import "../lib/force-light-theme"
 import "../styles/interdispo-admin.css"
 
 /**

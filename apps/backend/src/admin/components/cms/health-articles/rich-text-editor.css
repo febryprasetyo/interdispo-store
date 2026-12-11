@@ -1,4 +1,4 @@
-/* Tiptap WYSIWYG editor styles (Admin, follows --id-* tokens for Light & Dark Clinical Mode). */
+/* Tiptap WYSIWYG editor styles (Admin, follows --id-* tokens for the light-only Admin theme). */
 .id-rte-content .ProseMirror {
   min-height: 420px;
   padding: 20px 24px;

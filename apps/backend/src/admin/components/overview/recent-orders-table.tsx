@@ -13,13 +13,13 @@ function getStatusBadgeClasses(variant: OrderStatusVariant): string {
     case "processing":
       return "bg-[#014ea2]/15 text-[var(--id-primary)] border-[#014ea2]/30"
     case "awaiting_payment":
-      return "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+      return "bg-amber-500/15 text-amber-600 border-amber-500/30"
     case "shipping":
       return "bg-[#048987]/15 text-[var(--id-teal)] border-[#048987]/30"
     case "delivered":
-      return "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+      return "bg-emerald-500/15 text-emerald-600 border-emerald-500/30"
     case "canceled":
-      return "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30"
+      return "bg-rose-500/15 text-rose-600 border-rose-500/30"
   }
 }
 

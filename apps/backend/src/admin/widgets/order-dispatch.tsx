@@ -67,33 +67,33 @@ function resolveDispatchStatus(fulfillmentStatus?: string | null): {
       return {
         label: "Terkirim",
         badgeClass:
-          "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+          "bg-emerald-500/10 text-emerald-700 border-emerald-500/25",
       }
     case "shipped":
     case "partially_shipped":
       return {
         label: "Dalam Pengiriman",
         badgeClass:
-          "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25",
+          "bg-teal-500/10 text-teal-700 border-teal-500/25",
       }
     case "fulfilled":
     case "partially_fulfilled":
       return {
         label: "Siap Pickup Kurir",
         badgeClass:
-          "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
+          "bg-blue-500/10 text-blue-700 border-blue-500/25",
       }
     case "canceled":
       return {
         label: "Dibatalkan",
         badgeClass:
-          "bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/25",
+          "bg-red-500/10 text-red-700 border-red-500/25",
       }
     default:
       return {
         label: "Menunggu Pickup",
         badgeClass:
-          "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+          "bg-amber-500/10 text-amber-700 border-amber-500/25",
       }
   }
 }
@@ -162,7 +162,7 @@ export default function OrderDispatchWidget({
           </h3>
         </div>
         <span
-          className="text-[10px] font-bold px-2 py-0.5 rounded border text-blue-700 dark:text-blue-300 border-blue-500/25"
+          className="text-[10px] font-bold px-2 py-0.5 rounded border text-blue-700 border-blue-500/25"
           style={{ backgroundColor: "var(--id-tint)" }}
         >
           Gudang Surabaya
@@ -216,7 +216,7 @@ export default function OrderDispatchWidget({
             {completedCount}/{QA_CHECKLIST_ITEMS.length} Terverifikasi
           </span>
         ) : (
-          <span className="font-semibold text-amber-700 dark:text-amber-400">
+          <span className="font-semibold text-amber-700">
             {completedCount}/{QA_CHECKLIST_ITEMS.length} Selesai
           </span>
         )}
@@ -278,7 +278,7 @@ export default function OrderDispatchWidget({
               href={trackingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#014ea2] dark:text-[#60a5fa] hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#014ea2] hover:underline"
             >
               <span>Lacak Pengiriman</span>
               <ArrowUpRightOnBoxIcon className="w-3 h-3" />

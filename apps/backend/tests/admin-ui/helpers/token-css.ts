@@ -8,7 +8,6 @@ export const STOREFRONT_CSS = path.join(REPO_ROOT, "apps/storefront/src/app/glob
 export type TokenBlock = Record<string, string>
 
 const LIGHT_SELECTOR = ":root:root"
-const DARK_SELECTOR = ".dark.dark,\n:root:root.dark"
 
 function stripComments(css: string): string {
   return css.replace(/\/\*[\s\S]*?\*\//g, "")
@@ -30,13 +29,17 @@ function extractBlock(css: string, selector: string): TokenBlock {
   return parseDeclarations(css.slice(open + 1, close))
 }
 
-/** Light and dark token blocks of tokens.css (light = `:root:root`, dark = `.dark.dark, :root:root.dark`). */
-export function readTokenBlocks(): { light: TokenBlock; dark: TokenBlock } {
-  const css = stripComments(fs.readFileSync(TOKENS_CSS, "utf8"))
-  return { light: extractBlock(css, LIGHT_SELECTOR), dark: extractBlock(css, DARK_SELECTOR) }
+/** tokens.css without comments (the Admin is light-only, so there is a single `:root:root` block). */
+export function readTokensCss(): string {
+  return stripComments(fs.readFileSync(TOKENS_CSS, "utf8"))
 }
 
-/** Resolve `var(--x)` chains; dark falls back to light, like the cascade on <html class="dark">. */
+/** Light token block of tokens.css (`:root:root`). */
+export function readTokenBlocks(): { light: TokenBlock } {
+  return { light: extractBlock(readTokensCss(), LIGHT_SELECTOR) }
+}
+
+/** Resolve `var(--x)` chains, optionally falling back to another block. */
 export function resolveToken(name: string, block: TokenBlock, fallback: TokenBlock = {}, depth = 0): string {
   if (depth > 10) throw new Error(`var() cycle at ${name}`)
   const raw = block[name] ?? fallback[name]

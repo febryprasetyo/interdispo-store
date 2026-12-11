@@ -149,7 +149,7 @@ export default function ProductComplianceWidget({ data }: ProductComplianceWidge
             Wajib Video Unboxing:
           </span>
           {requiresUnboxing ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25">
               <CheckCircleIcon className="w-3 h-3" /> Wajib
             </span>
           ) : (

@@ -3,12 +3,13 @@
    Source of truth: docs/superpowers/specs/2026-12-02-admin-ui-unification-tdd.md §1
    Light values come from apps/storefront/src/app/globals.css (+ documented slate derivations).
 
-   `:root:root` (0,2,0) and `.dark.dark, :root:root.dark` outrank Medusa's `:root` / `.dark`
-   regardless of load order, so no importance flag is needed. Medusa toggles `dark` on <html>.
+   `:root:root` (0,2,0) outranks Medusa's `:root` regardless of load order, so no importance flag
+   is needed. Admin is light-only: lib/force-light-theme.ts keeps Medusa from applying `dark`.
    Tokens not listed here keep Medusa's defaults.
    ========================================================================== */
 
 :root:root {
+  color-scheme: light;
   /* Surfaces */
   --bg-base: #ffffff;
   --bg-base-hover: #f8fafc;
@@ -164,130 +165,3 @@
   --id-danger-border: var(--tag-red-border);
 }
 
-.dark.dark,
-:root:root.dark {
-  /* Surfaces */
-  --bg-base: #0f172a;
-  --bg-base-hover: #162033;
-  --bg-base-pressed: #1e293b;
-  --bg-subtle: #0b1120;
-  --bg-subtle-hover: #162033;
-  --bg-subtle-pressed: #1e293b;
-  --bg-component: #162033;
-  --bg-component-hover: #1e293b;
-  --bg-component-pressed: #334155;
-  --bg-field: #0f172a;
-  --bg-field-hover: #162033;
-  --bg-field-component: #0f172a;
-  --bg-field-component-hover: #162033;
-  --bg-highlight: #10284a;
-  --bg-highlight-hover: #133159;
-  --bg-interactive: #1d72d8;
-  --bg-disabled: #162033;
-  --bg-switch-off: #334155;
-  --bg-switch-off-hover: #475569;
-  --bg-overlay: rgba(2, 6, 23, 0.72);
-
-  /* Borders */
-  --border-base: #1e293b;
-  --border-strong: #334155;
-  --border-interactive: #1d72d8;
-  --border-error: #f87171;
-  --border-danger: #f87171;
-  --border-menu-top: #0b1120;
-  --border-menu-bot: rgba(255, 255, 255, 0.06);
-
-  /* Text */
-  --fg-base: #f8fafc;
-  --fg-subtle: #94a3b8;
-  --fg-muted: #64748b;
-  --fg-disabled: #475569;
-  --fg-interactive: #5a9be8;
-  --fg-interactive-hover: #8ab8f0;
-  --fg-error: #f87171;
-  --fg-on-color: #ffffff;
-  --fg-on-inverted: #ffffff;
-
-  /* Buttons */
-  --button-inverted: #1d72d8;
-  --button-inverted-hover: #155eb5;
-  --button-inverted-pressed: #124d94;
-  --button-neutral: #0f172a;
-  --button-neutral-hover: #162033;
-  --button-neutral-pressed: #1e293b;
-  --button-transparent-hover: #162033;
-  --button-transparent-pressed: #1e293b;
-  --button-danger: #b91c1c;
-  --button-danger-hover: #991b1b;
-  --button-danger-pressed: #7f1d1d;
-
-  /* Contrast surfaces */
-  --contrast-bg-base: #1e293b;
-  --contrast-bg-base-hover: #334155;
-  --contrast-bg-base-pressed: #475569;
-  --contrast-bg-subtle: #162033;
-  --contrast-border-top: #0f172a;
-
-  /* Focus rings & interactive outlines */
-  --borders-focus: 0px 0px 0px 1px #0f172a, 0px 0px 0px 3px rgba(56, 189, 248, 0.8);
-  --borders-interactive-with-active: 0px 0px 0px 1px #5a9be8, 0px 0px 0px 4px rgba(29, 114, 216, 0.25);
-  --borders-interactive-with-focus: 0px 0px 0px 1px #5a9be8, 0px 0px 0px 2px #0f172a,
-    0px 0px 0px 4px rgba(56, 189, 248, 0.8);
-  --borders-interactive-with-shadow: 0px 0px 0px 1px #5a9be8;
-  --buttons-inverted: 0px -1px 0px 0px rgba(255, 255, 255, 0.12), 0px 0px 0px 1px #1d72d8,
-    0px 2px 2px 0px rgba(0, 0, 0, 0.24);
-  --buttons-inverted-focus: 0px -1px 0px 0px rgba(255, 255, 255, 0.12), 0px 0px 0px 1px #1d72d8,
-    0px 0px 0px 2px #0f172a, 0px 0px 0px 4px rgba(56, 189, 248, 0.8);
-  --buttons-neutral-focus: 0px 0px 0px 1px rgba(255, 255, 255, 0.06), 0px 0px 0px 2px #0f172a,
-    0px 0px 0px 4px rgba(56, 189, 248, 0.8);
-  --buttons-danger-focus: 0px 0px 0px 1px #b91c1c, 0px 0px 0px 2px #0f172a, 0px 0px 0px 4px rgba(56, 189, 248, 0.8);
-  --details-switch-background-focus: 0px 0px 0px 1px #0f172a, 0px 0px 0px 3px rgba(56, 189, 248, 0.8),
-    0px 1px 1px 0px rgba(0, 0, 0, 0.1) inset;
-  --details-contrast-on-bg-interactive: 0px 1px 2px 0px rgba(2, 6, 23, 0.6);
-
-  /* Card & control outlines: Medusa's dark defaults ring with zinc rgba(39,39,42); use slate. */
-  --elevation-card-rest: 0px 0px 0px 1px #1e293b, 0px 1px 2px 0px rgba(0, 0, 0, 0.32);
-  --elevation-card-hover: 0px 0px 0px 1px #1e293b, 0px 2px 8px 0px rgba(0, 0, 0, 0.48);
-  --elevation-code-block: 0px 0px 0px 1px #1e293b, 0px 1px 2px 0px rgba(0, 0, 0, 0.32);
-  --borders-base: 0px 0px 0px 1px #1e293b, 0px 1px 2px 0px rgba(0, 0, 0, 0.24);
-  --buttons-neutral: 0px 0px 0px 1px #1e293b, 0px 1px 2px 0px rgba(0, 0, 0, 0.24);
-
-  /* Status tags */
-  --tag-green-bg: #0f2a1e;
-  --tag-green-bg-hover: #14532d;
-  --tag-green-text: #4ade80;
-  --tag-green-icon: #4ade80;
-  --tag-green-border: #14532d;
-  --tag-orange-bg: #2a2110;
-  --tag-orange-bg-hover: #78350f;
-  --tag-orange-text: #fbbf24;
-  --tag-orange-icon: #fbbf24;
-  --tag-orange-border: #78350f;
-  --tag-red-bg: #2a1215;
-  --tag-red-bg-hover: #7f1d1d;
-  --tag-red-text: #f87171;
-  --tag-red-icon: #f87171;
-  --tag-red-border: #7f1d1d;
-  --tag-blue-bg: #10284a;
-  --tag-blue-bg-hover: #1e3a8a;
-  --tag-blue-text: #5a9be8;
-  --tag-blue-icon: #5a9be8;
-  --tag-blue-border: #1e3a8a;
-  --tag-neutral-bg: #162033;
-  --tag-neutral-bg-hover: #1e293b;
-  --tag-neutral-text: #94a3b8;
-  --tag-neutral-icon: #94a3b8;
-  --tag-neutral-border: #334155;
-  --tag-purple-bg: var(--tag-blue-bg);
-  --tag-purple-bg-hover: var(--tag-blue-bg-hover);
-  --tag-purple-text: var(--tag-blue-text);
-  --tag-purple-icon: var(--tag-blue-icon);
-  --tag-purple-border: var(--tag-blue-border);
-
-  /* Brand */
-  --id-heading: #f8fafc;
-  --id-brand-navy: #011936;
-  --id-brand-teal: #14b8a6;
-  --id-brand-teal-light: #2dd4bf;
-  --id-brand-sky: #38bdf8;
-}

@@ -1,6 +1,6 @@
-import { hexLiterals, readTokenBlocks, storefrontPalette } from "./helpers/token-css"
+import { hexLiterals, readTokenBlocks, readTokensCss, storefrontPalette } from "./helpers/token-css"
 
-/** Medusa UI tokens remapped in Fase 1 (TDD §1.2). Each needs a light and a dark value. */
+/** Medusa UI tokens remapped in Fase 1 (TDD §1.2). Each needs a light value (Admin is light-only). */
 const MEDUSA_TOKENS = [
   "--bg-base", "--bg-base-hover", "--bg-base-pressed",
   "--bg-subtle", "--bg-subtle-hover", "--bg-subtle-pressed",
@@ -50,32 +50,26 @@ const DERIVED_LIGHT = [
   "#b91c1c", "#991b1b", // danger hover/pressed
 ]
 
-/** Dark-mode shadow tokens whose Medusa default carries a zinc ring (rgba(39,39,42)); light defaults are neutral. */
-const DARK_SHADOW_TOKENS = [
-  "--elevation-card-rest", "--elevation-card-hover", "--elevation-code-block", "--borders-base", "--buttons-neutral",
-]
 
 describe("tokens.css mapping", () => {
-  const { light, dark } = readTokenBlocks()
+  const { light } = readTokenBlocks()
 
-  it.each(MEDUSA_TOKENS)("%s has a light and a dark value", (token) => {
+  it.each(MEDUSA_TOKENS)("%s has a light value", (token) => {
     expect(light[token]).toBeDefined()
-    expect(dark[token]).toBeDefined()
   })
 
-  it.each(BRAND_TOKENS)("%s has a light and a dark value", (token) => {
+  it.each(BRAND_TOKENS)("%s has a light value", (token) => {
     expect(light[token]).toBeDefined()
-    expect(dark[token]).toBeDefined()
+  })
+
+  it("defines no dark-mode token block (Admin is light-only)", () => {
+    expect(readTokensCss()).not.toMatch(/\.dark/)
   })
 
   it.each(LEGACY_ALIASES)("%s is an alias of another token", (token) => {
     expect(light[token]).toMatch(/^var\(--[a-z0-9-]+\)$/)
   })
 
-  it.each(DARK_SHADOW_TOKENS)("dark %s is redefined with a slate ring", (token) => {
-    expect(dark[token]).toBeDefined()
-    expect(dark[token]).toContain("#1e293b")
-  })
 
   it("purple tags reuse the blue tag tokens", () => {
     for (const part of ["bg", "bg-hover", "text", "icon", "border"]) {
@@ -92,7 +86,7 @@ describe("tokens.css mapping", () => {
   })
 
   it("no Medusa default blue (#3b82f6) or zinc button black remains", () => {
-    const all = [...Object.values(light), ...Object.values(dark)].join(" ").toLowerCase()
+    const all = Object.values(light).join(" ").toLowerCase()
     expect(all).not.toMatch(/#3b82f6|59,\s*130,\s*246|#27272a|39,\s*39,\s*42/)
   })
 })

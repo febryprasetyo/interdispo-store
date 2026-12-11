@@ -3,6 +3,7 @@ import type { MouseEvent } from "react"
 import { Fragment, useEffect, useMemo, useState } from "react"
 import { useAdminAccess } from "../lib/admin-access"
 import { LOCATION_EVENT, navigateAdmin } from "../lib/admin-navigation"
+import "../lib/force-light-theme"
 import "../styles/interdispo-admin.css"
 import {
   DASHBOARD_ITEM,

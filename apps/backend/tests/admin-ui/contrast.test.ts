@@ -16,7 +16,7 @@ describe("contrastRatio", () => {
   })
 })
 
-/** Text/background pairs from TDD §6.1 that must reach WCAG AA (4.5:1) in both modes. */
+/** Text/background pairs from TDD §6.1 that must reach WCAG AA (4.5:1) (Admin is light-only). */
 const PAIRS: Array<[string, string]> = [
   ["--fg-base", "--bg-base"],
   ["--fg-base", "--bg-subtle"],
@@ -33,13 +33,9 @@ const PAIRS: Array<[string, string]> = [
 ]
 
 describe("token contrast (WCAG AA)", () => {
-  const { light, dark } = readTokenBlocks()
+  const { light } = readTokenBlocks()
 
   it.each(PAIRS)("light: %s on %s >= 4.5", (fg, bg) => {
     expect(contrastRatio(resolveToken(fg, light), resolveToken(bg, light))).toBeGreaterThanOrEqual(4.5)
-  })
-
-  it.each(PAIRS)("dark: %s on %s >= 4.5", (fg, bg) => {
-    expect(contrastRatio(resolveToken(fg, dark, light), resolveToken(bg, dark, light))).toBeGreaterThanOrEqual(4.5)
   })
 })

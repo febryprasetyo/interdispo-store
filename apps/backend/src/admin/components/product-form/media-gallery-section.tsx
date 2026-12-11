@@ -123,7 +123,7 @@ export function MediaGallerySection({
                     idx === 0 ? "var(--id-primary)" : "var(--id-border)",
                 }}
               >
-                <div className="aspect-square w-full overflow-hidden bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
+                <div className="aspect-square w-full overflow-hidden bg-slate-100 flex items-center justify-center">
                   {!brokenImages[url] ? (
                     <img
                       src={resolveImageUrl(url)}
