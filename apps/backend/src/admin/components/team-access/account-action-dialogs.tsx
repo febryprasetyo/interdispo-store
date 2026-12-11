@@ -56,7 +56,7 @@ export function AccountActionDialogs({
           : "Nonaktifkan akun staf?"
         : "Hapus akun staf?"
   const confirmLabel =
-    kind === "reset" ? "Buat Kata Sandi Sementara" : kind === "status" ? (isDisabled ? "Aktifkan" : "Nonaktifkan") : "Hapus Akun"
+    kind === "reset" ? "Kirim Tautan" : kind === "status" ? (isDisabled ? "Aktifkan" : "Nonaktifkan") : "Hapus Akun"
   const danger = kind === "delete" || (kind === "status" && !isDisabled)
 
   return (
@@ -87,8 +87,8 @@ export function AccountActionDialogs({
       <div className="space-y-3">
         {kind === "reset" ? (
           <p className="text-[13px]" style={TEXT_STYLE}>
-            Kata sandi lama langsung tidak berlaku. Sistem membuat kata sandi sementara baru dan mengirim tautan
-            (berlaku 24 jam) ke email staf. Staf tidak bisa login sampai membuat kata sandi baru.
+            Kata sandi lama langsung tidak berlaku. Sistem mengirim tautan (sekali pakai, berlaku 24 jam) ke email
+            staf untuk membuat kata sandi baru. Staf tidak bisa login sampai langkah itu selesai.
           </p>
         ) : null}
         {kind === "status" ? (

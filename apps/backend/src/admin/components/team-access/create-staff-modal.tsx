@@ -20,7 +20,7 @@ const EMPTY_FORM: CreateStaffInput = {
   role: "admin_cs",
 }
 
-/** Super Admin form to create a staff account; the backend issues the temporary password and activation email. */
+/** Super Admin form to create a staff account; the backend emails an activation link where the staff sets their own password. */
 export function CreateStaffModal({ open, roles, busy, onClose, onSubmit }: CreateStaffModalProps) {
   const [form, setForm] = useState<CreateStaffInput>(EMPTY_FORM)
 
@@ -50,7 +50,7 @@ export function CreateStaffModal({ open, roles, busy, onClose, onSubmit }: Creat
       onClose={onClose}
       closeDisabled={busy}
       title="Tambah Akun Staf"
-      subtitle="Sistem membuat kata sandi sementara dan mengirim email aktivasi ke staf."
+      subtitle="Sistem mengirim tautan aktivasi ke email staf untuk membuat kata sandinya sendiri."
       size="lg"
     >
       <form className="space-y-4" onSubmit={handleSubmit}>

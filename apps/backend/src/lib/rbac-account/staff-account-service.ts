@@ -20,7 +20,7 @@ import {
 import {
   ACCOUNT_METADATA_KEY,
   ACTIVATION_TOKEN_TTL_HOURS,
-  generateTemporaryPassword,
+  generateUnusablePassword,
   readAdminAccountState,
   RESET_TOKEN_TTL_HOURS,
   withAccountState,
@@ -129,8 +129,8 @@ export interface CreateStaffAccountInput {
 }
 
 /**
- * Creates a staff user + emailpass identity with a temporary password, marks it pending activation,
- * issues a 72-hour activation token and emails the activation link.
+ * Creates a staff user + emailpass identity locked with a random, never-shown password, marks it pending
+ * activation, issues a 72-hour activation token and emails the link where the staff sets their own password.
  */
 export async function createStaffAccount(
   input: CreateStaffAccountInput
@@ -162,8 +162,7 @@ export async function createStaffAccount(
   }
 
   const nowIso = new Date().toISOString()
-  const temporaryPassword = generateTemporaryPassword()
-  const passwordHash = await hashEmailpassPassword(temporaryPassword)
+  const passwordHash = await hashEmailpassPassword(generateUnusablePassword())
   const access: UserAccessMetadata = {
     version: 1,
     role,
@@ -227,7 +226,6 @@ export async function createStaffAccount(
 
   return {
     user: toRbacUserRecord(userRow),
-    temporary_password: temporaryPassword,
     activation_url: activationUrl,
     activation_expires_at: expiresAt.toISOString(),
     email_sent: delivery.sent,
@@ -236,8 +234,8 @@ export async function createStaffAccount(
 }
 
 /**
- * Issues a new temporary password and a 24-hour reset link. The account returns to pending activation
- * until the staff member sets a new password through the link.
+ * Invalidates the current password (replaced by a random, never-shown one) and emails a 24-hour reset link.
+ * The account returns to pending activation until the staff member sets a new password through the link.
  */
 export async function resetStaffPassword(input: {
   actor: StaffActor
@@ -275,8 +273,7 @@ export async function resetStaffPassword(input: {
     )
   }
 
-  const temporaryPassword = generateTemporaryPassword()
-  await updatePasswordHash(pool, identity.provider_identity_id, await hashEmailpassPassword(temporaryPassword))
+  await updatePasswordHash(pool, identity.provider_identity_id, await hashEmailpassPassword(generateUnusablePassword()))
   const updated = await updateUserMetadata(
     pool,
     target.id,
@@ -310,7 +307,6 @@ export async function resetStaffPassword(input: {
 
   return {
     user: toRbacUserRecord(updated),
-    temporary_password: temporaryPassword,
     activation_url: activationUrl,
     activation_expires_at: expiresAt.toISOString(),
     email_sent: delivery.sent,

@@ -20,13 +20,12 @@ function getClientPolicyError(password: string): string | null {
 }
 
 /**
- * Activation step shown on /app/login?aktivasi=<token>: the staff member enters the temporary password
- * from Super Admin and sets a new password. Rendered inside the Interdispo login card.
+ * Activation step shown on /app/login?aktivasi=<token>: the single-use emailed link is enough, the staff
+ * member just sets their own password. Rendered inside the Interdispo login card.
  */
 export function AccountActivationCard({ token, onBackToLogin }: AccountActivationCardProps) {
   const [info, setInfo] = useState<AdminActivationTokenInfo | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [tempPassword, setTempPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPasswords, setShowPasswords] = useState(false)
@@ -72,7 +71,6 @@ export function AccountActivationCard({ token, onBackToLogin }: AccountActivatio
         credentials: "omit",
         body: JSON.stringify({
           token,
-          temporary_password: tempPassword.trim(),
           new_password: newPassword,
         }),
       })
@@ -98,9 +96,9 @@ export function AccountActivationCard({ token, onBackToLogin }: AccountActivatio
       </h2>
       <p className="mt-1.5 text-[13.5px] leading-relaxed" style={{ color: "#64748B" }}>
         {done
-          ? "Kata sandi baru tersimpan. Silakan masuk dengan email dan kata sandi baru Anda."
+          ? "Kata sandi tersimpan. Silakan masuk dengan email dan kata sandi Anda. Email konfirmasi juga dikirim ke inbox Anda."
           : info
-            ? `Akun ${info.email}. Masukkan kata sandi sementara dari Super Admin, lalu buat kata sandi baru.`
+            ? `Akun ${info.email}. Buat kata sandi Anda sendiri untuk ${isReset ? "melanjutkan" : "mengaktifkan akun"}.`
             : "Memeriksa tautan aktivasi..."}
       </p>
 
@@ -116,22 +114,6 @@ export function AccountActivationCard({ token, onBackToLogin }: AccountActivatio
 
       {info && !done ? (
         <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-          <div>
-            <label htmlFor="activation-temp" className={LABEL_CLASS} style={{ color: "#0F172A" }}>
-              Kata sandi sementara
-            </label>
-            <input
-              id="activation-temp"
-              type={showPasswords ? "text" : "password"}
-              autoComplete="one-time-code"
-              required
-              value={tempPassword}
-              onChange={(e) => setTempPassword(e.target.value)}
-              placeholder="Contoh: Xk7m-Rp4q-Tz9w"
-              className={`${INPUT_CLASS} font-mono`}
-              style={INPUT_STYLE}
-            />
-          </div>
           <div>
             <label htmlFor="activation-new" className={LABEL_CLASS} style={{ color: "#0F172A" }}>
               Kata sandi baru

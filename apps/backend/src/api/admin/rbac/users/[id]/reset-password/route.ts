@@ -7,7 +7,7 @@ import {
 import { resetStaffPassword } from "../../../../../../lib/rbac-account/staff-account-service"
 
 /**
- * Super Admin only: issues a new temporary password and a reset link for a staff account.
+ * Super Admin only: invalidates the password and emails a reset link to the staff account.
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const actor = await resolveStaffActor(req, res)

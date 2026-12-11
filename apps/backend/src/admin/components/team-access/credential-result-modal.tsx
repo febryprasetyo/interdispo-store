@@ -44,7 +44,7 @@ function CopyRow({ label, value, mono = true }: { label: string; value: string; 
   )
 }
 
-/** Shows the one-time temporary password and activation link after creating or resetting a staff account. */
+/** Shows the activation/reset link after creating or resetting a staff account (no password is ever shown). */
 export function CredentialResultModal({ result, onClose }: CredentialResultModalProps) {
   if (!result) return null
   const isReset = result.kind === "reset"
@@ -53,13 +53,12 @@ export function CredentialResultModal({ result, onClose }: CredentialResultModal
     <AdminModal
       open
       onClose={onClose}
-      closeOnBackdrop={false}
       title={isReset ? "Kata Sandi Direset" : "Akun Staf Dibuat"}
       subtitle={result.user.email}
       size="xl"
       footer={
         <Button type="button" size="small" onClick={onClose}>
-          Saya sudah menyimpan kata sandi sementara
+          Selesai
         </Button>
       }
     >
@@ -76,8 +75,7 @@ export function CredentialResultModal({ result, onClose }: CredentialResultModal
           />
         )}
 
-        <CopyRow label="Kata sandi sementara" value={result.temporary_password} />
-        <CopyRow label="Tautan aktivasi" value={result.activation_url} />
+        <CopyRow label={isReset ? "Tautan atur ulang kata sandi" : "Tautan aktivasi"} value={result.activation_url} />
 
         <div
           className="rounded-lg border px-3.5 py-3 text-xs space-y-1.5"
@@ -88,11 +86,12 @@ export function CredentialResultModal({ result, onClose }: CredentialResultModal
           }}
         >
           <p className="font-semibold" style={{ color: "var(--id-heading)" }}>
-            Kata sandi sementara hanya ditampilkan sekali.
+            Staf membuat kata sandinya sendiri melalui tautan ini.
           </p>
           <p>
-            Sampaikan kata sandi sementara melalui kanal terpisah dari email (misalnya WhatsApp atau langsung).
-            Staf membuka tautan aktivasi, memasukkan kata sandi sementara, lalu membuat kata sandi baru.
+            Tautan sudah dikirim ke email staf. Salin dan bagikan manual (misalnya lewat WhatsApp) hanya jika email
+            tidak masuk; perlakukan tautan seperti kata sandi karena siapa pun yang memegangnya dapat mengaktifkan akun.
+            {isReset ? " Kata sandi lama staf sudah tidak berlaku." : ""}
           </p>
           <p>
             Tautan berlaku hingga{" "}
@@ -103,7 +102,7 @@ export function CredentialResultModal({ result, onClose }: CredentialResultModal
               hour: "2-digit",
               minute: "2-digit",
             })}
-            . Akun tidak dapat dipakai login sebelum diaktivasi.
+            , hanya bisa dipakai sekali. Akun tidak dapat dipakai login sebelum kata sandi dibuat.
           </p>
         </div>
       </div>

@@ -127,7 +127,6 @@ export type RbacAuditEventType =
 /** Respons setelah Super Admin membuat akun atau mereset kata sandi staf. */
 export interface AdminCredentialIssueResponse {
   user: RbacUserRecord
-  temporary_password: string
   activation_url: string
   activation_expires_at: string
   email_sent: boolean

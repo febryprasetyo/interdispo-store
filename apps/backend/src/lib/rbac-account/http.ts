@@ -144,7 +144,7 @@ export async function adminLoginStatusGate(
       message:
         state.status === "disabled"
           ? "Akun Anda dinonaktifkan. Hubungi Super Admin untuk mengaktifkan kembali."
-          : "Akun belum diaktivasi. Buka tautan aktivasi di email Anda, masukkan kata sandi sementara, lalu buat kata sandi baru.",
+          : "Akun belum diaktivasi. Buka tautan aktivasi di email Anda untuk membuat kata sandi.",
     })
   } catch (err) {
     console.warn("[rbac-account] login gate error:", err instanceof Error ? err.message : err)

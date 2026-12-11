@@ -1,5 +1,5 @@
 import {
-  generateTemporaryPassword,
+  generateUnusablePassword,
   getStaffPasswordPolicyError,
   readAdminAccountState,
   withAccountState,
@@ -54,12 +54,11 @@ describe("Staff password policy", () => {
     expect(getStaffPasswordPolicyError("StafBaru2026x", "staf@x.id")).toBeNull()
   })
 
-  test("generated temporary passwords satisfy the policy and are unique", () => {
+  test("lock passwords are long, random and unique", () => {
     const seen = new Set<string>()
     for (let i = 0; i < 200; i += 1) {
-      const pw = generateTemporaryPassword()
-      expect(pw).toMatch(/^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/)
-      expect(getStaffPasswordPolicyError(pw)).toBeNull()
+      const pw = generateUnusablePassword()
+      expect(pw.length).toBeGreaterThanOrEqual(48)
       seen.add(pw)
     }
     expect(seen.size).toBe(200)

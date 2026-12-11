@@ -3,7 +3,8 @@ import {
   activateStaffAccount,
   inspectActivationToken,
 } from "../../../lib/rbac-account/activation-service"
-import { getRequestIp, sendAccountError } from "../../../lib/rbac-account/http"
+import { sendStaffActivatedConfirmationEmail } from "../../../lib/rbac-account/email"
+import { getRequestIp, resolveAdminOrigin, sendAccountError } from "../../../lib/rbac-account/http"
 
 /** GET /interdispo/admin-activation?token=... — validates a staff activation link (public). */
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -18,7 +19,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
 interface ActivationBody {
   token?: unknown
-  temporary_password?: unknown
   new_password?: unknown
 }
 
@@ -29,11 +29,20 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   try {
     const result = await activateStaffAccount({
       token: body.token,
-      temporaryPassword: body.temporary_password,
       newPassword: body.new_password,
       ipAddress: getRequestIp(req),
     })
     res.status(200).json({ activated: true, email: result.email })
+    // Confirmation email is best effort: activation already succeeded
+    void sendStaffActivatedConfirmationEmail({
+      email: result.email,
+      firstName: result.firstName,
+      purpose: result.purpose,
+      loginUrl: `${resolveAdminOrigin(req)}/app/login`,
+      activatedAt: new Date(),
+    }).catch((err) =>
+      console.warn("[admin-activation] Email konfirmasi gagal:", err instanceof Error ? err.message : err)
+    )
   } catch (error) {
     sendAccountError(res, error, "Gagal mengaktifkan akun.")
   }

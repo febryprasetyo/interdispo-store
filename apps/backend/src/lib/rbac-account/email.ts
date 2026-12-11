@@ -12,8 +12,8 @@ export interface StaffActivationEmailParams {
 }
 
 /**
- * Sends the staff account activation (or password reset) link via Resend.
- * The temporary password is deliberately NOT included: Super Admin hands it over through a separate channel.
+ * Sends the staff account activation (or password reset) link via Resend. No password is ever emailed:
+ * the single-use link lets the staff member set their own password.
  */
 export async function sendStaffActivationEmail(
   params: StaffActivationEmailParams
@@ -37,8 +37,8 @@ export async function sendStaffActivationEmail(
       <p style="margin:0 0 12px;">Halo <strong>${escapeHtml(name)}</strong>,</p>
       <p style="margin:0 0 12px;">${intro}</p>
       <p style="margin:0 0 12px;">
-        Klik tombol di bawah, lalu masukkan <strong>kata sandi sementara</strong> yang diberikan oleh Super Admin
-        dan buat kata sandi baru Anda. Akun belum dapat dipakai untuk masuk sebelum langkah ini selesai.
+        Klik tombol di bawah untuk membuat kata sandi Anda sendiri. Akun belum dapat dipakai untuk masuk
+        sebelum langkah ini selesai.
       </p>
       <p style="margin:0;padding:10px 14px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;color:#475569;">
         Email login: <strong>${escapeHtml(params.email)}</strong><br />
@@ -58,7 +58,7 @@ export async function sendStaffActivationEmail(
       : `${params.invitedBy} telah membuatkan akun Portal Operasional Interdispo untuk Anda (peran: ${params.roleLabel}).`,
     `Email login: ${params.email}`,
     "",
-    `Buka tautan berikut dalam ${params.expiresHours} jam (sekali pakai), masukkan kata sandi sementara dari Super Admin, lalu buat kata sandi baru:`,
+    `Buka tautan berikut dalam ${params.expiresHours} jam (sekali pakai), lalu buat kata sandi Anda sendiri:`,
     params.activationUrl,
     "",
     "Tim Interdispo",
@@ -69,6 +69,69 @@ export async function sendStaffActivationEmail(
     subject: isReset
       ? "[Interdispo] Atur Ulang Kata Sandi Akun Staf"
       : "[Interdispo] Aktivasi Akun Portal Operasional",
+    html,
+    text,
+    attachments,
+  })
+}
+
+/**
+ * Confirms that the staff account was activated / the password was set, so the owner can react
+ * quickly if they did not do it themselves.
+ */
+export async function sendStaffActivatedConfirmationEmail(params: {
+  email: string
+  firstName: string | null
+  purpose: string
+  loginUrl: string
+  activatedAt: Date
+}): Promise<void> {
+  const name = params.firstName?.trim() || "Rekan Interdispo"
+  const isReset = params.purpose === "reset"
+  const when = params.activatedAt.toLocaleString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    dateStyle: "long",
+    timeStyle: "short",
+  })
+  const heading = isReset ? "Kata Sandi Akun Staf Diperbarui" : "Akun Portal Operasional Aktif"
+  const summary = isReset
+    ? `Kata sandi akun Portal Operasional Interdispo Anda berhasil diperbarui pada ${when} WIB.`
+    : `Akun Portal Operasional Interdispo Anda berhasil diaktifkan pada ${when} WIB.`
+
+  const { html, attachments } = renderAccountEmailShell({
+    preheader: summary,
+    badgeLabel: isReset ? "Kata Sandi Diperbarui" : "Akun Aktif",
+    badgeBg: "#dcfce7",
+    badgeColor: "#166534",
+    heading,
+    bodyHtml: `
+      <p style="margin:0 0 12px;">Halo <strong>${escapeHtml(name)}</strong>,</p>
+      <p style="margin:0 0 12px;">${escapeHtml(summary)}</p>
+      <p style="margin:0;padding:10px 14px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;color:#475569;">
+        Email login: <strong>${escapeHtml(params.email)}</strong>
+      </p>
+    `,
+    ctaLabel: "Masuk ke Portal",
+    ctaUrl: params.loginUrl,
+    footnoteHtml:
+      "Jika bukan Anda yang melakukan ini, segera hubungi Super Admin agar akun dinonaktifkan dan kata sandinya direset.",
+  })
+
+  const text = [
+    `Halo ${name},`,
+    "",
+    summary,
+    `Email login: ${params.email}`,
+    `Masuk: ${params.loginUrl}`,
+    "",
+    "Jika bukan Anda yang melakukan ini, segera hubungi Super Admin.",
+    "",
+    "Tim Interdispo",
+  ].join("\n")
+
+  await new ResendEmailProvider().sendEmail({
+    toEmail: params.email,
+    subject: isReset ? "[Interdispo] Kata sandi akun staf diperbarui" : "[Interdispo] Akun staf Anda sudah aktif",
     html,
     text,
     attachments,

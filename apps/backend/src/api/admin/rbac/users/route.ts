@@ -36,7 +36,7 @@ interface CreateStaffBody {
 }
 
 /**
- * Super Admin only: creates a staff account with a temporary password and emails the activation link.
+ * Super Admin only: creates a staff account and emails the activation link (staff sets their own password).
  */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const actor = await resolveStaffActor(req, res)

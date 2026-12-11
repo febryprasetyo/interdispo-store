@@ -7,7 +7,6 @@ import type {
 export const ACCOUNT_METADATA_KEY = "interdispo_account"
 export const ACTIVATION_TOKEN_TTL_HOURS = 72
 export const RESET_TOKEN_TTL_HOURS = 24
-export const MAX_TOKEN_FAILED_ATTEMPTS = 5
 export const MIN_STAFF_PASSWORD_LENGTH = 10
 
 const VALID_STATUSES: AdminAccountStatus[] = [
@@ -84,24 +83,13 @@ export function getStaffPasswordPolicyError(
   return null
 }
 
-const TEMP_PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"
-const TEMP_PASSWORD_DIGITS = "23456789"
 
-/** Generates a readable 14-character temporary password, e.g. "Xk7m-Rp4q-Tz9w". */
-export function generateTemporaryPassword(): string {
-  const groups: string[] = []
-  for (let g = 0; g < 3; g += 1) {
-    let group = ""
-    for (let i = 0; i < 4; i += 1) {
-      group += TEMP_PASSWORD_ALPHABET[crypto.randomInt(TEMP_PASSWORD_ALPHABET.length)]
-    }
-    groups.push(group)
-  }
-  // Guarantee at least one digit so the temporary password itself satisfies the policy
-  const digit = TEMP_PASSWORD_DIGITS[crypto.randomInt(TEMP_PASSWORD_DIGITS.length)]
-  const pos = crypto.randomInt(4)
-  groups[1] = groups[1].slice(0, pos) + digit + groups[1].slice(pos + 1)
-  return groups.join("-")
+/**
+ * Random 48-character secret used to lock an emailpass identity until the staff member sets their own
+ * password through the activation/reset link. It is never shown, stored in clear text or emailed.
+ */
+export function generateUnusablePassword(): string {
+  return crypto.randomBytes(36).toString("base64url")
 }
 
 export function hashAccountToken(rawToken: string): string {

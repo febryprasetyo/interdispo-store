@@ -2,10 +2,7 @@ import type {
   AdminActivationTokenInfo,
   UserAccessMetadata,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
-import {
-  hashEmailpassPassword,
-  verifyEmailpassPassword,
-} from "../account/auth-identity-service"
+import { hashEmailpassPassword, verifyEmailpassPassword } from "../account/auth-identity-service"
 import { getPgPool } from "../db"
 import {
   invalidateUserAccessCache,
@@ -15,7 +12,6 @@ import {
 } from "../rbac-store"
 import {
   getStaffPasswordPolicyError,
-  MAX_TOKEN_FAILED_ATTEMPTS,
   readAdminAccountState,
   withAccountState,
 } from "./account-state"
@@ -62,22 +58,16 @@ export async function inspectActivationToken(rawToken: unknown): Promise<AdminAc
 }
 
 /**
- * Activates a pending staff account: verifies the single-use token and the temporary password,
- * stores the new password and marks the account active. Five wrong temporary passwords burn the token.
+ * Activates a pending staff account from its single-use emailed link: the staff member sets their own
+ * password (no temporary password involved) and the account becomes active. A confirmation email follows.
  */
 export async function activateStaffAccount(params: {
   token: unknown
-  temporaryPassword: unknown
   newPassword: unknown
   ipAddress: string | null
-}): Promise<{ email: string }> {
+}): Promise<{ email: string; firstName: string | null; purpose: string }> {
   const token = typeof params.token === "string" ? params.token.trim() : ""
-  const temporaryPassword =
-    typeof params.temporaryPassword === "string" ? params.temporaryPassword.trim() : ""
   if (!token) throw invalidToken()
-  if (!temporaryPassword) {
-    throw new RbacStoreError(400, "TEMP_PASSWORD_REQUIRED", "Kata sandi sementara wajib diisi.")
-  }
 
   const pool = getPgPool()
   const client = await pool.connect()
@@ -98,28 +88,6 @@ export async function activateStaffAccount(params: {
 
     const identity = await findUserPasswordIdentity(client, user.id)
     if (!identity) throw invalidToken()
-
-    if (!(await verifyEmailpassPassword(identity.password_hash, temporaryPassword))) {
-      const attempts = tokenRow.failed_attempts + 1
-      await client.query(
-        `UPDATE interdispo_admin_account_tokens
-         SET failed_attempts = $2::int, used_at = CASE WHEN $2::int >= $3::int THEN NOW() ELSE used_at END
-         WHERE id = $1`,
-        [tokenRow.id, attempts, MAX_TOKEN_FAILED_ATTEMPTS]
-      )
-      await client.query("COMMIT")
-      const remaining = MAX_TOKEN_FAILED_ATTEMPTS - attempts
-      throw new RbacStoreError(
-        400,
-        "INVALID_TEMP_PASSWORD",
-        remaining > 0
-          ? `Kata sandi sementara salah. Sisa percobaan: ${remaining}.`
-          : "Kata sandi sementara salah 5 kali. Tautan dinonaktifkan; minta Super Admin mereset ulang."
-      )
-    }
-    if (newPassword === temporaryPassword) {
-      throw new RbacStoreError(400, "WEAK_PASSWORD", "Kata sandi baru harus berbeda dari kata sandi sementara.")
-    }
 
     await updatePasswordHash(client, identity.provider_identity_id, await hashEmailpassPassword(newPassword))
     const nowIso = new Date().toISOString()
@@ -148,7 +116,7 @@ export async function activateStaffAccount(params: {
     })
     await client.query("COMMIT")
     await invalidateUserAccessCache(user.id)
-    return { email: user.email }
+    return { email: user.email, firstName: user.first_name, purpose: tokenRow.purpose }
   } catch (err) {
     await client.query("ROLLBACK").catch(() => undefined)
     throw err
