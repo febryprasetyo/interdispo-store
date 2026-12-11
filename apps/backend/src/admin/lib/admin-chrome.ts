@@ -1,12 +1,14 @@
 import { fetchCurrentAdminAccess, getAdminLandingRoute } from "./admin-access"
 import { LOCATION_EVENT, navigateAdmin, normalizeAdminPath } from "./admin-navigation"
+import { injectEnvironmentSection } from "./environment-menu"
 
 /**
  * Interdispo branding + clean-up of Medusa's admin chrome. Runs once when the admin extensions load
  * (imported for its side effect by the login and sidebar widgets):
  * - page title: "Medusa" -> "Interdispo";
  * - user menu: hides Dokumentasi, Catatan Perubahan and Pintasan;
- * - store menu: "Pengaturan toko" only for Super Admin (route redirect for everyone else);
+ * - store menu: "Pengaturan toko" + Environment switch (Production/Sandbox) only for Super Admin
+ *   (route redirect for everyone else);
  * - sidebar header: Interdispo wordmark instead of avatar + store name; the store menu that opens
  *   on click shows the Interdispo favicon icon instead of the letter avatar.
  * Logo assets come from window.__INTERDISPO_BRAND__ (injected into index.html by medusa-config.ts).
@@ -68,6 +70,9 @@ function cleanMenus(): void {
     const avatar = menu.querySelector<HTMLElement>('span[class*="shadow-borders-base"]')
     if (avatar && avatar.dataset.interdispoStoreAvatar !== "true") {
       avatar.dataset.interdispoStoreAvatar = "true"
+    }
+    if (isSuperAdmin === true) {
+      injectEnvironmentSection(menu, syncChrome)
     }
   })
 }

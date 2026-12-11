@@ -1,11 +1,10 @@
 // Inlined into the admin index.html <body> by medusa-config.ts.
-// Dropdown "Environment" (Production / Sandbox) ala dashboard Midtrans: tiap lingkungan adalah
-// stack terpisah (DB, Redis, Garage, key integrator). Memilih lingkungan lain membuka Admin
-// lingkungan tersebut pada halaman yang sama. Sandbox ditandai warna kuning agar tidak tertukar.
-// Keamanan: switcher HANYA tampil setelah admin login (tidak pernah tampil di /app/login) dan
-// mengambil data dari endpoint terautentikasi /admin/interdispo/environment.
+// Penanda lingkungan: di SANDBOX tampil badge kuning kecil "SANDBOX — data uji" (tanpa dropdown) agar
+// data uji tidak tertukar dengan production. Pindah Production/Sandbox ada di menu logo Interdispo
+// (khusus Super Admin, lihat src/admin/lib/environment-menu.ts).
+// Keamanan: hanya tampil setelah admin login (tidak pernah di /app/login) dan mengambil data dari
+// endpoint terautentikasi /admin/interdispo/environment.
 ;(function () {
-  var LABELS = { production: "Production", sandbox: "Sandbox" }
   var AUTH_PATH_RE = /^\/app\/(login|invite|reset-password)(\/|$)/i
   var BANNER_ATTR = "data-interdispo-environment"
   var loadedInfo = null
@@ -24,64 +23,29 @@
 
   function build(info) {
     removeBanner()
-    var isSandbox = info.environment === "sandbox"
-    var wrap = document.createElement("div")
-    wrap.setAttribute(BANNER_ATTR, info.environment)
-    wrap.style.cssText = [
+    if (info.environment !== "sandbox") return
+    var badge = document.createElement("div")
+    badge.setAttribute(BANNER_ATTR, info.environment)
+    badge.setAttribute("role", "status")
+    badge.textContent = "SANDBOX — data uji"
+    badge.style.cssText = [
       "position:fixed",
-      "top:10px",
+      "top:12px",
       "left:50%",
       "transform:translateX(-50%)",
       "z-index:60",
-      "display:flex",
-      "align-items:center",
-      "gap:8px",
-      "padding:4px 6px 4px 12px",
+      "padding:5px 12px",
       "border-radius:999px",
-      "font:600 12px/1 var(--id-font, system-ui, sans-serif)",
+      "font:700 11px/1 var(--id-font, system-ui, sans-serif)",
+      "letter-spacing:.04em",
+      "pointer-events:none",
+      "background:#FEF3C7",
+      "color:#92400E",
+      "border:1px solid #F59E0B",
       "box-shadow:0 1px 3px rgba(15,23,42,.18)",
-      isSandbox
-        ? "background:#FEF3C7;color:#92400E;border:1px solid #F59E0B"
-        : "background:var(--id-surface, #fff);color:var(--id-heading, #01244D);border:1px solid var(--id-border, #E2E8F0)",
     ].join(";")
-
-    var label = document.createElement("span")
-    label.textContent = isSandbox ? "SANDBOX — data uji" : "Environment"
-    wrap.appendChild(label)
-
-    var select = document.createElement("select")
-    select.setAttribute("aria-label", "Pilih environment")
-    select.style.cssText =
-      "font:inherit;padding:4px 8px;border-radius:999px;cursor:pointer;" +
-      "border:1px solid " + (isSandbox ? "#F59E0B" : "var(--id-border, #CBD5E1)") + ";" +
-      "background:var(--id-surface, #fff);color:var(--id-text, #0F172A)"
-    ;["production", "sandbox"].forEach(function (env) {
-      var option = document.createElement("option")
-      option.value = env
-      option.textContent = LABELS[env]
-      option.selected = env === info.environment
-      option.disabled = env !== info.environment && !info.switchUrls[env]
-      select.appendChild(option)
-    })
-    select.addEventListener("change", function () {
-      var target = info.switchUrls[select.value]
-      if (!target) return
-      var nextPath = isAuthPage() ? "/app" : window.location.pathname
-      window.location.href = target + nextPath + window.location.search
-    })
-    wrap.appendChild(select)
-
-    if (!isSandbox && !info.paymentLive) {
-      var warn = document.createElement("span")
-      warn.textContent = "Key live Midtrans belum diisi"
-      warn.style.cssText =
-        "padding:3px 8px;border-radius:999px;background:var(--id-warning-soft, #FEF3C7);" +
-        "color:var(--id-warning, #B45309);border:1px solid var(--id-warning-border, #FCD34D)"
-      wrap.appendChild(warn)
-    }
-
-    document.body.appendChild(wrap)
-    if (isSandbox) document.title = "[SANDBOX] " + document.title.replace(/^\[SANDBOX\] /, "")
+    document.body.appendChild(badge)
+    document.title = "[SANDBOX] " + document.title.replace(/^\[SANDBOX\] /, "")
   }
 
   function sync() {
@@ -90,7 +54,8 @@
       removeBanner()
       return
     }
-    if (loadedInfo && document.querySelector("[" + BANNER_ATTR + "]")) {
+    if (loadedInfo) {
+      if (loadedInfo.environment === "sandbox" && !document.querySelector("[" + BANNER_ATTR + "]")) build(loadedInfo)
       return
     }
     if (inFlight) return
