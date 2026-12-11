@@ -6,6 +6,13 @@ import {
 } from "../../src/lib/environment"
 import { GET as getAdminEnvironment } from "../../src/api/admin/interdispo/environment/route"
 
+const mockAccessLookup = jest.fn(async (userId: string) => ({
+  access: { isSuperAdmin: userId === "usr_admin_1" },
+}))
+jest.mock("../../src/lib/rbac-store", () => ({
+  getUserEffectiveAccess: (userId: string) => mockAccessLookup(userId),
+}))
+
 describe("app environment (production vs sandbox)", () => {
   it("defaults to sandbox when APP_ENVIRONMENT is missing or unknown", () => {
     expect(getAppEnvironment({})).toBe("sandbox")
@@ -118,5 +125,14 @@ describe("app environment (production vs sandbox)", () => {
     expect((authRes.getResult().payload as { environment?: string }).environment).toMatch(
       /^(sandbox|production)$/
     )
+
+    // Non Super Admin: environment is known, but no switch URLs are exposed
+    const staffRes = makeRes()
+    await getAdminEnvironment(
+      { auth_context: { actor_id: "usr_cs_1" } } as never,
+      staffRes as never
+    )
+    expect(staffRes.getResult().statusCode).toBe(200)
+    expect((staffRes.getResult().payload as { switchUrls?: object }).switchUrls).toEqual({})
   })
 })
