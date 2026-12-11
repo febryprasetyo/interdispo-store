@@ -156,7 +156,7 @@ export function requireAnyPermission(
 
 /**
  * Blocks privilege escalation via Medusa's built-in /admin/users endpoints.
- * Changing metadata.interdispo_access is only permitted via PATCH /admin/rbac/users/:id.
+ * Changing metadata.interdispo_access / interdispo_account is only permitted via /admin/rbac/users/*.
  */
 export function guardUserAccessMutation(
   req: MedusaRequest,
@@ -173,7 +173,8 @@ export function guardUserAccessMutation(
   if (
     body?.metadata &&
     typeof body.metadata === "object" &&
-    Object.prototype.hasOwnProperty.call(body.metadata, "interdispo_access")
+    (Object.prototype.hasOwnProperty.call(body.metadata, "interdispo_access") ||
+      Object.prototype.hasOwnProperty.call(body.metadata, "interdispo_account"))
   ) {
     res.status(403).json({
       type: "not_allowed",

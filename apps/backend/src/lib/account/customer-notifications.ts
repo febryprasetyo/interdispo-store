@@ -33,7 +33,7 @@ function loadInlineLogoAttachment(): EmailAttachment | null {
   }
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -52,7 +52,7 @@ export function resolveStorefrontOrigin(storefrontOrigin?: string): string {
   return raw.replace(/\/+$/, "")
 }
 
-function renderAccountEmailShell(params: {
+export function renderAccountEmailShell(params: {
   preheader: string
   badgeLabel: string
   badgeBg: string

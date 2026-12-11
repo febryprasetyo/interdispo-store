@@ -7,6 +7,15 @@ export interface AuditLogTabProps {
   onRefresh: () => void
 }
 
+const ACCOUNT_EVENT_LABELS: Record<string, string> = {
+  account_created: "Akun dibuat",
+  account_activated: "Akun diaktivasi",
+  account_disabled: "Akun dinonaktifkan",
+  account_enabled: "Akun diaktifkan kembali",
+  password_reset: "Kata sandi direset",
+  password_changed: "Kata sandi diganti",
+}
+
 function getRoleName(role: string | undefined): string {
   if (!role) return "Belum Diatur"
   return ROLE_OPTIONS.find((opt) => opt.value === role)?.label ?? role
@@ -30,10 +39,10 @@ export function AuditLogTab({ logs, loading, onRefresh }: AuditLogTabProps) {
             className="text-sm font-bold"
             style={{ color: "var(--id-heading)" }}
           >
-            Riwayat Perubahan Hak Akses (Audit Log)
+            Riwayat Akun & Hak Akses (Audit Log)
           </h2>
           <p className="text-xs mt-0.5" style={{ color: "var(--id-text-muted)" }}>
-            Setiap perubahan peran dan hak akses tercatat otomatis dan tidak bisa dihapus.
+            Pembuatan akun, aktivasi, reset kata sandi, perubahan status, peran, dan hak akses tercatat otomatis.
           </p>
         </div>
         <button
@@ -114,6 +123,9 @@ export function AuditLogTab({ logs, loading, onRefresh }: AuditLogTabProps) {
               </tr>
             ) : (
               logs.map((log) => {
+                const accountEvent = log.event_type
+                  ? ACCOUNT_EVENT_LABELS[log.event_type]
+                  : undefined
                 const prevRole = getRoleName(log.previous_access?.role)
                 const nextRole = getRoleName(log.next_access.role)
                 const nextOverrides = Object.entries(
@@ -146,10 +158,16 @@ export function AuditLogTab({ logs, loading, onRefresh }: AuditLogTabProps) {
                       {log.target_email}
                     </td>
                     <td className="px-4 py-3 text-xs space-y-1">
-                      <div style={{ color: "var(--id-text)" }}>
-                        {prevRole} {"->"} <strong>{nextRole}</strong>
-                      </div>
-                      {nextOverrides ? (
+                      {accountEvent ? (
+                        <div style={{ color: "var(--id-text)" }}>
+                          <strong>{accountEvent}</strong> ({nextRole})
+                        </div>
+                      ) : (
+                        <div style={{ color: "var(--id-text)" }}>
+                          {prevRole} {"->"} <strong>{nextRole}</strong>
+                        </div>
+                      )}
+                      {nextOverrides && !accountEvent ? (
                         <div
                           className="font-mono text-[11px]"
                           style={{ color: "var(--id-teal)" }}

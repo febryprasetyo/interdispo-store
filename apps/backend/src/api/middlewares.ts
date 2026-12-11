@@ -5,12 +5,17 @@ import {
   requirePermission,
 } from "./rbac-middleware"
 import {
+  adminActivationRateLimit,
   authLoginRateLimit,
   authRegisterRateLimit,
   authResetRateLimit,
   checkoutRateLimit,
   trackOrderRateLimit,
 } from "./rate-limit-middleware"
+import {
+  adminAccountStatusGate,
+  adminLoginStatusGate,
+} from "../lib/rbac-account/http"
 import { requestIdMiddleware } from "../lib/observability/request-id-middleware"
 import { webhookFailureMonitor } from "../lib/observability/webhook-failures"
 import { reportingErrorHandler } from "../lib/observability/error-tracking"
@@ -38,7 +43,16 @@ export default defineMiddlewares({
     },
     {
       matcher: "/auth/user/emailpass",
-      middlewares: [authLoginRateLimit],
+      middlewares: [authLoginRateLimit, adminLoginStatusGate],
+    },
+    {
+      matcher: "/interdispo/admin-activation",
+      middlewares: [adminActivationRateLimit],
+    },
+    // Staff account lifecycle: disabled / pending-activation accounts are rejected on every admin request
+    {
+      matcher: "/admin*",
+      middlewares: [adminAccountStatusGate],
     },
     {
       matcher: "/auth/customer/emailpass",

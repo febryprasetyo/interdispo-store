@@ -1,5 +1,9 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
 import { RoutePermissionGuard } from "../../../components/rbac/route-permission-guard"
+import { AccountStatusCard } from "../../../components/team-access/account-status-card"
+import { CreateStaffModal } from "../../../components/team-access/create-staff-modal"
+import { CredentialResultModal } from "../../../components/team-access/credential-result-modal"
+import { useStaffAccounts } from "../../../components/team-access/use-staff-accounts"
 import { AuditLogTab } from "../../../components/team-access/audit-log-tab"
 import { PermissionEditorPanel } from "../../../components/team-access/permission-editor-panel"
 import { StaffListPanel } from "../../../components/team-access/staff-list-panel"
@@ -38,11 +42,26 @@ function TeamAccessContent() {
     effectiveDraftPermissions,
     reason,
     setReason,
+    loadUsers,
     loadAuditLogs,
     handleTogglePermission,
     handleResetToDefault,
     handleSave,
   } = useTeamAccess()
+
+  const [createOpen, setCreateOpen] = useState(false)
+  const isSuperAdmin = Boolean(currentAdmin?.access.isSuperAdmin)
+  const handleAccountChanged = useCallback(
+    async (userId: string) => {
+      await loadUsers()
+      setSelectedUserId(userId)
+    },
+    [loadUsers, setSelectedUserId]
+  )
+  const accounts = useStaffAccounts({
+    onChanged: handleAccountChanged,
+    setFeedback,
+  })
 
   const openAuditTab = () => {
     setActiveTab("audit")
@@ -55,7 +74,7 @@ function TeamAccessContent() {
         badge="Keamanan & Tata Kelola Staf"
         badgeIcon={<ShieldCheck className="w-4 h-4" />}
         title="Tim & Hak Akses"
-        subtitle="Atur peran dan hak akses setiap staf, baik per menu maupun per aksi sensitif."
+        subtitle="Tambah akun staf, kelola status akun, serta atur peran dan hak akses per menu maupun per aksi sensitif."
         actions={
           <AdminSegmentedControl
             label="Tampilan akses tim"
@@ -89,13 +108,24 @@ function TeamAccessContent() {
               roleFilter={roleFilter}
               onRoleFilterChange={setRoleFilter}
               loading={loading}
+              onCreateStaff={isSuperAdmin ? () => setCreateOpen(true) : undefined}
             />
           </div>
-          <div className="xl:col-span-8">
+          <div className="xl:col-span-8 flex flex-col gap-y-5">
+            {selectedUser ? (
+              <AccountStatusCard
+                user={selectedUser}
+                currentUserId={currentAdmin?.user_id}
+                actorIsSuperAdmin={isSuperAdmin}
+                busy={accounts.busy}
+                onResetPassword={accounts.resetPassword}
+                onSetActive={accounts.setAccountActive}
+              />
+            ) : null}
             <PermissionEditorPanel
               selectedUser={selectedUser}
               currentUserId={currentAdmin?.user_id}
-              actorIsSuperAdmin={Boolean(currentAdmin?.access.isSuperAdmin)}
+              actorIsSuperAdmin={isSuperAdmin}
               superAdminCount={superAdminCount}
               presets={presets}
               draftRole={draftRole}
@@ -118,6 +148,17 @@ function TeamAccessContent() {
           onRefresh={() => void loadAuditLogs()}
         />
       )}
+
+      <CreateStaffModal
+        open={createOpen}
+        busy={accounts.busy}
+        onClose={() => setCreateOpen(false)}
+        onSubmit={accounts.createStaff}
+      />
+      <CredentialResultModal
+        result={accounts.credentialResult}
+        onClose={accounts.clearCredentialResult}
+      />
     </div>
   )
 }

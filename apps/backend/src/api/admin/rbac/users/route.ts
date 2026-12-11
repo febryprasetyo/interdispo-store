@@ -1,4 +1,12 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import type { IAuthModuleService, IUserModuleService } from "@medusajs/framework/types"
+import { Modules } from "@medusajs/framework/utils"
+import {
+  resolveAdminOrigin,
+  resolveStaffActor,
+  sendAccountError,
+} from "../../../../lib/rbac-account/http"
+import { createStaffAccount } from "../../../../lib/rbac-account/staff-account-service"
 import { listRbacUsers } from "../../../../lib/rbac-store"
 
 /**
@@ -17,5 +25,38 @@ export async function GET(_req: MedusaRequest, res: MedusaResponse) {
           ? error.message
           : "Gagal memuat daftar akun staf dan hak akses.",
     })
+  }
+}
+
+interface CreateStaffBody {
+  email?: unknown
+  first_name?: unknown
+  last_name?: unknown
+  role?: unknown
+}
+
+/**
+ * Super Admin only: creates a staff account with a temporary password and emails the activation link.
+ */
+export async function POST(req: MedusaRequest, res: MedusaResponse) {
+  const actor = await resolveStaffActor(req, res)
+  if (!actor) return
+
+  const body = (req.body || {}) as CreateStaffBody
+  try {
+    const result = await createStaffAccount({
+      actor,
+      userModule: req.scope.resolve<IUserModuleService>(Modules.USER),
+      authModule: req.scope.resolve<IAuthModuleService>(Modules.AUTH),
+      adminOrigin: resolveAdminOrigin(req),
+      email: body.email,
+      firstName: body.first_name,
+      lastName: body.last_name,
+      role: body.role,
+    })
+    res.setHeader("Cache-Control", "no-store")
+    res.status(201).json(result)
+  } catch (error) {
+    sendAccountError(res, error, "Gagal membuat akun staf baru.")
   }
 }

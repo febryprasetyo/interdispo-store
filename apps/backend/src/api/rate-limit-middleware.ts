@@ -76,6 +76,13 @@ export const authRegisterRateLimit = createRateLimitMiddleware({
   methods: ["POST"],
 })
 
+export const adminActivationRateLimit = createRateLimitMiddleware({
+  scope: "admin-activation",
+  max: 10,
+  windowMs: FIFTEEN_MINUTES_MS,
+  methods: ["POST"],
+})
+
 export const authResetRateLimit = createRateLimitMiddleware({
   scope: "auth-reset",
   max: 5,

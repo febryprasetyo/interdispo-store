@@ -1,4 +1,7 @@
 import type {
+  AdminAccountState,
+  AdminAccountStatus,
+  AdminCredentialIssueResponse,
   InterdispoRole,
   ModulePermissionKey,
   PermissionKey,
@@ -184,7 +187,19 @@ export interface TeamAccessPresetMap {
   warehouse_staff: Record<PermissionKey, boolean>
 }
 
+export const ACCOUNT_STATUS_META: Record<
+  AdminAccountStatus,
+  { label: string; tone: "success" | "warning" | "danger" }
+> = {
+  active: { label: "Aktif", tone: "success" },
+  pending_activation: { label: "Menunggu Aktivasi", tone: "warning" },
+  disabled: { label: "Nonaktif", tone: "danger" },
+}
+
 export type {
+  AdminAccountState,
+  AdminAccountStatus,
+  AdminCredentialIssueResponse,
   InterdispoRole,
   ModulePermissionKey,
   PermissionKey,

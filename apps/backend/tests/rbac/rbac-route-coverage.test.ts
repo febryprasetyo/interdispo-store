@@ -28,6 +28,8 @@ const middlewaresConfig = require("../../src/api/middlewares").default as {
  */
 const RBAC_EXEMPT = new Set([
   "GET /admin/rbac/me",
+  // Self-service password change; the handler verifies the current password of the signed-in admin.
+  "POST /admin/rbac/me/password",
   // Environment switcher banner (production/sandbox) shown to every signed-in admin.
   "GET /admin/interdispo/environment",
 ])

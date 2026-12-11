@@ -57,6 +57,7 @@ export interface RbacUserRecord {
   first_name: string | null
   last_name: string | null
   access: EffectiveAccessResult
+  account: AdminAccountState
   updated_at: string | null
 }
 
@@ -70,5 +71,49 @@ export interface RbacAuditLogRecord {
   next_access: UserAccessMetadata
   reason: string
   ip_address: string | null
+  event_type?: RbacAuditEventType
   created_at: string
+}
+
+/** Siklus hidup akun staf Admin (disimpan di user.metadata.interdispo_account). */
+export type AdminAccountStatus = "pending_activation" | "active" | "disabled"
+
+export interface AdminAccountState {
+  status: AdminAccountStatus
+  created_at?: string | null
+  created_by?: string | null
+  activated_at?: string | null
+  password_changed_at?: string | null
+  disabled_at?: string | null
+  disabled_by?: string | null
+  disabled_reason?: string | null
+  /** Status sebelum dinonaktifkan, dipulihkan saat akun diaktifkan kembali. */
+  status_before_disable?: Exclude<AdminAccountStatus, "disabled"> | null
+}
+
+export type RbacAuditEventType =
+  | "access_change"
+  | "account_created"
+  | "account_activated"
+  | "account_disabled"
+  | "account_enabled"
+  | "password_reset"
+  | "password_changed"
+
+/** Respons setelah Super Admin membuat akun atau mereset kata sandi staf. */
+export interface AdminCredentialIssueResponse {
+  user: RbacUserRecord
+  temporary_password: string
+  activation_url: string
+  activation_expires_at: string
+  email_sent: boolean
+  email_error: string | null
+}
+
+/** Informasi publik token aktivasi (ditampilkan di halaman aktivasi akun). */
+export interface AdminActivationTokenInfo {
+  email: string
+  first_name: string | null
+  purpose: "activation" | "reset"
+  expires_at: string
 }

@@ -15,6 +15,7 @@ import {
   resolveEffectiveAccess,
   ROLE_PRESETS,
 } from "./rbac"
+import { isAccountActive, readAdminAccountState } from "./rbac-account/account-state"
 
 const RBAC_CACHE_TTL_SECONDS = 30
 const RBAC_CACHE_KEY_PREFIX = "rbac:user:"
@@ -83,7 +84,7 @@ function extractRawAccess(
   return meta as Partial<UserAccessMetadata>
 }
 
-function resolveUserRowAccess(row: RawAdminUserRow): EffectiveAccessResult {
+export function resolveUserRowAccess(row: RawAdminUserRow): EffectiveAccessResult {
   const rawAccess = extractRawAccess(row)
   if (rawAccess && isValidRole(rawAccess.role)) {
     return resolveEffectiveAccess(rawAccess)
@@ -102,6 +103,26 @@ function resolveUserRowAccess(row: RawAdminUserRow): EffectiveAccessResult {
     role: "admin_cs",
     overrides: {},
   })
+}
+
+/** Maps a raw admin user row to the API record shape (resolved access + account lifecycle). */
+export function toRbacUserRecord(row: RawAdminUserRow): RbacUserRecord {
+  return {
+    id: row.id,
+    email: row.email,
+    first_name: row.first_name,
+    last_name: row.last_name,
+    access: resolveUserRowAccess(row),
+    account: readAdminAccountState(row.metadata),
+    updated_at: row.updated_at,
+  }
+}
+
+/** Counts super admins whose account is active (pending/disabled accounts cannot sign in). */
+export function countActiveSuperAdmins(rows: RawAdminUserRow[]): number {
+  return rows.filter(
+    (row) => isAccountActive(row.metadata) && resolveUserRowAccess(row).isSuperAdmin
+  ).length
 }
 
 /**
@@ -196,16 +217,8 @@ export async function listRbacUsers(): Promise<{
     `
   )
 
-  const users: RbacUserRecord[] = rows.map((row) => ({
-    id: row.id,
-    email: row.email,
-    first_name: row.first_name,
-    last_name: row.last_name,
-    access: resolveUserRowAccess(row),
-    updated_at: row.updated_at,
-  }))
-
-  const superAdminCount = users.filter((u) => u.access.isSuperAdmin).length
+  const users: RbacUserRecord[] = rows.map(toRbacUserRecord)
+  const superAdminCount = countActiveSuperAdmins(rows)
 
   return {
     users,
@@ -341,9 +354,7 @@ export async function updateUserRbacAccess(
       )
     }
 
-    const superAdminCount = allUsers.filter(
-      (row) => resolveUserRowAccess(row).isSuperAdmin
-    ).length
+    const superAdminCount = countActiveSuperAdmins(allUsers)
     const previousResolved = resolveUserRowAccess(targetRow)
     const previousRaw = extractRawAccess(targetRow)
     const previousAccess: UserAccessMetadata | null =
@@ -411,14 +422,7 @@ export async function updateUserRbacAccess(
 
     const updated = updatedRows[0]
     return {
-      user: {
-        id: updated.id,
-        email: updated.email,
-        first_name: updated.first_name,
-        last_name: updated.last_name,
-        access: resolveUserRowAccess(updated),
-        updated_at: updated.updated_at,
-      },
+      user: toRbacUserRecord(updated),
       audit_log_id: auditLogId,
     }
   } catch (error) {
@@ -457,7 +461,7 @@ export async function listRbacAuditLogs(opts: {
   const { rows } = await db.query<RbacAuditLogRecord>(
     `
     SELECT id, actor_user_id, actor_email, target_user_id, target_email,
-           previous_access, next_access, reason, ip_address, created_at
+           previous_access, next_access, reason, ip_address, event_type, created_at
     FROM interdispo_rbac_audit_log
     ${whereSql}
     ORDER BY created_at DESC

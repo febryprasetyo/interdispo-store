@@ -1,5 +1,6 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import { FormEvent, useState } from "react"
+import { AccountActivationCard } from "../components/login/account-activation-card"
 import {
   DemoLoginPresets,
   type DemoLoginPreset,
@@ -21,6 +22,19 @@ const InterdispoLoginWidget = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [activePresetEmail, setActivePresetEmail] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [activationToken, setActivationToken] = useState<string | null>(() =>
+    typeof window === "undefined"
+      ? null
+      : new URLSearchParams(window.location.search).get("aktivasi")
+  )
+
+  const handleBackToLogin = (activatedEmail?: string) => {
+    const url = new URL(window.location.href)
+    url.searchParams.delete("aktivasi")
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash)
+    setActivationToken(null)
+    if (activatedEmail) setEmail(activatedEmail)
+  }
 
   const performLogin = async (
     loginEmail: string,
@@ -288,6 +302,10 @@ const InterdispoLoginWidget = () => {
             </span>
           </div>
 
+          {activationToken ? (
+            <AccountActivationCard token={activationToken} onBackToLogin={handleBackToLogin} />
+          ) : (
+          <>
           {/* Card Heading */}
           <div>
             <h2 className="text-[24px] font-bold tracking-tight" style={{ color: "#01244D" }}>
@@ -415,6 +433,8 @@ const InterdispoLoginWidget = () => {
           >
             Maksimal 5 percobaan masuk gagal per menit.
           </p>
+          </>
+          )}
         </div>
       </main>
     </div>

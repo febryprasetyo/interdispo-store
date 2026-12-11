@@ -1,5 +1,12 @@
-import { SearchIcon } from "../ui/admin-icons"
-import { ROLE_OPTIONS, type InterdispoRole, type RbacUserRecord } from "./types"
+import { Button } from "@medusajs/ui"
+import { AdminStatusBadge } from "../ui"
+import { PlusIcon, SearchIcon } from "../ui/admin-icons"
+import {
+  ACCOUNT_STATUS_META,
+  ROLE_OPTIONS,
+  type InterdispoRole,
+  type RbacUserRecord,
+} from "./types"
 
 export interface StaffListPanelProps {
   users: RbacUserRecord[]
@@ -10,6 +17,8 @@ export interface StaffListPanelProps {
   roleFilter: "all" | InterdispoRole
   onRoleFilterChange: (role: "all" | InterdispoRole) => void
   loading: boolean
+  /** Shown only for Super Admin: opens the create-staff modal. */
+  onCreateStaff?: () => void
 }
 
 function getRoleLabel(role: InterdispoRole): string {
@@ -25,6 +34,7 @@ export function StaffListPanel({
   roleFilter,
   onRoleFilterChange,
   loading,
+  onCreateStaff,
 }: StaffListPanelProps) {
   return (
     <div
@@ -35,11 +45,19 @@ export function StaffListPanel({
       }}
     >
       <div className="space-y-2.5">
-        <div
-          className="text-xs font-mono font-bold uppercase tracking-wider"
-          style={{ color: "var(--id-text-muted)" }}
-        >
-          Daftar Akun Staf ({users.length})
+        <div className="flex items-center justify-between gap-2">
+          <div
+            className="text-xs font-mono font-bold uppercase tracking-wider"
+            style={{ color: "var(--id-text-muted)" }}
+          >
+            Daftar Akun Staf ({users.length})
+          </div>
+          {onCreateStaff ? (
+            <Button size="small" onClick={onCreateStaff}>
+              <PlusIcon className="w-3.5 h-3.5" />
+              Tambah Staf
+            </Button>
+          ) : null}
         </div>
 
         <div className="relative">
@@ -166,11 +184,19 @@ export function StaffListPanel({
                   {user.email}
                 </div>
 
-                <div
-                  className="text-[11px] font-medium"
-                  style={{ color: "var(--id-text-muted)" }}
-                >
-                  {getRoleLabel(user.access.role)}
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className="text-[11px] font-medium"
+                    style={{ color: "var(--id-text-muted)" }}
+                  >
+                    {getRoleLabel(user.access.role)}
+                  </span>
+                  {user.account.status !== "active" ? (
+                    <AdminStatusBadge
+                      tone={ACCOUNT_STATUS_META[user.account.status].tone}
+                      label={ACCOUNT_STATUS_META[user.account.status].label}
+                    />
+                  ) : null}
                 </div>
               </button>
             )
