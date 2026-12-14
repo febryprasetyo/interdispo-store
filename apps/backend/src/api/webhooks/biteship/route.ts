@@ -6,6 +6,7 @@ import {
   processBiteshipWebhook,
 } from "../../../lib/providers/biteship"
 import { safeError } from "../../../lib/safe-error"
+import { getAppEnvironment } from "../../../lib/environment"
 
 /** POST /webhooks/biteship — idempotent Biteship shipment status webhook handler. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -43,8 +44,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       return
     }
   } else {
+    // Mock webhooks carry no provider signature: never accept them in production, and require
+    // the internal token whenever it is configured (sandbox).
     const internalToken = process.env.BITESHIP_MOCK_WEBHOOK_TOKEN
-    if (internalToken && req.headers["x-interdispo-internal-webhook"] !== internalToken) {
+    const mockBlocked =
+      getAppEnvironment() === "production" ||
+      Boolean(internalToken && req.headers["x-interdispo-internal-webhook"] !== internalToken)
+    if (mockBlocked) {
       res.status(401).json({
         type: "unauthorized",
         code: "INVALID_MOCK_WEBHOOK_TOKEN",

@@ -17,6 +17,7 @@ interface AttemptRow {
   transaction_status: PaymentAttemptStatus
   instructions: PaymentInstruction
   settled_at: string | Date | null
+  gross_amount?: string | number | null
 }
 
 /** Maps Midtrans Core API transaction_status + fraud_status to internal PaymentAttemptStatus. */
@@ -37,6 +38,18 @@ export function mapMidtransStatus(
   if (tx === "deny") return "deny"
   if (tx === "refund" || tx === "partial_refund") return "refunded"
   return "pending"
+}
+
+/** True when the attempt has a known amount and the webhook reports a different (rounded) amount. */
+export function isGrossAmountMismatch(
+  expected: string | number | null | undefined,
+  received: string | number | null | undefined
+): boolean {
+  if (expected === null || expected === undefined || expected === "") return false
+  const expectedNum = Math.round(Number(expected))
+  const receivedNum = Math.round(Number(received))
+  if (!Number.isFinite(expectedNum)) return false
+  return !Number.isFinite(receivedNum) || expectedNum !== receivedNum
 }
 
 async function commitReservationsAndSoldCount(client: PoolClient, orderId: string): Promise<void> {
@@ -178,7 +191,8 @@ export async function processMidtransNotification(
     await client.query("BEGIN")
 
     const attemptRes = await client.query<AttemptRow>(
-      `SELECT id, order_id, display_id, midtrans_order_id, transaction_status, instructions, settled_at
+      `SELECT id, order_id, display_id, midtrans_order_id, transaction_status, instructions, settled_at,
+              gross_amount::text AS gross_amount
        FROM interdispo_payment_attempts
        WHERE midtrans_order_id = $1
        FOR UPDATE`,
@@ -188,6 +202,28 @@ export async function processMidtransNotification(
     if (!attempt) {
       await client.query("ROLLBACK")
       return { ok: false, notFound: true, status: "not_found" }
+    }
+
+    // Defense in depth: a settlement must carry the exact amount we charged for this attempt.
+    if (nextStatus === "settlement" && isGrossAmountMismatch(attempt.gross_amount, body.gross_amount)) {
+      console.error(
+        "[midtrans-webhook] GROSS_AMOUNT_MISMATCH",
+        JSON.stringify({
+          midtransOrderId: attempt.midtrans_order_id,
+          expected: Number(attempt.gross_amount),
+          received: body.gross_amount,
+        })
+      )
+      await client.query("ROLLBACK")
+      return {
+        ok: true,
+        idempotent: true,
+        status: attempt.transaction_status,
+        orderId: attempt.order_id,
+        displayId: attempt.display_id,
+        midtransOrderId: attempt.midtrans_order_id,
+        instruction: attempt.instructions,
+      }
     }
 
     // Duplicate, stale (e.g. late 'pending' after Ganti Metode) or invalid (e.g. 'expire' for a

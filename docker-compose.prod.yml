@@ -58,7 +58,6 @@ x-medusa-common: &medusa-common
     # Environment: production (default di VPS) | sandbox
     APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
     ENV_SWITCH_PRODUCTION_URL: ${ENV_SWITCH_PRODUCTION_URL:-}
-    ENV_SWITCH_SANDBOX_URL: ${ENV_SWITCH_SANDBOX_URL:-}
     ADMIN_BACKEND_URL: ${ADMIN_BACKEND_URL:-/}
     # A9 Observability: JSON logs, error tracking (Sentry/GlitchTip DSN), ops alerts
     LOG_FORMAT: ${LOG_FORMAT:-json}

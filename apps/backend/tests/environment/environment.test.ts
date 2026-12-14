@@ -60,7 +60,8 @@ describe("app environment (production vs sandbox)", () => {
       MIDTRANS_IS_PRODUCTION: "true",
       BITESHIP_PROVIDER_MODE: "mock",
     })
-    expect(info.switchUrls).toEqual({ production: "https://api.example.id", sandbox: "https://sandbox-api.example.id" })
+    // Production never links to the (local-only) sandbox.
+    expect(info.switchUrls).toEqual({ production: "https://api.example.id", sandbox: "" })
     expect(info.paymentLive).toBe(true)
     expect(info.shippingLive).toBe(false)
   })

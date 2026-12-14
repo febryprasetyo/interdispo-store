@@ -59,14 +59,10 @@ module.exports = defineConfig({
         allowedHosts: [
           "localhost",
           "127.0.0.1",
-          "interdispo-api.cahayamascemerlang.co.id",
-          "interdispo-staging.cahayamascemerlang.co.id",
+          // Sandbox/staging hanya lokal: tidak ada host staging publik di sini.
           "interdispo.co.id",
           "www.interdispo.co.id",
-          "staging.interdispo.co.id",
           "api.interdispo.co.id",
-          "sandbox.interdispo.co.id",
-          "sandbox-api.interdispo.co.id",
         ],
       },
       plugins: [
