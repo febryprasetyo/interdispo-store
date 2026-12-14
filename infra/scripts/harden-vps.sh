@@ -8,9 +8,47 @@ SSH_PORT=53749
 [[ $EUID -eq 0 ]] || { echo "Jalankan dengan sudo."; exit 1; }
 log() { printf '\n[harden] %s\n' "$*"; }
 
+# SSH harus bisa diakses lewat IPv4. Update openssh-server di Ubuntu 24.04 (9.6p1-3ubuntu13.x)
+# memasang ssh.socket dengan BindIPv6Only=ipv6-only; drop-in lama berisi "ListenStream=<port>"
+# saja lalu hanya listen di [::]:<port> dan login IPv4 ditolak (terjadi 14 Des 2026).
+ssh_listens_ipv4() {
+  local out
+  out="$(ss -Htln "sport = :${SSH_PORT}")"
+  grep -qE "(0\.0\.0\.0|\*):${SSH_PORT}([^0-9]|$)" <<< "$out"
+}
+ensure_ssh_ipv4() {
+  if ssh_listens_ipv4; then echo "SSH listen IPv4 di port ${SSH_PORT}: OK"; return 0; fi
+  echo "PERINGATAN: SSH tidak listen di IPv4 port ${SSH_PORT}. Memperbaiki..."
+  if systemctl is-active --quiet ssh.socket; then
+    local f=/etc/systemd/system/ssh.socket.d/override.conf
+    mkdir -p "$(dirname "$f")"
+    [[ -f $f ]] && cp -a "$f" "$f.bak-$(date +%Y%m%d%H%M%S)"
+    cat > "$f" <<CONF
+[Socket]
+ListenStream=
+ListenStream=0.0.0.0:${SSH_PORT}
+ListenStream=[::]:${SSH_PORT}
+CONF
+    systemctl daemon-reload
+    # Sesi SSH yang sedang terbuka tidak terputus (ssh.service memakai KillMode=process).
+    systemctl restart ssh.socket
+  else
+    systemctl restart ssh
+  fi
+  sleep 1
+  if ! ssh_listens_ipv4; then
+    echo "SSH masih belum listen di IPv4. Berhenti di sini, sebelum firewall diaktifkan."
+    echo "Jangan tutup sesi ini. Periksa: ss -tln; systemctl cat ssh.socket"
+    exit 1
+  fi
+  echo "SSH listen IPv4 di port ${SSH_PORT}: OK (diperbaiki)"
+}
+
 log "1/5 Cek SSH efektif (harus: port $SSH_PORT, permitrootlogin no, passwordauthentication no)"
-sshd -T | grep -E '^(port|permitrootlogin|passwordauthentication|kbdinteractiveauthentication) '
-if sshd -T | grep -q '^port '"$SSH_PORT"'$'; then :; else
+# Output disimpan dulu: dengan pipefail, `sshd -T | grep -q` bisa gagal palsu karena SIGPIPE.
+SSHD_CFG="$(sshd -T)"
+grep -E '^(port|permitrootlogin|passwordauthentication|kbdinteractiveauthentication) ' <<< "$SSHD_CFG"
+if ! grep -qx "port ${SSH_PORT}" <<< "$SSHD_CFG"; then
   echo "Port SSH bukan $SSH_PORT. Sesuaikan SSH_PORT di skrip ini sebelum lanjut (supaya firewall tidak mengunci SSH)."; exit 1
 fi
 # Rapikan baris lama di sshd_config utama supaya tidak membingungkan (drop-in sudah 'no').
@@ -19,11 +57,14 @@ if grep -qE '^\s*PermitRootLogin\s+yes' /etc/ssh/sshd_config; then
   sed -i -E 's/^\s*PermitRootLogin\s+yes/PermitRootLogin no/' /etc/ssh/sshd_config
   sshd -t && systemctl reload ssh
 fi
+ensure_ssh_ipv4
 
 log "2/5 Update paket sistem (400 update tertunda, 248 di antaranya security)"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get -y -o Dpkg::Options::=--force-confold full-upgrade
+# Update openssh-server bisa mengubah ssh.socket; pastikan SSH IPv4 tetap hidup.
+ensure_ssh_ipv4
 
 log "3/5 Aktifkan unattended-upgrades (security update otomatis, tanpa reboot otomatis)"
 apt-get install -y unattended-upgrades
@@ -47,6 +88,7 @@ ufw limit ${SSH_PORT}/tcp comment 'ssh'
 ufw allow 80/tcp comment 'http (Caddy)'
 ufw allow 443/tcp comment 'https (Caddy)'
 ufw allow 443/udp comment 'http3 (Caddy)'
+ensure_ssh_ipv4
 ufw --force enable
 ufw status verbose
 

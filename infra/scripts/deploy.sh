@@ -57,17 +57,30 @@ wait_healthy() {
   return 1
 }
 
-# Caddyfile di-bind-mount: perubahan dari git pull baru berlaku setelah reload (tanpa downtime).
-# Config divalidasi dulu; bila tidak valid, Caddy tetap memakai config lama.
+# Caddyfile di-bind-mount sebagai file tunggal. `git pull` mengganti file (inode baru), sehingga
+# container tetap melihat versi lama dan `caddy reload` saja tidak cukup. Bila isinya berbeda,
+# config baru divalidasi di container sementara lalu Caddy di-restart (jeda ~1-2 detik).
+# Bila sama, cukup reload tanpa downtime. Config yang tidak valid tidak pernah diterapkan.
 reload_caddy() {
-  local name="${CADDY_CONTAINER:-interdispo-caddy}"
+  local name="${CADDY_CONTAINER:-interdispo-caddy}" host_file="$ROOT/infra/caddy/Caddyfile"
   docker ps --format '{{.Names}}' | grep -qx "$name" || return 0
-  if docker exec "$name" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
-    docker exec "$name" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile \
-      && log "Caddy di-reload dengan Caddyfile terbaru" \
+  [[ -f "$host_file" ]] || return 0
+  if docker exec "$name" cat /etc/caddy/Caddyfile 2>/dev/null | cmp -s - "$host_file"; then
+    docker exec "$name" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
+      && log "Caddy di-reload (Caddyfile tidak berubah)" \
       || log "PERINGATAN: reload Caddy gagal, config lama tetap aktif"
+    return 0
+  fi
+  local image upstream
+  image="$(docker inspect -f '{{.Config.Image}}' "$name")"
+  upstream="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/etc/caddy/upstreams.caddy"}}{{.Source}}{{end}}{{end}}' "$name")"
+  local -a args=(--rm -e "APP_DOMAIN=${APP_DOMAIN:-localhost}" -e "API_DOMAIN=${API_DOMAIN:-api.localhost}" -v "$host_file:/etc/caddy/Caddyfile:ro")
+  [[ -n "$upstream" ]] && args+=(-v "$upstream:/etc/caddy/upstreams.caddy:ro")
+  if docker run "${args[@]}" "$image" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+    docker restart "$name" >/dev/null && log "Caddy di-restart dengan Caddyfile baru" \
+      || log "PERINGATAN: restart Caddy gagal, periksa 'docker ps'"
   else
-    log "PERINGATAN: Caddyfile tidak valid, reload dilewati (config lama tetap aktif)"
+    log "PERINGATAN: Caddyfile baru tidak valid, Caddy tetap memakai config lama"
   fi
 }
 
