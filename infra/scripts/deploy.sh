@@ -57,6 +57,20 @@ wait_healthy() {
   return 1
 }
 
+# Caddyfile di-bind-mount: perubahan dari git pull baru berlaku setelah reload (tanpa downtime).
+# Config divalidasi dulu; bila tidak valid, Caddy tetap memakai config lama.
+reload_caddy() {
+  local name="${CADDY_CONTAINER:-interdispo-caddy}"
+  docker ps --format '{{.Names}}' | grep -qx "$name" || return 0
+  if docker exec "$name" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+    docker exec "$name" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile \
+      && log "Caddy di-reload dengan Caddyfile terbaru" \
+      || log "PERINGATAN: reload Caddy gagal, config lama tetap aktif"
+  else
+    log "PERINGATAN: Caddyfile tidak valid, reload dilewati (config lama tetap aktif)"
+  fi
+}
+
 apply_release() {
   log "backend    = $BACKEND_IMAGE"
   log "storefront = $STOREFRONT_IMAGE"
@@ -119,6 +133,7 @@ cmd_deploy() {
   fi
   rm -f "$STATE_DIR/previous.env.bak"
   echo "$(date -Is) deploy $BACKEND_IMAGE $STOREFRONT_IMAGE" >> "$STATE_DIR/history.log"
+  reload_caddy
   docker image prune -f >/dev/null
   log "deploy selesai"
 }
@@ -156,6 +171,7 @@ cmd_up() {
   load_release "$STATE_DIR/current.env"
   apply_release
   wait_healthy
+  reload_caddy
 }
 
 case "${1:-}" in
