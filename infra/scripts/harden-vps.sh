@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hardening OS untuk VPS production Interdispo (Ubuntu 24.04, 202.155.13.84).
+# Hardening OS untuk VPS production Interdispo (Ubuntu 24.04).
 # Dibuat dari audit 14 Des 2026. Jalankan sebagai root:  sudo bash harden-vps.sh
 # Setiap langkah idempoten (aman dijalankan ulang). Tidak me-reboot otomatis.
 set -euo pipefail
