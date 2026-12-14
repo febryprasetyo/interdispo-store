@@ -1,0 +1,5 @@
+# Temuan Gitleaks lama yang sudah ditinjau (14 Des 2026). Format: commit:file:rule:line
+# Alfabet untuk membuat password sementara, bukan secret.
+6a51b92263095a74193bb8f457d31b6cdd7b006c:apps/backend/src/lib/rbac-account/account-state.ts:generic-api-key:87
+# rpc_secret Garage khusus dev lokal (docker-compose.yml). Production memakai GARAGE_RPC_SECRET dari .env yang berbeda.
+b35eb101aca683b21f4179e980a43148e0f45902:infra/garage/garage.toml:generic-api-key:9
