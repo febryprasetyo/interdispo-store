@@ -9,8 +9,10 @@ SSH_PORT=53749
 log() { printf '\n[harden] %s\n' "$*"; }
 
 log "1/5 Cek SSH efektif (harus: port $SSH_PORT, permitrootlogin no, passwordauthentication no)"
-sshd -T | grep -E '^(port|permitrootlogin|passwordauthentication|kbdinteractiveauthentication) '
-if sshd -T | grep -q '^port '"$SSH_PORT"'$'; then :; else
+# Output disimpan dulu: dengan pipefail, `sshd -T | grep -q` bisa gagal palsu karena SIGPIPE.
+SSHD_CFG="$(sshd -T)"
+grep -E '^(port|permitrootlogin|passwordauthentication|kbdinteractiveauthentication) ' <<< "$SSHD_CFG"
+if ! grep -qx "port ${SSH_PORT}" <<< "$SSHD_CFG"; then
   echo "Port SSH bukan $SSH_PORT. Sesuaikan SSH_PORT di skrip ini sebelum lanjut (supaya firewall tidak mengunci SSH)."; exit 1
 fi
 # Rapikan baris lama di sshd_config utama supaya tidak membingungkan (drop-in sudah 'no').
