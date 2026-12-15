@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   // Lint is enforced by the dedicated CI step (npm run lint), not during image builds.
   eslint: { ignoreDuringBuilds: true },
   images: {
-    formats: ["image/avif", "image/webp"],
+    formats: ["image/webp"],
     minimumCacheTTL: 86400,
     remotePatterns: [
       { protocol: "https", hostname: "api.interdispo.co.id", pathname: "/media/**" },

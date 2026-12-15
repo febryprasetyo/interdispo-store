@@ -389,7 +389,7 @@ services:
           cpus: "0.60"
           memory: 1024M
 
-  # --- Next.js 15 Storefront (XL: 768 MB RAM, 0.50 vCPU, standalone) ---
+  # --- Next.js 15 Storefront (XL: 768 MB RAM, 1.00 vCPU, standalone) ---
   storefront:
     container_name: interdispo-storefront
     image: ${STOREFRONT_IMAGE:-interdispo-storefront:latest}
@@ -438,7 +438,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.50"
+          cpus: "1.00"
           memory: 768M
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/icons/icon-192.png || exit 1"]
