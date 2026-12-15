@@ -7,7 +7,7 @@ import type {
   RbacMeResponse,
 } from "@interdispo/shared-types" with { "resolution-mode": "import" }
 
-const ROLE_DISPLAY_LABELS: Record<InterdispoRole, string> = {
+const ROLE_DISPLAY_LABELS: Record<string, string> = {
   super_admin: "Super Admin",
   admin_cs: "Admin CS & Order",
   warehouse_staff: "Staf Gudang",
@@ -24,7 +24,7 @@ const LANDING_ROUTE_PRIORITY: Array<{
   { permission: "module.returns", route: "/app/returns" },
   { permission: "module.products", route: "/app/catalog-products" },
   { permission: "module.customers", route: "/app/interdispo-customers" },
-  { permission: "module.promotions", route: "/app/promotions" },
+  { permission: "module.promotions", route: "/app/interdispo-promotions" },
   { permission: "module.store_settings", route: "/app/settings/store" },
   { permission: "module.storefront_cms", route: "/app/cms/hero-slider" },
   { permission: "module.team_access", route: "/app/settings/team-access" },

@@ -86,9 +86,8 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: PercentIcon,
     defaultOpen: false,
     items: [
-      { label: "Promo & Voucher", href: "/app/promotions", requiredPermission: "module.promotions" },
-      { label: "Kampanye & Hadiah", href: "/app/campaigns", requiredPermission: "module.promotions" },
-      { label: "Daftar Harga", href: "/app/price-lists", requiredPermission: "module.promotions" },
+      { label: "Promosi", href: "/app/interdispo-promotions", requiredPermission: "module.promotions" },
+      { label: "Daftar Harga", href: "/app/interdispo-price-lists", requiredPermission: "module.promotions" },
     ],
   },
   {
