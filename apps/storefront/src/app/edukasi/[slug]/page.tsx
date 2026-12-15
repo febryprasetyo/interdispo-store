@@ -10,6 +10,7 @@ import { ProductCard } from "@/components/product/ProductCard"
 import { Breadcrumb, MobileSnapRail } from "@/components/ui"
 import { storefrontServerApi } from "@/lib/api/server"
 import { formatArticleDate } from "@/lib/cms/article-format"
+import { canOptimizeImage } from "@/lib/media/image-optimization"
 import { JsonLd } from "@/components/seo/JsonLd"
 import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld/content"
 import { buildPageMetadata } from "@/lib/seo/metadata"
@@ -83,7 +84,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             src={article.coverImage}
             alt={article.title}
             fill
-            unoptimized
+            unoptimized={!canOptimizeImage(article.coverImage)}
             priority
             sizes="(max-width: 768px) 100vw, 768px"
             className="object-cover"

@@ -17,7 +17,9 @@ export async function generateMetadata({ searchParams }: KatalogPageProps): Prom
   const { failed } = await getCatalogProducts(toUrlSearchParams(sp))
   const metadata = buildPageMetadata({
     title: "Katalog Produk Medis",
-    description: branding.defaultSeoDescription || undefined,
+    description:
+      branding.defaultSeoDescription ||
+      "Katalog produk medis dan alat kesehatan resmi dengan izin edar Kemenkes RI di Interdispo.",
     path: "/katalog",
     siteName: branding.storeName,
     fallbackImage: branding.logoUrl || undefined,

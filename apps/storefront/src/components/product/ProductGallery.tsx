@@ -5,6 +5,7 @@ import Image from "next/image"
 import { useEffect, useState } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import type { Product } from "@/lib/data/types"
+import { canOptimizeImage } from "@/lib/media/image-optimization"
 import { ProductImage } from "./ProductImage"
 
 interface ProductGalleryProps {
@@ -53,6 +54,8 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           <ProductImage
             src={mainImage}
             alt={product.title}
+            sizes="(max-width: 768px) 100vw, 50vw"
+            priority
             className="w-full h-full object-cover"
           />
         </button>
@@ -72,7 +75,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
                     idx === activeImage ? "border-[#014EA2]" : "border-slate-200 hover:border-[#014EA2]/50"
                   }`}
                 >
-                  <Image src={src} alt="" fill unoptimized sizes="64px" className="object-cover" />
+                  <Image src={src} alt="" fill unoptimized={!canOptimizeImage(src)} sizes="64px" className="object-cover" />
                 </button>
               ))}
             </div>
@@ -174,7 +177,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
                               : "border-slate-200 hover:border-[#014EA2]/50"
                           }`}
                         >
-                          <Image src={src} alt="" fill unoptimized sizes="96px" className="object-cover" />
+                          <Image src={src} alt="" fill unoptimized={!canOptimizeImage(src)} sizes="96px" className="object-cover" />
                         </button>
                       ))}
                     </div>

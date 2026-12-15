@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { CmsArticleRecord } from "@/lib/api/types"
 import { formatArticleDate } from "@/lib/cms/article-format"
+import { canOptimizeImage } from "@/lib/media/image-optimization"
 
 export function ArticleCard({ article }: { article: CmsArticleRecord }) {
   const href = article.externalHref || `/edukasi/${article.slug}`
@@ -17,7 +18,7 @@ export function ArticleCard({ article }: { article: CmsArticleRecord }) {
             src={article.coverImage}
             alt={article.title}
             fill
-            unoptimized
+            unoptimized={!canOptimizeImage(article.coverImage)}
             sizes="(max-width: 768px) 100vw, 33vw"
             className="object-cover"
           />

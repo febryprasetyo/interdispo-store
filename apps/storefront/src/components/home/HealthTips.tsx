@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { MobileSnapRail } from "@/components/ui"
+import { canOptimizeImage } from "@/lib/media/image-optimization"
 import type { EdukasiSettingsConfig, HealthTipData } from "@/lib/api/types"
 
 export interface HealthTipsProps {
@@ -45,7 +46,7 @@ export function HealthTips({
                   src={n.img}
                   alt={n.title}
                   fill
-                  unoptimized
+                  unoptimized={!canOptimizeImage(n.img)}
                   sizes="(max-width: 768px) 85vw, 33vw"
                   className="object-cover"
                 />

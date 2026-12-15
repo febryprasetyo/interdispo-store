@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import type { Product } from "@/lib/data/types"
 import { ProductCard } from "@/components/product/ProductCard"
+import { canOptimizeImage } from "@/lib/media/image-optimization"
 import { categoryHref, legacyCatalogRedirect } from "@/lib/seo/category-href"
 
 export interface CategoryShowcaseProps {
@@ -101,7 +102,7 @@ export function CategoryShowcase({
             src={bannerImage}
             alt={sectionTitle}
             fill
-            unoptimized
+            unoptimized={!canOptimizeImage(bannerImage)}
             sizes="(max-width: 1024px) 100vw, 404px"
             className="object-cover object-right"
           />

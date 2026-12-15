@@ -1,17 +1,26 @@
 import Image from "next/image"
 import { ImageOff } from "lucide-react"
+import { canOptimizeImage } from "@/lib/media/image-optimization"
 
 export interface ProductImageProps {
   src?: string | null
   alt: string
   className?: string
+  sizes?: string
+  priority?: boolean
 }
 
 /**
  * Foto produk dari CMS/Garage. Bila produk belum punya foto, tampil kotak netral
  * "Foto belum tersedia" — tidak pernah memakai foto contoh.
  */
-export function ProductImage({ src, alt, className = "" }: ProductImageProps) {
+export function ProductImage({
+  src,
+  alt,
+  className = "",
+  sizes = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw",
+  priority = false,
+}: ProductImageProps) {
   if (!src) {
     return (
       <div
@@ -28,10 +37,11 @@ export function ProductImage({ src, alt, className = "" }: ProductImageProps) {
     <Image
       src={src}
       alt={alt}
-      width={0}
-      height={0}
-      sizes="100vw"
-      unoptimized
+      width={800}
+      height={800}
+      sizes={sizes}
+      priority={priority}
+      unoptimized={!canOptimizeImage(src)}
       className={className}
     />
   )
