@@ -1,0 +1,219 @@
+/* Order sound notifier: floating bell, toasts and panel (components/order-alerts). */
+.id-order-alerts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: var(--id-font);
+  color: var(--id-text);
+  pointer-events: none;
+}
+
+.id-order-alerts > * {
+  pointer-events: auto;
+}
+
+.id-order-alert-dock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.id-order-alert-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid var(--id-border);
+  background: var(--id-surface);
+  color: var(--id-brand-teal);
+  box-shadow: var(--elevation-flyout);
+  cursor: pointer;
+}
+
+.id-order-alert-bell:hover {
+  background: var(--id-surface-subtle);
+}
+
+.id-order-alert-bell[data-muted="true"] {
+  color: var(--id-text-muted);
+}
+
+.id-order-alert-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--id-danger);
+  color: var(--id-on-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+.id-order-alert-unlock {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--id-warning-border);
+  background: var(--id-warning-soft);
+  color: var(--id-warning);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--elevation-flyout);
+}
+
+.id-order-alert-toasts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 320px;
+}
+
+.id-order-alert-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--id-success-border);
+  border-left: 4px solid var(--id-success);
+  background: var(--id-surface);
+  box-shadow: var(--elevation-flyout);
+}
+
+.id-order-alert-toast[data-kind="paid"] {
+  border-color: var(--id-badge-blue-border);
+  border-left-color: var(--id-brand-sky);
+}
+
+.id-order-alert-toast .id-order-alert-line {
+  flex: 1;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.id-order-alert-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 340px;
+  max-height: min(70vh, 560px);
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--id-border);
+  background: var(--id-surface);
+  box-shadow: var(--elevation-flyout);
+}
+
+.id-order-alert-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.id-order-alert-panel-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.id-order-alert-panel-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.id-order-alert-hint,
+.id-order-alert-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--id-text-muted);
+}
+
+.id-order-alert-list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  border-top: 1px solid var(--id-border);
+}
+
+.id-order-alert-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 4px;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--id-border);
+}
+
+.id-order-alert-list .id-order-alert-line:hover {
+  background: var(--id-surface-subtle);
+}
+
+.id-order-alert-line-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.id-order-alert-line[data-read="false"] .id-order-alert-line-title::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 9999px;
+  background: var(--id-brand-teal);
+  vertical-align: middle;
+}
+
+.id-order-alert-line-meta {
+  font-size: 12px;
+  color: var(--id-text-muted);
+}
+
+.id-order-alert-icon-btn {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--id-text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.id-order-alert-icon-btn:hover {
+  color: var(--id-text);
+}
+
+.id-order-alert-text-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--id-brand-teal);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.id-order-alert-text-btn:hover {
+  text-decoration: underline;
+}
+
+@media print {
+  .id-order-alerts {
+    display: none;
+  }
+}
