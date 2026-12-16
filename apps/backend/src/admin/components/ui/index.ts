@@ -7,6 +7,7 @@ export {
   ArrowPath,
   ArrowUpRightOnBox,
   ArrowUturnLeft,
+  BellAlert,
   BuildingStorefront,
   ChatBubbleLeftRight,
   CheckCircleIcon,

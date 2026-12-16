@@ -139,6 +139,11 @@ export default defineMiddlewares({
       ],
     },
     {
+      // Admin sound notifier: order staff (new + paid) and warehouse staff (paid only)
+      matcher: "/admin/interdispo/order-alerts",
+      middlewares: [requireAnyPermission(["module.orders", "module.shipping"])],
+    },
+    {
       matcher: "/admin/interdispo/orders*",
       middlewares: [requirePermission("module.orders")],
     },

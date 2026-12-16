@@ -5,6 +5,7 @@ import {
   ArrowPath as RawArrowPath,
   ArrowUpRightOnBox as RawArrowUpRightOnBox,
   ArrowUturnLeft as RawArrowUturnLeft,
+  BellAlert as RawBellAlert,
   BuildingStorefront as RawBuildingStorefront,
   ChatBubbleLeftRight as RawChatBubbleLeftRight,
   CheckCircleSolid as RawCheckCircleSolid,
@@ -48,6 +49,7 @@ export const ArrowLeft = RawArrowLeft as unknown as AdminIconComponent
 export const ArrowPath = RawArrowPath as unknown as AdminIconComponent
 export const ArrowUpRightOnBox = RawArrowUpRightOnBox as unknown as AdminIconComponent
 export const ArrowUturnLeft = RawArrowUturnLeft as unknown as AdminIconComponent
+export const BellAlert = RawBellAlert as unknown as AdminIconComponent
 export const BuildingStorefront = RawBuildingStorefront as unknown as AdminIconComponent
 export const ChatBubbleLeftRight = RawChatBubbleLeftRight as unknown as AdminIconComponent
 export const CheckCircleSolid = RawCheckCircleSolid as unknown as AdminIconComponent
